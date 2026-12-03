@@ -1,0 +1,69 @@
+name: Opus - APK de prueba
+on:
+  push:
+    branches: [ci/opus-name-test]
+    paths:
+      - '.github/workflows/opus-name-test.yml'
+      - 'app/src/**/res/**/app_name.xml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: opus-name-test
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Prepare Android SDK and test signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          sdkmanager --list > "$RUNNER_TEMP/sdk-list.txt"
+          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/sdk-list.txt")"
+          if [[ -z "$platform" ]]; then
+            echo "::error::Android API 37 platform is not available on this runner."
+            exit 1
+          fi
+          sdkmanager "$platform" "ndk;27.0.12077973" "cmake;3.22.1"
+          mkdir -p ~/.android
+          if [[ ! -f ~/.android/debug.keystore ]]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Build original universal FOSS debug variant
+        run: ./gradlew assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary
+      - name: Verify name and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find app/build/outputs/apk/universalFoss/debug -maxdepth 1 -name '*.apk' -type f)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n1)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n1)"
+          "$aapt" dump badging "$apk" > "$RUNNER_TEMP/opus-badging.txt"
+          grep -Fx "application-label:'Opus'" "$RUNNER_TEMP/opus-badging.txt"
+          "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/opus-signature.txt"
+          mkdir -p artifact
+          cp "$apk" artifact/Opus-test.apk
+          cp "$RUNNER_TEMP/opus-badging.txt" "$RUNNER_TEMP/opus-signature.txt" artifact/
+          (cd artifact && sha256sum Opus-test.apk > SHA256SUMS)
+          printf 'Source: %s\nBased on Mochy Music by realidkroo, GPL-3.0. https://github.com/realidkroo/Mochy-Music\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Opus-test
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14
