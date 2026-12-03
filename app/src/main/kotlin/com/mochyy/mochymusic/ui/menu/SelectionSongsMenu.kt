@@ -187,7 +187,7 @@ fun SelectionSongMenu(
                     if (true) NewAction(
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.play),
+                                painter = painterResource(R.drawable.podium_play),
                                 contentDescription = null,
                                 modifier = Modifier.size(28.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -233,7 +233,7 @@ fun SelectionSongMenu(
                                 description = { Text(text = stringResource(R.string.play_next_desc)) },
                                 icon = {
                                     Icon(
-                                        painter = painterResource(R.drawable.playlist_play),
+                                        painter = painterResource(R.drawable.podium_playlist_play),
                                         contentDescription = null,
                                     )
                                 },
@@ -250,7 +250,7 @@ fun SelectionSongMenu(
                                 description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
                                 icon = {
                                     Icon(
-                                        painter = painterResource(R.drawable.shuffle),
+                                        painter = painterResource(R.drawable.podium_shuffle),
                                         contentDescription = null,
                                     )
                                 },
@@ -272,7 +272,7 @@ fun SelectionSongMenu(
                                 description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
                                 icon = {
                                     Icon(
-                                        painter = painterResource(R.drawable.queue_music),
+                                        painter = painterResource(R.drawable.podium_queue),
                                         contentDescription = null,
                                     )
                                 },
@@ -417,7 +417,7 @@ fun SelectionSongMenu(
                             icon = {
                                 Icon(
                                     painter = painterResource(
-                                        if (allLiked) R.drawable.favorite else R.drawable.favorite_border
+                                        if (allLiked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite
                                     ),
                                     contentDescription = null,
                                 )

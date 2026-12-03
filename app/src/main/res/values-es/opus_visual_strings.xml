@@ -8,4 +8,11 @@
     <string name="opus_transport">Aleatorio y repetir</string>
     <string name="opus_transport_caption">Cinco controles con el botón central sin fondo</string>
     <string name="opus_top_songs">Canciones top</string>
+    <string name="opus_song_options">Opciones de canción</string>
+    <string name="opus_source_local">Local</string>
+    <string name="opus_source_online">En línea</string>
+    <string name="opus_eq_off">EQ desactivado</string>
+    <string name="opus_eq_on">EQ activado</string>
+    <string name="opus_eq_with_preset">EQ · %1$s</string>
+    <string name="opus_eq_bypassed">EQ en bypass</string>
 </resources>

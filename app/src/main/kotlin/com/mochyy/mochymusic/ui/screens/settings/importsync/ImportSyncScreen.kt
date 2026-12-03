@@ -94,7 +94,7 @@ fun ImportSyncScreen(
                 items = listOf(
                     SettingsItem(
                         title = { Text(if (progress.isRunning) "See progress" else "See results") },
-                        icon = painterResource(R.drawable.playlist_play),
+                        icon = painterResource(R.drawable.podium_playlist_play),
                         iconShape = CircleShape,
                         onClick = { navController.navigate(ImportProgressRoute) { launchSingleTop = true } },
                     )
@@ -128,7 +128,7 @@ fun ImportSyncScreen(
                     title = { Text(stringResource(R.string.devices_title)) },
                     highlightKey = "Device integration",
                     descriptionText = stringResource(R.string.devices_row_detail),
-                    icon = painterResource(R.drawable.smartphone),
+                    icon = painterResource(R.drawable.podium_phone_output),
                     iconShape = CircleShape,
                     onClick = { sheets.showDeviceIntegration(devices) },
                 ),

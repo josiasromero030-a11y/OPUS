@@ -128,7 +128,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                     .background(CardSurface)
                     .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                SheetIcon(R.drawable.music_note)
+                SheetIcon(R.drawable.podium_note)
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(
                     text = stringResource(R.string.sleep_timer_end_after_song),

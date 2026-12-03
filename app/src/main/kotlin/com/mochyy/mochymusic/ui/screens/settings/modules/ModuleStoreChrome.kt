@@ -161,7 +161,7 @@ internal fun StoreChrome(
                 },
             )
         }
-        BarButton(R.drawable.arrow_back_ios, stringResource(R.string.back_content_desc), onBack, Modifier.padding(top = barTop, start = StorePadding))
+        BarButton(R.drawable.podium_chevron_left, stringResource(R.string.back_content_desc), onBack, Modifier.padding(top = barTop, start = StorePadding))
         if (person != null && person.name.isNotBlank()) {
             AccountChip(
                 person,
@@ -212,14 +212,6 @@ private fun Modifier.searchPlacement(list: LazyListState, stick: State<Float>, s
 @Composable
 private fun StoreBlur(glass: GlassState, veil: State<Float>, height: Dp) {
     Box(Modifier.fillMaxWidth().height(height).graphicsLayer { alpha = veil.value }) {
-        ProgressiveGlassBackground(
-            state = glass,
-            maxBlurRadius = { 40f * veil.value },
-            foundationColor = Color.Black.copy(alpha = 0.55f),
-            direction = BlurDirection.BottomToTop,
-            steps = 3,
-            modifier = Modifier.fillMaxSize(),
-        )
         // the top darkens so the status bar and buttons stay readable over a bright banner
         Box(
             Modifier.fillMaxSize().drawWithCache {
@@ -284,7 +276,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.search_outline), stringResource(R.string.module_browser_search), tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(painterResource(R.drawable.podium_search), stringResource(R.string.module_browser_search), tint = Color.White, modifier = Modifier.size(24.dp))
         if (open) {
             Box(Modifier.weight(1f).padding(start = 10.dp).graphicsLayer { alpha = shown.value }, contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
@@ -302,7 +294,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
             }
             Spacer(Modifier.width(6.dp))
             Icon(
-                painterResource(R.drawable.close), stringResource(R.string.module_store_close_search), tint = Color.White,
+                painterResource(R.drawable.podium_close), stringResource(R.string.module_store_close_search), tint = Color.White,
                 modifier = Modifier.size(22.dp).graphicsLayer { alpha = shown.value }.clip(CircleShape).clickable(onClick = onClose),
             )
         }

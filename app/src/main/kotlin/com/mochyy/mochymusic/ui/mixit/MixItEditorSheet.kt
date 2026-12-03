@@ -791,7 +791,7 @@ private fun MixItPreviewPlayButton(
                     .background(MixItColors.OnGold),
             )
             else -> Icon(
-                painter = painterResource(R.drawable.play),
+                painter = painterResource(R.drawable.podium_play),
                 contentDescription = stringResource(R.string.mixit_preview),
                 tint = MixItColors.OnGold,
                 modifier = Modifier.size(20.dp),

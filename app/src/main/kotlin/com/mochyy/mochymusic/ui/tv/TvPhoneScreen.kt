@@ -96,7 +96,7 @@ private fun TvPhoneLinked(profile: TvProfile, library: LibraryHomeViewModel = hi
                         .padding(18.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.smartphone), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(R.drawable.podium_phone_output), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(profile.phone?.name.orEmpty(), style = TvText.Item.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -121,14 +121,14 @@ private fun TvPhoneLinked(profile: TvProfile, library: LibraryHomeViewModel = hi
                 .padding(start = 54.dp, end = TvSpace.End, top = TvSpace.Top - 6.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TvPhoneCard(stringResource(R.string.tv_from_phone, profile.phone?.name.orEmpty()), null, R.drawable.smartphone, slim = true) { link.sync.syncNow() }
-            TvPhoneCard(stringResource(R.string.liked_songs), pluralStringResource(R.plurals.tv_song_count, liked.size, liked.size), R.drawable.favorite) {
+            TvPhoneCard(stringResource(R.string.tv_from_phone, profile.phone?.name.orEmpty()), null, R.drawable.podium_phone_output, slim = true) { link.sync.syncNow() }
+            TvPhoneCard(stringResource(R.string.liked_songs), pluralStringResource(R.plurals.tv_song_count, liked.size, liked.size), R.drawable.podium_favorite_filled) {
                 actions.navController.navigate("${TvRoutes.Songs}/liked")
             }
             TvPhoneCard(stringResource(R.string.tv_on_your_phone), pluralStringResource(R.plurals.tv_song_count, files.size, files.size), R.drawable.offline) {
                 actions.navController.navigate("${TvRoutes.Songs}/phone")
             }
-            TvPhoneCard(stringResource(R.string.playlists), playlists.size.toString(), R.drawable.queue_music) {
+            TvPhoneCard(stringResource(R.string.playlists), playlists.size.toString(), R.drawable.podium_queue) {
                 actions.navController.navigate("${TvRoutes.Grid}/playlists")
             }
             TvPhoneCard(stringResource(R.string.history), null, R.drawable.history) {

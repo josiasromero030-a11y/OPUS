@@ -58,9 +58,7 @@ import com.mochyy.mochymusic.modules.skin.ActiveSkin
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.SettingsHighlight
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
 import com.mochyy.mochymusic.ui.screens.search.SearchField
 import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
@@ -92,7 +90,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     }
     val selected = pane?.selectedRoute
     val scrollState = rememberScrollState()
-    val glassState = remember { GlassState() }
 
     val (profilePicUri) = rememberPreference(ProfilePicUriKey, "")
 
@@ -136,8 +133,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .glassRoot(glassState, isActive = { !scrollState.isScrollInProgress && collapseProgress > 0f }),
+                .fillMaxSize(),
         ) {
         Column(
             modifier = Modifier
@@ -189,7 +185,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.settings),
+                                            painter = painterResource(R.drawable.podium_settings),
                                             contentDescription = null,
                                             tint = Color.White,
                                             modifier = Modifier.size(18.dp)
@@ -259,35 +255,35 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         // in the order of the design: sound first, then how the app acts and looks, then the rest
                         CategoryBubble(
                             title = stringResource(R.string.settings_audio_lab_category),
-                            iconRes = R.drawable.equalizer,
+                            iconRes = R.drawable.podium_equalizer,
                             selected = selected == "audio_lab",
                             onClick = { open("audio_lab") }
                         )
 
                         CategoryBubble(
                             title = stringResource(R.string.settings_playback_category),
-                            iconRes = R.drawable.play,
+                            iconRes = R.drawable.podium_play,
                             selected = selected == PlaybackSettingsRoute,
                             onClick = { open(PlaybackSettingsRoute) }
                         )
 
                         CategoryBubble(
                             title = stringResource(R.string.settings_now_playing),
-                            iconRes = R.drawable.lyrics,
+                            iconRes = R.drawable.podium_lyrics,
                             selected = selected == NowPlayingSettingsRoute,
                             onClick = { open(NowPlayingSettingsRoute) }
                         )
 
                         CategoryBubble(
                             title = stringResource(R.string.settings_app_behaviour),
-                            iconRes = R.drawable.settings,
+                            iconRes = R.drawable.podium_settings,
                             selected = selected == "general_settings",
                             onClick = { open("general_settings") }
                         )
 
                         CategoryBubble(
                             title = stringResource(R.string.settings_customisation_category),
-                            iconRes = R.drawable.palette,
+                            iconRes = R.drawable.podium_palette,
                             selected = selected == "customisation_settings",
                             onClick = { open("customisation_settings") }
                         )
@@ -339,7 +335,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         // behind the gradient, matching Library/Search) while the search field glides up to sit
         // beside the profile avatar.
         SearchGlassTopBar(
-            glassState = glassState,
             progressProvider = { collapseProgress },
             pureBlack = true,
             title = stringResource(R.string.settings),
@@ -388,7 +383,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 trailing = if (query.text.isNotEmpty()) {
                     {
                         Icon(
-                            painter = painterResource(R.drawable.close),
+                            painter = painterResource(R.drawable.podium_close),
                             contentDescription = stringResource(R.string.settings_clear_search),
                             tint = Color.White.copy(alpha = 0.7f),
                             modifier = Modifier

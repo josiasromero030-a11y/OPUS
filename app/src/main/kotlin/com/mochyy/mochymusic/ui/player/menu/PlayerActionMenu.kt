@@ -46,7 +46,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +53,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import coil3.compose.AsyncImage
@@ -114,10 +112,13 @@ fun PlayerActionMenu(
     val playerConnection = LocalPlayerConnection.current ?: return
     val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
     val context = LocalContext.current
-    val density = LocalDensity.current
 
     val database = LocalDatabase.current
     val downloadUtil = LocalDownloadUtil.current
+
+    val artworkRequest = remember(context, trackInfo.thumbnailUrl) {
+        ImageRequest.Builder(context).data(trackInfo.thumbnailUrl?.resize(240, 240)).build()
+    }
 
     // The song playing right now - what add to playlist, library and download act on.
     val currentMetadata by playerConnection.mediaMetadata.collectAsState()
@@ -146,12 +147,6 @@ fun PlayerActionMenu(
     var songForVideo by remember { mutableStateOf<com.mochyy.mochymusic.models.MediaMetadata?>(null) }
     val videoBackgroundOn by rememberPreference(PlayVideoBackgroundKey, defaultValue = false)
 
-    // Only touched by the lyrics section. hiltViewModel() itself is cheap, but the flows are
-    // collected lazily so a menu opened from the player does no lyrics work at all.
-    val lyricsMenuViewModel: com.mochyy.mochymusic.viewmodels.LyricsMenuViewModel = hiltViewModel()
-    val lyricsMetadata by playerConnection.mediaMetadata.collectAsState()
-    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
-
     // Shared by this menu and every sheet it opens, so they stack: the menu shrinks back and
     // peeks above "Change device output", a lyrics tool, etc. instead of being dimmed under it.
     val sheetStack = rememberMenuSheetStack()
@@ -160,6 +155,7 @@ fun PlayerActionMenu(
     MenuSheetSurface(
         onDismiss = onDismiss,
         modifier = modifier,
+        halfDetent = 0.50f,
         revealProvider = onReveal,
     ) { _ ->
             Column(
@@ -168,8 +164,8 @@ fun PlayerActionMenu(
                     .verticalScroll(rememberScrollState())
                     .padding(top = sheetHandleRoom())
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 16.dp, bottom = 24.dp)
+                    .padding(horizontal = 12.dp)
+                    .padding(top = 8.dp, bottom = 24.dp)
             ) {
 
                 Row(
@@ -177,9 +173,7 @@ fun PlayerActionMenu(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(trackInfo.thumbnailUrl?.resize(240, 240))
-                            .build(),
+                        model = artworkRequest,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
@@ -198,18 +192,21 @@ fun PlayerActionMenu(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = trackInfo.artist.ifBlank { stringResource(R.string.ps_menu_unknown) }.let { artist ->
-                                if (trackInfo.album.isNotBlank()) {
-                                    stringResource(R.string.ps_menu_by_artist_on_album, artist, trackInfo.album)
-                                } else {
-                                    stringResource(R.string.ps_menu_by_artist, artist)
-                                }
-                            },
+                            text = trackInfo.artist.ifBlank { stringResource(R.string.ps_menu_unknown) },
                             color = Color(0xFFB3B3B3),
                             fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        if (trackInfo.album.isNotBlank()) {
+                            Text(
+                                text = trackInfo.album,
+                                color = Color(0xFFB3B3B3),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
 
@@ -243,7 +240,7 @@ fun PlayerActionMenu(
                     // button that re-ran the same query with unchanged settings had no visible
                     // outcome.
                     MenuRow(
-                        icon = R.drawable.lyrics,
+                        icon = R.drawable.podium_lyrics,
                         title = stringResource(R.string.video_mode_lyrics_provider),
                         onClick = { showLyricsProvider = true },
                     )
@@ -251,7 +248,7 @@ fun PlayerActionMenu(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     MenuRow(
-                        icon = R.drawable.fast_forward,
+                        icon = R.drawable.podium_fast_forward,
                         title = stringResource(R.string.video_mode_lyrics_offset),
                         onClick = { showLyricsOffset = true },
                     )
@@ -267,11 +264,11 @@ fun PlayerActionMenu(
                     Spacer(modifier = Modifier.height(SectionGap))
                 }
 
-                // what people open this menu for most, as a two by two grid of big cards
+                // The three primary song actions share the first row.
                 SheetActionCardRow {
                     // the song keeps playing and everything after it becomes songs like it, as spotify and apple music do; a file on the phone has no station
                     SheetActionCard(
-                        icon = R.drawable.radio,
+                        icon = R.drawable.podium_radio,
                         title = androidx.compose.ui.res.stringResource(R.string.start_radio),
                         enabled = currentMetadata != null && currentMetadata?.localUri == null,
                         onClick = {
@@ -285,6 +282,19 @@ fun PlayerActionMenu(
                         title = stringResource(R.string.add_to_playlist),
                         enabled = currentMetadata != null,
                         onClick = { showChoosePlaylistDialog = true },
+                        modifier = Modifier.weight(1f),
+                    )
+                    // opens the song share over everything: a card, its lyrics, a video with the song, or the link
+                    SheetActionCard(
+                        icon = R.drawable.podium_share,
+                        title = androidx.compose.ui.res.stringResource(R.string.share),
+                        enabled = currentMetadata != null,
+                        onClick = {
+                            currentMetadata?.let { metadata ->
+                                onDismiss()
+                                com.mochyy.mochymusic.ui.player.share.song.SongShare.open(metadata)
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -317,19 +327,7 @@ fun PlayerActionMenu(
                         },
                         modifier = Modifier.weight(1f),
                     )
-                    // opens the song share over everything: a card, its lyrics, a video with the song, or the link
-                    SheetActionCard(
-                        icon = R.drawable.share,
-                        title = androidx.compose.ui.res.stringResource(R.string.share),
-                        enabled = currentMetadata != null,
-                        onClick = {
-                            currentMetadata?.let { metadata ->
-                                onDismiss()
-                                com.mochyy.mochymusic.ui.player.share.song.SongShare.open(metadata)
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
+
                 }
 
                 if (onFullVideo != null) {
@@ -407,7 +405,7 @@ fun PlayerActionMenu(
                 if (onEqualizer != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     MenuRow(
-                        icon = R.drawable.equalizer,
+                        icon = R.drawable.podium_equalizer,
                         title = androidx.compose.ui.res.stringResource(R.string.player_menu_equalizer),
                         onClick = {
                             onDismiss()
@@ -419,7 +417,7 @@ fun PlayerActionMenu(
                 Spacer(modifier = Modifier.height(SectionGap))
 
                 MenuRow(
-                    icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                    icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                     title = if (trackInfo.liked) stringResource(R.string.menu_remove_from_liked) else stringResource(R.string.menu_add_to_liked),
                     onClick = { playerConnection.toggleLike() },
                 )
@@ -585,7 +583,7 @@ private fun KeepScreenOnRow() {
 private fun FloatingLyricsRow() {
     val (floating, setFloating) = com.mochyy.mochymusic.floating.rememberFloatingLyricsSwitch()
     MenuRow(
-        icon = R.drawable.lyrics,
+        icon = R.drawable.podium_lyrics,
         title = androidx.compose.ui.res.stringResource(R.string.settings_floating_lyrics),
         onClick = { setFloating(!floating) },
         trailing = { AppSwitch(checked = floating, onCheckedChange = setFloating) },
@@ -619,7 +617,7 @@ private fun SleepTimerRow(onClick: () -> Unit) {
     } else null
 
     MenuRow(
-        icon = R.drawable.sleep_timer,
+        icon = R.drawable.podium_sleep,
         title = stringResource(R.string.sleep_timer),
         onClick = onClick,
         trailing = {
@@ -674,7 +672,7 @@ private fun DeviceVolumeRow() {
             .padding(horizontal = 14.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SheetIcon(R.drawable.volume_up)
+            SheetIcon(R.drawable.podium_volume_up)
             Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = android.os.Build.MODEL ?: stringResource(R.string.ps_device_this_device),
@@ -693,7 +691,7 @@ private fun DeviceVolumeRow() {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                painter = painterResource(R.drawable.volume_down),
+                painter = painterResource(R.drawable.podium_volume_down),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.size(16.dp),
@@ -711,7 +709,7 @@ private fun DeviceVolumeRow() {
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                painter = painterResource(R.drawable.volume_up),
+                painter = painterResource(R.drawable.podium_volume_up),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.size(16.dp),

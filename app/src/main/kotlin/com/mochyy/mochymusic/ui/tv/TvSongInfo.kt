@@ -166,7 +166,7 @@ internal fun TvSongInfoPanel(
             TvInfoLabel(stringResource(R.string.tv_info_go_to))
             current.artists.filter { !it.id.isNullOrBlank() }.forEach { artist ->
                 TvInfoRow(
-                    icon = R.drawable.artist,
+                    icon = R.drawable.podium_person,
                     text = artist.name,
                     modifier = firstModifier(),
                     onClick = { onOpen("artist/${artist.id}") },
@@ -174,14 +174,14 @@ internal fun TvSongInfoPanel(
             }
             current.album?.let { album ->
                 TvInfoRow(
-                    icon = R.drawable.album,
+                    icon = R.drawable.podium_album,
                     text = album.title,
                     modifier = firstModifier(),
                     onClick = { onOpen("album/${album.id}") },
                 )
             }
             TvInfoRow(
-                icon = R.drawable.queue_music,
+                icon = R.drawable.podium_queue,
                 text = stringResource(R.string.tv_go_to_playlists),
                 modifier = firstModifier(),
                 onClick = { onOpen("${TvRoutes.Grid}/playlists") },
@@ -217,7 +217,7 @@ internal fun TvSongInfoPanel(
                 }
                 val label = LyricsProviderRegistry.getDisplayName(name)
                 TvInfoRow(
-                    icon = if (isActive) R.drawable.check else R.drawable.lyrics,
+                    icon = if (isActive) R.drawable.podium_check else R.drawable.podium_lyrics,
                     text = "$label · $status",
                     modifier = if (index == 0) Modifier.focusRequester(lyricsFocus) else Modifier,
                     onClick = {
@@ -229,7 +229,7 @@ internal fun TvSongInfoPanel(
                 )
             }
             Spacer(Modifier.height(20.dp))
-            TvInfoRow(icon = R.drawable.close, text = stringResource(R.string.tv_info_close), onClick = onDismiss)
+            TvInfoRow(icon = R.drawable.podium_close, text = stringResource(R.string.tv_info_close), onClick = onDismiss)
         }
     }
 }

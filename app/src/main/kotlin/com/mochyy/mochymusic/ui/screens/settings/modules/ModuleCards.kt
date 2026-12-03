@@ -86,7 +86,7 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
                 Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = if (on) 0.9f else 0.35f)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (on) Icon(painterResource(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(15.dp))
+                if (on) Icon(painterResource(R.drawable.podium_check), null, tint = Color.Black, modifier = Modifier.size(15.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -188,12 +188,12 @@ internal fun AccountActions(entry: ModuleEntry, checking: Boolean, onSignIn: () 
                 module is ItemListModule -> stringResource(R.string.module_check_items, module.itemsLabel.lowercase())
                 else -> stringResource(R.string.module_check_server)
             },
-            icon = R.drawable.refresh,
+            icon = R.drawable.podium_retry,
             busy = checking,
             modifier = Modifier.weight(1f),
             onClick = onCheck,
         )
-        if (needsAccount) PillButton(stringResource(R.string.module_sign_out), icon = R.drawable.close, modifier = Modifier.weight(1f), onClick = onSignOut)
+        if (needsAccount) PillButton(stringResource(R.string.module_sign_out), icon = R.drawable.podium_close, modifier = Modifier.weight(1f), onClick = onSignOut)
     }
 }
 
@@ -305,7 +305,7 @@ internal fun UpdateCard(entry: ModuleEntry, updating: Boolean, checking: Boolean
         } else {
             PillButton(
                 text = stringResource(if (checking) R.string.module_checking else R.string.module_update_check),
-                icon = R.drawable.refresh,
+                icon = R.drawable.podium_retry,
                 busy = checking,
                 onClick = onCheck,
             )

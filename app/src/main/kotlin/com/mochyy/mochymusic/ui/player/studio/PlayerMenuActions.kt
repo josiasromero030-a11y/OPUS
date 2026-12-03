@@ -16,18 +16,18 @@ import com.mochyy.mochymusic.utils.rememberPreference
  */
 /** [label] is the plain English name; the UI shows [labelRes], which follows the app language. */
 enum class PlayerMenuAction(val label: String, @param:StringRes val labelRes: Int, @param:DrawableRes val icon: Int) {
-    LIKE("Like", R.string.ps_action_like, R.drawable.ic_untitled_heart_unfill),
-    OTHER_MENU("Other menu", R.string.ps_action_other_menu, R.drawable.more_horiz),
-    SLEEP_TIMER("Sleep timer", R.string.ps_action_sleep_timer, R.drawable.sleep_timer),
+    LIKE("Like", R.string.ps_action_like, R.drawable.podium_favorite),
+    OTHER_MENU("Other menu", R.string.ps_action_other_menu, R.drawable.podium_more),
+    SLEEP_TIMER("Sleep timer", R.string.ps_action_sleep_timer, R.drawable.podium_sleep),
     SEE_VIDEO("See video", R.string.ps_action_see_video, R.drawable.slow_motion_video),
-    REPEAT("Repeat", R.string.ps_action_repeat, R.drawable.repeat),
-    SHUFFLE("Shuffle", R.string.ps_action_shuffle, R.drawable.shuffle),
-    LYRICS("Lyrics", R.string.ps_action_lyrics, R.drawable.lyrics),
-    QUEUE("Queue", R.string.ps_action_queue, R.drawable.queue_music),
+    REPEAT("Repeat", R.string.ps_action_repeat, R.drawable.podium_repeat),
+    SHUFFLE("Shuffle", R.string.ps_action_shuffle, R.drawable.podium_shuffle),
+    LYRICS("Lyrics", R.string.ps_action_lyrics, R.drawable.podium_lyrics),
+    QUEUE("Queue", R.string.ps_action_queue, R.drawable.podium_queue),
     SPEED("Playback speed", R.string.ps_action_speed, R.drawable.speed),
     // the equalizer page, the player stepping down out of its way
-    EQUALIZER("Equalizer", R.string.ps_action_equalizer, R.drawable.equalizer),
-    OUTPUT("Device output", R.string.ps_action_output, R.drawable.cast),
+    EQUALIZER("Equalizer", R.string.ps_action_equalizer, R.drawable.podium_equalizer),
+    OUTPUT("Device output", R.string.ps_action_output, R.drawable.podium_audio_output),
     // the player turned sideways around the song's youtube video
     FULL_VIDEO("Full video", R.string.ps_action_full_video, R.drawable.fullscreen),
 

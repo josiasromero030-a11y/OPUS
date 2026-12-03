@@ -305,7 +305,7 @@ private fun GetButton(action: BrowserAction, fetching: Boolean, onClick: () -> U
         BrowserAction.Add -> R.drawable.download to R.string.module_browser_add
         BrowserAction.Update -> R.drawable.update to R.string.module_browser_update
         BrowserAction.Added -> R.drawable.delete to R.string.module_remove
-        BrowserAction.Locked -> R.drawable.lock to R.string.module_browser_locked
+        BrowserAction.Locked -> R.drawable.podium_lock to R.string.module_browser_locked
         BrowserAction.Open -> R.drawable.language to R.string.module_browser_open
         BrowserAction.View -> R.drawable.download to R.string.module_browser_view
     }

@@ -278,7 +278,7 @@ private fun FontLivePreview(resolved: ResolvedFonts, tracks: List<PreviewTrack>)
                             )
                         } else {
                             Icon(
-                                painter = painterResource(R.drawable.music_note),
+                                painter = painterResource(R.drawable.podium_note),
                                 contentDescription = null,
                                 tint = Color.Black.copy(alpha = 0.25f),
                                 modifier = Modifier.size(34.dp),
@@ -439,7 +439,7 @@ private fun RoleCustomizerCard(
                     .semantics { contentDescription = resetDesc },
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.refresh),
+                    painter = painterResource(R.drawable.podium_retry),
                     contentDescription = null,
                     tint = if (canReset) StyleChipActiveInk else Color.White.copy(alpha = 0.35f),
                     modifier = Modifier.size(14.dp),
@@ -784,7 +784,7 @@ private fun FontOptionPickerRow(
             Spacer(Modifier.width(4.dp))
         }
         if (selected) {
-            SheetIcon(R.drawable.check, size = 18.dp)
+            SheetIcon(R.drawable.podium_check, size = 18.dp)
         }
     }
 }

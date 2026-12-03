@@ -69,7 +69,7 @@ internal fun ColumnScope.IpodOptions() {
             CoverOption.Switch(
                 title = stringResource(R.string.ps_ipod_shadow),
                 description = stringResource(R.string.ps_ipod_shadow_desc),
-                icon = R.drawable.contrast,
+                icon = R.drawable.podium_contrast,
                 key = IpodShadowKey,
                 default = true,
             ),

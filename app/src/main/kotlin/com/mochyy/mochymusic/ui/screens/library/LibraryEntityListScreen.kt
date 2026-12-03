@@ -22,7 +22,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -59,7 +58,6 @@ fun <T> LibraryEntityListScreen(
 ) {
     var query by remember { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
     val collapse = rememberCollapseProgress(listState)
     val glide = rememberIndexGlide(listState)
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
@@ -111,7 +109,6 @@ fun <T> LibraryEntityListScreen(
             query = query,
             onQueryChange = { query = it },
             listState = listState,
-            glassState = glassState,
             collapseProvider = { collapse.value },
             pureBlack = pureBlack,
             bottomInset = bottomInset,

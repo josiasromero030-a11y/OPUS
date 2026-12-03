@@ -173,7 +173,7 @@ fun LocalSearchScreen(
                         )
 
                         Icon(
-                            painter = painterResource(R.drawable.navigate_next),
+                            painter = painterResource(R.drawable.podium_chevron_right),
                             contentDescription = null,
                         )
                     }
@@ -209,7 +209,7 @@ fun LocalSearchScreen(
                                 }
                             ) {
                                 Icon(
-                                    painter = painterResource(R.drawable.more_vert),
+                                    painter = painterResource(R.drawable.podium_more),
                                     contentDescription = null,
                                 )
                             }
@@ -288,7 +288,7 @@ fun LocalSearchScreen(
         if (result.query.isNotEmpty() && result.map.isEmpty()) {
             item(key = "no_result") {
                 EmptyPlaceholder(
-                    icon = R.drawable.music_note,
+                    icon = R.drawable.podium_note,
                     text = stringResource(R.string.no_results_found),
                 )
             }

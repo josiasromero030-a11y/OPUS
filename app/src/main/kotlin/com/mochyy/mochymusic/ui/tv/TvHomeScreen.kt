@@ -310,7 +310,7 @@ private fun TvHeroText(
                     else -> R.string.play
                 },
             ),
-            icon = if (card is TvHeroCard.Pick && !card.item.opensPage) R.drawable.play else R.drawable.arrow_forward,
+            icon = if (card is TvHeroCard.Pick && !card.item.opensPage) R.drawable.podium_play else R.drawable.arrow_forward,
             bright = true,
             onClick = onPlay,
             modifier = Modifier

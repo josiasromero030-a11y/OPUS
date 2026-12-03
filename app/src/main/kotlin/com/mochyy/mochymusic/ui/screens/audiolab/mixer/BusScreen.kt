@@ -213,7 +213,7 @@ private fun ChannelEffectsChain(
                 )
                 LabTextAction(
                     stringResource(R.string.mixer_add_effect),
-                    R.drawable.add,
+                    R.drawable.podium_add,
                     enabled = slotIds.size < MixerStore.MaxSlots,
                     onClick = openAddSheet,
                 )
@@ -224,7 +224,7 @@ private fun ChannelEffectsChain(
         LabSectionLabel(stringResource(R.string.mixer_effects), Modifier.padding(horizontal = 6.dp)) {
             LabTextAction(
                 stringResource(R.string.mixer_add_effect),
-                R.drawable.add,
+                R.drawable.podium_add,
                 enabled = slotIds.size < MixerStore.MaxSlots,
                 onClick = openAddSheet,
             )
@@ -244,7 +244,7 @@ private fun ChannelEffectsChain(
                 .clickable(onClick = openAddSheet)
                 .padding(vertical = 22.dp, horizontal = 16.dp),
         ) {
-            Icon(painterResource(R.drawable.add), null, tint = accent, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.podium_add), null, tint = accent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 stringResource(R.string.mixer_add_effect),

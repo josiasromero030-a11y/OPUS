@@ -480,7 +480,7 @@ private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileVie
                         shape = shape,
                         placeHolder = {
                             Icon(
-                                painter = painterResource(R.drawable.queue_music),
+                                painter = painterResource(R.drawable.podium_queue),
                                 contentDescription = null,
                                 tint = Color.White.copy(alpha = 0.6f),
                                 modifier = Modifier.size(size / 3),

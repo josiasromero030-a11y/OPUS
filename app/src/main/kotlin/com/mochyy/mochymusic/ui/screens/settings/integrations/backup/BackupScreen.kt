@@ -190,7 +190,7 @@ private fun CloudGroup(
             // tapping the connected one signs in again, to switch accounts or fix a login that stopped working
             onClick = { onSignIn(kind) },
             trailingContent = if (connected) {
-                { Icon(painterResource(R.drawable.check), contentDescription = null) }
+                { Icon(painterResource(R.drawable.podium_check), contentDescription = null) }
             } else {
                 null
             },

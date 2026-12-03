@@ -214,7 +214,7 @@ fun PlaylistScreenHeader(
                 ) {
                     AnimatedContent(targetState = isPlaying, label = "PlayPause") { playing ->
                         Icon(
-                            painter = painterResource(if (playing) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play),
+                            painter = painterResource(if (playing) R.drawable.podium_pause else R.drawable.podium_play),
                             contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
                             tint = contentColor,
                             modifier = Modifier.size(16.dp)
@@ -240,7 +240,7 @@ fun PlaylistScreenHeader(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.shuffle),
+                        painter = painterResource(R.drawable.podium_shuffle),
                         contentDescription = stringResource(R.string.shuffle),
                         tint = contentColor,
                         modifier = Modifier.size(22.dp)
@@ -258,7 +258,7 @@ fun PlaylistScreenHeader(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.more_vert),
+                        painter = painterResource(R.drawable.podium_more),
                         contentDescription = stringResource(R.string.options),
                         tint = contentColor,
                         modifier = Modifier.size(22.dp)

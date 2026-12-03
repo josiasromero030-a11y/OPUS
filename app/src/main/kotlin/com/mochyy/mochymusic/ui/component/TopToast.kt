@@ -99,7 +99,7 @@ object TopToaster {
     fun show(
         text: String,
         thumbnail: String? = null,
-        iconRes: Int = R.drawable.queue_music,
+        iconRes: Int = R.drawable.podium_queue,
         actionLabel: String? = null,
         onAction: (() -> Unit)? = null,
         durationMs: Long = if (actionLabel != null) 5000L else 2600L,
@@ -108,7 +108,7 @@ object TopToaster {
     }
 
     fun error(text: String, durationMs: Long = 4000L) {
-        state.value = TopToast(ids.incrementAndGet(), text, true, null, R.drawable.close, null, null, durationMs)
+        state.value = TopToast(ids.incrementAndGet(), text, true, null, R.drawable.podium_close, null, null, durationMs)
     }
 
     fun dismiss(id: Long) {
@@ -199,7 +199,7 @@ private fun ToastPill(toast: TopToast) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.padding(start = 4.dp).size(30.dp).clip(CircleShape).background(ToastError),
             ) {
-                Icon(painterResource(R.drawable.close), null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.podium_close), null, tint = Color.Black, modifier = Modifier.size(18.dp))
             }
         } else {
             Box(
@@ -255,7 +255,7 @@ private fun ToastPill(toast: TopToast) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.padding(start = 12.dp).size(26.dp).clip(CircleShape).background(ToastSquare),
             ) {
-                Icon(painterResource(R.drawable.check), null, tint = Color(0xFF232323), modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.podium_check), null, tint = Color(0xFF232323), modifier = Modifier.size(16.dp))
             }
         }
     }

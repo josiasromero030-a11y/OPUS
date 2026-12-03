@@ -232,7 +232,7 @@ internal fun PopupSheetState.showBackgroundType(session: SongShareSession) {
                     modifier = Modifier.fillMaxSize(),
                 )
                 Icon(
-                    painterResource(R.drawable.play),
+                    painterResource(R.drawable.podium_play),
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.align(Alignment.Center).size(34.dp),

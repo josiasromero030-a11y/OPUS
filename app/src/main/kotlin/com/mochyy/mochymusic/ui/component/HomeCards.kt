@@ -182,7 +182,7 @@ fun HomeSectionTitle(
 @Composable
 private fun SectionChevron() {
     Icon(
-        painter = painterResource(R.drawable.ic_chevron_right),
+        painter = painterResource(R.drawable.podium_chevron_right),
         contentDescription = null,
         tint = Color.White.copy(alpha = 0.55f),
         modifier = Modifier.size(18.dp),
@@ -478,7 +478,7 @@ fun HomeTrackRow(
                     .background(Color.White.copy(alpha = 0.14f), CircleShape),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.more_horiz),
+                    painter = painterResource(R.drawable.podium_more),
                     contentDescription = stringResource(R.string.more_label),
                     tint = Color.White.copy(alpha = 0.85f),
                     modifier = Modifier.size(17.dp),

@@ -296,7 +296,7 @@ private fun PlaceRow(place: StoragePlace, selected: Boolean, isCurrent: Boolean,
     ) {
         PlaceIcon(
             when {
-                place.isPhone -> painterResource(R.drawable.smartphone)
+                place.isPhone -> painterResource(R.drawable.podium_phone_output)
                 place.isFolder -> rememberVectorPainter(Icons.Rounded.Folder)
                 else -> painterResource(R.drawable.sd_card)
             },

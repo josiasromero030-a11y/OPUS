@@ -102,7 +102,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
         onSelectNewImage = ::pickPhoto,
     ) {
         OnboardingPage(
-            badge = { PageBadge(painterResource(R.drawable.person)) },
+            badge = { PageBadge(painterResource(R.drawable.podium_person)) },
             title = stringResource(R.string.profile_edit_title),
             // the page scrolls from the sheet's top edge, under its handle
             contentTop = sheetHandleRoom() + 22.dp,
@@ -192,7 +192,7 @@ private fun EditablePhoto(photo: Any?, onClick: () -> Unit) {
             )
         } else {
             Icon(
-                painterResource(R.drawable.add),
+                painterResource(R.drawable.podium_add),
                 contentDescription = stringResource(R.string.profile_picture_add_cd),
                 tint = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.size(34.dp),

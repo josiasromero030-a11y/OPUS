@@ -170,7 +170,7 @@ internal fun PagesPill(
             },
     ) {
         PillHalf(
-            painter = painterResource(R.drawable.flagship_lyrics),
+            painter = painterResource(R.drawable.podium_lyrics),
             description = lyricsLabel,
             enabled = openPage == PlayerPage.NONE,
             shown = { shown(PlayerPage.LYRICS) },
@@ -182,7 +182,7 @@ internal fun PagesPill(
             },
         )
         PillHalf(
-            painter = painterResource(R.drawable.flagship_queue),
+            painter = painterResource(R.drawable.podium_queue),
             description = if (openPage == PlayerPage.QUEUE) lyricsLabel else queueLabel,
             enabled = true,
             shown = { shown(PlayerPage.QUEUE) },
@@ -271,8 +271,8 @@ internal fun FlagshipPillMorphSurface(
         }
     }
     if (!active) return
-    val lyricsIcon = painterResource(R.drawable.flagship_lyrics)
-    val queueIcon = painterResource(R.drawable.flagship_queue)
+    val lyricsIcon = painterResource(R.drawable.podium_lyrics)
+    val queueIcon = painterResource(R.drawable.podium_queue)
     Spacer(
         modifier = modifier
             .fillMaxSize()

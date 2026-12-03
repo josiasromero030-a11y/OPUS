@@ -426,7 +426,7 @@ fun AutoPlaylistScreen(
         if (current.isEmpty()) {
             item(key = "empty_placeholder") {
                 EmptyPlaceholder(
-                    icon = R.drawable.music_note,
+                    icon = R.drawable.podium_note,
                     text = stringResource(R.string.playlist_is_empty),
                 )
             }

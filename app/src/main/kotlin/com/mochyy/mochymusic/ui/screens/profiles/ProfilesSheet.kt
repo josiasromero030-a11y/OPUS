@@ -349,7 +349,7 @@ internal fun ProfileRowFace(profile: MochyProfile, modifier: Modifier = Modifier
         }
         if (profile.hasPasscode) {
             Icon(
-                painterResource(R.drawable.lock),
+                painterResource(R.drawable.podium_lock),
                 contentDescription = stringResource(R.string.profiles_locked_cd),
                 tint = Onb.Muted,
                 modifier = Modifier.size(16.dp),

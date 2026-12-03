@@ -113,7 +113,7 @@ fun PopupSheetState.showManageLocalSheet(
     sheet = showWithHandle {
         val context = LocalContext.current
         ManageLayout(
-            ManageAction(R.drawable.refresh, stringResource(R.string.lib_manage_rescan_local)) {
+            ManageAction(R.drawable.podium_retry, stringResource(R.string.lib_manage_rescan_local)) {
                 sheet?.dismiss()
                 onRescan()
             },

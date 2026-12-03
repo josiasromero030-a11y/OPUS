@@ -140,7 +140,7 @@ fun LibraryGridArtwork(
             )
         } else {
             Icon(
-                painter = painterResource(R.drawable.music_note),
+                painter = painterResource(R.drawable.podium_note),
                 contentDescription = null,
                 tint = SearchColors.Secondary,
                 modifier = Modifier.fillMaxSize(0.35f),
@@ -190,7 +190,7 @@ fun LibraryPinnedTile(
             )
         } else {
             Icon(
-                painter = painterResource(R.drawable.music_note),
+                painter = painterResource(R.drawable.podium_note),
                 contentDescription = null,
                 tint = SearchColors.Secondary,
                 modifier = Modifier.size(26.dp),
@@ -485,7 +485,7 @@ fun LibraryPlayBar(
         com.mochyy.mochymusic.ui.component.detail.PlayPill(isPlaying = false, onClick = onPlay)
         Spacer(modifier = Modifier.width(9.dp))
         com.mochyy.mochymusic.ui.component.detail.CircleAction(
-            icon = R.drawable.shuffle,
+            icon = R.drawable.podium_shuffle,
             contentDescription = stringResource(R.string.shuffle),
             onClick = onMore,
             spinOnClick = true,

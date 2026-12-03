@@ -16,29 +16,29 @@ sealed class Screens(
 ) {
     object Home : Screens(
         titleId = R.string.home,
-        iconIdInactive = R.raw.home,
-        iconIdActive = R.raw.home_filled,
+        iconIdInactive = R.drawable.podium_home,
+        iconIdActive = R.drawable.podium_home_filled,
         route = "home"
     )
 
     object Search : Screens(
         titleId = R.string.search,
-        iconIdInactive = R.raw.search,
-        iconIdActive = R.raw.search_filled,
+        iconIdInactive = R.drawable.podium_search,
+        iconIdActive = R.drawable.podium_search,
         route = "search_input"
     )
 
     object Library : Screens(
         titleId = R.string.your_library,
-        iconIdInactive = R.raw.lib,
-        iconIdActive = R.raw.lib_fill,
+        iconIdInactive = R.drawable.podium_library,
+        iconIdActive = R.drawable.podium_library_filled,
         route = "library"
     )
 
     object Settings : Screens(
         titleId = R.string.settings,
-        iconIdInactive = R.drawable.nav_mochy_outline,
-        iconIdActive = R.drawable.nav_mochy_filled,
+        iconIdInactive = R.drawable.podium_settings,
+        iconIdActive = R.drawable.podium_settings,
         route = "settings"
     )
 

@@ -250,7 +250,7 @@ internal fun BackButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painterResource(R.drawable.arrow_back_ios), stringResource(R.string.back_content_desc),
+            painterResource(R.drawable.podium_chevron_left), stringResource(R.string.back_content_desc),
             tint = Color.White, modifier = Modifier.size(18.dp),
         )
     }

@@ -146,7 +146,7 @@ internal fun VideoModeMenu(
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     PressScaleActionButton(
-                        icon = if (track.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                        icon = if (track.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                         tint = Color.White,
                         containerColor = Color.White.copy(alpha = if (track.liked) 0.3f else 0.15f),
                         onClick = connection::toggleLike,
@@ -172,7 +172,7 @@ internal fun VideoModeMenu(
 
                 Spacer(modifier = Modifier.height(10.dp))
                 MenuRow(
-                    icon = R.drawable.info,
+                    icon = R.drawable.podium_credits,
                     title = stringResource(R.string.video_mode_song_info),
                     onClick = { closeThen(onSongInfo) },
                 )
@@ -201,26 +201,26 @@ internal fun VideoModeMenu(
 
                 Spacer(modifier = Modifier.height(16.dp))
                 MenuRow(
-                    icon = R.drawable.lyrics,
+                    icon = R.drawable.podium_lyrics,
                     title = stringResource(R.string.video_mode_lyrics),
                     onClick = { closeThen { onOpenPane(VideoPane.LYRICS) } },
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 MenuRow(
-                    icon = R.drawable.queue_music,
+                    icon = R.drawable.podium_queue,
                     title = stringResource(R.string.video_mode_queue),
                     onClick = { closeThen { onOpenPane(VideoPane.QUEUE) } },
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
                 MenuRow(
-                    icon = R.drawable.lyrics,
+                    icon = R.drawable.podium_lyrics,
                     title = stringResource(R.string.video_mode_lyrics_provider),
                     onClick = { showProvider = true },
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 MenuRow(
-                    icon = R.drawable.fast_forward,
+                    icon = R.drawable.podium_fast_forward,
                     title = stringResource(R.string.video_mode_lyrics_offset),
                     onClick = { showOffset = true },
                 )
@@ -239,7 +239,7 @@ internal fun VideoModeMenu(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 MenuRow(
-                    icon = R.drawable.sleep_timer,
+                    icon = R.drawable.podium_sleep,
                     title = stringResource(R.string.sleep_timer),
                     onClick = { showSleep = true },
                 )
@@ -375,7 +375,7 @@ internal fun QualityRow(title: String, description: String?, selected: Boolean, 
         if (selected) {
             Spacer(modifier = Modifier.width(10.dp))
             Icon(
-                painter = painterResource(R.drawable.check),
+                painter = painterResource(R.drawable.podium_check),
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(20.dp),

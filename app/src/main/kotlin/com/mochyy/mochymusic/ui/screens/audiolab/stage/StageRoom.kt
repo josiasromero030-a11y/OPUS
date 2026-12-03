@@ -193,11 +193,11 @@ internal fun StageRoom(
             modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            RoomButton(R.drawable.refresh, stringResource(R.string.stage_reset_view)) {
+            RoomButton(R.drawable.podium_retry, stringResource(R.string.stage_reset_view)) {
                 yaw = DefaultCameraYaw
                 pitch = DefaultCameraPitch
             }
-            RoomButton(R.drawable.add, stringResource(R.string.stage_add), onAdd)
+            RoomButton(R.drawable.podium_add, stringResource(R.string.stage_add), onAdd)
         }
         Text(
             stringResource(R.string.stage_room_hint),

@@ -285,9 +285,9 @@ private fun SelectedHeadphone(
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!tuning.isDefault) LabTextAction(stringResource(R.string.eqx_use_autoeq_fit), R.drawable.refresh, enabled = canTune) { viewModel.tune { AutoEqTuning() } }
+            if (!tuning.isDefault) LabTextAction(stringResource(R.string.eqx_use_autoeq_fit), R.drawable.podium_retry, enabled = canTune) { viewModel.tune { AutoEqTuning() } }
             Spacer(Modifier.weight(1f))
-            LabTextAction(stringResource(R.string.eqx_remove), R.drawable.close) { viewModel.clearCorrection() }
+            LabTextAction(stringResource(R.string.eqx_remove), R.drawable.podium_close) { viewModel.clearCorrection() }
         }
     }
 }
@@ -298,7 +298,7 @@ private fun FormGlyph(form: HeadphoneForm) {
         modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF2C2C2E)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.headset_applemusic), null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(painterResource(R.drawable.podium_headphones), null, tint = Color.White, modifier = Modifier.size(20.dp))
         if (form != HeadphoneForm.OverEar) {
             Text(if (form == HeadphoneForm.InEar) "IEM" else "BUD", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
                 fontSize = 7.sp, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
@@ -355,7 +355,7 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
                 ) {
                     Text(state.message, fontFamily = InterFontFamily, fontSize = 14.sp, color = LabColors.Secondary)
                     Spacer(Modifier.height(12.dp))
-                    LabTextAction(stringResource(R.string.eqx_try_again), R.drawable.refresh) { viewModel.loadIndex(refresh = true) }
+                    LabTextAction(stringResource(R.string.eqx_try_again), R.drawable.podium_retry) { viewModel.loadIndex(refresh = true) }
                 }
                 is AutoEqIndex.Ready -> {
                     if (results.isEmpty()) {
@@ -421,7 +421,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         }
         if (query.isNotEmpty()) {
             Icon(
-                painterResource(R.drawable.close), stringResource(R.string.eqx_clear), tint = LabColors.Secondary,
+                painterResource(R.drawable.podium_close), stringResource(R.string.eqx_clear), tint = LabColors.Secondary,
                 modifier = Modifier.size(18.dp).clip(CircleShape).clickable { onQueryChange("") },
             )
         }
@@ -446,7 +446,7 @@ private fun ModelRow(
                 .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.headset_applemusic), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.podium_headphones), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
@@ -460,10 +460,10 @@ private fun ModelRow(
                 model.entries.size == 1 && loadingPath == model.entries.first().path ->
                     CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 picked && model.entries.size == 1 ->
-                    Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.podium_check), null, tint = Color.White, modifier = Modifier.size(18.dp))
                 model.entries.size > 1 -> {
                     val turn by animateFloatAsState(if (expanded) 90f else 0f, tween(200), label = "chevron")
-                    Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Faint,
+                    Icon(painterResource(R.drawable.podium_chevron_right), null, tint = LabColors.Faint,
                         modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn })
                 }
             }
@@ -486,7 +486,7 @@ private fun ModelRow(
                         loadingPath == entry.path ->
                             CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
                         entry.path == selectedPath ->
-                            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(painterResource(R.drawable.podium_check), null, tint = Color.White, modifier = Modifier.size(16.dp))
                     }
                 }
             }

@@ -173,7 +173,7 @@ fun TurntablePills(modifier: Modifier = Modifier, likeBurst: LikeBurstState? = n
         Pill {
             val liked = track.liked
             PressScaleIcon(
-                icon = if (liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                 tint = if (liked) Color.White else Color.White.copy(alpha = 0.85f),
                 onClick = {
                     if (likeBurst != null) likeBurst.likeFromButton(LikeSlot.PLAYER, liked, connection::toggleLike)

@@ -84,12 +84,9 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
-import com.mochyy.mochymusic.ui.component.BlurDirection
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.resize
@@ -165,7 +162,6 @@ fun StatsScreen(navController: NavController) {
     val allOpen = CardKeys.all { expanded[it] == true }
 
     val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
     val topInset = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
     val collapse by remember {
         derivedStateOf {
@@ -210,7 +206,7 @@ fun StatsScreen(navController: NavController) {
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        Box(modifier = Modifier.fillMaxSize().glassRoot(glassState, isActive = { collapse > 0f })) {
+        Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(top = topInset + 82.dp, bottom = 200.dp),
@@ -322,7 +318,6 @@ fun StatsScreen(navController: NavController) {
         }
 
         // glass bar: a sibling of the glassRoot box, never inside it
-        val showGlass by remember { derivedStateOf { collapse > 0.01f } }
         Box(
             modifier =
                 Modifier
@@ -330,16 +325,6 @@ fun StatsScreen(navController: NavController) {
                     .height(topInset + 84.dp)
                     .graphicsLayer { alpha = collapse },
         ) {
-            if (showGlass) {
-                ProgressiveGlassBackground(
-                    state = glassState,
-                    maxBlurRadius = { 50f * collapse },
-                    foundationColor = Color.Black.copy(alpha = 0.5f),
-                    direction = BlurDirection.BottomToTop,
-                    steps = 3,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component
                     .rememberProgressiveBlur()
@@ -411,8 +396,8 @@ fun StatsScreen(navController: NavController) {
                 model = profilePicUri.takeIf { it.isNotBlank() }?.let { if (it.contains("://")) it else "file://$it" },
                 contentDescription = stringResource(R.string.rc_stats_cd_profile),
                 contentScale = ContentScale.Crop,
-                placeholder = painterResource(R.drawable.person),
-                error = painterResource(R.drawable.person),
+                placeholder = painterResource(R.drawable.podium_person),
+                error = painterResource(R.drawable.podium_person),
                 modifier =
                     Modifier
                         .size(36.dp)

@@ -217,7 +217,7 @@ private fun LikeButton(liked: Boolean) {
     val label = stringResource(R.string.bedside_like)
     TileButton(onClick = connection::toggleLike, modifier = Modifier.semantics { contentDescription = label }) {
         Icon(
-            painter = painterResource(if (liked) R.drawable.favorite else R.drawable.favorite_border),
+            painter = painterResource(if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(22.dp),

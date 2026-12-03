@@ -288,7 +288,7 @@ fun QueueScreen(
             )
             Spacer(modifier = Modifier.weight(1f))
             PressScaleActionButton(
-                icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                 tint = if (trackInfo.liked) Color.White else Color.White.copy(alpha = 0.85f),
                 containerColor = if (trackInfo.liked) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
                 onClick = {
@@ -427,7 +427,7 @@ fun QueueScreen(
                                 },
                                 end = {
                                     SwipeAction(
-                                        icon = R.drawable.playlist_play,
+                                        icon = R.drawable.podium_playlist_play,
                                         color = SwipeQueueColor,
                                         label = stringResource(R.string.play_next),
                                     ) { playerConnection.playQueueItemNext(uid) }
@@ -442,7 +442,7 @@ fun QueueScreen(
                                     actions = if (opusPresentation && nowPlaying) {
                                         {
                                             OpusPlayerAction(
-                                                icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                                                icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                                                 label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),
                                                 active = trackInfo.liked,
                                                 onClick = {
@@ -452,7 +452,7 @@ fun QueueScreen(
                                                 },
                                             )
                                             if (onOptions != null) {
-                                                OpusPlayerAction(R.drawable.more_horiz, stringResource(R.string.options), onOptions)
+                                                OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onOptions)
                                             }
                                         }
                                     } else null,
@@ -480,7 +480,7 @@ fun QueueScreen(
                                                     ),
                                             ) {
                                                 Icon(
-                                                    painter = painterResource(R.drawable.queue_drag_handle),
+                                                    painter = painterResource(R.drawable.podium_drag_handle),
                                                     contentDescription = null,
                                                     tint = Color.White.copy(alpha = if (isDragging) 0.9f else 0.5f),
                                                     modifier = Modifier.size(22.dp),
@@ -504,7 +504,7 @@ fun QueueScreen(
                 item(key = "opus_autoplay_control") {
                     androidx.compose.material3.TextButton(onClick = onAutoplay) {
                         Icon(
-                            painter = painterResource(R.drawable.all_inclusive),
+                            painter = painterResource(R.drawable.podium_autoplay),
                             contentDescription = null,
                             tint = if (autoplay) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
                             modifier = Modifier.size(19.dp),
@@ -818,7 +818,7 @@ private fun OpusQueueTransport(onShuffleClick: () -> Unit, onRepeatClick: () -> 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OpusQueueTransportButton(
-            R.drawable.shuffle,
+            R.drawable.podium_shuffle,
             stringResource(R.string.shuffle),
             transport.shuffleModeEnabled,
             onShuffleClick,
@@ -826,7 +826,7 @@ private fun OpusQueueTransport(onShuffleClick: () -> Unit, onRepeatClick: () -> 
         )
         val repeat = transport.repeatMode
         OpusQueueTransportButton(
-            if (repeat == androidx.media3.common.Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat,
+            if (repeat == androidx.media3.common.Player.REPEAT_MODE_ONE) R.drawable.podium_repeat_one else R.drawable.podium_repeat,
             stringResource(R.string.repeat),
             repeat != androidx.media3.common.Player.REPEAT_MODE_OFF,
             onRepeatClick,

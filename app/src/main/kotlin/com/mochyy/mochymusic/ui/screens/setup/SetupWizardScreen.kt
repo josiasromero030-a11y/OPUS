@@ -46,6 +46,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.OpusPresentationVisibility
+import com.mochyy.mochymusic.constants.AppTermsAcceptedKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.importer.account.AccountImportState
 import com.mochyy.mochymusic.importer.account.AccountService
@@ -90,6 +92,7 @@ import com.mochyy.mochymusic.viewmodels.YouTubeSyncChoices
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import com.mochyy.mochymusic.utils.dataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -106,6 +109,14 @@ private enum class Step {
 private val AutoSteps = setOf(Step.Hello, Step.Done, Step.Restoring)
 
 private val TutorialSteps = listOf(Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu)
+private val VisibleTutorialSteps = TutorialSteps.filter {
+    when (it) {
+        Step.TutorialEditor -> OpusPresentationVisibility.TutorialEditor
+        Step.TutorialGestures -> OpusPresentationVisibility.TutorialGestures
+        Step.TutorialMenu -> OpusPresentationVisibility.TutorialMenu
+        else -> false
+    }
+}
 
 // eases in and out like a slow breath, so the sweep never jolts and keeps its pace through the middle
 private val CurtainEasing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
@@ -120,6 +131,7 @@ fun SetupWizardScreen(
     onDrag: (Float) -> Unit,
     onDragRelease: () -> Unit,
 ) {
+    val context = LocalContext.current
     val vm: OnboardingViewModel = hiltViewModel()
     val scope = rememberCoroutineScope()
 
@@ -145,12 +157,15 @@ fun SetupWizardScreen(
     var isLeavingWelcome by remember { mutableStateOf(false) }
     // after a restore the profile came back with the backup, and the card at the end shows it as it was
     var resumed by remember { mutableStateOf(false) }
+    var nextAfterWelcome by remember { mutableStateOf(Step.Terms) }
     var restoredCard by remember { mutableStateOf<CardInfo?>(null) }
 
     LaunchedEffect(Unit) {
         vm.reset()
+        val accepted = (context.dataStore.data.first()[AppTermsAcceptedKey] ?: 0) >= AppTermsVersion
         if (!vm.resumingAfterRestore()) {
-            history.add(Step.Welcome)
+            nextAfterWelcome = if (accepted && !OpusPresentationVisibility.RepeatAcceptedTerms) Step.BeforeThat else Step.Terms
+            history.add(if (OpusPresentationVisibility.Welcome) Step.Welcome else nextAfterWelcome)
             return@LaunchedEffect
         }
         resumed = true
@@ -162,7 +177,7 @@ fun SetupWizardScreen(
             cardNumber = profile.cardNumber ?: vm.cardNumber,
             joinedText = vm.joinedText(profile.joinedEpochDay),
         )
-        history.add(Step.TutorialEditor)
+        history.add(if (accepted) VisibleTutorialSteps.firstOrNull() ?: Step.Done else Step.Terms)
     }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
@@ -189,7 +204,6 @@ fun SetupWizardScreen(
     }
 
     // ---- a whole backup from a file: the export from the old app or another phone ----
-    val context = LocalContext.current
     val transfer: TransferViewModel = hiltViewModel()
     val importStep by transfer.import.collectAsState()
     val transferManifest by transfer.manifest.collectAsState()
@@ -293,7 +307,7 @@ fun SetupWizardScreen(
         if (isLeavingWelcome) return
         isLeavingWelcome = true
         if (!AppMotion.enabled) {
-            go(Step.Terms)
+            go(nextAfterWelcome)
             isLeavingWelcome = false
             return
         }
@@ -304,7 +318,7 @@ fun SetupWizardScreen(
             val sweep = launch { wipe.animateTo(CurtainTravel, tween(780, easing = CurtainEasing)) }
             snapshotFlow { wipe.value >= 1f }.first { it }
             cutUnderWipe = true
-            go(Step.Terms)
+            go(nextAfterWelcome)
             isLeavingWelcome = false
             // two frames for the terms to come up under the curtain before its left edge gets there
             withFrameNanos { }
@@ -361,11 +375,11 @@ fun SetupWizardScreen(
 
     val card = restoredCard ?: CardInfo(username = username, photo = profilePicUri, cardNumber = vm.cardNumber, joinedText = stringResource(R.string.profile_joined_at, vm.joinedDateText))
 
-    fun afterSettings(replaceCurrent: Boolean = false) = go(Step.TutorialEditor, replaceCurrent = replaceCurrent)
+    fun afterSettings(replaceCurrent: Boolean = false) = go(VisibleTutorialSteps.firstOrNull() ?: Step.Done, replaceCurrent = replaceCurrent)
 
     // after hello: the blur warning only on a phone that struggles with it, then on to the tutorial
     fun afterHello() {
-        if (vm.blur?.verdict == BlurCapability.Verdict.Laggy) go(Step.BlurWarning, replaceCurrent = true) else afterSettings(replaceCurrent = true)
+        if (OpusPresentationVisibility.BlurWarning && vm.blur?.verdict == BlurCapability.Verdict.Laggy) go(Step.BlurWarning, replaceCurrent = true) else afterSettings(replaceCurrent = true)
     }
 
     BackHandler(enabled = !browserWanted) {
@@ -428,7 +442,7 @@ fun SetupWizardScreen(
                                 entrance = { if (wiping) (wipe.value - CurtainSpan).coerceIn(0f, 1f) else 1f },
                                 onAgree = {
                                     vm.acceptTerms(AppTermsVersion)
-                                    go(Step.BeforeThat)
+                                    go(if (resumed) VisibleTutorialSteps.firstOrNull() ?: Step.Done else Step.BeforeThat)
                                 },
                             )
 
@@ -552,7 +566,7 @@ fun SetupWizardScreen(
 
                             Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu -> {
                                 val page = TutorialSteps.indexOf(current)
-                                val next = TutorialSteps.getOrNull(page + 1) ?: Step.Done
+                                val next = VisibleTutorialSteps.getOrNull(VisibleTutorialSteps.indexOf(current) + 1) ?: Step.Done
                                 TutorialPage(
                                     page = page,
                                     onNext = { go(next) },
@@ -565,7 +579,6 @@ fun SetupWizardScreen(
                                 onFinished = {
                                     if (resumed) {
                                         // the card, the name and the photo came back with the backup and stay as they were
-                                        vm.acceptTerms(AppTermsVersion)
                                         vm.finishResume()
                                         onComplete(username.trim(), null)
                                     } else {

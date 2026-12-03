@@ -199,7 +199,7 @@ internal fun TvSongRow(
             }
         }
         Spacer(Modifier.width(10.dp))
-        TvIconButton(R.drawable.more_horiz, onClick = onMenu, size = 28.dp)
+        TvIconButton(R.drawable.podium_more, onClick = onMenu, size = 28.dp)
     }
 }
 

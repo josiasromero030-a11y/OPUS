@@ -88,13 +88,10 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.BlurDirection
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.BoneColor
 import com.mochyy.mochymusic.ui.component.DownscaledBlur
 import com.mochyy.mochymusic.ui.component.damageBoundary
-import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.ScrollAwayCover
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.detail.CircleAction
@@ -403,7 +400,7 @@ internal fun ArtistActions(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         if (showSubscribe) {
             CircleAction(
-                icon = if (isPlaying) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play,
+                icon = if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play,
                 contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
                 onClick = onPlay,
             )
@@ -412,7 +409,7 @@ internal fun ArtistActions(
         }
         Spacer(Modifier.width(if (showSubscribe) 4.dp else 9.dp))
         CircleAction(
-            icon = if (liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+            icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
             contentDescription = stringResource(if (liked) R.string.liked else R.string.like),
             onClick = onLike,
         )
@@ -594,14 +591,14 @@ private fun ReleaseCard(
                     )
                 }
                 CircleAction(
-                    icon = if (isPlaying) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play,
+                    icon = if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play,
                     contentDescription = stringResource(R.string.play),
                     onClick = onPlay,
                 )
                 if (release.album != null) {
                     Spacer(Modifier.width(4.dp))
                     CircleAction(
-                        icon = if (saved) R.drawable.library_add_check else R.drawable.add,
+                        icon = if (saved) R.drawable.library_add_check else R.drawable.podium_add,
                         contentDescription = stringResource(if (saved) R.string.pc_in_library else R.string.add_to_library),
                         onClick = onSave,
                     )
@@ -662,7 +659,7 @@ internal fun ArtistShelfTitle(
             if (menu == null && onClick != null) {
                 Spacer(Modifier.width(6.dp))
                 Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right),
+                    painter = painterResource(R.drawable.podium_chevron_right),
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.6f),
                     modifier = Modifier.size(18.dp),
@@ -679,7 +676,7 @@ internal fun ArtistShelfTitle(
                         .clickable { menuOpen = true }
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.more_horiz),
+                        painter = painterResource(R.drawable.podium_more),
                         contentDescription = stringResource(R.string.more_label),
                         tint = Color.White.copy(alpha = 0.78f),
                         modifier = Modifier.size(18.dp),
@@ -703,7 +700,7 @@ internal fun ArtistShelfTitle(
                         .clickable(onClick = onClick)
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_chevron_right),
+                        painter = painterResource(R.drawable.podium_chevron_right),
                         contentDescription = stringResource(R.string.platform_artist_see_all),
                         tint = Color.White.copy(alpha = 0.6f),
                         modifier = Modifier.size(18.dp),
@@ -732,12 +729,11 @@ internal fun ArtistMenuItem(text: String, icon: Int, onClick: () -> Unit) {
 
 /**
  * the bar over the page. at rest it's the back button and your avatar on the banner; once the
- * name has gone under it, it frosts over and the name settles in beside the back button.
+ * name has gone under it, the page color fades in and the name settles beside the back button.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ArtistTopBar(
-    glassState: GlassState,
     morph: () -> Float,
     title: String,
     background: State<Color>,
@@ -752,17 +748,14 @@ internal fun ArtistTopBar(
 
     Box(modifier = Modifier.fillMaxWidth()) {
         if (showChrome) {
-            ProgressiveGlassBackground(
-                state = glassState,
-                maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
-                tint = background.value.copy(alpha = 0.4f),
-                foundationColor = background.value,
-                direction = BlurDirection.BottomToTop,
-                steps = 3,
-                modifier = Modifier
+            Box(
+                Modifier
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
-                    .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+                    .drawWithCache {
+                        val backdrop = Brush.verticalGradient(listOf(background.value, Color.Transparent))
+                        onDrawBehind { drawRect(backdrop, alpha = morph().coerceIn(0f, 1f)) }
+                    }
             )
         }
         Row(
@@ -786,7 +779,7 @@ internal fun ArtistTopBar(
                     .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.arrow_back_ios),
+                    painter = painterResource(R.drawable.podium_chevron_left),
                     contentDescription = stringResource(R.string.back_button_desc),
                     tint = Color.White,
                     modifier = Modifier

@@ -71,7 +71,7 @@ internal fun AddCircle(contentDescription: String, onClick: () -> Unit) {
             .background(Color(0xFF4F4F52))
             .clickable(onClick = onClick),
     ) {
-        Icon(painterResource(R.drawable.add), contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(34.dp))
+        Icon(painterResource(R.drawable.podium_add), contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(34.dp))
     }
 }
 

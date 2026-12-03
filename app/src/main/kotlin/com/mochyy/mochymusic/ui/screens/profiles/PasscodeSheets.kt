@@ -99,7 +99,7 @@ private fun PasscodeContent(profileId: String, change: PasscodeChange, onDone: (
                         if (change == PasscodeChange.Remove) {
                             scope.launch {
                                 ProfileActions.setPasscode(context, profileId, null)
-                                TopToaster.show(removedText, iconRes = R.drawable.lock)
+                                TopToaster.show(removedText, iconRes = R.drawable.podium_lock)
                                 onDone()
                             }
                         } else {
@@ -126,7 +126,7 @@ private fun PasscodeContent(profileId: String, change: PasscodeChange, onDone: (
                         } else {
                             scope.launch {
                                 ProfileActions.setPasscode(context, profileId, again)
-                                TopToaster.show(savedText, iconRes = R.drawable.lock)
+                                TopToaster.show(savedText, iconRes = R.drawable.podium_lock)
                                 onDone()
                             }
                         }

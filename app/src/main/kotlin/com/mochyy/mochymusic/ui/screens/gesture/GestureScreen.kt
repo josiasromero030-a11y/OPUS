@@ -507,7 +507,7 @@ private fun ActionPicker(selected: SongSwipeAction, onPick: (SongSwipeAction) ->
                 onClick = { onPick(option) },
                 leading = { ActionOptionBadge(action = option) },
                 trailing = {
-                    if (option == selected) SheetIcon(R.drawable.check, size = 18.dp)
+                    if (option == selected) SheetIcon(R.drawable.podium_check, size = 18.dp)
                 },
             )
         }

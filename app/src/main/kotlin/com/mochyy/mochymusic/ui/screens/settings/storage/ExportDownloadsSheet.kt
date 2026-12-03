@@ -114,7 +114,7 @@ private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptio
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LayoutCard(
-                icon = R.drawable.queue_music,
+                icon = R.drawable.podium_queue,
                 title = stringResource(R.string.storage_export_layout_playlists),
                 detail = stringResource(R.string.storage_export_layout_playlists_detail),
                 selected = options.layout == ExportLayout.Playlists,
@@ -122,7 +122,7 @@ private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptio
                 onClick = { options.layout = ExportLayout.Playlists },
             )
             LayoutCard(
-                icon = R.drawable.album,
+                icon = R.drawable.podium_album,
                 title = stringResource(R.string.storage_export_layout_albums),
                 detail = stringResource(R.string.storage_export_layout_albums_detail),
                 selected = options.layout == ExportLayout.Albums,
@@ -139,7 +139,7 @@ private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptio
                 .padding(vertical = 4.dp),
         ) {
             SwitchRow(R.drawable.image, stringResource(R.string.storage_export_covers), options.covers, !locked) { options.covers = it }
-            SwitchRow(R.drawable.lyrics, stringResource(R.string.storage_export_lyrics), options.lyrics, !locked) { options.lyrics = it }
+            SwitchRow(R.drawable.podium_lyrics, stringResource(R.string.storage_export_lyrics), options.lyrics, !locked) { options.lyrics = it }
         }
         if (options.sdCards.isNotEmpty()) {
             Text(

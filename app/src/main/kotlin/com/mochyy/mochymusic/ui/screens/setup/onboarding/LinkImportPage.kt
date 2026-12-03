@@ -145,7 +145,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
                     if (cover != null) {
                         AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     } else {
-                        Icon(painterResource(R.drawable.queue_music), contentDescription = null, tint = Onb.Muted, modifier = Modifier.size(32.dp))
+                        Icon(painterResource(R.drawable.podium_queue), contentDescription = null, tint = Onb.Muted, modifier = Modifier.size(32.dp))
                     }
                 }
                 Spacer(Modifier.width(14.dp))

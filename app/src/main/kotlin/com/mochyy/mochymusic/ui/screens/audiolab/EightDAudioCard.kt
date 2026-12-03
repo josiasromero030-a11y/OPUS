@@ -86,7 +86,7 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
                 modifier = Modifier.size(44.dp),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.refresh),
+                    painter = painterResource(R.drawable.podium_retry),
                     contentDescription = stringResource(R.string.eight_d_reset),
                     tint = LabColors.Secondary,
                     modifier = Modifier.size(20.dp),

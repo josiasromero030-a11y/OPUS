@@ -53,7 +53,7 @@ internal fun ModuleServers(id: String, viewModel: ModulesViewModel) {
     PageSectionTitle(stringResource(R.string.module_servers), stringResource(R.string.module_servers_body))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         servers.forEach { server -> ServerRow(server) { viewModel.removeServer(id, server.url) } }
-        PillButton(stringResource(R.string.module_server_add), icon = R.drawable.add) { overlay.showAddServerSheet(id, viewModel) }
+        PillButton(stringResource(R.string.module_server_add), icon = R.drawable.podium_add) { overlay.showAddServerSheet(id, viewModel) }
     }
 }
 
@@ -90,7 +90,7 @@ internal fun ModuleItems(id: String, module: ItemListModule, viewModel: ModulesV
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item -> ItemRow(item) { viewModel.removeItem(id, item.id) } }
-        PillButton(stringResource(R.string.module_items_add), icon = R.drawable.add, filled = items.isEmpty()) {
+        PillButton(stringResource(R.string.module_items_add), icon = R.drawable.podium_add, filled = items.isEmpty()) {
             overlay.showAddItemsSheet(id, module.info.name, viewModel)
         }
     }
@@ -162,7 +162,7 @@ internal fun ModulePages(entry: ModuleEntry, viewModel: ModulesViewModel, onOpen
                     Text(page.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White.copy(alpha = if (entry.enabled) 1f else 0.45f))
                     if (page.inSettings) Text(stringResource(R.string.module_page_in_settings), fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText)
                 }
-                Icon(painterResource(R.drawable.navigate_next), null, tint = PageSoftText, modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.podium_chevron_right), null, tint = PageSoftText, modifier = Modifier.size(18.dp))
             }
         }
     }

@@ -186,7 +186,7 @@ fun YouTubeSongMenu(
         ),
         trailing = {
             SheetHeaderButton(
-                icon = if (librarySong?.song?.liked == true) R.drawable.favorite else R.drawable.favorite_border,
+                icon = if (librarySong?.song?.liked == true) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                 tint = if (librarySong?.song?.liked == true) MaterialTheme.colorScheme.error else Color.White,
                 onClick = {
                     database.transaction {
@@ -212,7 +212,9 @@ fun YouTubeSongMenu(
     val bottomSheetPageState = LocalBottomSheetPageState.current
     val configuration = LocalConfiguration.current
     val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+    val headerMetadata = remember(song) { song.toMediaMetadata() }
 
+    com.mochyy.mochymusic.ui.component.UseSongOptionsDetents()
     LazyColumn(
         contentPadding = PaddingValues(
             start = 0.dp,
@@ -221,6 +223,10 @@ fun YouTubeSongMenu(
             bottom = 8.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
         ),
     ) {
+        item {
+            SongOptionsHeader(headerMetadata)
+            Spacer(Modifier.height(12.dp))
+        }
         item {
             // Download and Play next are what people open a song's menu for, so they get the two
             // big cards. Then the song-menu mock's four rows - add to playlist, share, album, artist.
@@ -254,7 +260,7 @@ fun YouTubeSongMenu(
                     modifier = Modifier.weight(1f),
                 )
                 SheetActionCard(
-                    icon = R.drawable.playlist_play,
+                    icon = R.drawable.podium_fast_forward,
                     title = stringResource(R.string.play_next),
                     onClick = {
                         playerConnection.playNext(song.copy(thumbnail = song.thumbnail.resize(1200, 1200)).toMediaItem())
@@ -286,7 +292,7 @@ fun YouTubeSongMenu(
                         title = { Text(text = stringResource(R.string.share)) },
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.share),
+                                painter = painterResource(R.drawable.podium_share),
                                 contentDescription = null,
                             )
                         },
@@ -300,7 +306,7 @@ fun YouTubeSongMenu(
                             title = { Text(text = stringResource(R.string.view_album)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.album),
+                                    painter = painterResource(R.drawable.podium_album),
                                     contentDescription = null,
                                 )
                             },
@@ -315,7 +321,7 @@ fun YouTubeSongMenu(
                             title = { Text(text = stringResource(R.string.view_artist)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.artist),
+                                    painter = painterResource(R.drawable.podium_person),
                                     contentDescription = null,
                                 )
                             },
@@ -345,7 +351,7 @@ fun YouTubeSongMenu(
                             description = { Text(text = stringResource(R.string.start_radio_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.radio),
+                                    painter = painterResource(R.drawable.podium_radio),
                                     contentDescription = null,
                                 )
                             },
@@ -365,7 +371,7 @@ fun YouTubeSongMenu(
                             description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.queue_music),
+                                    painter = painterResource(R.drawable.podium_queue),
                                     contentDescription = null,
                                 )
                             },
@@ -414,7 +420,7 @@ fun YouTubeSongMenu(
                             },
                             icon = {
                                 Icon(
-                                    painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.add),
+                                    painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.podium_add),
                                     contentDescription = null,
                                 )
                             },
@@ -482,7 +488,7 @@ fun YouTubeSongMenu(
                             description = { Text(text = stringResource(R.string.details_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.info),
+                                    painter = painterResource(R.drawable.podium_credits),
                                     contentDescription = null,
                                 )
                             },

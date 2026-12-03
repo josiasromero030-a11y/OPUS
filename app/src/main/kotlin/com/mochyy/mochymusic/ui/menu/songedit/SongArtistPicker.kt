@@ -112,7 +112,7 @@ internal fun SongArtistPicker(state: SongEditState, sidePadding: Dp) {
                     if (state.artists.size > 1) {
                         state.artists.remove(artist)
                     } else {
-                        TopToaster.show(text = context.getString(R.string.song_edit_artist_pick_one), iconRes = R.drawable.person)
+                        TopToaster.show(text = context.getString(R.string.song_edit_artist_pick_one), iconRes = R.drawable.podium_person)
                     }
                 }
             }
@@ -165,7 +165,7 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
                     )
                 } else {
                     Icon(
-                        painter = painterResource(R.drawable.person),
+                        painter = painterResource(R.drawable.podium_person),
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.6f),
                         modifier = Modifier.size(30.dp),
@@ -183,7 +183,7 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
                         .background(Color.White),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.check),
+                        painter = painterResource(R.drawable.podium_check),
                         contentDescription = null,
                         tint = Color.Black,
                         modifier = Modifier.size(14.dp),

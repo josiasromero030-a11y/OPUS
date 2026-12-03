@@ -173,6 +173,7 @@ class PopupSheetState {
         val hasHandle = !locked
 
         var locked by mutableStateOf(locked)
+        var songOptions by mutableStateOf(false)
 
         /** The frame's one live position: 0 = fully open, 1 = fully off-screen below. Starts off-screen. */
         var offset by mutableFloatStateOf(1f)
@@ -319,6 +320,15 @@ typealias ZoomOutOverlayState = PopupSheetState
 
 // Kept as separate composition locals (not one shared state) so a menu and a page/overlay
 // popup can never silently clobber each other's content mid-transition.
+private val LocalPopupFrame = compositionLocalOf<PopupSheetState.Frame?> { null }
+
+/** Enables the song sheet detents only for content hosted by a popup frame. */
+@Composable
+internal fun UseSongOptionsDetents() {
+    val frame = LocalPopupFrame.current ?: return
+    SideEffect { frame.songOptions = true }
+}
+
 val LocalMenuState = compositionLocalOf { PopupSheetState() }
 val LocalBottomSheetPageState = compositionLocalOf { PopupSheetState() }
 val LocalZoomOutOverlayState = compositionLocalOf { PopupSheetState() }
@@ -598,6 +608,13 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
     fun travelPx(): Float = currentMetrics.travel(frame.heightPx).coerceAtLeast(1f)
 
     fun close(velocity: Float = 0f) = motion.exit(velocity) { state.remove(frame) }
+    fun halfOffset(): Float {
+        val geometry = currentMetrics
+        if (!frame.songOptions || geometry.floating || geometry.isTablet) return 0f
+        return (1f - geometry.parentHeightPx * 0.5f / travelPx()).coerceIn(0f, 1f)
+    }
+    var restingOffset by remember(frame) { mutableFloatStateOf(0f) }
+    var dragOrigin by remember(frame) { mutableFloatStateOf(0f) }
 
     // true while a finger pulls the sheet down, so its bar folds into an arrow; letting go settles it flat again
     var pulling by remember(frame) { mutableStateOf(false) }
@@ -632,6 +649,24 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
             if (frame.offset > 0f) motion.animateTo(0f)
             return
         }
+        val half = halfOffset()
+        if (half > 0f) {
+            val velocity = velocityPx / travelPx()
+            if (velocityPx > FlingCloseThreshold && dragOrigin >= half ||
+                frame.offset > half + (1f - half) * DragCloseThreshold
+            ) {
+                close(velocity)
+                return
+            }
+            restingOffset = when {
+                velocityPx < -FlingCloseThreshold -> 0f
+                velocityPx > FlingCloseThreshold -> half
+                frame.offset < half / 2f -> 0f
+                else -> half
+            }
+            motion.animateTo(restingOffset, velocity)
+            return
+        }
         val shouldClose = when {
             velocityPx > FlingCloseThreshold -> true
             velocityPx < -FlingCloseThreshold -> false
@@ -649,7 +684,10 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
         withFrameNanos { }
         // the remote goes to the sheet's first button, unless the content already picked one
         if (currentRemote && !frame.closing && !holdsFocus) runCatching { sheetFocus.requestFocus() }
-        if (!frame.closing) motion.animateTo(0f)
+        if (!frame.closing) {
+            restingOffset = halfOffset()
+            motion.animateTo(restingOffset)
+        }
     }
 
     // dismiss() (a Done button, the backdrop, a peek tap) only flags the frame; this plays the exit.
@@ -660,7 +698,7 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
 
     // Covered mid-drag: settle back open behind the new sheet instead of staying half-dragged.
     LaunchedEffect(isFront) {
-        if (!isFront && !frame.closing && frame.offset > 0f && !motion.isRunning) motion.animateTo(0f)
+        if (!isFront && !frame.closing && frame.offset != restingOffset && !motion.isRunning) motion.animateTo(restingOffset)
         // back in front after the sheet over it left: the remote returns to the button that opened that sheet
         if (isFront && remote && !holdsFocus && frame.heightPx > 0f) {
             runCatching { if (!sheetFocus.restoreFocusedChild()) sheetFocus.requestFocus() }
@@ -679,7 +717,10 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
         },
         orientation = Orientation.Vertical,
         enabled = interactive,
-        onDragStarted = { motion.stop() },
+        onDragStarted = {
+            dragOrigin = restingOffset
+            motion.stop()
+        },
         onDragStopped = { velocity -> settle(velocity) },
     )
 
@@ -706,6 +747,7 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
                 }
                 motion.stop()
                 frame.offset = (frame.offset + available.y / travelPx()).coerceAtMost(1f)
+                if (!pulling) dragOrigin = restingOffset
                 pulling = true
                 return available
             }
@@ -745,7 +787,7 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
             // Lifts the sheet clear of the keyboard before the size cap on phones so sheets with
             // text fields get the full safe space between status bar (+ peek) and keyboard.
             .imePadding()
-            .then(sheetSizeModifier(centred, metrics.floating))
+            .then(sheetSizeModifier(centred, metrics.floating, frame.songOptions))
             .onSizeChanged {
                 frame.widthPx = it.width.toFloat()
                 frame.heightPx = it.height.toFloat()
@@ -791,7 +833,7 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
     ) {
         SheetBody(
             frame = frame,
-            fillHeight = centred,
+            fillHeight = centred || (frame.songOptions && !metrics.floating),
             minHeight = minHeight,
             dragHandle = dragHandle,
             bend = remember(bend) { { bend.value } },
@@ -827,7 +869,7 @@ private fun sheetSurfaceShape(isTablet: Boolean, floating: Boolean, customCorner
     }
 
 @Composable
-private fun BoxWithConstraintsScope.sheetSizeModifier(isTablet: Boolean, floating: Boolean): Modifier {
+private fun BoxWithConstraintsScope.sheetSizeModifier(isTablet: Boolean, floating: Boolean, songOptions: Boolean): Modifier {
     val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     return if (floating) {
         // as tall as what's in it, up to the status bar less a margin and a peek strip, never the full width
@@ -848,9 +890,9 @@ private fun BoxWithConstraintsScope.sheetSizeModifier(isTablet: Boolean, floatin
         // this one; keep the whole stack, peek strip included, below it and clear of the keyboard.
         val statusBar = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
         val belowStatusBar = maxHeight - statusBar - StatusBarGap - PeekHeight - imeBottom
-        Modifier
-            .fillMaxWidth()
-            .heightIn(max = minOf(maxHeight * MaxSheetHeightFraction, belowStatusBar).coerceAtLeast(0.dp))
+        val height = minOf(maxHeight * if (songOptions) 0.94f else MaxSheetHeightFraction, belowStatusBar)
+            .coerceAtLeast(0.dp)
+        Modifier.fillMaxWidth().then(if (songOptions) Modifier.height(height) else Modifier.heightIn(max = height))
     }
 }
 
@@ -914,7 +956,7 @@ private fun SheetBody(
 
             // a sheet shown locked has no handle row, so there's nothing for its scroller to slide under
             val room = remember(frame) { if (frame.hasHandle) SheetHandleRoom(PopupSheetHandleHeight) else null }
-            CompositionLocalProvider(LocalSheetHandleRoom provides room) {
+            CompositionLocalProvider(LocalSheetHandleRoom provides room, LocalPopupFrame provides frame) {
                 Column(
                     modifier = Modifier
                         .then(if (room != null) Modifier.underSheetHandle(room) else Modifier)

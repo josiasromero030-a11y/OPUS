@@ -102,7 +102,7 @@ fun MixerScreen(
                                 selectedKey = state.presetId,
                                 onSelect = store::loadMix,
                                 onLongPress = { editing = it },
-                                trailing = { LabTextAction(stringResource(R.string.mixer_save_mix), R.drawable.add) { saving = true } },
+                                trailing = { LabTextAction(stringResource(R.string.mixer_save_mix), R.drawable.podium_add) { saving = true } },
                             )
                         }
                     }
@@ -161,7 +161,7 @@ fun MixerScreen(
                                 selectedKey = state.presetId,
                                 onSelect = store::loadMix,
                                 onLongPress = { editing = it },
-                                trailing = { LabTextAction(stringResource(R.string.mixer_save_mix), R.drawable.add) { saving = true } },
+                                trailing = { LabTextAction(stringResource(R.string.mixer_save_mix), R.drawable.podium_add) { saving = true } },
                             )
                         }
                         Spacer(Modifier.height(14.dp))

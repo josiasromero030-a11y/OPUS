@@ -118,8 +118,8 @@ fun StudioSheets(
                     OptionRow(selected = style == buttonStyle, onClick = { onButtonStyle(style) }, caption = stringResource(style.labelRes)) {
                         if (style == ButtonStyle.DEFAULT) {
                             Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                                listOf(R.drawable.skip_previous, R.drawable.pause, R.drawable.skip_next).forEach { icon ->
-                                    Icon(painterResource(icon), null, tint = Color.White, modifier = Modifier.size(if (icon == R.drawable.pause) 30.dp else 26.dp))
+                                listOf(R.drawable.podium_previous, R.drawable.podium_pause, R.drawable.podium_next).forEach { icon ->
+                                    Icon(painterResource(icon), null, tint = Color.White, modifier = Modifier.size(if (icon == R.drawable.podium_pause) 30.dp else 26.dp))
                                 }
                             }
                         } else {

@@ -1317,7 +1317,7 @@ internal fun HeroPill(
                     HeroPillKind.Play, HeroPillKind.Pause -> {
                         Icon(
                             painter = painterResource(
-                                if (current == HeroPillKind.Pause) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play
+                                if (current == HeroPillKind.Pause) R.drawable.podium_pause else R.drawable.podium_play
                             ),
                             contentDescription = null,
                             tint = HeroPillContent,
@@ -2114,7 +2114,7 @@ private fun GachaPage(
 
             // the pointer, knocked back a little by every cover that ticks past it
             Icon(
-                painter = painterResource(R.drawable.ic_untitled_play),
+                painter = painterResource(R.drawable.podium_play),
                 contentDescription = null,
                 tint = GachaPointerColor,
                 modifier = Modifier

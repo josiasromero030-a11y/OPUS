@@ -263,7 +263,7 @@ private fun CoverCard(
                     .background(Color.Black.copy(alpha = if (model != null) 0.45f else 0.6f)),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.insert_photo),
+                    painter = painterResource(R.drawable.podium_image),
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(size * 0.13f),

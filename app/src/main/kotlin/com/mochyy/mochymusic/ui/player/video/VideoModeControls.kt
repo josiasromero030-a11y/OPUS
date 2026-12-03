@@ -203,7 +203,7 @@ internal fun BoxScope.VideoTopBar(
                 .graphicsLayer { alpha = controls() },
         ) {
             TopButton(R.drawable.fullscreen_exit, stringResource(R.string.video_mode_exit_full_screen), guarded(onExitFullScreen))
-            TopButton(R.drawable.close, stringResource(R.string.video_mode_close_player), guarded(onClose))
+            TopButton(R.drawable.podium_close, stringResource(R.string.video_mode_close_player), guarded(onClose))
         }
     }
 }
@@ -524,7 +524,7 @@ internal fun BoxScope.VideoSeekFlash(frame: VideoFrame, state: VideoModeState) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Image(
-                painter = painterResource(R.drawable.fast_forward),
+                painter = painterResource(R.drawable.podium_fast_forward),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(Color.White),
                 modifier = Modifier

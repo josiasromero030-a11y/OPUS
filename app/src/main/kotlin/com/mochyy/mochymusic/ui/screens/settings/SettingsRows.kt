@@ -127,7 +127,7 @@ internal fun linkItem(
 @Composable
 private fun NextArrow() {
     Icon(
-        painter = painterResource(R.drawable.navigate_next),
+        painter = painterResource(R.drawable.podium_chevron_right),
         contentDescription = null,
         tint = Color.White.copy(alpha = 0.5f),
         modifier = Modifier.size(20.dp),

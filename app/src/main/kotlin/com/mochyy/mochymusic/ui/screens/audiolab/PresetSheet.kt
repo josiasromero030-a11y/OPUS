@@ -49,7 +49,7 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 /** which page a preset belongs to: its name under the sheet's title, its icon on the tile and an example name for the field */
 internal class PresetPlace(@StringRes val name: Int, @DrawableRes val icon: Int, @StringRes val example: Int)
 
-internal val EqPresetPlace = PresetPlace(R.string.eqx_title, R.drawable.equalizer, R.string.eqx_save_preset_hint)
+internal val EqPresetPlace = PresetPlace(R.string.eqx_title, R.drawable.podium_equalizer, R.string.eqx_save_preset_hint)
 internal val FxPresetPlace = PresetPlace(R.string.fx_presets_place, R.drawable.tune, R.string.fx_preset_hint)
 
 // long enough for a real name, short enough that its chip still fits on a phone

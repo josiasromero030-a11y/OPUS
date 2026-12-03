@@ -91,7 +91,7 @@ private fun AddPresetButton(onClick: () -> Unit) {
             .clickable(remember { MutableInteractionSource() }, RemoteFocus, role = Role.Button, onClick = onClick),
     ) {
         Icon(
-            painterResource(R.drawable.add),
+            painterResource(R.drawable.podium_add),
             contentDescription = stringResource(R.string.preset_sheet_new),
             tint = Color.White,
             modifier = Modifier.size(18.dp),

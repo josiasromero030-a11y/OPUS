@@ -39,9 +39,7 @@ import com.mochyy.mochymusic.constants.PauseSearchHistoryKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.SearchHistory
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.screens.Screens
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -85,7 +83,6 @@ fun SearchSidePane(
     LaunchedEffect(query.text) { suggestionViewModel.query.value = query.text }
 
     val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
     val collapse = rememberCollapseProgress(listState)
 
     // a search replaces the one beside it instead of stacking, so back goes to the categories
@@ -132,8 +129,7 @@ fun SearchSidePane(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(SearchColors.page(pureBlack))
-                .glassRoot(glassState, isActive = { collapse.value > 0.01f }),
+                .background(SearchColors.page(pureBlack)),
         ) {
             SearchActiveContent(
                 listState = listState,
@@ -150,7 +146,6 @@ fun SearchSidePane(
         }
 
         SearchGlassTopBar(
-            glassState = glassState,
             progressProvider = { collapse.value },
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
@@ -167,7 +162,7 @@ fun SearchSidePane(
                 trailing = if (query.text.isNotEmpty()) {
                     {
                         Icon(
-                            painter = painterResource(R.drawable.close),
+                            painter = painterResource(R.drawable.podium_close),
                             contentDescription = null,
                             tint = SearchColors.Secondary,
                             modifier = Modifier

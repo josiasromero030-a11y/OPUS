@@ -260,7 +260,7 @@ private fun InfoTile(
 private fun BoxScope.MenuButton(rest: BedsideRest, tones: StyleTones, onClick: () -> Unit) {
     val label = stringResource(R.string.bedside_more)
     StyleCircle(
-        icon = R.drawable.more_horiz,
+        icon = R.drawable.podium_more,
         tones = tones,
         size = MenuButton,
         onClick = onClick,

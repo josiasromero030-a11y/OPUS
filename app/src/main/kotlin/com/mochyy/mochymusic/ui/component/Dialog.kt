@@ -214,7 +214,7 @@ fun InfoLabel(
     modifier = Modifier.padding(horizontal = 8.dp)
 ) {
     Icon(
-        painter = painterResource(id = R.drawable.info),
+        painter = painterResource(id = R.drawable.podium_credits),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.secondary,
         modifier = Modifier.padding(4.dp)

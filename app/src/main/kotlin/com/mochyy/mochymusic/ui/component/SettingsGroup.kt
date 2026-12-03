@@ -257,7 +257,7 @@ private fun SettingsItemRow(
                 onClick = { item.onClick?.invoke() },
                 // holding a row shows its whole description, since the line under it is cut to one
                 onLongClick = (item.detail ?: item.descriptionText)?.let { full ->
-                    { TopToaster.show(full, iconRes = R.drawable.info) }
+                    { TopToaster.show(full, iconRes = R.drawable.podium_credits) }
                 },
             )
             .padding(horizontal = 20.dp, vertical = 14.dp),

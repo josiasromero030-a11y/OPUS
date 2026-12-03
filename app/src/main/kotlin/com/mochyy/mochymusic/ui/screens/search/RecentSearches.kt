@@ -190,7 +190,7 @@ private fun RecentSearchRow(recent: RecentSearch, shape: Shape, onOpen: () -> Un
             )
         }
         IconButton(onClick = onRemove) {
-            Icon(painterResource(R.drawable.close), contentDescription = stringResource(R.string.recent_search_remove), modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.podium_close), contentDescription = stringResource(R.string.recent_search_remove), modifier = Modifier.size(18.dp))
         }
     }
 }

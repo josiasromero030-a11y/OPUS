@@ -78,12 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.BlurDirection
-import com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha
-import com.mochyy.mochymusic.ui.component.rememberProgressiveBlur
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
@@ -198,12 +193,10 @@ fun searchTopBarHeight(
 
 @Composable
 fun SearchGlassTopBar(
-    glassState: GlassState,
     progressProvider: () -> Float,
     pureBlack: Boolean,
     title: String?,
 
-    blurActive: Boolean = true,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
     trailingWidth: Dp = AvatarSize,
@@ -242,25 +235,6 @@ fun SearchGlassTopBar(
     Box(modifier = modifier.fillMaxWidth()) {
 
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
-        if (showGlass && blurActive) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .graphicsLayer { alpha = progressProvider().coerceIn(0f, 1f) }
-            ) {
-                ProgressiveGlassBackground(
-                    state = glassState,
-                    maxBlurRadius = { 42f * progressProvider().coerceIn(0f, 1f) },
-                    foundationColor = pageColor,
-                    direction = BlurDirection.BottomToTop,
-
-                    steps = 2,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
-        // a flat bar only when there's glass under it, without blur the fade is all that keeps the title readable
-        val flatBar = blurActive && !rememberProgressiveBlur()
         if (showGlass) {
             Box(
                 modifier = Modifier
@@ -268,12 +242,7 @@ fun SearchGlassTopBar(
                     .drawWithCache {
                         onDrawBehind {
                             val p = progressProvider().coerceIn(0f, 1f)
-                            if (flatBar) {
-                                drawRect(pageColor.copy(alpha = p * FlatBarScrimAlpha))
-                                return@onDrawBehind
-                            }
-
-                            val boost = if (blurActive) 1f else 1.12f
+                            val boost = 1.12f
                             drawRect(
                                 brush = Brush.verticalGradient(
                                     0f to pageColor.copy(alpha = (p * 0.95f * boost).coerceAtMost(1f)),
@@ -443,7 +412,7 @@ fun SearchAvatar(
             )
         } else {
             Icon(
-                painter = painterResource(R.drawable.person),
+                painter = painterResource(R.drawable.podium_person),
                 contentDescription = null,
                 tint = SearchColors.Secondary,
                 modifier = Modifier.size(size * 0.5f),
@@ -822,7 +791,7 @@ fun SearchOverflowDots(onClick: () -> Unit, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(R.drawable.more_horiz),
+            painter = painterResource(R.drawable.podium_more),
             contentDescription = null,
             tint = SearchColors.Secondary,
             modifier = Modifier.size(20.dp),
@@ -879,7 +848,7 @@ fun SearchArtwork(
             )
         } else {
             Icon(
-                painter = painterResource(R.drawable.music_note),
+                painter = painterResource(R.drawable.podium_note),
                 contentDescription = null,
                 tint = SearchColors.Secondary,
                 modifier = Modifier.size(size * 0.4f),

@@ -130,7 +130,7 @@ fun ImportProvidersScreen(
                         title = { Text(stringResource(R.string.import_other_services_title)) },
                         descriptionText = stringResource(R.string.import_other_services_desc),
                         detail = stringResource(R.string.import_other_services_detail),
-                        icon = painterResource(R.drawable.library_music),
+                        icon = painterResource(R.drawable.podium_library),
                         iconShape = CircleShape,
                         onClick = { navController.navigate(ImportTuneMyMusicRoute) },
                     ),

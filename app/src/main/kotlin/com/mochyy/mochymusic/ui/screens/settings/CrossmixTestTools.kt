@@ -25,7 +25,7 @@ fun crossmixTestItems(isVisible: Boolean = true): List<SettingsItem> {
         SettingsItem(
             title = { Text(stringResource(R.string.xmix_status_title)) },
             descriptionText = status.ifBlank { stringResource(R.string.xmix_status_empty) },
-            icon = painterResource(R.drawable.info),
+            icon = painterResource(R.drawable.podium_credits),
             iconShape = androidx.compose.foundation.shape.CircleShape,
             isVisible = isVisible,
         ),
@@ -34,7 +34,7 @@ fun crossmixTestItems(isVisible: Boolean = true): List<SettingsItem> {
             highlightKey = "Test on this song",
             descriptionText = stringResource(R.string.xmix_test_desc),
             detail = stringResource(R.string.xmix_test_detail),
-            icon = painterResource(R.drawable.fast_forward),
+            icon = painterResource(R.drawable.podium_fast_forward),
             iconShape = androidx.compose.foundation.shape.CircleShape,
             enabled = playerConnection != null,
             isVisible = isVisible,

@@ -276,7 +276,7 @@ fun ExploreScreen(
                                             },
                                         ) {
                                             Icon(
-                                                painter = painterResource(R.drawable.more_vert),
+                                                painter = painterResource(R.drawable.podium_more),
                                                 contentDescription = null,
                                             )
                                         }

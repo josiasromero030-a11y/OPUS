@@ -291,7 +291,7 @@ private fun StepButton(@DrawableRes icon: Int, step: TransferStep, dimmed: Boole
     ) {
         when (step) {
             is TransferStep.Working -> StepSpinner(step.progress)
-            TransferStep.Done -> Icon(painterResource(R.drawable.check), contentDescription = null, tint = ButtonInk, modifier = Modifier.size(26.dp))
+            TransferStep.Done -> Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = ButtonInk, modifier = Modifier.size(26.dp))
             else -> Icon(painterResource(icon), contentDescription = null, tint = ButtonInk, modifier = Modifier.size(26.dp))
         }
     }

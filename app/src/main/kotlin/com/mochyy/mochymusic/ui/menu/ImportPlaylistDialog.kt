@@ -38,7 +38,7 @@ fun ImportPlaylistDialog(
     val textFieldValue by remember { mutableStateOf(TextFieldValue(text = playlistTitle)) }
     if (isVisible) {
         TextFieldDialog(
-            icon = { Icon(painter = painterResource(R.drawable.add), contentDescription = null) },
+            icon = { Icon(painter = painterResource(R.drawable.podium_add), contentDescription = null) },
             title = { Text(text = stringResource(R.string.import_playlist)) },
             initialTextFieldValue = textFieldValue,
             autoFocus = false,

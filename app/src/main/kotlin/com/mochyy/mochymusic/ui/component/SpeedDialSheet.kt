@@ -212,7 +212,7 @@ private fun SpeedDialHeader(
                         .background(BoneColor)
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.person),
+                        painter = painterResource(R.drawable.podium_person),
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.8f),
                         modifier = Modifier.size(28.dp)

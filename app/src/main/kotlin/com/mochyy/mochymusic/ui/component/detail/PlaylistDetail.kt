@@ -476,7 +476,7 @@ fun PlaylistDetailScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { morph.value > 0.01f || pillNeedsGlass.value })
+                .glassRoot(glassState, isActive = { pillNeedsGlass.value })
         ) {
             if (effectiveShowCover) {
                 PlaylistCoverBackdrop(
@@ -853,7 +853,7 @@ private fun PlaylistNormalBarRow(
                 context.startActivity(Intent.createChooser(intent, null))
             }) {
                 Icon(
-                    painter = painterResource(R.drawable.share),
+                    painter = painterResource(R.drawable.podium_share),
                     contentDescription = stringResource(R.string.share),
                     tint = Color.White,
                     modifier = Modifier
@@ -877,7 +877,7 @@ private fun PlaylistNormalBarRow(
                     .clickable(onClick = onMoreClick)
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.more_horiz),
+                    painter = painterResource(R.drawable.podium_more),
                     contentDescription = stringResource(R.string.options),
                     tint = Color.White,
                     modifier = Modifier.size(18.dp),
@@ -947,7 +947,7 @@ private fun BackPill(
                 .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)
         ) {
             Icon(
-                painter = painterResource(R.drawable.arrow_back_ios),
+                painter = painterResource(R.drawable.podium_chevron_left),
                 contentDescription = stringResource(R.string.back_button_desc),
                 tint = Color.White,
                 modifier = Modifier
@@ -1102,14 +1102,14 @@ fun PlaylistHeader(
             val actions: @Composable () -> Unit = {
                 PlayPill(isPlaying = isPlaying, onClick = onPlayClick)
                 CircleAction(
-                    icon = R.drawable.shuffle,
+                    icon = R.drawable.podium_shuffle,
                     contentDescription = stringResource(R.string.shuffle),
                     onClick = onShuffleClick,
                     spinOnClick = true,
                 )
                 if (onSearchClick != null) {
                     CircleAction(
-                        icon = R.drawable.search_outline,
+                        icon = R.drawable.podium_search,
                         contentDescription = stringResource(R.string.search_this_list),
                         onClick = onSearchClick,
                     )
@@ -1248,7 +1248,7 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
             label = "playPillGlyph",
         ) { playing ->
             Icon(
-                painter = painterResource(if (playing) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play),
+                painter = painterResource(if (playing) R.drawable.podium_pause else R.drawable.podium_play),
                 contentDescription = null,
                 tint = PillContent,
                 modifier = Modifier.size(15.dp),
@@ -1570,7 +1570,7 @@ fun PlaylistTrackRow(
                     .clickable(role = Role.Button, onClick = onLikeClick),
             ) {
                 Icon(
-                    painter = painterResource(if (liked) R.drawable.favorite else R.drawable.favorite_border),
+                    painter = painterResource(if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
                     tint = if (liked) MaterialTheme.colorScheme.error else Color.White.copy(alpha = 0.65f),
                     modifier = Modifier.size(20.dp),
@@ -1588,7 +1588,7 @@ fun PlaylistTrackRow(
                     .clickable(onClick = onMenuClick)
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.more_horiz),
+                    painter = painterResource(R.drawable.podium_more),
                     contentDescription = stringResource(R.string.more_options),
                     tint = Color.White.copy(alpha = 0.78f),
                     modifier = Modifier.size(20.dp),
@@ -1704,7 +1704,7 @@ fun PlaylistSectionTitle(
         if (showChevron) {
             Spacer(Modifier.width(6.dp))
             Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
+                painter = painterResource(R.drawable.podium_chevron_right),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.6f),
                 modifier = Modifier.size(18.dp),
@@ -1757,7 +1757,7 @@ fun FeaturedArtistsRow(
                             )
                         } else {
                             Icon(
-                                painter = painterResource(R.drawable.person),
+                                painter = painterResource(R.drawable.podium_person),
                                 contentDescription = null,
                                 tint = Color.White.copy(alpha = 0.6f),
                                 modifier = Modifier.size(38.dp),

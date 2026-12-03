@@ -209,7 +209,7 @@ fun LocalPlaylistMenu(
                     title = { Text(stringResource(R.string.play_next)) },
                     icon = {
                         Icon(
-                            painter = painterResource(R.drawable.playlist_play),
+                            painter = painterResource(R.drawable.podium_playlist_play),
                             contentDescription = null
                         )
                     },
@@ -224,7 +224,7 @@ fun LocalPlaylistMenu(
                     title = { Text(stringResource(R.string.menu_sort_by)) },
                     icon = {
                         Icon(
-                            painter = painterResource(R.drawable.drag_handle),
+                            painter = painterResource(R.drawable.podium_drag_handle),
                             contentDescription = null
                         )
                     },
@@ -238,7 +238,7 @@ fun LocalPlaylistMenu(
                         title = { Text(stringResource(if (locked) R.string.pc_mode_edit_order else R.string.pc_lock_order)) },
                         icon = {
                             Icon(
-                                painter = painterResource(if (locked) R.drawable.lock_open else R.drawable.lock),
+                                painter = painterResource(if (locked) R.drawable.lock_open else R.drawable.podium_lock),
                                 contentDescription = null
                             )
                         },
@@ -292,7 +292,7 @@ fun LocalPlaylistMenu(
                         description = { Text(stringResource(R.string.add_to_queue_desc)) },
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.queue_music),
+                                painter = painterResource(R.drawable.podium_queue),
                                 contentDescription = null
                             )
                         },
@@ -309,7 +309,7 @@ fun LocalPlaylistMenu(
                         description = { Text(stringResource(R.string.share_playlist_desc)) },
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.share),
+                                painter = painterResource(R.drawable.podium_share),
                                 contentDescription = null
                             )
                         },
@@ -409,7 +409,7 @@ private fun QueueAndDownloadCards(
         modifier = Modifier.padding(bottom = if (autoDownloadId != null) 10.dp else bottom),
     ) {
         SheetActionCard(
-            icon = R.drawable.queue_music,
+            icon = R.drawable.podium_queue,
             title = stringResource(R.string.add_to_queue),
             onClick = {
                 onQueue()

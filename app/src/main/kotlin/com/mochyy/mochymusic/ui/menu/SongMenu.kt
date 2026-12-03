@@ -114,6 +114,7 @@ fun SongMenu(
     val playerConnection = LocalPlayerConnection.current ?: return
     val songState = remember(database, originalSong.id) { database.song(originalSong.id) }.collectAsState(initial = originalSong)
     val song = songState.value ?: originalSong
+    val headerMetadata = remember(song) { song.toMediaMetadata() }
     val downloadUtil = LocalDownloadUtil.current
 
     val download by remember(downloadUtil, originalSong.id) {
@@ -190,7 +191,7 @@ fun SongMenu(
                     headlineContent = { Text(text = stringResource(R.string.already_in_playlist)) },
                     leadingContent = {
                         Image(
-                            painter = painterResource(R.drawable.close),
+                            painter = painterResource(R.drawable.podium_close),
                             contentDescription = null,
                             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
                             modifier = Modifier.size(ListThumbnailSize),
@@ -262,7 +263,7 @@ fun SongMenu(
         subtitle = song.artists.joinToString(", ") { it.name },
         trailing = {
             SheetHeaderButton(
-                icon = if (song.song.liked) R.drawable.favorite else R.drawable.favorite_border,
+                icon = if (song.song.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                 tint = if (song.song.liked) MaterialTheme.colorScheme.error else Color.White,
                 onClick = {
                     val s = song.song.toggleLike()
@@ -281,6 +282,7 @@ fun SongMenu(
     val configuration = LocalConfiguration.current
     val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
 
+    com.mochyy.mochymusic.ui.component.UseSongOptionsDetents()
     LazyColumn(
         contentPadding = PaddingValues(
             start = 0.dp,
@@ -289,6 +291,10 @@ fun SongMenu(
             bottom = 8.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
         ),
     ) {
+        item {
+            SongOptionsHeader(headerMetadata)
+            Spacer(Modifier.height(12.dp))
+        }
         item {
             // Download and Play next are what people open a song's menu for, so they get the two
             // big cards. Then the song-menu mock's four rows - add to playlist, share, album,
@@ -321,7 +327,7 @@ fun SongMenu(
                     modifier = Modifier.weight(1f),
                 )
                 SheetActionCard(
-                    icon = R.drawable.playlist_play,
+                    icon = R.drawable.podium_fast_forward,
                     title = stringResource(R.string.play_next),
                     onClick = {
                         onDismiss()
@@ -351,7 +357,7 @@ fun SongMenu(
                         title = { Text(text = stringResource(R.string.share)) },
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.share),
+                                painter = painterResource(R.drawable.podium_share),
                                 contentDescription = null,
                             )
                         },
@@ -365,7 +371,7 @@ fun SongMenu(
                             title = { Text(text = stringResource(R.string.view_album)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.album),
+                                    painter = painterResource(R.drawable.podium_album),
                                     contentDescription = null,
                                 )
                             },
@@ -379,7 +385,7 @@ fun SongMenu(
                         title = { Text(text = stringResource(R.string.view_artist)) },
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.artist),
+                                painter = painterResource(R.drawable.podium_person),
                                 contentDescription = null,
                             )
                         },
@@ -415,7 +421,7 @@ fun SongMenu(
                         title = { Text(text = stringResource(R.string.play)) },
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.play),
+                                painter = painterResource(R.drawable.podium_play),
                                 contentDescription = null,
                             )
                         },
@@ -449,7 +455,7 @@ fun SongMenu(
                             description = { Text(text = stringResource(R.string.start_radio_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.radio),
+                                    painter = painterResource(R.drawable.podium_radio),
                                     contentDescription = null,
                                 )
                             },
@@ -469,7 +475,7 @@ fun SongMenu(
                             description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.queue_music),
+                                    painter = painterResource(R.drawable.podium_queue),
                                     contentDescription = null,
                                 )
                             },
@@ -497,7 +503,7 @@ fun SongMenu(
                             },
                             icon = {
                                 Icon(
-                                    painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.add),
+                                    painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.podium_add),
                                     contentDescription = null,
                                 )
                             },
@@ -699,7 +705,7 @@ fun SongMenu(
                             description = { Text(text = stringResource(R.string.details_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.info),
+                                    painter = painterResource(R.drawable.podium_credits),
                                     contentDescription = null,
                                 )
                             },

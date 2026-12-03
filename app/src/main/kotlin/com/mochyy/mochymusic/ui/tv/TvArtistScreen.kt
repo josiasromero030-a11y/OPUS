@@ -86,13 +86,13 @@ internal fun TvArtistScreen(viewModel: ArtistViewModel = hiltViewModel()) {
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 TvIconButton(
-                                    R.drawable.play,
+                                    R.drawable.podium_play,
                                     onClick = { page?.artist?.playEndpoint?.let { player?.playQueue(YouTubeQueue(it)) } ?: actions.playItems(topSongs) },
                                     filled = true,
                                     modifier = Modifier.focusRequester(playFocus),
                                 )
                                 TvIconButton(
-                                    R.drawable.shuffle,
+                                    R.drawable.podium_shuffle,
                                     onClick = { page?.artist?.shuffleEndpoint?.let { player?.playQueue(YouTubeQueue(it)) } ?: actions.playItems(topSongs, shuffled = true) },
                                     filled = true,
                                 )

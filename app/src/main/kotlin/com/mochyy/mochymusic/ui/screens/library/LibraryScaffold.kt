@@ -32,8 +32,6 @@ import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
-import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.screens.search.SearchField
 import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
@@ -62,7 +60,6 @@ fun LibraryScaffold(
     query: TextFieldValue,
     onQueryChange: (TextFieldValue) -> Unit,
     listState: LazyListState,
-    glassState: GlassState,
     collapseProvider: () -> Float,
     pureBlack: Boolean,
     bottomInset: Dp,
@@ -83,8 +80,7 @@ fun LibraryScaffold(
         // dropping out and coming back when the list settles.
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .glassRoot(glassState, isActive = { collapseProvider() > 0.01f }),
+                .fillMaxSize(),
         ) {
             LazyColumn(
                 state = listState,
@@ -101,7 +97,6 @@ fun LibraryScaffold(
         }
 
         SearchGlassTopBar(
-            glassState = glassState,
             progressProvider = collapseProvider,
             pureBlack = pureBlack,
             title = title,
@@ -117,7 +112,7 @@ fun LibraryScaffold(
                 placeholder = searchPlaceholder,
                 leading = {
                     androidx.compose.material3.Icon(
-                        painter = androidx.compose.ui.res.painterResource(R.drawable.search_outline),
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.podium_search),
                         contentDescription = null,
                         tint = SearchColors.Secondary,
                         modifier = Modifier.size(18.dp),

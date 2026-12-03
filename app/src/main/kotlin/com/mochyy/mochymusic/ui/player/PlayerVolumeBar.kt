@@ -145,7 +145,7 @@ private fun VolumeRow(listening: Boolean) {
             .padding(horizontal = VolumeRowInset),
     ) {
         Icon(
-            painter = painterResource(if (volume.shown <= 0f) R.drawable.volume_off else R.drawable.volume_down),
+            painter = painterResource(if (volume.shown <= 0f) R.drawable.podium_volume_muted else R.drawable.podium_volume_down),
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier
@@ -174,7 +174,7 @@ private fun VolumeRow(listening: Boolean) {
                 .padding(horizontal = 10.dp),
         )
         Icon(
-            painter = painterResource(R.drawable.volume_up),
+            painter = painterResource(R.drawable.podium_volume_up),
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier

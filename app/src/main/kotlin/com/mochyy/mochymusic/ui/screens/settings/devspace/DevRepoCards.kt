@@ -138,7 +138,7 @@ internal fun RepoFiguresCard(
             Text(title, style = devText(17f, tracking = -0.6f))
             if (showChevron) {
                 Icon(
-                    painter = painterResource(R.drawable.navigate_next),
+                    painter = painterResource(R.drawable.podium_chevron_right),
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.6f),
                     modifier = Modifier.size(20.dp),

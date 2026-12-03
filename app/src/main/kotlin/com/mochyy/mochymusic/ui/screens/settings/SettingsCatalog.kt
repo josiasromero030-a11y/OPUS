@@ -34,11 +34,11 @@ internal data class SettingsCategoryDef(
 )
 
 internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
-    SettingsCategoryDef("audio_lab", "audio_lab", R.string.settings_audio_lab_category, R.drawable.equalizer),
-    SettingsCategoryDef("playback", PlaybackSettingsRoute, R.string.settings_playback_category, R.drawable.play),
-    SettingsCategoryDef("now_playing", NowPlayingSettingsRoute, R.string.settings_now_playing, R.drawable.lyrics),
-    SettingsCategoryDef("behaviour", "general_settings", R.string.settings_app_behaviour, R.drawable.settings),
-    SettingsCategoryDef("customisation", "customisation_settings", R.string.settings_customisation_category, R.drawable.palette),
+    SettingsCategoryDef("audio_lab", "audio_lab", R.string.settings_audio_lab_category, R.drawable.podium_equalizer),
+    SettingsCategoryDef("playback", PlaybackSettingsRoute, R.string.settings_playback_category, R.drawable.podium_play),
+    SettingsCategoryDef("now_playing", NowPlayingSettingsRoute, R.string.settings_now_playing, R.drawable.podium_lyrics),
+    SettingsCategoryDef("behaviour", "general_settings", R.string.settings_app_behaviour, R.drawable.podium_settings),
+    SettingsCategoryDef("customisation", "customisation_settings", R.string.settings_customisation_category, R.drawable.podium_palette),
     SettingsCategoryDef("storage", "storage_settings", R.string.storage, R.drawable.storage),
     SettingsCategoryDef("integrations", IntegrationsRoute, R.string.integrations, R.drawable.integration),
     SettingsCategoryDef("devices", DeviceIntegrationRoute, R.string.devices_title, R.drawable.cast_connected),

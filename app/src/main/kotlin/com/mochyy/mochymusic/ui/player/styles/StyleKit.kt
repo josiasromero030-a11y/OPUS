@@ -607,12 +607,12 @@ fun BoxScope.StyleMenu(
         val transport = connection?.uiState?.transportState?.collectAsState()?.value
         // the styles have no shuffle or repeat buttons of their own, so each is a row of the list here, staying open when tapped so the change shows
         val shuffleAndRepeat = if (connection != null && transport != null) listOf(
-            MenuItem(androidx.compose.ui.res.stringResource(R.string.shuffle), R.drawable.shuffle, active = transport.shuffleModeEnabled) {
+            MenuItem(androidx.compose.ui.res.stringResource(R.string.shuffle), R.drawable.podium_shuffle, active = transport.shuffleModeEnabled) {
                 connection.player.shuffleModeEnabled = !connection.player.shuffleModeEnabled
             },
             MenuItem(
                 label = androidx.compose.ui.res.stringResource(if (transport.repeatMode == Player.REPEAT_MODE_ONE) R.string.ps_style_repeat_one else R.string.repeat),
-                icon = if (transport.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat,
+                icon = if (transport.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.podium_repeat_one else R.drawable.podium_repeat,
                 active = transport.repeatMode != Player.REPEAT_MODE_OFF,
             ) { connection.player.toggleRepeatMode() },
         ) else emptyList()
@@ -624,15 +624,15 @@ fun BoxScope.StyleMenu(
         val otherMenuLabel = androidx.compose.ui.res.stringResource(R.string.ps_action_other_menu)
         val editPlayerLabel = androidx.compose.ui.res.stringResource(R.string.menu_edit_player)
         val menu = listOfNotNull(
-            actions.onLyrics?.let { open -> MenuItem(lyricsLabel, R.drawable.lyrics) { onOpenChange(false); open() } },
-            actions.onQueue?.takeIf { queue }?.let { open -> MenuItem(queueLabel, R.drawable.queue_music) { onOpenChange(false); open() } },
+            actions.onLyrics?.let { open -> MenuItem(lyricsLabel, R.drawable.podium_lyrics) { onOpenChange(false); open() } },
+            actions.onQueue?.takeIf { queue }?.let { open -> MenuItem(queueLabel, R.drawable.podium_queue) { onOpenChange(false); open() } },
         ) + shuffleAndRepeat + extras.map { extra ->
             MenuItem(extra.label, extra.icon, extra.active, extra.picture) {
                 if (!extra.keepsOpen) onOpenChange(false)
                 extra.onClick()
             }
         } + listOf(
-            MenuItem(otherMenuLabel, R.drawable.more_horiz) { onOpenChange(false); actions.onOtherMenu() },
+            MenuItem(otherMenuLabel, R.drawable.podium_more) { onOpenChange(false); actions.onOtherMenu() },
         )
         val turnItem = actions.turn?.let { turn -> MenuItem(turnLabel, R.drawable.screen_rotation) { onOpenChange(false); turn.toggle() } }
         val editItem = MenuItem(editPlayerLabel, R.drawable.tune) { onOpenChange(false); actions.onEditPlayer() }

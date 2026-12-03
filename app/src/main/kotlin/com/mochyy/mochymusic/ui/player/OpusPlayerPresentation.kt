@@ -36,6 +36,9 @@ import androidx.compose.ui.unit.Dp
 import com.mochyy.mochymusic.LocalPlayerConnection
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.eq.EqPresets
+import com.mochyy.mochymusic.playback.audio.pass.AudioPass
+import com.mochyy.mochymusic.ui.screens.equalizer.builtInPresetName
 import com.mochyy.mochymusic.ui.component.OpusSelectionBlue
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
 import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
@@ -87,7 +90,7 @@ internal fun OpusPlayerHeading(title: String, onBack: () -> Unit, subtitle: Stri
             }
         }
         OpusPlayerAction(
-            icon = R.drawable.arrow_back_ios,
+            icon = R.drawable.podium_chevron_left,
             label = stringResource(R.string.back_button_desc),
             onClick = onBack,
             modifier = Modifier.align(Alignment.CenterStart),
@@ -154,7 +157,7 @@ internal fun OpusLyricsHeader(
             Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { actions() }
         }
         OpusPlayerAction(
-            icon = R.drawable.arrow_back_ios,
+            icon = R.drawable.podium_chevron_left,
             label = stringResource(R.string.back_button_desc),
             onClick = onBack,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 9.dp),
@@ -166,18 +169,43 @@ internal fun OpusLyricsHeader(
 internal fun OpusNowPlayingChrome(onBack: () -> Unit, showPosition: Boolean, positionTop: Dp) {
     val connection = LocalPlayerConnection.current ?: return
     val queue by connection.queueSnapshot.collectAsState()
+    val nowPlaying = stringResource(R.string.opus_now_playing)
     OpusPlayerHeading(
-        title = stringResource(R.string.opus_now_playing),
-        subtitle = queue.title.takeUnless { it == stringResource(R.string.opus_now_playing) }.orEmpty(),
+        title = nowPlaying,
+        subtitle = queue.title.takeUnless { it == nowPlaying }.orEmpty(),
         onBack = onBack,
     )
-    if (showPosition && queue.currentIndex in queue.items.indices) {
+    if (showPosition) {
+        val metadata by connection.mediaMetadata.collectAsState()
+        val position = if (queue.currentIndex in queue.items.indices) {
+            stringResource(R.string.opus_queue_position, queue.currentIndex + 1, queue.items.size)
+        } else null
+        val origin = metadata?.let {
+            stringResource(if (it.localUri != null) R.string.opus_source_local else R.string.opus_source_online)
+        }
+        val audioLab = connection.service.audioLab
+        val eq by audioLab.eq.collectAsState()
+        val presets by audioLab.presets.collectAsState()
+        val songPreset by audioLab.songPreset.collectAsState()
+        val passStatus by connection.service.audioPass.status.collectAsState()
+        val presetName = songPreset?.name ?: eq.presetId?.let { id ->
+            EqPresets.BuiltIn.firstOrNull { it.id == id }?.let { builtInPresetName(it) }
+                ?: presets.firstOrNull { it.id == id }?.name
+        }
+        val eqStatus = when {
+            passStatus is AudioPass.Status.Playing -> stringResource(R.string.opus_eq_bypassed)
+            !connection.service.equalizerService.isEnabled() -> stringResource(R.string.opus_eq_off)
+            presetName != null -> stringResource(R.string.opus_eq_with_preset, presetName)
+            else -> stringResource(R.string.opus_eq_on)
+        }
+        val details = listOfNotNull(position, origin, eqStatus).joinToString("  |  ")
+        if (details.isEmpty()) return
         Box(
             modifier = Modifier.fillMaxWidth().padding(top = positionTop),
             contentAlignment = Alignment.TopCenter,
         ) {
             Text(
-                text = stringResource(R.string.opus_queue_position, queue.currentIndex + 1, queue.items.size),
+                text = details,
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.9f),
                 modifier = Modifier.background(Color.White.copy(alpha = 0.13f), CircleShape)

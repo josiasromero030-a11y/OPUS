@@ -128,7 +128,7 @@ internal fun BedsideHandle(locked: Boolean, rest: BedsideRest, onClose: () -> Un
         contentAlignment = Alignment.Center,
     ) {
         if (locked) {
-            Icon(painterResource(R.drawable.lock), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.podium_lock), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
         } else {
             Spacer(
                 Modifier

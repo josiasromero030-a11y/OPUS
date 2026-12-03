@@ -100,7 +100,7 @@ fun rememberLocalImportActions(viewModel: LibraryImportViewModel): LocalImportAc
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         if (!viewModel.importPicked(uris)) {
-            TopToaster.show(stillRunning, iconRes = R.drawable.library_music)
+            TopToaster.show(stillRunning, iconRes = R.drawable.podium_library)
         }
         showProgress()
     }
@@ -140,7 +140,7 @@ fun rememberLocalImportActions(viewModel: LibraryImportViewModel): LocalImportAc
                 actions.hasStorageAccess -> openAddMusic()
                 !viewModel.hasFolders() -> permission.launch(DeviceMusicScanner.permission)
                 // songs whose file is gone, or files skipped, matter more than there being nothing new
-                !rescan.alreadyTold -> TopToaster.show(context.getString(R.string.lib_local_no_new_songs), iconRes = R.drawable.library_music)
+                !rescan.alreadyTold -> TopToaster.show(context.getString(R.string.lib_local_no_new_songs), iconRes = R.drawable.podium_library)
             }
         }
         Unit

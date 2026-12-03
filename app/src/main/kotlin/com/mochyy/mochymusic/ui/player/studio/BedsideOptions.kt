@@ -62,7 +62,7 @@ internal fun ColumnScope.BedsideOptions() {
             CoverOption.Switch(
                 title = stringResource(R.string.bedside_saver),
                 description = stringResource(R.string.bedside_saver_caption),
-                icon = R.drawable.contrast,
+                icon = R.drawable.podium_contrast,
                 key = BedsideScreenSaverKey,
                 default = true,
             ),
@@ -90,7 +90,7 @@ private fun LockScreenRows() {
         CoverOption.Switch(
             title = stringResource(R.string.bedside_lock_screen),
             description = stringResource(R.string.bedside_lock_screen_caption),
-            icon = R.drawable.lock,
+            icon = R.drawable.podium_lock,
             key = BedsideLockScreenKey,
             default = true,
         ),

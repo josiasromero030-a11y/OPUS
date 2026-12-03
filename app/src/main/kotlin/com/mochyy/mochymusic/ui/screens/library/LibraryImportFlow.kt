@@ -253,7 +253,7 @@ private fun LibraryImportFlow(onClose: () -> Unit) {
                         pending = linkPending,
                         onRead = { linkVm.loadLink(link.trim()) },
                         onImport = { parsed ->
-                            if (!linkVm.startImport(parsed, mirrorToYouTube = false)) TopToaster.show(stillRunning, iconRes = R.drawable.library_music)
+                            if (!linkVm.startImport(parsed, mirrorToYouTube = false)) TopToaster.show(stillRunning, iconRes = R.drawable.podium_library)
                             finish()
                         },
                         onBack = ::back,

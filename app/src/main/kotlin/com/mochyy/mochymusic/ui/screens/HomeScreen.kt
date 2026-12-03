@@ -30,11 +30,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.component.glassRoot
-import com.mochyy.mochymusic.ui.component.GlassPillBackground
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
-import com.mochyy.mochymusic.ui.component.BlurDirection
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.geometry.Rect
@@ -86,7 +81,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -548,7 +542,7 @@ private fun HomeShell() {
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_mochy_mark),
-                contentDescription = "Mochy",
+                contentDescription = stringResource(R.string.app_name),
                 tint = Color.White,
                 modifier = Modifier
                     .launchMarkTarget()
@@ -563,8 +557,8 @@ private fun HomeShell() {
                 if (profileImageUrl != null) {
                     AsyncImage(
                         model = profileImageUrl,
-                        placeholder = painterResource(R.drawable.person),
-                        error = painterResource(R.drawable.person),
+                        placeholder = painterResource(R.drawable.podium_person),
+                        error = painterResource(R.drawable.podium_person),
                         contentDescription = stringResource(R.string.profile_label),
                         modifier = Modifier
                             .size(36.dp)
@@ -580,7 +574,7 @@ private fun HomeShell() {
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.person),
+                            painter = painterResource(R.drawable.podium_person),
                             contentDescription = stringResource(R.string.profile_label),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
@@ -802,11 +796,8 @@ fun HomeScreen(
         }
     }
 
-    val heroScrollProgressProvider = remember { { heroScrollProgress } }
     // the compact tops' cover glow fades out as the list scrolls up under the top bar
     val topGlowVisibility = remember { { 1f - heroScrollProgress } }
-    // the glass layer only switches on or off once, so reading the raw progress would redraw the list on every scroll frame
-    val heroGlassActive = remember { derivedStateOf { heroScrollProgress > 0f } }
 
     // Home's own entry, the one a tap on its tab flags (onTabTapped only does that while Home is the
     // current page). Following the current entry instead recomposed all of Home on every navigation,
@@ -935,7 +926,7 @@ fun HomeScreen(
                         shape = RoundedCornerShape(HomeCardCornerRadius),
                         placeHolder = {
                             Icon(
-                                painter = painterResource(R.drawable.queue_music),
+                                painter = painterResource(R.drawable.podium_queue),
                                 contentDescription = null,
                                 tint = Color.White.copy(alpha = 0.6f),
                                 modifier = Modifier.size(size / 3)
@@ -1331,7 +1322,7 @@ fun HomeScreen(
                                 shape = shape,
                                 placeHolder = {
                                     Icon(
-                                        painter = painterResource(R.drawable.queue_music),
+                                        painter = painterResource(R.drawable.podium_queue),
                                         contentDescription = null,
                                         tint = Color.White.copy(alpha = 0.6f),
                                         modifier = Modifier.size(size / 3)
@@ -1344,21 +1335,14 @@ fun HomeScreen(
                 )
             }
 
-            val homeGlassState = remember { GlassState() }
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                val backgroundColor = Color.Black
                 CompositionLocalProvider(
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
                 ) {
                     LazyColumn(
-                        modifier = Modifier.glassRoot(
-                            homeGlassState,
-                            isActive = { heroGlassActive.value }
-                        ),
                         state = lazylistState,
                         contentPadding = PaddingValues(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
@@ -1638,8 +1622,8 @@ fun HomeScreen(
                                                 if (profileImageUrl != null) {
                                                     AsyncImage(
                                                         model = profileImageRequest,
-                                                        placeholder = painterResource(id = R.drawable.person),
-                                                        error = painterResource(id = R.drawable.person),
+                                                        placeholder = painterResource(id = R.drawable.podium_person),
+                                                        error = painterResource(id = R.drawable.podium_person),
                                                         contentDescription = null,
                                                         contentScale = ContentScale.Crop,
                                                         modifier = Modifier
@@ -1648,7 +1632,7 @@ fun HomeScreen(
                                                     )
                                                 } else {
                                                     Icon(
-                                                        painter = painterResource(id = R.drawable.person),
+                                                        painter = painterResource(id = R.drawable.podium_person),
                                                         contentDescription = null,
                                                         tint = Color.White.copy(alpha = 0.69f),
                                                         modifier = Modifier.size(30.dp)
@@ -1823,49 +1807,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
 
-                val showHeroOverlay by remember { derivedStateOf { heroScrollProgressProvider() > 0.01f } }
-                if (showHeroOverlay) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .graphicsLayer { alpha = heroScrollProgressProvider().coerceIn(0f, 1f) }
-                    ) {
-                        ProgressiveGlassBackground(
-                            state = homeGlassState,
-                            maxBlurRadius = {
-                                val sheetProgress = playerBottomSheetState?.progress ?: 0f
-                                50f * heroScrollProgressProvider().coerceIn(0f, 1f) * (1f - sheetProgress.coerceIn(0f, 1f))
-                            },
-                            foundationColor = backgroundColor,
-                            direction = BlurDirection.BottomToTop,
-
-                            steps = 3,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-
-                    val progressiveBar = com.mochyy.mochymusic.ui.component.rememberProgressiveBlur()
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .drawWithCache {
-                                // every stop is black, so the fade is built once and only its alpha follows the scroll
-                                val fade = if (progressiveBar) {
-                                    Brush.verticalGradient(
-                                        0f to Color.Black.copy(alpha = 0.9f),
-                                        0.3f to Color.Black.copy(alpha = 0.6f),
-                                        0.6f to Color.Black.copy(alpha = 0.3f),
-                                        1f to Color.Transparent
-                                    )
-                                } else {
-                                    androidx.compose.ui.graphics.SolidColor(Color.Black.copy(alpha = com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha))
-                                }
-                                onDrawBehind {
-                                    drawRect(brush = fade, alpha = heroScrollProgressProvider().coerceIn(0f, 1f))
-                                }
-                            }
-                    )
-                }
+                Box(Modifier.matchParentSize().background(Color.Black))
 
                 Row(
                     modifier = Modifier
@@ -1945,8 +1887,8 @@ fun HomeScreen(
                             if (profileImageUrl != null) {
                                 AsyncImage(
                                     model = profileImageRequest,
-                                    placeholder = painterResource(R.drawable.person),
-                                    error = painterResource(R.drawable.person),
+                                    placeholder = painterResource(R.drawable.podium_person),
+                                    error = painterResource(R.drawable.podium_person),
                                     contentDescription = stringResource(R.string.profile_label),
                                     modifier = avatarBoundsModifier
                                         .size(36.dp)
@@ -1962,7 +1904,7 @@ fun HomeScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.person),
+                                        painter = painterResource(R.drawable.podium_person),
                                         contentDescription = stringResource(R.string.profile_label),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp)
@@ -2011,7 +1953,7 @@ private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(R.drawable.favorite_border),
+                painter = painterResource(R.drawable.podium_favorite),
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(23.dp),

@@ -138,14 +138,14 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
 
             if (isCasting) {
                 VolumeCard(
-                    icon = R.drawable.volume_up,
+                    icon = R.drawable.podium_volume_up,
                     title = castingTo ?: stringResource(R.string.ps_device_cast_device),
                     value = castVolume,
                     onValueChange = { next -> cast?.setVolume(next) },
                 )
             } else {
                 VolumeCard(
-                    icon = R.drawable.volume_up,
+                    icon = R.drawable.podium_volume_up,
                     title = android.os.Build.MODEL ?: stringResource(R.string.ps_device_this_device),
                     value = deviceVolume.floatValue,
                     onValueChange = { next ->
@@ -161,7 +161,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                 Spacer(modifier = Modifier.height(10.dp))
 
                 VolumeCard(
-                    icon = R.drawable.music_note,
+                    icon = R.drawable.podium_note,
                     title = stringResource(R.string.ps_device_music_volume),
                     value = musicVolume,
                     onValueChange = { next -> service?.playerVolume?.value = next },
@@ -346,7 +346,7 @@ private fun VolumeCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                painter = painterResource(R.drawable.volume_down),
+                painter = painterResource(R.drawable.podium_volume_down),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.size(16.dp),
@@ -357,7 +357,7 @@ private fun VolumeCard(
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                painter = painterResource(R.drawable.volume_up),
+                painter = painterResource(R.drawable.podium_volume_up),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.size(16.dp),

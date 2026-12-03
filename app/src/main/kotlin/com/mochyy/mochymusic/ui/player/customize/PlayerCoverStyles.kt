@@ -89,7 +89,7 @@ sealed interface CoverOption {
 private fun animatedCanvasOption() = CoverOption.Switch(
     title = stringResource(R.string.ps_cover_animated_canvas),
     description = stringResource(R.string.ps_cover_animated_canvas_desc),
-    icon = R.drawable.sparks,
+    icon = R.drawable.podium_sparkle,
     key = CanvasThumbnailAnimationKey,
     default = true,
 )
@@ -107,7 +107,7 @@ private fun ytVideoOption() = CoverOption.Switch(
 private fun timestampMatchingOption(parent: CoverOption.Switch) = CoverOption.Switch(
     title = stringResource(R.string.ps_cover_timestamp_matching),
     description = stringResource(R.string.ps_cover_timestamp_matching_desc),
-    icon = R.drawable.lyrics,
+    icon = R.drawable.podium_lyrics,
     key = YtVideoBackgroundLyricsSyncKey,
     default = true,
     parent = parent,
@@ -118,14 +118,14 @@ private fun discOptions() = listOf(
     CoverOption.Switch(
         title = stringResource(R.string.ps_cover_rotating),
         description = stringResource(R.string.ps_cover_for_disc),
-        icon = R.drawable.refresh,
+        icon = R.drawable.podium_retry,
         key = DiscRotatingAnimationKey,
         default = true,
     ),
     CoverOption.Switch(
         title = stringResource(R.string.ps_cover_realistic),
         description = stringResource(R.string.ps_cover_for_disc),
-        icon = R.drawable.palette,
+        icon = R.drawable.podium_palette,
         key = DiscRealisticModeKey,
         default = true,
     ),

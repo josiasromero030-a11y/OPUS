@@ -63,11 +63,7 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
-import com.mochyy.mochymusic.ui.component.BlurDirection
-import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.RemoteFocus
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import com.mochyy.mochymusic.viewmodels.CommunityPlaylistItem
@@ -91,7 +87,6 @@ fun GenreScreen(
     val playerConnection = LocalPlayerConnection.current
 
     val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
     val density = LocalDensity.current
     val statusBar = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
@@ -141,7 +136,7 @@ fun GenreScreen(
                 .fillMaxSize()
                 .background(SearchColors.page(pureBlack)),
     ) {
-        Box(modifier = Modifier.fillMaxSize().glassRoot(glassState)) {
+        Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -283,7 +278,6 @@ fun GenreScreen(
         }
 
         GenreTopBar(
-            glassState = glassState,
             progressProvider = progressProvider,
             title = title,
             pureBlack = pureBlack,
@@ -406,7 +400,6 @@ private fun GenreHeader(
 
 @Composable
 private fun GenreTopBar(
-    glassState: GlassState,
     progressProvider: () -> Float,
     title: String,
     pureBlack: Boolean,
@@ -420,21 +413,6 @@ private fun GenreTopBar(
     Box(modifier = Modifier.fillMaxWidth()) {
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
         if (showGlass) {
-            Box(
-                modifier =
-                    Modifier
-                        .matchParentSize()
-                        .graphicsLayer { alpha = progressProvider().coerceIn(0f, 1f) },
-            ) {
-                ProgressiveGlassBackground(
-                    state = glassState,
-                    maxBlurRadius = { 42f * progressProvider().coerceIn(0f, 1f) },
-                    foundationColor = pageColor,
-                    direction = BlurDirection.BottomToTop,
-                    steps = 3,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component
                     .rememberProgressiveBlur()

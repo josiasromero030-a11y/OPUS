@@ -75,10 +75,10 @@ internal fun TvMochyScreen(profile: TvProfile) {
             "phone",
             stringResource(R.string.tv_your_phone),
             current.phone?.name ?: stringResource(R.string.tv_mochy_link_phone),
-            R.drawable.smartphone,
+            R.drawable.podium_phone_output,
             wide = true,
         ) { actions.navController.navigate(TvRoutes.Phone) },
-        TvMochyTile("profiles", stringResource(R.string.tv_whos_listening), current.name, R.drawable.person) { actions.switchProfile() },
+        TvMochyTile("profiles", stringResource(R.string.tv_whos_listening), current.name, R.drawable.podium_person) { actions.switchProfile() },
         TvMochyTile(
             "control",
             stringResource(R.string.tv_mochy_phone_control),
@@ -88,7 +88,7 @@ internal fun TvMochyScreen(profile: TvProfile) {
         TvMochyTile("updates", stringResource(R.string.tv_mochy_updates), stringResource(R.string.tv_mochy_version, BuildConfig.VERSION_NAME), R.drawable.sync) {
             popup.showUpdateSheet(updateState)
         },
-        TvMochyTile("support", stringResource(R.string.tv_mochy_support), stringResource(R.string.tv_mochy_support_detail), R.drawable.favorite) {
+        TvMochyTile("support", stringResource(R.string.tv_mochy_support), stringResource(R.string.tv_mochy_support_detail), R.drawable.podium_favorite_filled) {
             popup.showDonateSheet()
         },
     )

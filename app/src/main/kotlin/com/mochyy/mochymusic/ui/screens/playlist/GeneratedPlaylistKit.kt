@@ -203,7 +203,7 @@ fun GeneratedSearchCapsule(
                     },
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.close),
+                    painter = painterResource(R.drawable.podium_close),
                     contentDescription = stringResource(R.string.clear),
                     tint = Color.White,
                     modifier = Modifier.size(14.dp),

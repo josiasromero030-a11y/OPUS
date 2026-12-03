@@ -377,7 +377,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
                 ) {
-                    Icon(painterResource(R.drawable.search_filled), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(16.dp))
+                    Icon(painterResource(R.drawable.podium_search), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.weight(1f)) {
                         if (filter.isEmpty()) {
@@ -394,7 +394,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
                     }
                     if (filter.isNotEmpty()) {
                         Icon(
-                            painterResource(R.drawable.close), null, tint = Color.White.copy(alpha = 0.7f),
+                            painterResource(R.drawable.podium_close), null, tint = Color.White.copy(alpha = 0.7f),
                             modifier = Modifier.size(16.dp).clickable { filter = "" },
                         )
                     }
@@ -546,7 +546,7 @@ private fun SongListRow(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(32.dp).clip(CircleShape).clickable(onClick = onMenu),
                 ) {
-                    Icon(painterResource(R.drawable.more_vert), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.podium_more), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -704,7 +704,7 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
                                 title = item.title,
                                 subtitle = item.subtitle,
                                 cover = item.cover,
-                                fallbackIcon = R.drawable.queue_music,
+                                fallbackIcon = R.drawable.podium_queue,
                                 corner = block.corner,
                                 circle = false,
                                 modifier = Modifier.weight(1f),
@@ -727,7 +727,7 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
                         title = item.title,
                         subtitle = item.subtitle,
                         cover = item.cover,
-                        fallbackIcon = R.drawable.queue_music,
+                        fallbackIcon = R.drawable.podium_queue,
                         corner = block.corner,
                         circle = false,
                         modifier = Modifier.width(140.dp),
@@ -754,7 +754,7 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
                             .padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 10.dp),
                     ) {
                         if (block.covers) {
-                            MediaThumb(item.cover, R.drawable.queue_music, if (compact) 40.dp else 48.dp, block.corner, circle = false)
+                            MediaThumb(item.cover, R.drawable.podium_queue, if (compact) 40.dp else 48.dp, block.corner, circle = false)
                             Spacer(Modifier.width(12.dp))
                         }
                         Column(Modifier.weight(1f)) {
@@ -768,10 +768,10 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier.size(32.dp).clip(CircleShape).clickable { openMenu(item.entity) },
                             ) {
-                                Icon(painterResource(R.drawable.more_vert), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(18.dp))
+                                Icon(painterResource(R.drawable.podium_more), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(18.dp))
                             }
                         } else {
-                            Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+                            Icon(painterResource(R.drawable.podium_chevron_right), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -835,7 +835,7 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
                         row.forEach { item ->
                             MediaCardTile(
                                 title = item.title, subtitle = item.subtitle, cover = item.cover,
-                                fallbackIcon = R.drawable.album, corner = block.corner, circle = false,
+                                fallbackIcon = R.drawable.podium_album, corner = block.corner, circle = false,
                                 modifier = Modifier.weight(1f),
                                 onClick = { page.navController.navigate("album/${Uri.encode(item.id)}") },
                                 onLongClick = if (block.showMenu && item.entity != null) { { openMenu(item.entity) } } else null,
@@ -854,7 +854,7 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
                 items.forEach { item ->
                     MediaCardTile(
                         title = item.title, subtitle = item.subtitle, cover = item.cover,
-                        fallbackIcon = R.drawable.album, corner = block.corner, circle = false,
+                        fallbackIcon = R.drawable.podium_album, corner = block.corner, circle = false,
                         modifier = Modifier.width(140.dp),
                         onClick = { page.navController.navigate("album/${Uri.encode(item.id)}") },
                         onLongClick = if (block.showMenu && item.entity != null) { { openMenu(item.entity) } } else null,
@@ -877,7 +877,7 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
                             )
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                     ) {
-                        MediaThumb(item.cover, R.drawable.album, 48.dp, block.corner, circle = false)
+                        MediaThumb(item.cover, R.drawable.podium_album, 48.dp, block.corner, circle = false)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -888,10 +888,10 @@ internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier.size(32.dp).clip(CircleShape).clickable { openMenu(item.entity) },
                             ) {
-                                Icon(painterResource(R.drawable.more_vert), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(18.dp))
+                                Icon(painterResource(R.drawable.podium_more), null, tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(18.dp))
                             }
                         } else {
-                            Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+                            Icon(painterResource(R.drawable.podium_chevron_right), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -949,7 +949,7 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
                         row.forEach { item ->
                             MediaCardTile(
                                 title = item.name, subtitle = null, cover = item.avatar,
-                                fallbackIcon = R.drawable.artist, corner = 16.dp, circle = true,
+                                fallbackIcon = R.drawable.podium_person, corner = 16.dp, circle = true,
                                 modifier = Modifier.weight(1f),
                                 onClick = { page.navController.navigate("artist/${Uri.encode(item.id)}") },
                                 onLongClick = item.entity?.let { e -> { openMenu(e) } },
@@ -968,7 +968,7 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
                 items.forEach { item ->
                     MediaCardTile(
                         title = item.name, subtitle = null, cover = item.avatar,
-                        fallbackIcon = R.drawable.artist, corner = 16.dp, circle = true,
+                        fallbackIcon = R.drawable.podium_person, corner = 16.dp, circle = true,
                         modifier = Modifier.width(116.dp),
                         onClick = { page.navController.navigate("artist/${Uri.encode(item.id)}") },
                         onLongClick = item.entity?.let { e -> { openMenu(e) } },
@@ -991,10 +991,10 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
                             )
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                     ) {
-                        MediaThumb(item.avatar, R.drawable.artist, 46.dp, 23.dp, circle = true)
+                        MediaThumb(item.avatar, R.drawable.podium_person, 46.dp, 23.dp, circle = true)
                         Spacer(Modifier.width(12.dp))
                         Text(item.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(R.drawable.podium_chevron_right), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -1040,7 +1040,7 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                MediaThumb(song?.thumbnailUrl, R.drawable.music_note, 52.dp, 12.dp, circle = false)
+                MediaThumb(song?.thumbnailUrl, R.drawable.podium_note, 52.dp, 12.dp, circle = false)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -1062,7 +1062,7 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
                             modifier = Modifier.size(34.dp).clip(CircleShape).clickable { connection.toggleLike() },
                         ) {
                             Icon(
-                                painterResource(if (liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill),
+                                painterResource(if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
                                 null,
                                 tint = if (liked) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.8f),
                                 modifier = Modifier.size(18.dp),
@@ -1074,13 +1074,13 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
                                 if (playing) connection.player.pause() else connection.player.play()
                             },
                         ) {
-                            Icon(painterResource(if (playing) R.drawable.pause else R.drawable.play), null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                            Icon(painterResource(if (playing) R.drawable.podium_pause else R.drawable.podium_play), null, tint = Color.Black, modifier = Modifier.size(18.dp))
                         }
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier.size(34.dp).clip(CircleShape).clickable { connection.seekToNext() },
                         ) {
-                            Icon(painterResource(R.drawable.skip_next), null, tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(painterResource(R.drawable.podium_next), null, tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -1160,7 +1160,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
-            Icon(painterResource(R.drawable.search_filled), null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.podium_search), null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(10.dp))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
@@ -1182,7 +1182,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
             }
             if (query.isNotEmpty()) {
                 Icon(
-                    painterResource(R.drawable.close), null, tint = Color.White.copy(alpha = 0.7f),
+                    painterResource(R.drawable.podium_close), null, tint = Color.White.copy(alpha = 0.7f),
                     modifier = Modifier.size(18.dp).clip(CircleShape).clickable { query = "" },
                 )
             }
@@ -1222,7 +1222,7 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
                 visible.forEach { item ->
                     MediaCardTile(
                         title = item.title, subtitle = item.subtitle, cover = item.thumbnailUrl,
-                        fallbackIcon = R.drawable.music_note, corner = block.corner, circle = item.type == "ARTIST",
+                        fallbackIcon = R.drawable.podium_note, corner = block.corner, circle = item.type == "ARTIST",
                         modifier = Modifier.width(120.dp), onClick = { openItem(item) }, onLongClick = null,
                     )
                 }
@@ -1235,7 +1235,7 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LabColors.Card).clickable { openItem(item) }.padding(10.dp),
                     ) {
-                        MediaThumb(item.thumbnailUrl, R.drawable.music_note, 42.dp, block.corner, circle = item.type == "ARTIST")
+                        MediaThumb(item.thumbnailUrl, R.drawable.podium_note, 42.dp, block.corner, circle = item.type == "ARTIST")
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1253,7 +1253,7 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
                         row.forEach { item ->
                             MediaCardTile(
                                 title = item.title, subtitle = null, cover = item.thumbnailUrl,
-                                fallbackIcon = R.drawable.music_note, corner = block.corner, circle = item.type == "ARTIST",
+                                fallbackIcon = R.drawable.podium_note, corner = block.corner, circle = item.type == "ARTIST",
                                 modifier = Modifier.weight(1f), onClick = { openItem(item) }, onLongClick = null,
                             )
                         }

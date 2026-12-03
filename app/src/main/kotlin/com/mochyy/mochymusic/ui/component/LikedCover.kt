@@ -168,7 +168,7 @@ fun LikedCover(
         },
     ) {
         Icon(
-            painter = painterResource(R.drawable.favorite_border),
+            painter = painterResource(R.drawable.podium_favorite),
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier
@@ -250,7 +250,7 @@ object LikedCoverImage {
         val bitmap = android.graphics.Bitmap.createBitmap(Size, Size, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
         LikedCoverPaints(colors, Size.toFloat(), Size.toFloat()).draw(canvas, Size.toFloat(), Size.toFloat())
-        androidx.core.content.ContextCompat.getDrawable(context, R.drawable.favorite_border)?.mutate()?.let { heart ->
+        androidx.core.content.ContextCompat.getDrawable(context, R.drawable.podium_favorite)?.mutate()?.let { heart ->
             val side = (Size * HeartShare).toInt()
             val start = (Size - side) / 2
             heart.setBounds(start, start, start + side, start + side)

@@ -248,7 +248,7 @@ fun CipherSettingsScreen(navController: NavController) {
                                     )
                                 }
                             },
-                        icon = painterResource(R.drawable.refresh),
+                        icon = painterResource(R.drawable.podium_retry),
                         iconShape = CircleShape,
                         onClick = onClick@{
                             if (isRefreshing || CipherRefreshRateLimiter.cooldownMs() > 0L) return@onClick

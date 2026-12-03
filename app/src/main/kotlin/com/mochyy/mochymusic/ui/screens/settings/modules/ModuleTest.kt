@@ -199,7 +199,7 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
                 Modifier.size(36.dp).clip(CircleShape).clickable { menu = true },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.more_horiz), null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(painterResource(R.drawable.podium_more), null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
@@ -230,8 +230,8 @@ private fun StepRow(step: DiagnosticStep) {
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
             when (step.ok) {
                 null -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
-                true -> Icon(painterResource(R.drawable.check), null, tint = StatusOn, modifier = Modifier.size(18.dp))
-                false -> Icon(painterResource(R.drawable.close), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
+                true -> Icon(painterResource(R.drawable.podium_check), null, tint = StatusOn, modifier = Modifier.size(18.dp))
+                false -> Icon(painterResource(R.drawable.podium_close), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.width(10.dp))

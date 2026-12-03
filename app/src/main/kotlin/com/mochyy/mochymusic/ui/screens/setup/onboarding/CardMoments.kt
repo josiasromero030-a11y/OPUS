@@ -259,7 +259,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
                     .background(Onb.Badge),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.check), contentDescription = null, tint = Color(0xFF1C1C1C), modifier = Modifier.size(34.dp))
+                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color(0xFF1C1C1C), modifier = Modifier.size(34.dp))
             }
             Spacer(Modifier.height(18.dp))
             Text(

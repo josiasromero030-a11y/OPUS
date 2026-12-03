@@ -63,7 +63,7 @@ fun LyricsFileBox(
         scope.launch {
             val read = LyricsFileReader.read(context, uri)
             if (read == null) {
-                TopToaster.show(text = context.getString(R.string.song_edit_lyrics_unreadable), iconRes = R.drawable.lyrics)
+                TopToaster.show(text = context.getString(R.string.song_edit_lyrics_unreadable), iconRes = R.drawable.podium_lyrics)
             } else {
                 onPicked(read)
             }
@@ -93,7 +93,7 @@ fun LyricsFileBox(
         if (picked == null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
-                    painter = painterResource(R.drawable.add),
+                    painter = painterResource(R.drawable.podium_add),
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(24.dp),
@@ -103,7 +103,7 @@ fun LyricsFileBox(
                 Text(text = stringResource(R.string.song_edit_lyrics_add_hint), color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
             }
         } else {
-            SheetIcon(R.drawable.lyrics)
+            SheetIcon(R.drawable.podium_lyrics)
             Spacer(Modifier.width(12.dp))
             Text(
                 text = pluralStringResource(R.plurals.song_edit_lyrics_lines, picked.lines, picked.fileName, picked.lines),
@@ -115,7 +115,7 @@ fun LyricsFileBox(
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                painter = painterResource(R.drawable.close),
+                painter = painterResource(R.drawable.podium_close),
                 contentDescription = stringResource(R.string.song_edit_lyrics_remove),
                 tint = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier

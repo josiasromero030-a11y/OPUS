@@ -176,10 +176,10 @@ fun LikeBurstOverlay(state: LikeBurstState, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var rootOffset by remember { mutableStateOf(Offset.Zero) }
     if (state.flights.isEmpty()) return
-    val heart = painterResource(R.drawable.ic_untitled_heart)
+    val heart = painterResource(R.drawable.podium_favorite_filled)
     // A second painter for the burst: a vector painter caches one size, and the particles are
     // drawn at a different one from the main heart.
-    val particle = painterResource(R.drawable.ic_untitled_heart)
+    val particle = painterResource(R.drawable.podium_favorite_filled)
 
     Box(
         modifier = modifier

@@ -133,7 +133,7 @@ internal fun PickBox(checked: Boolean) {
             .drawBehind { drawRect(lerp(Color.White.copy(alpha = 0.2f), Color.White, fill)) },
     ) {
         Icon(
-            painter = painterResource(R.drawable.check),
+            painter = painterResource(R.drawable.podium_check),
             contentDescription = null,
             tint = Color.Black,
             modifier = Modifier

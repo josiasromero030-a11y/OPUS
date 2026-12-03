@@ -191,7 +191,7 @@ private fun EditorHeader(statusTop: Dp, progress: () -> Float) {
                 .background(Color.White.copy(alpha = 0.12f)),
         ) {
             Icon(
-                painter = painterResource(R.drawable.arrow_back_ios),
+                painter = painterResource(R.drawable.podium_chevron_left),
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(15.dp).offset(x = 2.dp),

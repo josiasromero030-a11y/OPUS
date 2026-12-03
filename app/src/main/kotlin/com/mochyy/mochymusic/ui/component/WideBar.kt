@@ -258,13 +258,13 @@ fun WideBarExtras(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WideBarToggle(
-                icon = R.drawable.shuffle,
+                icon = R.drawable.podium_shuffle,
                 on = shuffle,
                 label = stringResource(R.string.shuffle),
                 onClick = { connection.player.shuffleModeEnabled = !connection.player.shuffleModeEnabled },
             )
             WideBarToggle(
-                icon = if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat,
+                icon = if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.podium_repeat_one else R.drawable.podium_repeat,
                 on = repeatMode != Player.REPEAT_MODE_OFF,
                 label = stringResource(R.string.repeat),
                 onClick = { connection.player.toggleRepeatMode() },

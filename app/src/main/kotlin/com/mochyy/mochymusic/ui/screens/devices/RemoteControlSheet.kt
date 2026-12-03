@@ -232,7 +232,7 @@ private fun NowPlayingCard(now: RemoteNow?, onLike: () -> Unit, onSave: () -> Un
         if (song != null) {
             IconButton(onClick = onLike) {
                 Icon(
-                    painterResource(if (now.liked) R.drawable.favorite else R.drawable.favorite_border),
+                    painterResource(if (now.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
                     contentDescription = stringResource(R.string.remote_like),
                     tint = Color.White,
                 )
@@ -313,7 +313,7 @@ private fun finishDrag(now: RemoteNow?, dragging: androidx.compose.runtime.Mutab
 private fun Transport(playing: Boolean, enabled: Boolean, onPrevious: () -> Unit, onToggle: () -> Unit, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onPrevious, enabled = enabled) {
-            Icon(painterResource(R.drawable.skip_previous), contentDescription = stringResource(R.string.remote_previous), tint = Color.White, modifier = Modifier.size(30.dp))
+            Icon(painterResource(R.drawable.podium_previous), contentDescription = stringResource(R.string.remote_previous), tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Box(
             Modifier
@@ -324,14 +324,14 @@ private fun Transport(playing: Boolean, enabled: Boolean, onPrevious: () -> Unit
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painterResource(if (playing) R.drawable.pause else R.drawable.play),
+                painterResource(if (playing) R.drawable.podium_pause else R.drawable.podium_play),
                 contentDescription = stringResource(R.string.remote_play_pause),
                 tint = Color.Black,
                 modifier = Modifier.size(30.dp),
             )
         }
         IconButton(onClick = onNext, enabled = enabled) {
-            Icon(painterResource(R.drawable.skip_next), contentDescription = stringResource(R.string.remote_next), tint = Color.White, modifier = Modifier.size(30.dp))
+            Icon(painterResource(R.drawable.podium_next), contentDescription = stringResource(R.string.remote_next), tint = Color.White, modifier = Modifier.size(30.dp))
         }
     }
 }
@@ -348,7 +348,7 @@ private fun VolumeBar(now: RemoteNow?, enabled: Boolean, onVolume: (Float) -> Un
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onStep(false) }, enabled = enabled) {
-            Icon(painterResource(R.drawable.volume_down), contentDescription = stringResource(R.string.remote_volume_down), tint = Muted, modifier = Modifier.size(22.dp))
+            Icon(painterResource(R.drawable.podium_volume_down), contentDescription = stringResource(R.string.remote_volume_down), tint = Muted, modifier = Modifier.size(22.dp))
         }
         Box(
             Modifier
@@ -383,7 +383,7 @@ private fun VolumeBar(now: RemoteNow?, enabled: Boolean, onVolume: (Float) -> Un
                 },
         )
         IconButton(onClick = { onStep(true) }, enabled = enabled) {
-            Icon(painterResource(R.drawable.volume_up), contentDescription = stringResource(R.string.remote_volume_up), tint = Muted, modifier = Modifier.size(22.dp))
+            Icon(painterResource(R.drawable.podium_volume_up), contentDescription = stringResource(R.string.remote_volume_up), tint = Muted, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -439,7 +439,7 @@ private fun UpNextRow(item: RemoteQueueItem, onPlay: () -> Unit, onRemove: () ->
             Text(item.song.artists.joinToString { it.name }, fontFamily = InterFontFamily, fontSize = 12.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = onRemove) {
-            Icon(painterResource(R.drawable.close), contentDescription = stringResource(R.string.remote_remove_from_queue), tint = Muted, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.podium_close), contentDescription = stringResource(R.string.remote_remove_from_queue), tint = Muted, modifier = Modifier.size(18.dp))
         }
     }
 }

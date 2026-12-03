@@ -242,7 +242,7 @@ private fun ColumnScope.UpdateSheetContent(
             }
 
             Spacer(Modifier.height(14.dp))
-            Text("Mochy", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+            Text(stringResource(R.string.app_name), fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     installed,
@@ -267,7 +267,7 @@ private fun ColumnScope.UpdateSheetContent(
             Spacer(Modifier.height(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionRow(
-                    icon = R.drawable.refresh,
+                    icon = R.drawable.podium_retry,
                     label = if (state is UpdateState.Checking) stringResource(
                                 R.string.update_checking,
                             ) else stringResource(R.string.update_check_for_update),
@@ -324,12 +324,12 @@ private fun ColumnScope.UpdateSheetContent(
                     )
                 }
                 ActionRow(
-                    icon = R.drawable.info,
+                    icon = R.drawable.podium_credits,
                     label = stringResource(R.string.about_app),
                     onClick = { popup.showAboutSheet(onOpenDevSpace = onOpenDevSpace) },
                 )
                 ActionRow(
-                    icon = R.drawable.favorite,
+                    icon = R.drawable.podium_favorite_filled,
                     label = stringResource(R.string.update_help_us),
                     onClick = { popup.showSupportSheet() },
                 )

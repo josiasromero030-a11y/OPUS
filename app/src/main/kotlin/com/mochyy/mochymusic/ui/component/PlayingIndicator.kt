@@ -192,7 +192,7 @@ fun PlayingIndicatorBox(
                 } else {
                     val glyph = (side * 0.26f).coerceIn(10.dp, 14.dp)
                     Icon(
-                        painter = painterResource(R.drawable.ic_untitled_play),
+                        painter = painterResource(R.drawable.podium_play),
                         contentDescription = null,
                         tint = color,
                         modifier = Modifier
@@ -215,7 +215,7 @@ fun CoverPlayGlyph(modifier: Modifier = Modifier) {
         modifier = modifier.size(28.dp),
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_untitled_play),
+            painter = painterResource(R.drawable.podium_play),
             contentDescription = null,
             tint = CoverGlyphColor,
             modifier = Modifier

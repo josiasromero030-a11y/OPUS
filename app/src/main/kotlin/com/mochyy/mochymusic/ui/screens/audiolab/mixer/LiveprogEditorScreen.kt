@@ -132,7 +132,7 @@ fun LiveprogEditorScreen(
                     }
                     LabTextAction(stringResource(R.string.liveprog_save_file)) { saveFile.launch("${name.ifBlank { "liveprog" }}.eel") }
                     Spacer(Modifier.weight(1f))
-                    LabTextAction(stringResource(R.string.liveprog_apply), R.drawable.check, enabled = dirty) {
+                    LabTextAction(stringResource(R.string.liveprog_apply), R.drawable.podium_check, enabled = dirty) {
                         store.setScript(uid, text, name.ifBlank { null })
                     }
                 }

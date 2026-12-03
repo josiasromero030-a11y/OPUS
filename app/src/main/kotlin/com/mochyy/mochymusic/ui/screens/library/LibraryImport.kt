@@ -111,7 +111,7 @@ internal fun ImportSourceIcon(source: ImportSource, size: Dp, modifier: Modifier
                 .background(SearchColors.TileHigh),
         ) {
             Icon(
-                painter = painterResource(R.drawable.library_music),
+                painter = painterResource(R.drawable.podium_library),
                 contentDescription = source.label,
                 tint = SearchColors.Secondary,
                 modifier = Modifier.size(size * 0.5f),
@@ -186,7 +186,7 @@ private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = nu
                     .clickable(role = Role.Button, onClick = onDismiss),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.close),
+                    painter = painterResource(R.drawable.podium_close),
                     contentDescription = stringResource(R.string.close),
                     tint = SearchColors.Primary,
                     modifier = Modifier.size(16.dp),

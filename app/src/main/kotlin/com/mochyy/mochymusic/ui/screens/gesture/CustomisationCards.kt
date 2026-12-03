@@ -181,7 +181,7 @@ internal fun CardTitle(title: String, canReset: Boolean, onReset: (() -> Unit)?)
         Text(text = title, style = CardLabelStyle, color = Color.White.copy(alpha = 0.9f))
         if (onReset != null) {
             Icon(
-                painter = painterResource(R.drawable.refresh),
+                painter = painterResource(R.drawable.podium_retry),
                 contentDescription = stringResource(R.string.customise_reset),
                 tint = Color.White.copy(alpha = if (canReset) 0.8f else 0.25f),
                 modifier = Modifier

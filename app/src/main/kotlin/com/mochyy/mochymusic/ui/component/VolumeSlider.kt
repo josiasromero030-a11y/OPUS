@@ -47,10 +47,10 @@ fun VolumeSlider(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
-    val volumeOffIcon = painterResource(R.drawable.volume_off)
-    val volumeMuteIcon = painterResource(R.drawable.volume_mute)
-    val volumeDownIcon = painterResource(R.drawable.volume_down)
-    val volumeUpIcon = painterResource(R.drawable.volume_up)
+    val volumeOffIcon = painterResource(R.drawable.podium_volume_muted)
+    val volumeMuteIcon = painterResource(R.drawable.podium_volume_muted)
+    val volumeDownIcon = painterResource(R.drawable.podium_volume_down)
+    val volumeUpIcon = painterResource(R.drawable.podium_volume_up)
 
     val currentIcon = when {
         value <= 0f -> volumeOffIcon

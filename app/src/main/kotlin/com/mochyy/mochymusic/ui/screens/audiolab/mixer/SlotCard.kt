@@ -160,7 +160,7 @@ private fun SlotHeader(
         }
         HeaderIcon(R.drawable.arrow_upward, stringResource(R.string.mixer_move_up), onUp)
         HeaderIcon(R.drawable.arrow_downward, stringResource(R.string.mixer_move_down), onDown)
-        HeaderIcon(R.drawable.close, stringResource(R.string.mixer_remove_effect), onRemove)
+        HeaderIcon(R.drawable.podium_close, stringResource(R.string.mixer_remove_effect), onRemove)
         Spacer(Modifier.width(4.dp))
         AppSwitch(checked = on, onCheckedChange = onToggle)
     }

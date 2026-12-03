@@ -87,7 +87,6 @@ import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.BoneColor
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
 import com.mochyy.mochymusic.ui.component.HomeCoverCard
@@ -104,7 +103,6 @@ import com.mochyy.mochymusic.ui.component.detail.ReceiptCenterStyle
 import com.mochyy.mochymusic.ui.component.detail.TrackSubtitleStyle
 import com.mochyy.mochymusic.ui.component.detail.TrackTitleStyle
 import com.mochyy.mochymusic.ui.component.containerTransformSource
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
@@ -191,7 +189,6 @@ internal fun SimilarPage(
             animationSpec = spring(dampingRatio = if (collapsed) 0.62f else 0.9f, stiffness = 360f),
         )
     }
-    val glassState = remember { GlassState() }
 
     fun open(item: YTItem) {
         when (item) {
@@ -231,7 +228,6 @@ internal fun SimilarPage(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { morph.value > 0.01f })
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val screenWidth = maxWidth
@@ -385,7 +381,6 @@ internal fun SimilarPage(
         }
 
         ArtistTopBar(
-            glassState = glassState,
             morph = { morph.value },
             title = bigLine,
             background = background,
@@ -578,7 +573,7 @@ private fun TallPlaylistCard(
                 }
             }
             Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
+                painter = painterResource(R.drawable.podium_chevron_right),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.8f),
                 modifier = Modifier.size(20.dp),

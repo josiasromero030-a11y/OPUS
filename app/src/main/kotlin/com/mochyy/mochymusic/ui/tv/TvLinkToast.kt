@@ -86,7 +86,7 @@ internal fun TvLinkToast(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFF5BD68A).copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.smartphone), contentDescription = null, tint = Color(0xFF5BD68A), modifier = Modifier.size(14.dp))
+                Icon(painterResource(R.drawable.podium_phone_output), contentDescription = null, tint = Color(0xFF5BD68A), modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(10.dp))
             Column {

@@ -157,7 +157,7 @@ internal fun PopupSheetState.showMixItEffectsPicker(
                                     .background(MixItColors.Gold),
                             ) {
                                 Icon(
-                                    painter = painterResource(R.drawable.check),
+                                    painter = painterResource(R.drawable.podium_check),
                                     contentDescription = null,
                                     tint = MixItColors.OnGold,
                                     modifier = Modifier.size(14.dp),
@@ -496,7 +496,7 @@ internal fun PopupSheetState.showMixItPresetsPicker(
                         .background(MixItColors.Gold),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.sparks),
+                        painter = painterResource(R.drawable.podium_sparkle),
                         contentDescription = null,
                         tint = MixItColors.OnGold,
                         modifier = Modifier.size(18.dp),
@@ -1207,7 +1207,7 @@ internal fun PopupSheetState.showMixItPlaylistOptions(
                         )
                         if (selected) {
                             Icon(
-                                painter = painterResource(R.drawable.check),
+                                painter = painterResource(R.drawable.podium_check),
                                 contentDescription = null,
                                 tint = MixItColors.Gold,
                                 modifier = Modifier.size(18.dp),

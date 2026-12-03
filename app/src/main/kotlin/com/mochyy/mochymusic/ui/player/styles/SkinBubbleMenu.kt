@@ -224,30 +224,30 @@ private fun rememberBubbleEntries(
     if (!showDefaults) {
         // always keep OtherMenu + EditPlayer reachable so a module can never lock users out of switching player styles
         return mappedExtras + listOf(
-            BubbleEntry(otherMenuLabel, R.drawable.more_horiz) { onOpenChange(false); actions.onOtherMenu() },
+            BubbleEntry(otherMenuLabel, R.drawable.podium_more) { onOpenChange(false); actions.onOtherMenu() },
             BubbleEntry(editPlayerLabel, R.drawable.tune) { onOpenChange(false); actions.onEditPlayer() },
         )
     }
     val defaults = buildList {
-        actions.onLyrics?.let { open -> add(BubbleEntry(lyricsLabel, R.drawable.lyrics) { onOpenChange(false); open() }) }
-        actions.onQueue?.let { open -> add(BubbleEntry(queueLabel, R.drawable.queue_music) { onOpenChange(false); open() }) }
+        actions.onLyrics?.let { open -> add(BubbleEntry(lyricsLabel, R.drawable.podium_lyrics) { onOpenChange(false); open() }) }
+        actions.onQueue?.let { open -> add(BubbleEntry(queueLabel, R.drawable.podium_queue) { onOpenChange(false); open() }) }
         if (connection != null && transport != null) {
             add(
-                BubbleEntry(shuffleLabel, R.drawable.shuffle, active = transport.shuffleModeEnabled) {
+                BubbleEntry(shuffleLabel, R.drawable.podium_shuffle, active = transport.shuffleModeEnabled) {
                     connection.player.shuffleModeEnabled = !connection.player.shuffleModeEnabled
                 },
             )
             add(
                 BubbleEntry(
                     repeatLabel,
-                    if (transport.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat,
+                    if (transport.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.podium_repeat_one else R.drawable.podium_repeat,
                     active = transport.repeatMode != Player.REPEAT_MODE_OFF,
                 ) { connection.player.toggleRepeatMode() },
             )
         }
     }
     val tail = buildList {
-        add(BubbleEntry(otherMenuLabel, R.drawable.more_horiz) { onOpenChange(false); actions.onOtherMenu() })
+        add(BubbleEntry(otherMenuLabel, R.drawable.podium_more) { onOpenChange(false); actions.onOtherMenu() })
         actions.turn?.let { turn -> add(BubbleEntry(turnLabel, R.drawable.screen_rotation) { onOpenChange(false); turn.toggle() }) }
         add(BubbleEntry(editPlayerLabel, R.drawable.tune) { onOpenChange(false); actions.onEditPlayer() })
     }

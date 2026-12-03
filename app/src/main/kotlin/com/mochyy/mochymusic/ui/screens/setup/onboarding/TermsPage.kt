@@ -258,7 +258,7 @@ private fun AgreeTick(checked: Boolean, onToggle: () -> Unit) {
                     .clip(CircleShape)
                     .background(Color.White),
             ) {
-                Icon(painterResource(R.drawable.check), contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
             }
         }
         Spacer(Modifier.width(12.dp))

@@ -92,13 +92,11 @@ import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.extensions.togglePlayPause
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.RoundedHighlight
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.librarySwipeAction
 import com.mochyy.mochymusic.ui.component.queueSwipeAction
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.menu.YouTubeAlbumMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
@@ -150,7 +148,6 @@ fun OnlineSearchResult(
     }
 
     val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
     val collapse = rememberCollapseProgress(listState)
     val progressProvider = remember(collapse) { { collapse.value } }
 
@@ -244,7 +241,6 @@ fun OnlineSearchResult(
             modifier = Modifier
                 .fillMaxSize()
                 // recorded while scrolling too, so the bar's blur never drops out mid-scroll
-                .glassRoot(glassState, isActive = { progressProvider() > 0.01f })
         ) {
             // wide screens show the results two to a row, so the rows aren't mostly empty space
             val columns = if (maxWidth >= 600.dp) 2 else 1
@@ -383,7 +379,6 @@ fun OnlineSearchResult(
                 )
             }
         } else SearchGlassTopBar(
-            glassState = glassState,
             progressProvider = progressProvider,
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
@@ -590,7 +585,7 @@ private fun TopResultCard(
                 ) {
                     Icon(
                         painter = painterResource(
-                            if (isActive && isPlaying) R.drawable.ic_untitled_pause else R.drawable.play
+                            if (isActive && isPlaying) R.drawable.podium_pause else R.drawable.podium_play
                         ),
                         contentDescription = null,
                         tint = Color.Black,

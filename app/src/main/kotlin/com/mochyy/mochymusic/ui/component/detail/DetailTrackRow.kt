@@ -83,7 +83,7 @@ fun DetailTrackRow(
             } else {
                 IconButton(onClick = onMenuClick) {
                     Icon(
-                        painter = painterResource(R.drawable.more_horiz),
+                        painter = painterResource(R.drawable.podium_more),
                         contentDescription = null,
                     )
                 }

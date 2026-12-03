@@ -161,7 +161,7 @@ fun ImportProgressScreen(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_stop_import)) },
                                 descriptionText = stringResource(R.string.import_progress_stop_import_desc),
-                                icon = painterResource(R.drawable.close),
+                                icon = painterResource(R.drawable.podium_close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelImport,
                             ),
@@ -170,7 +170,7 @@ fun ImportProgressScreen(
                         add(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_done_btn)) },
-                                icon = painterResource(R.drawable.check),
+                                icon = painterResource(R.drawable.podium_check),
                                 iconShape = CircleShape,
                                 onClick = {
                                     viewModel.clearFinishedImport()
@@ -184,7 +184,7 @@ fun ImportProgressScreen(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.import_progress_copy_not_found)) },
                                 descriptionText = stringResource(R.string.import_progress_copy_not_found_desc),
-                                icon = painterResource(R.drawable.share),
+                                icon = painterResource(R.drawable.podium_share),
                                 iconShape = CircleShape,
                                 onClick = {
                                     val text =

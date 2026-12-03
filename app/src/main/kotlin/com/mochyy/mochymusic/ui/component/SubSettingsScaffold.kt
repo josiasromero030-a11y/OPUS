@@ -217,7 +217,7 @@ fun SubSettingsScaffold(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.arrow_back_ios),
+                    painter = painterResource(R.drawable.podium_chevron_left),
                     contentDescription = stringResource(R.string.back_content_desc),
                     tint = Color.White,
                     modifier = Modifier.size(18.dp)
@@ -344,7 +344,7 @@ fun SubSettingsScaffold(
                 ) {
                     Icon(
                         painter = if (searchOverlayVisible) {
-                            painterResource(R.drawable.close)
+                            painterResource(R.drawable.podium_close)
                         } else {
                             rememberAsyncImagePainter(model = R.raw.search)
                         },
@@ -423,7 +423,7 @@ fun SubSettingsSearchBar(
             if (query.isNotEmpty()) {
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(8.dp))
                 Icon(
-                    painter = painterResource(R.drawable.close),
+                    painter = painterResource(R.drawable.podium_close),
                     contentDescription = stringResource(R.string.settings_clear_search),
                     tint = Color.White.copy(alpha = 0.7f),
                     modifier = Modifier

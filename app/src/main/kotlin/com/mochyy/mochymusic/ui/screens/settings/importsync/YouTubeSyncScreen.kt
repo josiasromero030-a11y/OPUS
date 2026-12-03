@@ -79,7 +79,7 @@ fun YouTubeSyncScreen(
                         SettingsItem(
                             title = { Text(accountName.ifBlank { stringResource(R.string.yt_sync_signed_in) }) },
                             descriptionText = accountEmail.ifBlank { "YouTube Music" },
-                            icon = painterResource(R.drawable.account),
+                            icon = painterResource(R.drawable.podium_person),
                             iconShape = CircleShape,
                             trailingContent = {
                                 TextButton(onClick = { confirmSignOut = true }) { Text(stringResource(R.string.yt_sync_sign_out)) }
@@ -174,7 +174,7 @@ fun YouTubeSyncScreen(
                             } else {
                                 stringResource(R.string.yt_sync_now_desc_no_history)
                             },
-                        icon = painterResource(R.drawable.refresh),
+                        icon = painterResource(R.drawable.podium_retry),
                         iconShape = CircleShape,
                         enabled = signedIn && !state.running,
                         onClick = viewModel::syncNow,

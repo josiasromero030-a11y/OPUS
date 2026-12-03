@@ -50,15 +50,15 @@ internal fun TvSongMenu(song: TvSongRef, onDismiss: () -> Unit) {
     BackHandler(onBack = onDismiss)
 
     val entries = buildList {
-        add(Triple(R.drawable.playlist_play, stringResource(R.string.play_next)) { actions.playNext(song) })
-        add(Triple(R.drawable.queue_music, stringResource(R.string.add_to_queue)) { actions.addToQueue(song) })
+        add(Triple(R.drawable.podium_playlist_play, stringResource(R.string.play_next)) { actions.playNext(song) })
+        add(Triple(R.drawable.podium_queue, stringResource(R.string.add_to_queue)) { actions.addToQueue(song) })
         val liked = saved?.song?.liked == true
-        add(Triple(if (liked) R.drawable.favorite else R.drawable.favorite_border, stringResource(if (liked) R.string.tv_unlike else R.string.tv_like)) { actions.toggleLike(song) })
-        song.albumId?.let { id -> add(Triple(R.drawable.album, stringResource(R.string.tv_go_to_album)) { actions.navController.navigate("album/$id") }) }
+        add(Triple(if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite, stringResource(if (liked) R.string.tv_unlike else R.string.tv_like)) { actions.toggleLike(song) })
+        song.albumId?.let { id -> add(Triple(R.drawable.podium_album, stringResource(R.string.tv_go_to_album)) { actions.navController.navigate("album/$id") }) }
         song.artists.firstOrNull { it.second != null }?.let { (name, id) ->
-            add(Triple(R.drawable.artist, stringResource(R.string.tv_go_to_artist, name)) { actions.navController.navigate("artist/$id") })
+            add(Triple(R.drawable.podium_person, stringResource(R.string.tv_go_to_artist, name)) { actions.navController.navigate("artist/$id") })
         }
-        add(Triple(R.drawable.queue_music, stringResource(R.string.tv_go_to_playlists)) { actions.navController.navigate("${TvRoutes.Grid}/playlists") })
+        add(Triple(R.drawable.podium_queue, stringResource(R.string.tv_go_to_playlists)) { actions.navController.navigate("${TvRoutes.Grid}/playlists") })
         // a song the linked phone keeps can be copied here, so it plays even when the phone is away
         if (song.id in phoneFiles && song.id !in link.sync.onTv()) {
             add(Triple(R.drawable.download, stringResource(R.string.tv_copy_to_tv)) { link.sync.transfer(listOf(song.id)) })

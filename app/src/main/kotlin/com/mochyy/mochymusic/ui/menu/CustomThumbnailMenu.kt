@@ -41,7 +41,7 @@ fun CustomThumbnailMenu(
                 },
                 leadingContent = {
                     Icon(
-                        painter = painterResource(R.drawable.insert_photo),
+                        painter = painterResource(R.drawable.podium_image),
                         contentDescription = null,
                     )
                 },

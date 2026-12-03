@@ -9,4 +9,11 @@
     <string name="opus_transport">Shuffle and repeat</string>
     <string name="opus_transport_caption">Five controls with a bare play button</string>
     <string name="opus_top_songs">Top songs</string>
+    <string name="opus_song_options">Song options</string>
+    <string name="opus_source_local">Local</string>
+    <string name="opus_source_online">Online</string>
+    <string name="opus_eq_off">EQ off</string>
+    <string name="opus_eq_on">EQ on</string>
+    <string name="opus_eq_with_preset">EQ · %1$s</string>
+    <string name="opus_eq_bypassed">EQ bypassed</string>
 </resources>

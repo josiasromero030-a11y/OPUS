@@ -221,7 +221,7 @@ internal fun ModulePageSheetContent(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = onDismiss),
             ) {
-                Icon(painterResource(R.drawable.close), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.podium_close), null, tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -474,8 +474,8 @@ private fun PageActionButtonBlock(block: PageBlock.ActionButton, page: PageConte
     val fallbackIcon = when (val t = block.target) {
         is ActionTarget.Control -> iconForButton(t.kind)
         is ActionTarget.Sheet -> iconForSheet(t.kind)
-        is ActionTarget.Search -> R.drawable.search_filled
-        is ActionTarget.Route -> R.drawable.navigate_next
+        is ActionTarget.Search -> R.drawable.podium_search
+        is ActionTarget.Route -> R.drawable.podium_chevron_right
         is ActionTarget.SetField, is ActionTarget.SetAppSetting -> R.drawable.tune
         is ActionTarget.ModuleSheet -> R.drawable.puzzle
         is ActionTarget.Page, is ActionTarget.Link -> null
@@ -803,19 +803,19 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
         }
         PageBlock.Divider -> Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
         is PageBlock.Space -> Spacer(Modifier.height(block.size))
-        is PageBlock.Song -> PageRow(R.drawable.play, block.title, block.artist) {
+        is PageBlock.Song -> PageRow(R.drawable.podium_play, block.title, block.artist) {
             connection?.playQueue(YouTubeQueue(WatchEndpoint(videoId = block.id)))
         }
-        is PageBlock.Playlist -> PageRow(R.drawable.queue_music, block.title, block.subtitle) {
+        is PageBlock.Playlist -> PageRow(R.drawable.podium_queue, block.title, block.subtitle) {
             navController.navigate("online_playlist/${Uri.encode(block.id)}")
         }
-        is PageBlock.Album -> PageRow(R.drawable.album, block.title, block.subtitle) {
+        is PageBlock.Album -> PageRow(R.drawable.podium_album, block.title, block.subtitle) {
             navController.navigate("album/${Uri.encode(block.id)}")
         }
-        is PageBlock.Artist -> PageRow(R.drawable.person, block.title, null) {
+        is PageBlock.Artist -> PageRow(R.drawable.podium_person, block.title, null) {
             navController.navigate("artist/${Uri.encode(block.id)}")
         }
-        is PageBlock.Search -> PageRow(R.drawable.search_filled, block.title, block.query.takeIf { it != block.title }) {
+        is PageBlock.Search -> PageRow(R.drawable.podium_search, block.title, block.query.takeIf { it != block.title }) {
             navController.navigate(searchRoute(block.query))
         }
         else -> Unit
@@ -847,6 +847,6 @@ private fun PageRow(@DrawableRes icon: Int, title: String, subtitle: String?, on
                 Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.podium_chevron_right), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
     }
 }

@@ -61,7 +61,6 @@ import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.TransferBatch
 import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.LikedCover
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.navigateToTab
@@ -145,7 +144,6 @@ fun LibraryHomeScreen(
     }
 
     val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
     val collapse = rememberCollapseProgress(listState)
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
@@ -166,7 +164,6 @@ fun LibraryHomeScreen(
             query = query,
             onQueryChange = { query = it },
             listState = listState,
-            glassState = glassState,
             collapseProvider = { collapse.value },
             pureBlack = pureBlack,
             trailingWidth = 88.dp,
@@ -174,7 +171,7 @@ fun LibraryHomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = openImportSheet) {
                         Icon(
-                            painter = painterResource(R.drawable.add),
+                            painter = painterResource(R.drawable.podium_add),
                             contentDescription = stringResource(R.string.add_music),
                             tint = Color.White,
                             modifier = Modifier.background(SearchColors.TileHigh, CircleShape)
@@ -261,7 +258,7 @@ fun LibraryHomeScreen(
                                 )
                             }
                             OpusLibraryShortcut(
-                                R.drawable.music_note, stringResource(R.string.library_tab_local),
+                                R.drawable.podium_note, stringResource(R.string.library_tab_local),
                                 { tab = LibraryTab.Local }, showChevron = true,
                             )
                         }
@@ -424,19 +421,19 @@ private fun LazyListScope.libraryAllTab(
             listOf(
                 LibraryCardEntry(
                     stringResource(R.string.songs), songs.size, songs.take(4).map { it.song.thumbnailUrl },
-                    { navController.navigate("library/songs") }, icon = { OpusLibraryIcon(R.drawable.music_note) },
+                    { navController.navigate("library/songs") }, icon = { OpusLibraryIcon(R.drawable.podium_note) },
                 ),
                 LibraryCardEntry(
                     stringResource(R.string.playlists), playlists, playlistCovers,
-                    { navController.navigate("library/playlists") }, icon = { OpusLibraryIcon(R.drawable.playlist_play) },
+                    { navController.navigate("library/playlists") }, icon = { OpusLibraryIcon(R.drawable.podium_playlist_play) },
                 ),
                 LibraryCardEntry(
                     stringResource(R.string.albums), albums, albumCovers,
-                    { navController.navigate("library/albums") }, icon = { OpusLibraryIcon(R.drawable.album) },
+                    { navController.navigate("library/albums") }, icon = { OpusLibraryIcon(R.drawable.podium_album) },
                 ),
                 LibraryCardEntry(
                     stringResource(R.string.artists), artists, artistCovers,
-                    { navController.navigate("library/artists") }, roundCovers = true, icon = { OpusLibraryIcon(R.drawable.person) },
+                    { navController.navigate("library/artists") }, roundCovers = true, icon = { OpusLibraryIcon(R.drawable.podium_person) },
                 ),
             ),
         )
@@ -538,7 +535,7 @@ private fun OpusLibraryShortcut(
             modifier = Modifier.weight(1f),
         )
         if (showChevron) {
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+            Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
         }
     }
 }

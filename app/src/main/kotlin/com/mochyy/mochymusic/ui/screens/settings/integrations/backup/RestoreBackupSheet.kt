@@ -124,7 +124,7 @@ private fun BackupRow(backup: CloudBackupFile, isPicked: Boolean, onClick: () ->
             )
         }
         if (isPicked) {
-            Icon(painterResource(R.drawable.check), contentDescription = null, tint = SearchColors.Primary, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = SearchColors.Primary, modifier = Modifier.size(20.dp))
         }
     }
 }

@@ -87,7 +87,7 @@ internal fun RestoringPage(step: TransferStep, manifest: TransferManifest?) {
     val done = step is TransferStep.Done
     val progress = if (done) 1f else (step as? TransferStep.Working)?.progress ?: 0f
     OnboardingPage(
-        badge = { PageBadge(painterResource(if (done) R.drawable.check else R.drawable.restore)) },
+        badge = { PageBadge(painterResource(if (done) R.drawable.podium_check else R.drawable.restore)) },
         title = if (done) stringResource(R.string.onb_all_set) else stringResource(R.string.onb_bringing_over),
         subtitle = when {
             done -> stringResource(R.string.onb_restart_once)
@@ -134,7 +134,7 @@ internal fun ProviderListPage(
     error: String? = null,
 ) {
     OnboardingPage(
-        badge = { PageBadge(painterResource(R.drawable.library_music)) },
+        badge = { PageBadge(painterResource(R.drawable.podium_library)) },
         title = title,
         subtitle = subtitle,
         footer = { OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary) },
@@ -377,7 +377,7 @@ private fun CoverTile(playlist: RemotePlaylist, selected: Boolean, onClick: () -
                         .background(Brush.linearGradient(listOf(Color(0xFF5B5B66), Color(0xFF1F1F24)))),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.favorite), contentDescription = null, tint = Color.White, modifier = Modifier.size(48.dp))
+                    Icon(painterResource(R.drawable.podium_favorite_filled), contentDescription = null, tint = Color.White, modifier = Modifier.size(48.dp))
                 }
                 playlist.coverUrl != null -> AsyncImage(
                     model = playlist.coverUrl,
@@ -404,7 +404,7 @@ private fun CoverTile(playlist: RemotePlaylist, selected: Boolean, onClick: () -
                         .background(Color.White),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.check), contentDescription = stringResource(R.string.onb_selected), tint = Color.Black, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.podium_check), contentDescription = stringResource(R.string.onb_selected), tint = Color.Black, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -490,7 +490,7 @@ internal fun ProfilePage(
     onNext: () -> Unit,
 ) {
     OnboardingPage(
-        badge = { PageBadge(painterResource(R.drawable.person)) },
+        badge = { PageBadge(painterResource(R.drawable.podium_person)) },
         title = stringResource(R.string.onb_profile_title),
         footer = {
             Text(

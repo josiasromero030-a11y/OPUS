@@ -53,7 +53,7 @@ internal fun DeviceMenuRows(onDismiss: () -> Unit) {
         )
         Spacer(Modifier.height(8.dp))
         MenuRow(
-            icon = R.drawable.playlist_play,
+            icon = R.drawable.podium_playlist_play,
             title = stringResource(R.string.tv_menu_play_next_on, device.name),
             enabled = player.mediaMetadata.value != null,
             onClick = {

@@ -271,7 +271,7 @@ internal fun ForgotPasscodePage(
                     when (ProfileLock.checkAnswer(context, profile.id, answer)) {
                         LockCheck.Right -> {
                             ProfileActions.setPasscode(context, profile.id, null)
-                            TopToaster.show(removedText, iconRes = R.drawable.lock)
+                            TopToaster.show(removedText, iconRes = R.drawable.podium_lock)
                             onAnswered()
                         }
                         is LockCheck.Wrong -> problem = wrongText

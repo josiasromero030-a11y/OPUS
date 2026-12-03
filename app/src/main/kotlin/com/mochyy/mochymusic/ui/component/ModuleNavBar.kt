@@ -359,18 +359,18 @@ internal fun SkinColor.onChrome(accent: Color, values: Map<String, String>): Col
 private fun routeFallbackIcon(target: BarTarget): Int = when (target) {
     is BarTarget.Page -> R.drawable.puzzle
     is BarTarget.Route -> when {
-        target.route.startsWith("mochy_settings") || target.route.endsWith("_settings") -> R.drawable.settings
-        target.route == "audio_lab" || target.route == "equalizer" -> R.drawable.equalizer
+        target.route.startsWith("mochy_settings") || target.route.endsWith("_settings") -> R.drawable.podium_settings
+        target.route == "audio_lab" || target.route == "equalizer" -> R.drawable.podium_equalizer
         target.route == "history" -> R.drawable.music_history
         target.route == "stats" -> R.drawable.trending_up
         target.route == "explore" || target.route == "mood_and_genres" -> R.drawable.explore_outlined
-        target.route.startsWith("auto_playlist/liked") -> R.drawable.ic_untitled_heart
+        target.route.startsWith("auto_playlist/liked") -> R.drawable.podium_favorite_filled
         target.route.startsWith("auto_playlist/downloaded") -> R.drawable.offline
-        target.route.contains("playlist") -> R.drawable.queue_music
+        target.route.contains("playlist") -> R.drawable.podium_queue
         target.route == "modules" || target.route == "module_browser" -> R.drawable.library_add
-        else -> R.drawable.library_music
+        else -> R.drawable.podium_library
     }
-    is BarTarget.Tab -> R.drawable.home_filled
+    is BarTarget.Tab -> R.drawable.podium_home_filled
 }
 
 // the tallest a bar can be and still fit the room mochy keeps for it

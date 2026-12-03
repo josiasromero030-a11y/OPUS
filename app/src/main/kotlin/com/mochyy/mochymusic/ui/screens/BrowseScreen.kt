@@ -146,7 +146,7 @@ package com.mochyy.mochymusic.ui.screens
                  onLongClick = navController::backToMain
              ) {
                  Icon(
-                     painterResource(R.drawable.arrow_back_ios),
+                     painterResource(R.drawable.podium_chevron_left),
                      contentDescription = null
                  )
              }

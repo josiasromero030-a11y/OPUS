@@ -211,7 +211,7 @@ fun YouTubeSelectionSongMenu(
             // Playing the picked songs and saving them to a playlist are why people select songs.
             SheetActionCardRow(modifier = Modifier.padding(bottom = 10.dp)) {
                 SheetActionCard(
-                    icon = R.drawable.play,
+                    icon = R.drawable.podium_play,
                     title = stringResource(R.string.play),
                     onClick = {
                         playerConnection.playQueue(
@@ -237,7 +237,7 @@ fun YouTubeSelectionSongMenu(
             Material3MenuGroup(
                 listOfNotNull(
                     if (true) Material3MenuItemData(
-                        icon = { Icon(painterResource(R.drawable.shuffle), null) },
+                        icon = { Icon(painterResource(R.drawable.podium_shuffle), null) },
                         title = { Text(stringResource(R.string.shuffle)) },
                         onClick = {
                             playerConnection.playQueue(
@@ -251,7 +251,7 @@ fun YouTubeSelectionSongMenu(
                         },
                     ) else null,
                     if (true) Material3MenuItemData(
-                        icon = { Icon(painterResource(R.drawable.queue_music), null) },
+                        icon = { Icon(painterResource(R.drawable.podium_queue), null) },
                         title = { Text(stringResource(R.string.add_to_queue)) },
                         onClick = {
                             playerConnection.addToQueue(songSelection.map { it.toMediaItem() })
@@ -382,7 +382,7 @@ fun YouTubeSelectionSongMenu(
                         icon = {
                             Icon(
                                 painter = painterResource(
-                                    if (allLiked) R.drawable.favorite else R.drawable.favorite_border
+                                    if (allLiked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite
                                 ),
                                 contentDescription = null,
                             )

@@ -432,7 +432,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
             }
             if (active?.hasPasscode == true) {
                 Icon(
-                    painterResource(R.drawable.lock),
+                    painterResource(R.drawable.podium_lock),
                     contentDescription = null,
                     tint = Onb.Muted,
                     modifier = Modifier.size(16.dp),

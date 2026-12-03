@@ -369,7 +369,7 @@ internal fun LabBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(R.drawable.arrow_back_ios),
+            painter = painterResource(R.drawable.podium_chevron_left),
             contentDescription = stringResource(R.string.lab_back),
             tint = Color.White,
             modifier = Modifier.size(15.dp),

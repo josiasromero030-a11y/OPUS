@@ -80,7 +80,7 @@ internal fun TvAvatar(path: String?, onClick: () -> Unit, modifier: Modifier = M
         if (path != null) {
             AsyncImage(model = "file://$path", contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(24.dp))
         } else {
-            Icon(painterResource(R.drawable.person), contentDescription = null, tint = TvColors.Muted, modifier = Modifier.size(14.dp))
+            Icon(painterResource(R.drawable.podium_person), contentDescription = null, tint = TvColors.Muted, modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -120,11 +120,11 @@ internal fun TvNowPlayingPill(
         ) {
             AnimatedVisibility(visible = focusedInside, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TvIconButton(R.drawable.shuffle, onClick = { player.player.shuffleModeEnabled = !shuffle }, size = 26.dp, tint = if (shuffle) Color.White else TvColors.Muted)
-                    TvIconButton(R.drawable.skip_previous, onClick = player::seekToPrevious, size = 26.dp)
-                    TvIconButton(if (isPlaying) R.drawable.pause else R.drawable.play, onClick = { player.player.togglePlayPause() }, size = 26.dp)
-                    TvIconButton(R.drawable.skip_next, onClick = player::seekToNext, size = 26.dp)
-                    TvIconButton(R.drawable.repeat, onClick = { player.player.toggleRepeatMode() }, size = 26.dp)
+                    TvIconButton(R.drawable.podium_shuffle, onClick = { player.player.shuffleModeEnabled = !shuffle }, size = 26.dp, tint = if (shuffle) Color.White else TvColors.Muted)
+                    TvIconButton(R.drawable.podium_previous, onClick = player::seekToPrevious, size = 26.dp)
+                    TvIconButton(if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play, onClick = { player.player.togglePlayPause() }, size = 26.dp)
+                    TvIconButton(R.drawable.podium_next, onClick = player::seekToNext, size = 26.dp)
+                    TvIconButton(R.drawable.podium_repeat, onClick = { player.player.toggleRepeatMode() }, size = 26.dp)
                     Spacer(Modifier.width(18.dp))
                 }
             }
@@ -145,7 +145,7 @@ internal fun TvNowPlayingPill(
                 if (!focusedInside) {
                     Spacer(Modifier.width(8.dp))
                     Icon(
-                        painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+                        painterResource(if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play),
                         contentDescription = stringResource(if (isPlaying) R.string.tv_playing else R.string.tv_paused),
                         tint = TvColors.Muted,
                         modifier = Modifier.size(12.dp),
@@ -156,7 +156,7 @@ internal fun TvNowPlayingPill(
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Spacer(Modifier.width(18.dp))
                     TvIconButton(
-                        if (song?.song?.liked == true) R.drawable.favorite else R.drawable.favorite_border,
+                        if (song?.song?.liked == true) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                         onClick = player::toggleLike,
                         size = 26.dp,
                     )

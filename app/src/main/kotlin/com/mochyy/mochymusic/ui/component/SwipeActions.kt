@@ -592,7 +592,7 @@ fun playNextSwipeAction(mediaItem: (() -> MediaItem)?): SwipeAction {
         TopToaster.show(
             text = context.getString(R.string.pc_playing_next, target.mediaMetadata.title ?: context.getString(R.string.pc_song_fallback)),
             thumbnail = target.mediaMetadata.artworkUri?.toString(),
-            iconRes = R.drawable.playlist_play,
+            iconRes = R.drawable.podium_playlist_play,
         )
     }
 }

@@ -98,11 +98,13 @@ fun PlayerProgressSlider(
     endTimeModifier: Modifier = Modifier,
     /** Horizontal inset for the track and timestamps; defaults to portrait's [PlayerHorizontalPadding]. */
     horizontalPadding: androidx.compose.ui.unit.Dp = PlayerHorizontalPadding,
+    preferTimeRemaining: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val endTimestamp by com.mochyy.mochymusic.utils.rememberEnumPreference(
         com.mochyy.mochymusic.constants.PlayerEndTimestampKey,
-        com.mochyy.mochymusic.constants.PlayerEndTimestamp.END_TIME,
+        if (preferTimeRemaining) com.mochyy.mochymusic.constants.PlayerEndTimestamp.TIME_LEFT
+        else com.mochyy.mochymusic.constants.PlayerEndTimestamp.END_TIME,
     )
     val progressFlow = playerConnection.uiState.progressState
     // only the bar and the time texts read the position, so a tick redraws them and not the whole slider

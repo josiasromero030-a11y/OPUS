@@ -113,7 +113,7 @@ fun SongDetailsSheet(
                             DetailImage(
                                 url = avatar,
                                 shape = CircleShape,
-                                placeholder = R.drawable.person,
+                                placeholder = R.drawable.podium_person,
                             )
                         }
                     }
@@ -125,7 +125,7 @@ fun SongDetailsSheet(
                             DetailImage(
                                 url = song.thumbnailUrl?.resize(120, 120),
                                 shape = RoundedCornerShape(7.dp),
-                                placeholder = R.drawable.album,
+                                placeholder = R.drawable.podium_album,
                             )
                         }
                     }
@@ -133,7 +133,7 @@ fun SongDetailsSheet(
                         title = stringResource(R.string.ps_details_about_song),
                         onClick = { showAbout = true },
                     ) {
-                        DetailGlyph(R.drawable.info)
+                        DetailGlyph(R.drawable.podium_credits)
                     }
                     DetailRow(
                         title = stringResource(R.string.ps_details_stream_info),

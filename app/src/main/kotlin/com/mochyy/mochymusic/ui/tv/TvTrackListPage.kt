@@ -129,8 +129,8 @@ internal fun TvTrackListPage(
             Text(subtitle, style = TvText.Sub.copy(fontSize = 12.sp, color = Color(0xFFBDBDBD)), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TvPillButton(stringResource(R.string.play), onClick = { onPlay(0, false) }, icon = R.drawable.play, bright = true)
-                TvPillButton(stringResource(R.string.shuffle), onClick = { onPlay(0, true) }, icon = R.drawable.shuffle)
+                TvPillButton(stringResource(R.string.play), onClick = { onPlay(0, false) }, icon = R.drawable.podium_play, bright = true)
+                TvPillButton(stringResource(R.string.shuffle), onClick = { onPlay(0, true) }, icon = R.drawable.podium_shuffle)
             }
         }
         CompositionLocalProvider(LocalBringIntoViewSpec provides TvColumnPivot) {

@@ -678,7 +678,7 @@ fun LocalPlaylistScreen(
         if (songs.isEmpty() && currentPlaylist.playlist.remoteSongCount == 0) {
             item(key = "empty_placeholder") {
                 EmptyPlaceholder(
-                    icon = R.drawable.music_note,
+                    icon = R.drawable.podium_note,
                     text = stringResource(R.string.playlist_is_empty),
                     modifier = Modifier.animateItem()
                 )
@@ -871,7 +871,7 @@ fun LocalPlaylistScreen(
                                         modifier = Modifier.draggableHandle(),
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.drag_handle),
+                                            painter = painterResource(R.drawable.podium_drag_handle),
                                             contentDescription = stringResource(R.string.playlist_drag_to_move),
                                             tint = Color.White.copy(alpha = 0.78f),
                                         )
@@ -941,7 +941,7 @@ fun LocalPlaylistScreen(
                             .background(BoneColor),
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.add),
+                            painter = painterResource(R.drawable.podium_add),
                             contentDescription = null,
                             tint = Color.White.copy(alpha = 0.85f),
                             modifier = Modifier.size(20.dp),
@@ -1020,7 +1020,7 @@ fun LocalPlaylistScreen(
                                             )
                                         } else {
                                             Icon(
-                                                painter = painterResource(R.drawable.music_note),
+                                                painter = painterResource(R.drawable.podium_note),
                                                 contentDescription = null,
                                                 tint = Color.White.copy(alpha = 0.6f),
                                                 modifier = Modifier

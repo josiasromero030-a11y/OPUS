@@ -134,7 +134,7 @@ private fun OptionList(options: List<StreamOption>, picked: String, onPick: (Str
                     option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
                     color = if (lit) Color.Black else Color.White, modifier = Modifier.weight(1f),
                 )
-                if (lit) Icon(painterResource(R.drawable.check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                if (lit) Icon(painterResource(R.drawable.podium_check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
             }
         }
         options.firstOrNull { it.id == picked }?.description?.takeIf { it.isNotBlank() }?.let {

@@ -48,12 +48,12 @@ private const val CardStaggerMillis = 70
 internal fun BeforeThatPage(onNew: () -> Unit, onReturning: () -> Unit) {
     val seen = rememberRevealSeenState()
     OnboardingPage(
-        badge = { PageBadge(painterResource(R.drawable.person)) },
+        badge = { PageBadge(painterResource(R.drawable.podium_person)) },
         title = stringResource(R.string.onb_before_title),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PathCard(
-                icon = painterResource(R.drawable.sparks),
+                icon = painterResource(R.drawable.podium_sparkle),
                 title = stringResource(R.string.onb_new_title),
                 description = stringResource(R.string.onb_new_desc),
                 onClick = onNew,

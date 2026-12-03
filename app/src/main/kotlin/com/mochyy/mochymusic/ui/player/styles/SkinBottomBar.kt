@@ -68,8 +68,8 @@ internal fun SkinBottomBar(block: SkinBlock.BottomBar, context: SkinContext, mod
             NextCard(block, context) { open(PlayerMenuAction.QUEUE) }
         }
         BottomBarKind.Pills -> Row(modifier.fillMaxWidth().height(block.height), horizontalArrangement = Arrangement.spacedBy(block.gap)) {
-            BarPill(block, context, R.drawable.lyrics, stringResource(R.string.lyrics)) { open(PlayerMenuAction.LYRICS) }
-            BarPill(block, context, R.drawable.queue_music, stringResource(R.string.queue)) { open(PlayerMenuAction.QUEUE) }
+            BarPill(block, context, R.drawable.podium_lyrics, stringResource(R.string.lyrics)) { open(PlayerMenuAction.LYRICS) }
+            BarPill(block, context, R.drawable.podium_queue, stringResource(R.string.queue)) { open(PlayerMenuAction.QUEUE) }
         }
     }
 }

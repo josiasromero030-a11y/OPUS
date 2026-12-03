@@ -312,7 +312,7 @@ private fun ArtistRow(artists: List<AboutArtist>, onOpenArtist: (String) -> Unit
                     modifier = Modifier.size(circle).clip(CircleShape).background(MenuRowSurface),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.person),
+                        painter = painterResource(R.drawable.podium_person),
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.3f),
                         modifier = Modifier.size(36.dp),

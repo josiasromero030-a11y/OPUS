@@ -14,7 +14,7 @@
     <string name="devices_status_controlling">Controlándolo desde aquí</string>
     <string name="devices_status_connected_detail">Pueden controlarse mutuamente</string>
     <string name="devices_stay_reachable">Permanecer accesible en segundo plano</string>
-    <string name="devices_stay_reachable_detail">Tus dispositivos pueden sincronizar y controlar incluso al cerrar Mochy.</string>
+    <string name="devices_stay_reachable_detail">Tus dispositivos pueden sincronizar y controlar incluso al cerrar OPUS.</string>
     <string name="devices_in_player_menu">Mostrar mis dispositivos en el menú del reproductor</string>
     <string name="devices_in_player_menu_detail">Reproducir en ellos o controlarlos desde el menú del reproductor</string>
     <string name="devices_notification_title">Tus dispositivos pueden acceder a este teléfono</string>

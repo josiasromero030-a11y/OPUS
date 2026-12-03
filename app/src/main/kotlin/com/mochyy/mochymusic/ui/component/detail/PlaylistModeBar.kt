@@ -106,14 +106,14 @@ internal fun PlaylistModeBarRow(
                 SelectAllPill(allSelected = mode.allSelected, onClick = mode.onToggleAll)
                 Spacer(Modifier.width(8.dp))
                 ModeCircleButton(
-                    icon = R.drawable.more_horiz,
+                    icon = R.drawable.podium_more,
                     contentDescription = stringResource(R.string.pc_mode_actions),
                     enabled = mode.count > 0,
                     onClick = mode.onMore,
                 )
                 Spacer(Modifier.width(8.dp))
                 ModeCircleButton(
-                    icon = R.drawable.close,
+                    icon = R.drawable.podium_close,
                     contentDescription = stringResource(R.string.pc_mode_stop),
                     onClick = mode.onClose,
                 )
@@ -130,14 +130,14 @@ internal fun PlaylistModeBarRow(
                 Spacer(Modifier.weight(1f))
                 if (mode.onMore != null) {
                     ModeCircleButton(
-                        icon = R.drawable.more_horiz,
+                        icon = R.drawable.podium_more,
                         contentDescription = stringResource(R.string.options),
                         onClick = mode.onMore,
                     )
                     Spacer(Modifier.width(8.dp))
                 }
                 ModeCircleButton(
-                    icon = R.drawable.check,
+                    icon = R.drawable.podium_check,
                     contentDescription = stringResource(R.string.done),
                     filled = true,
                     onClick = mode.onDone,
@@ -165,7 +165,7 @@ internal fun PlaylistModeBarRow(
                 )
                 Spacer(Modifier.width(8.dp))
                 ModeCircleButton(
-                    icon = R.drawable.check,
+                    icon = R.drawable.podium_check,
                     contentDescription = stringResource(R.string.done),
                     filled = true,
                     onClick = mode.onDone,
@@ -368,7 +368,7 @@ fun PlaylistSelectTick(checked: Boolean, modifier: Modifier = Modifier) {
                 },
         ) {
             Icon(
-                painter = painterResource(R.drawable.check),
+                painter = painterResource(R.drawable.podium_check),
                 contentDescription = stringResource(if (checked) R.string.pc_mode_selected else R.string.pc_mode_not_selected),
                 tint = PillContent,
                 modifier = Modifier

@@ -1429,7 +1429,7 @@ private fun CoverButtons(
         modifier = modifier,
     ) {
         PressScaleActionButton(
-            icon = if (liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+            icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
             tint = Color.White,
             containerColor = Color.White.copy(alpha = if (liked) 0.3f else 0.18f),
             size = ButtonSize,

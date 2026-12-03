@@ -142,7 +142,7 @@ private fun ReorderableCollectionItemScope.ProviderRow(
                 .draggableHandle(onDragStarted = { onPickUp() }, onDragStopped = { onDrop() }),
         ) {
             Icon(
-                painter = painterResource(R.drawable.queue_drag_handle),
+                painter = painterResource(R.drawable.podium_drag_handle),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = if (isDragging) 0.9f else 0.5f),
                 modifier = Modifier.size(22.dp),

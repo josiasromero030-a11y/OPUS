@@ -85,8 +85,6 @@ import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
-import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.MoodAndGenresViewModel
 import com.mochyy.mochymusic.viewmodels.coverKey
@@ -150,7 +148,6 @@ fun SearchScreen(
 
     val browseListState = rememberLazyListState()
     val activeListState = rememberLazyListState()
-    val glassState = remember { GlassState() }
 
     val collapse = rememberCollapseProgress(browseListState)
 
@@ -245,7 +242,6 @@ fun SearchScreen(
             modifier = Modifier
                 .fillMaxSize()
                 // recorded while scrolling too, so the bar's blur never drops out mid-scroll
-                .glassRoot(glassState, isActive = { progressProvider() > 0.01f })
         ) {
             if (showBrowse) {
                 Box(
@@ -285,7 +281,6 @@ fun SearchScreen(
         }
 
         SearchGlassTopBar(
-            glassState = glassState,
             progressProvider = progressProvider,
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
@@ -322,7 +317,7 @@ fun SearchScreen(
                 trailing = if (query.text.isNotEmpty()) {
                     {
                         Icon(
-                            painter = painterResource(R.drawable.close),
+                            painter = painterResource(R.drawable.podium_close),
                             contentDescription = null,
                             tint = SearchColors.Secondary,
                             modifier = Modifier
@@ -489,7 +484,7 @@ internal fun SearchActiveContent(
                         onClick = { onSubmit(entry.query) },
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RowGlyph(R.drawable.close) { onDeleteHistory(entry) }
+                                RowGlyph(R.drawable.podium_close) { onDeleteHistory(entry) }
                                 Spacer(modifier = Modifier.width(4.dp))
                                 RowGlyph(R.drawable.arrow_top_left) { onFill(entry.query) }
                             }

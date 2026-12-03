@@ -200,7 +200,7 @@ private fun NextButton(enabled: Boolean, onClick: () -> Unit) {
             .background(Onb.ButtonSecondary)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled, onClick = onClick),
     ) {
-        Icon(painterResource(R.drawable.navigate_next), contentDescription = stringResource(R.string.onb_next), tint = Color.White, modifier = Modifier.size(26.dp))
+        Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = stringResource(R.string.onb_next), tint = Color.White, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -405,9 +405,9 @@ private fun noteLookOf(page: Int, task: TutorialTask?): NoteLook = when (task) {
     TutorialTask.OpenLyrics -> NoteLook(null, -90f, R.string.tutorial_swipe_up_lyrics)
     TutorialTask.CloseLyrics -> NoteLook(R.drawable.touch_hold, 0f, R.string.tutorial_tap_cover_close)
     TutorialTask.TapChevron -> NoteLook(R.drawable.expand_less, 0f, R.string.tutorial_tap_chevron)
-    TutorialTask.TapOtherMenu -> NoteLook(R.drawable.more_horiz, 0f, R.string.tutorial_tap_other_menu)
+    TutorialTask.TapOtherMenu -> NoteLook(R.drawable.podium_more, 0f, R.string.tutorial_tap_other_menu)
     null -> NoteLook(
-        R.drawable.check,
+        R.drawable.podium_check,
         0f,
         when (page) {
             0 -> R.string.tutorial_hold_done

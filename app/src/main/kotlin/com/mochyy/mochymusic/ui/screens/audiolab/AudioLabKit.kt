@@ -678,7 +678,7 @@ private fun LabSelectRow(label: String, picked: Boolean, onClick: () -> Unit) {
         )
         if (picked) {
             Box(Modifier.size(20.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                Icon(painterResource(com.mochyy.mochymusic.R.drawable.check), contentDescription = null, tint = Color.Black, modifier = Modifier.size(14.dp))
+                Icon(painterResource(com.mochyy.mochymusic.R.drawable.podium_check), contentDescription = null, tint = Color.Black, modifier = Modifier.size(14.dp))
             }
         }
     }

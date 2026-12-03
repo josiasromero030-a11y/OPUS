@@ -89,11 +89,11 @@ internal fun TvLibraryScreen(viewModel: LibraryHomeViewModel = hiltViewModel()) 
     @Composable
     fun cardsFor(which: TvLibraryTab): List<TvShelfCard> = when (which) {
         TvLibraryTab.All -> listOf(
-            TvShelfCard("liked", stringResource(R.string.liked_songs), songCount(liked.size), R.drawable.favorite, liked.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/liked"),
-            TvShelfCard("songs", stringResource(R.string.songs), songCount(songs.size), R.drawable.music_note, songs.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/library"),
-            TvShelfCard("albums", stringResource(R.string.albums), albums.size.toString(), R.drawable.album, albums.take(2).map { it.thumbnailUrl }, "${TvRoutes.Grid}/albums"),
-            TvShelfCard("artists", stringResource(R.string.artists), artists.size.toString(), R.drawable.artist, artists.take(2).map { it.thumbnailUrl }, "${TvRoutes.Grid}/artists"),
-            TvShelfCard("playlists", stringResource(R.string.playlists), playlists.size.toString(), R.drawable.queue_music, playlists.take(2).map { it.thumbnails.firstOrNull() }, "${TvRoutes.Grid}/playlists", wide = true),
+            TvShelfCard("liked", stringResource(R.string.liked_songs), songCount(liked.size), R.drawable.podium_favorite_filled, liked.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/liked"),
+            TvShelfCard("songs", stringResource(R.string.songs), songCount(songs.size), R.drawable.podium_note, songs.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/library"),
+            TvShelfCard("albums", stringResource(R.string.albums), albums.size.toString(), R.drawable.podium_album, albums.take(2).map { it.thumbnailUrl }, "${TvRoutes.Grid}/albums"),
+            TvShelfCard("artists", stringResource(R.string.artists), artists.size.toString(), R.drawable.podium_person, artists.take(2).map { it.thumbnailUrl }, "${TvRoutes.Grid}/artists"),
+            TvShelfCard("playlists", stringResource(R.string.playlists), playlists.size.toString(), R.drawable.podium_queue, playlists.take(2).map { it.thumbnails.firstOrNull() }, "${TvRoutes.Grid}/playlists", wide = true),
         )
         TvLibraryTab.Cached -> listOf(
             TvShelfCard("cached", stringResource(R.string.tv_cached), songCount(cached.size), R.drawable.cached, cached.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/cached", wide = true),
@@ -102,13 +102,13 @@ internal fun TvLibraryScreen(viewModel: LibraryHomeViewModel = hiltViewModel()) 
             val downloaded = onDevice.filter { !it.song.isLocal }
             val files = onDevice.filter { it.song.isLocal }
             add(TvShelfCard("downloaded", stringResource(R.string.tv_downloaded_here), songCount(downloaded.size), R.drawable.offline, downloaded.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/downloaded"))
-            add(TvShelfCard("local", stringResource(R.string.tv_local_files), songCount(files.size), R.drawable.music_note, files.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/local"))
+            add(TvShelfCard("local", stringResource(R.string.tv_local_files), songCount(files.size), R.drawable.podium_note, files.take(2).map { it.song.thumbnailUrl }, "${TvRoutes.Songs}/local"))
             if (phoneFiles.isNotEmpty()) {
-                add(TvShelfCard("phone", stringResource(R.string.tv_on_your_phone), songCount(phoneFiles.size), R.drawable.smartphone, emptyList(), "${TvRoutes.Songs}/phone", wide = true))
+                add(TvShelfCard("phone", stringResource(R.string.tv_on_your_phone), songCount(phoneFiles.size), R.drawable.podium_phone_output, emptyList(), "${TvRoutes.Songs}/phone", wide = true))
             }
         }
         TvLibraryTab.Imported -> imported.map { card ->
-            TvShelfCard("imported_${card.source.key}", card.source.label, songCount(card.songCount), R.drawable.library_music, card.covers.take(2), "${TvRoutes.Songs}/imported:${card.source.key}")
+            TvShelfCard("imported_${card.source.key}", card.source.label, songCount(card.songCount), R.drawable.podium_library, card.covers.take(2), "${TvRoutes.Songs}/imported:${card.source.key}")
         }
     }
 

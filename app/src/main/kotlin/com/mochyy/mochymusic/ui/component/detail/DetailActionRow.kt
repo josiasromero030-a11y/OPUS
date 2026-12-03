@@ -59,7 +59,7 @@ fun DetailActionRow(
             ),
         ) {
             Icon(
-                painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+                painter = painterResource(if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
@@ -71,14 +71,14 @@ fun DetailActionRow(
         }
 
         DetailCircleButton(
-            icon = R.drawable.shuffle,
+            icon = R.drawable.podium_shuffle,
             contentDescription = stringResource(R.string.shuffle),
             onClick = onShuffleClick,
         )
 
         when (secondaryAction) {
             is DetailSecondaryAction.AddToLibrary -> DetailCircleButton(
-                icon = R.drawable.favorite_border,
+                icon = R.drawable.podium_favorite,
                 contentDescription = stringResource(R.string.save),
                 onClick = secondaryAction.onClick,
             )

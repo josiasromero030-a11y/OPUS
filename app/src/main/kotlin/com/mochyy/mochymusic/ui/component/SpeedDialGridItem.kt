@@ -108,7 +108,7 @@ fun SpeedDialGridItem(
             // albums, artists and playlists open a page instead of playing
             if (item !is SongItem) {
                 Icon(
-                    painter = painterResource(R.drawable.navigate_next),
+                    painter = painterResource(R.drawable.podium_chevron_right),
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(14.dp)

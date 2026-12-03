@@ -227,7 +227,7 @@ internal fun FontSection(state: FontSectionState) {
                 .background(ChevronFill),
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
+                painter = painterResource(R.drawable.podium_chevron_right),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.8f),
                 modifier = Modifier.size(18.dp),

@@ -494,7 +494,7 @@ fun PlayerSelectorOverlay(
                         .clickable(enabled = active) { studio.back() },
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.arrow_back_ios),
+                        painter = painterResource(R.drawable.podium_chevron_left),
                         contentDescription = stringResource(R.string.back_button_desc),
                         tint = Color.White,
                         modifier = Modifier.size(15.dp).offset(x = 2.dp),

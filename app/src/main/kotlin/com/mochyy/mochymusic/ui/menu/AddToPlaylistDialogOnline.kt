@@ -161,7 +161,7 @@ fun AddToPlaylistDialogOnline(
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
                                     Icon(
-                                        painter = painterResource(R.drawable.close),
+                                        painter = painterResource(R.drawable.podium_close),
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -362,7 +362,7 @@ fun AddToPlaylistDialogOnline(
                     title = stringResource(R.string.liked_songs),
                     thumbnailContent = {
                         Image(
-                            painter = painterResource(id = R.drawable.favorite),
+                            painter = painterResource(id = R.drawable.podium_favorite_filled),
                             contentDescription = null,
                             modifier = Modifier.size(40.dp),
                             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)

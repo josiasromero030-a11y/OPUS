@@ -53,7 +53,6 @@ import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.detail.TrackSubtitleStyle
 import com.mochyy.mochymusic.ui.component.detail.TrackTitleStyle
 import com.mochyy.mochymusic.ui.utils.resize
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
 import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
@@ -82,7 +81,6 @@ fun LibraryGridScreen(
 ) {
     var query by remember { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
     val collapse = rememberCollapseProgress(listState)
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
@@ -102,7 +100,6 @@ fun LibraryGridScreen(
         query = query,
         onQueryChange = { query = it },
         listState = listState,
-        glassState = glassState,
         collapseProvider = { collapse.value },
         pureBlack = pureBlack,
         bottomInset = bottomInset,
@@ -178,7 +175,7 @@ private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifi
                 )
             } else {
                 Icon(
-                    painter = painterResource(R.drawable.music_note),
+                    painter = painterResource(R.drawable.podium_note),
                     contentDescription = null,
                     tint = SearchColors.Secondary,
                     modifier = Modifier.fillMaxSize(0.3f),

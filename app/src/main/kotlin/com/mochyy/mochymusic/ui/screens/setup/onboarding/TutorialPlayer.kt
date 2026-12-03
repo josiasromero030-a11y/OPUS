@@ -708,22 +708,22 @@ private fun TutorialActionMenuSheet(
                 }
                 Spacer(Modifier.height(SheetHeaderGap))
                 SheetActionCardRow {
-                    SheetActionCard(icon = R.drawable.radio, title = stringResource(R.string.start_radio), onClick = {}, modifier = Modifier.weight(1f))
+                    SheetActionCard(icon = R.drawable.podium_radio, title = stringResource(R.string.start_radio), onClick = {}, modifier = Modifier.weight(1f))
                     SheetActionCard(icon = R.drawable.playlist_add, title = stringResource(R.string.add_to_playlist), onClick = {}, modifier = Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(10.dp))
                 SheetActionCardRow {
                     SheetActionCard(icon = R.drawable.download, title = stringResource(R.string.ps_action_download), onClick = {}, modifier = Modifier.weight(1f))
-                    SheetActionCard(icon = R.drawable.share, title = stringResource(R.string.share), onClick = {}, modifier = Modifier.weight(1f))
+                    SheetActionCard(icon = R.drawable.podium_share, title = stringResource(R.string.share), onClick = {}, modifier = Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(16.dp))
                 MenuRow(icon = R.drawable.cast, title = stringResource(R.string.menu_change_output), onClick = {})
                 Spacer(Modifier.height(8.dp))
-                MenuRow(icon = R.drawable.sleep_timer, title = stringResource(R.string.ps_action_sleep_timer), onClick = {})
+                MenuRow(icon = R.drawable.podium_sleep, title = stringResource(R.string.ps_action_sleep_timer), onClick = {})
                 Spacer(Modifier.height(8.dp))
                 MenuRow(icon = R.drawable.speed, title = stringResource(R.string.video_mode_speed), onClick = {})
                 Spacer(Modifier.height(8.dp))
-                MenuRow(icon = R.drawable.equalizer, title = stringResource(R.string.player_menu_equalizer), onClick = {})
+                MenuRow(icon = R.drawable.podium_equalizer, title = stringResource(R.string.player_menu_equalizer), onClick = {})
                 Spacer(Modifier.height(8.dp))
                 MenuRow(icon = R.drawable.edit, title = stringResource(R.string.menu_edit_player), onClick = {})
             }

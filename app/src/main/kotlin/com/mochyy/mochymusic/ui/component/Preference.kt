@@ -199,7 +199,7 @@ fun SwitchPreference(
                 thumbContent = {
                     Icon(
                         painter = painterResource(
-                            id = if (checked) R.drawable.check else R.drawable.close
+                            id = if (checked) R.drawable.podium_check else R.drawable.podium_close
                         ),
                         contentDescription = null,
                         modifier = Modifier.size(SwitchDefaults.IconSize),

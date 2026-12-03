@@ -602,7 +602,7 @@ private fun ActiveDot(lit: () -> Float, offsetY: Dp) {
 @Composable
 private fun QueueIcon(size: DpSize) {
     Image(
-        painter = painterResource(R.drawable.flagship_queue),
+        painter = painterResource(R.drawable.podium_queue),
         contentDescription = null,
         modifier = Modifier.size(size),
     )
@@ -611,7 +611,7 @@ private fun QueueIcon(size: DpSize) {
 @Composable
 private fun RepeatIcon(size: DpSize, spin: () -> Float = { 0f }) {
     Image(
-        painter = painterResource(R.drawable.repeat),
+        painter = painterResource(R.drawable.podium_repeat),
         contentDescription = null,
         colorFilter = ColorFilter.tint(Color.White),
         modifier = Modifier
@@ -728,7 +728,7 @@ private fun StillSkip(shapes: TransportShapes, unit: Dp, backwards: Boolean) {
 private fun ShuffleGlyph(selected: Boolean, modifier: Modifier = Modifier) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         androidx.compose.material3.Icon(
-            painter = painterResource(R.drawable.shuffle),
+            painter = painterResource(R.drawable.podium_shuffle),
             contentDescription = stringResource(R.string.shuffle),
             tint = if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
             modifier = Modifier.size(21.dp),

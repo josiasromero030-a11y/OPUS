@@ -46,9 +46,6 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.BlurDirection
-import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
@@ -97,16 +94,10 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
             FastOutSlowInEasing.transform((scrolled / barRangePx).coerceIn(0f, 1f))
         }
     }
-    val glassState = remember { GlassState() }
     val ready = stats != null || !loading
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        // glassRoot wraps the content only, the glass bar is a sibling or it crashes (see docs/notes/settings.md)
-        Box(
-            Modifier
-                .fillMaxSize()
-                .glassRoot(glassState, isActive = { barP > 0f }),
-        ) {
+        Box(Modifier.fillMaxSize()) {
             HorizontalPager(
                 state = pagerState,
                 beyondViewportPageCount = 1,
@@ -138,16 +129,6 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
                 .height(topInset + 72.dp)
                 .graphicsLayer { alpha = barP },
         ) {
-            if (barP > 0.01f) {
-                ProgressiveGlassBackground(
-                    state = glassState,
-                    maxBlurRadius = { 50f * barP },
-                    foundationColor = Color.Black.copy(alpha = 0.5f),
-                    direction = BlurDirection.BottomToTop,
-                    steps = 3,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
             val progressiveBar = com.mochyy.mochymusic.ui.component.rememberProgressiveBlur()
             Box(
                 Modifier

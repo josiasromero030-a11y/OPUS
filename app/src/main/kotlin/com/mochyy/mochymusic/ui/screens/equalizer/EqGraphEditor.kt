@@ -170,7 +170,7 @@ fun EqGraphSection(
                         .clickable { onAdd(freeFrequency(nodes), 0.0) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.add), stringResource(R.string.eqx_add_band), tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.podium_add), stringResource(R.string.eqx_add_band), tint = Color.White, modifier = Modifier.size(18.dp))
                 }
             }
         },

@@ -213,7 +213,7 @@ private fun M3Transport(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         M3RoundButton(
-            icon = R.drawable.skip_previous,
+            icon = R.drawable.podium_previous,
             enabled = canSkipPrevious,
             onClick = onPrevious,
             container = colors.container,
@@ -243,7 +243,7 @@ private fun M3Transport(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+                painter = painterResource(if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play),
                 contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
                 tint = if (tonal) colors.onContainer else colors.onAccent,
                 modifier = Modifier.size(22.dp),
@@ -260,7 +260,7 @@ private fun M3Transport(
         }
 
         M3RoundButton(
-            icon = R.drawable.skip_next,
+            icon = R.drawable.podium_next,
             enabled = canSkipNext,
             onClick = onNext,
             container = colors.container,
@@ -317,18 +317,18 @@ private fun LegacyTransport(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LegacyGlyph(
-            R.drawable.skip_previous, canSkipPrevious, onPrevious, colors.onContainer, 34.dp,
+            R.drawable.podium_previous, canSkipPrevious, onPrevious, colors.onContainer, 34.dp,
             onHoldStart = hold?.onPreviousHoldStart, onHoldEnd = hold?.onHoldEnd,
         )
         LegacyGlyph(
-            icon = if (isPlaying) R.drawable.pause else R.drawable.play,
+            icon = if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play,
             enabled = true,
             onClick = onPlayPause,
             tint = colors.onContainer,
             size = 44.dp,
         )
         LegacyGlyph(
-            R.drawable.skip_next, canSkipNext, onNext, colors.onContainer, 34.dp,
+            R.drawable.podium_next, canSkipNext, onNext, colors.onContainer, 34.dp,
             onHoldStart = hold?.onNextHoldStart, onHoldEnd = hold?.onHoldEnd,
         )
     }

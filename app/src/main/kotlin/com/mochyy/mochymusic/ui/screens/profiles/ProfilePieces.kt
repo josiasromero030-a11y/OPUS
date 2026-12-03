@@ -95,7 +95,7 @@ internal fun ProfileCircle(
                 Text(letter, color = ProfileLook.CircleInk, fontSize = (size.value * 0.38f).sp, fontWeight = FontWeight.Bold)
             } else if (showAddHint) {
                 Icon(
-                    painter = painterResource(R.drawable.add),
+                    painter = painterResource(R.drawable.podium_add),
                     contentDescription = stringResource(R.string.profile_picture_add_cd),
                     tint = ProfileLook.CircleInk.copy(alpha = 0.45f),
                     modifier = Modifier.size(size * 0.32f),

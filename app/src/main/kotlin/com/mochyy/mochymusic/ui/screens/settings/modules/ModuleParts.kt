@@ -143,10 +143,10 @@ internal fun FeatureChips(adds: Set<ModuleFeature>, modifier: Modifier = Modifie
 }
 
 internal fun featureIcon(feature: ModuleFeature): Int = when (feature) {
-    ModuleFeature.AudioSource -> R.drawable.music_note
-    ModuleFeature.Lyrics -> R.drawable.lyrics
-    ModuleFeature.Look -> R.drawable.palette
-    ModuleFeature.Metadata -> R.drawable.info
+    ModuleFeature.AudioSource -> R.drawable.podium_note
+    ModuleFeature.Lyrics -> R.drawable.podium_lyrics
+    ModuleFeature.Look -> R.drawable.podium_palette
+    ModuleFeature.Metadata -> R.drawable.podium_credits
     ModuleFeature.AudioProcessor -> R.drawable.graphic_eq
 }
 

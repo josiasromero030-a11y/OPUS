@@ -240,7 +240,7 @@ fun PlaylistMenu(
         trailing = if (playlist.playlist.isEditable != true) {
             {
                 SheetHeaderButton(
-                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.favorite else R.drawable.favorite_border,
+                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                     tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) MaterialTheme.colorScheme.error else Color.White,
                     onClick = {
                         database.query {
@@ -271,7 +271,7 @@ fun PlaylistMenu(
                         NewAction(
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.play),
+                                    painter = painterResource(R.drawable.podium_play),
                                     contentDescription = null,
                                     modifier = Modifier.size(28.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -295,7 +295,7 @@ fun PlaylistMenu(
                         NewAction(
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.shuffle),
+                                    painter = painterResource(R.drawable.podium_shuffle),
                                     contentDescription = null,
                                     modifier = Modifier.size(28.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -331,7 +331,7 @@ fun PlaylistMenu(
                                     description = { Text(text = stringResource(R.string.start_radio_desc)) },
                                     icon = {
                                         Icon(
-                                            painter = painterResource(R.drawable.radio),
+                                            painter = painterResource(R.drawable.podium_radio),
                                             contentDescription = null,
                                         )
                                     },
@@ -358,7 +358,7 @@ fun PlaylistMenu(
                                 description = { Text(text = stringResource(R.string.play_next_desc)) },
                                 icon = {
                                     Icon(
-                                        painter = painterResource(R.drawable.playlist_play),
+                                        painter = painterResource(R.drawable.podium_playlist_play),
                                         contentDescription = null,
                                     )
                                 },
@@ -378,7 +378,7 @@ fun PlaylistMenu(
                                 description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
                                 icon = {
                                     Icon(
-                                        painter = painterResource(R.drawable.queue_music),
+                                        painter = painterResource(R.drawable.podium_queue),
                                         contentDescription = null,
                                     )
                                 },
@@ -450,7 +450,7 @@ fun PlaylistMenu(
                             },
                             icon = {
                                 Icon(
-                                    painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.add),
+                                    painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.podium_add),
                                     contentDescription = null,
                                 )
                             },
@@ -566,7 +566,7 @@ fun PlaylistMenu(
                                 description = { Text(text = stringResource(R.string.share_desc)) },
                                 icon = {
                                     Icon(
-                                        painter = painterResource(R.drawable.share),
+                                        painter = painterResource(R.drawable.podium_share),
                                         contentDescription = null,
                                     )
                                 },

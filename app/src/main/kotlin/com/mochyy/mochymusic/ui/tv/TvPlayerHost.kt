@@ -319,10 +319,10 @@ private fun TvQueueMenu(
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     BackHandler(onBack = onDismiss)
     val entries = buildList {
-        add(Triple(R.drawable.play, stringResource(R.string.tv_queue_play_now), onPlay))
+        add(Triple(R.drawable.podium_play, stringResource(R.string.tv_queue_play_now), onPlay))
         if (canMoveEarlier) add(Triple(R.drawable.arrow_back, stringResource(R.string.tv_queue_earlier), onEarlier))
         if (canMoveLater) add(Triple(R.drawable.arrow_forward, stringResource(R.string.tv_queue_later), onLater))
-        add(Triple(R.drawable.close, stringResource(R.string.tv_queue_remove), onRemove))
+        add(Triple(R.drawable.podium_close, stringResource(R.string.tv_queue_remove), onRemove))
     }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         Column(
@@ -431,13 +431,13 @@ private fun TvControlStrip(
             Spacer(Modifier.width(14.dp))
             TvTransportExtras(player)
             Spacer(Modifier.width(20.dp))
-            TvPillButton(stringResource(R.string.tv_lyrics), onClick = { TvPlayerRemote.send(TvPlayerCommand.Lyrics) }, icon = R.drawable.lyrics)
+            TvPillButton(stringResource(R.string.tv_lyrics), onClick = { TvPlayerRemote.send(TvPlayerCommand.Lyrics) }, icon = R.drawable.podium_lyrics)
             Spacer(Modifier.width(8.dp))
-            TvPillButton(stringResource(R.string.tv_lyrics_provider), onClick = onSwitchLyricsSource, icon = R.drawable.lyrics)
+            TvPillButton(stringResource(R.string.tv_lyrics_provider), onClick = onSwitchLyricsSource, icon = R.drawable.podium_lyrics)
             Spacer(Modifier.width(8.dp))
-            TvPillButton(stringResource(R.string.playlists), onClick = { onOpen("${TvRoutes.Grid}/playlists") }, icon = R.drawable.queue_music)
+            TvPillButton(stringResource(R.string.playlists), onClick = { onOpen("${TvRoutes.Grid}/playlists") }, icon = R.drawable.podium_queue)
             Spacer(Modifier.width(8.dp))
-            TvPillButton(stringResource(R.string.tv_song_info), onClick = { onInfo(TvInfoStart.Song) }, icon = R.drawable.info)
+            TvPillButton(stringResource(R.string.tv_song_info), onClick = { onInfo(TvInfoStart.Song) }, icon = R.drawable.podium_credits)
         }
         Spacer(Modifier.height(12.dp))
         Row(
@@ -484,7 +484,7 @@ private fun TvTransportExtras(player: PlayerConnection) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         TvGlyphButton(onClick = { player.player.shuffleModeEnabled = !transport.shuffleModeEnabled }) {
             Icon(
-                painterResource(R.drawable.shuffle),
+                painterResource(R.drawable.podium_shuffle),
                 contentDescription = null,
                 tint = if (transport.shuffleModeEnabled) Color.White else dim,
                 modifier = Modifier.size(20.dp),
@@ -492,7 +492,7 @@ private fun TvTransportExtras(player: PlayerConnection) {
         }
         TvGlyphButton(onClick = player.player::toggleRepeatMode) {
             Icon(
-                painterResource(if (transport.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat),
+                painterResource(if (transport.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.podium_repeat_one else R.drawable.podium_repeat),
                 contentDescription = null,
                 tint = if (transport.repeatMode != Player.REPEAT_MODE_OFF) Color.White else dim,
                 modifier = Modifier.size(20.dp),
@@ -500,7 +500,7 @@ private fun TvTransportExtras(player: PlayerConnection) {
         }
         TvGlyphButton(onClick = player::toggleLike) {
             Icon(
-                painterResource(if (track.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill),
+                painterResource(if (track.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
                 contentDescription = null,
                 tint = if (track.liked) Color.White else dim,
                 modifier = Modifier.size(20.dp),

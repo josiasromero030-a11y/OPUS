@@ -410,7 +410,7 @@ private fun PickRow(picked: Boolean, onClick: () -> Unit, content: @Composable R
                     .background(Color.White),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.check),
+                    painter = painterResource(R.drawable.podium_check),
                     contentDescription = null,
                     tint = Color.Black,
                     modifier = Modifier.size(14.dp),

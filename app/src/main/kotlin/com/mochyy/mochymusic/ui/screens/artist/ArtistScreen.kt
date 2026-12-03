@@ -89,7 +89,6 @@ import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeAlbumRadio
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
 import com.mochyy.mochymusic.ui.component.HomeCoverCard
@@ -103,7 +102,6 @@ import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
 import com.mochyy.mochymusic.ui.component.detail.playlistCoverHeight
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.component.rememberCoverBlurAvailable
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
@@ -257,7 +255,6 @@ fun ArtistScreen(
             animationSpec = spring(dampingRatio = if (collapsed) 0.62f else 0.9f, stiffness = 360f),
         )
     }
-    val glassState = remember { GlassState() }
 
     // the loop is only built once the page has finished opening, and only runs while the banner
     // is at rest and on screen: it repaints the banner and both blur bands every frame it plays
@@ -344,11 +341,9 @@ fun ArtistScreen(
             .fillMaxSize()
             .drawBehind { drawRect(background.value) }
     ) {
-        // the bar's frost samples the banner and the list; it sits beside this box, never in it
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { morph.value > 0.01f })
         ) {
             ArtistBanner(
                 photoUrl = photo?.resize(1200, 1200),
@@ -487,13 +482,13 @@ fun ArtistScreen(
                             onSimilarTitle = { navController.navigate("artist/${viewModel.artistId}/similar") },
                             topSongsMenu = { dismiss ->
                                 page?.artist?.shuffleEndpoint?.let { endpoint ->
-                                    ArtistMenuItem(text = stringResource(R.string.artist_menu_shuffle), icon = R.drawable.shuffle) {
+                                    ArtistMenuItem(text = stringResource(R.string.artist_menu_shuffle), icon = R.drawable.podium_shuffle) {
                                         dismiss()
                                         playerConnection.playQueue(YouTubeQueue(endpoint))
                                     }
                                 }
                                 page?.artist?.radioEndpoint?.let { endpoint ->
-                                    ArtistMenuItem(text = stringResource(R.string.artist_menu_start_radio), icon = R.drawable.radio) {
+                                    ArtistMenuItem(text = stringResource(R.string.artist_menu_start_radio), icon = R.drawable.podium_radio) {
                                         dismiss()
                                         playerConnection.playQueue(YouTubeQueue(endpoint))
                                     }
@@ -561,7 +556,6 @@ fun ArtistScreen(
         }
 
         ArtistTopBar(
-            glassState = glassState,
             morph = { morph.value },
             title = name,
             background = background,

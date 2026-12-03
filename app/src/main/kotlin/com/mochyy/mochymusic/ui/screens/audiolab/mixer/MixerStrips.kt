@@ -378,7 +378,7 @@ private fun AddBusTile(stripWidth: Dp, onAdd: () -> Unit) {
             .border(1.dp, LabColors.StageLine, RoundedCornerShape(22.dp))
             .clickable(onClick = onAdd),
     ) {
-        Icon(painterResource(R.drawable.add), null, tint = LabColors.Primary, modifier = Modifier.size(26.dp))
+        Icon(painterResource(R.drawable.podium_add), null, tint = LabColors.Primary, modifier = Modifier.size(26.dp))
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.mixer_add_bus), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Primary)
     }

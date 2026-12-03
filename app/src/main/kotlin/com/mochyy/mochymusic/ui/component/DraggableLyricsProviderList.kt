@@ -92,7 +92,7 @@ fun DraggableLyricsProviderList(
                             modifier = Modifier.draggableHandle(),
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.drag_handle),
+                                painter = painterResource(R.drawable.podium_drag_handle),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

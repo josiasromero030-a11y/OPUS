@@ -143,7 +143,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             highlightKey = "Show where songs play from",
                             descriptionText = stringResource(R.string.experimental_show_stream_source_desc),
                             detail = stringResource(R.string.experimental_show_stream_source_detail),
-                            icon = painterResource(R.drawable.info),
+                            icon = painterResource(R.drawable.podium_credits),
                             iconShape = androidx.compose.foundation.shape.CircleShape,
                             onClick = { onSourceBannerChange(!sourceBanner) },
                             trailingContent = {
@@ -184,7 +184,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             highlightKey = "Force playback",
                             descriptionText = stringResource(R.string.experimental_force_playback_desc),
                             detail = stringResource(R.string.experimental_force_playback_detail),
-                            icon = painterResource(R.drawable.play),
+                            icon = painterResource(R.drawable.podium_play),
                             iconShape = androidx.compose.foundation.shape.CircleShape,
                             onClick = { onForcePlaybackChange(!forcePlayback) },
                             trailingContent = {
@@ -197,7 +197,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             title = { Text(stringResource(R.string.experimental_simulate_fork_title)) },
                             highlightKey = "Pretend to be a fork",
                             descriptionText = stringResource(R.string.experimental_simulate_fork_desc),
-                            icon = painterResource(R.drawable.lock),
+                            icon = painterResource(R.drawable.podium_lock),
                             iconShape = androidx.compose.foundation.shape.CircleShape,
                             onClick = { onSimulateForkChange(!simulateFork) },
                             trailingContent = {
@@ -254,7 +254,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             title = { Text(stringResource(R.string.experimental_big_disc_title)) },
                             highlightKey = "Big disc cover styles",
                             descriptionText = stringResource(R.string.experimental_big_disc_desc),
-                            icon = painterResource(R.drawable.album),
+                            icon = painterResource(R.drawable.podium_album),
                             iconShape = androidx.compose.foundation.shape.CircleShape,
                             onClick = { onShowBigDiscStylesChange(!showBigDiscStyles) },
                             trailingContent = {
@@ -270,7 +270,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             title = { Text(stringResource(R.string.experimental_music_haptics_title)) },
                             highlightKey = "Music haptics",
                             descriptionText = stringResource(R.string.experimental_music_haptics_desc),
-                            icon = painterResource(R.drawable.music_note),
+                            icon = painterResource(R.drawable.podium_note),
                             iconShape = androidx.compose.foundation.shape.CircleShape,
                             onClick = { onMusicHapticsEnabledChange(!musicHapticsEnabled) },
                             trailingContent = {
@@ -317,7 +317,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                                     }
                                 )
                             },
-                            icon = painterResource(R.drawable.equalizer),
+                            icon = painterResource(R.drawable.podium_equalizer),
                             iconShape = androidx.compose.foundation.shape.CircleShape,
                             enabled = musicHapticsEnabled,
                             onClick = {
@@ -347,7 +347,7 @@ fun ExperimentalSettingsScreen(navController: NavController) {
                             title = { Text(stringResource(R.string.experimental_playback_diagnostics_title)) },
                             highlightKey = "Playback diagnostics",
                             descriptionText = stringResource(R.string.experimental_playback_diagnostics_desc),
-                            icon = painterResource(R.drawable.info),
+                            icon = painterResource(R.drawable.podium_credits),
                             iconShape = androidx.compose.foundation.shape.CircleShape,
                             onClick = { navController.navigate("playback_diagnostics") }
                         )

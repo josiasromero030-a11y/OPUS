@@ -45,7 +45,7 @@ fun LibraryArtistListItem(
             }
         ) {
             Icon(
-                painter = painterResource(R.drawable.more_vert),
+                painter = painterResource(R.drawable.podium_more),
                 contentDescription = null
             )
         }
@@ -111,7 +111,7 @@ fun LibraryAlbumListItem(
             }
         ) {
             Icon(
-                painter = painterResource(R.drawable.more_vert),
+                painter = painterResource(R.drawable.podium_more),
                 contentDescription = null
             )
         }
@@ -213,7 +213,7 @@ fun LibraryPlaylistListItem(
             }
         ) {
             Icon(
-                painter = painterResource(R.drawable.more_vert),
+                painter = painterResource(R.drawable.podium_more),
                 contentDescription = null
             )
         }

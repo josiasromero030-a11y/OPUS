@@ -177,7 +177,7 @@ internal fun PopupSheetState.showRecapShare(
             .background(PopupSheetRowSurface),
     ) {
         ShareFormatTile(
-            iconRes = R.drawable.insert_photo,
+            iconRes = R.drawable.podium_image,
             title = stringResource(R.string.rc_new_share_photo),
             subtitle = stringResource(R.string.rc_new_share_photo_sub),
             enabled = !state.isBusy,

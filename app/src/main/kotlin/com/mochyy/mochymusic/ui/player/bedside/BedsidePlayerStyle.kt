@@ -216,7 +216,7 @@ private fun BoxScope.TopButtons(
     val closeLabel = stringResource(if (locked) R.string.bedside_unlock_to_close else R.string.bedside_close)
     val menuLabel = stringResource(R.string.bedside_more)
     StyleCircle(
-        icon = if (locked) R.drawable.lock else R.drawable.expand_more,
+        icon = if (locked) R.drawable.podium_lock else R.drawable.expand_more,
         tones = tones,
         size = ButtonSize,
         onClick = onClose,
@@ -227,7 +227,7 @@ private fun BoxScope.TopButtons(
             .semantics { contentDescription = closeLabel },
     )
     StyleCircle(
-        icon = R.drawable.more_horiz,
+        icon = R.drawable.podium_more,
         tones = tones,
         size = ButtonSize,
         onClick = onMenu,

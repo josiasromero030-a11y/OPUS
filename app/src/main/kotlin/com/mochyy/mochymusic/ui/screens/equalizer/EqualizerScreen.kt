@@ -182,9 +182,9 @@ private fun Presets(
     // your own picked preset can be renamed or deleted from here, the built in ones can't
     val ownPicked = eq.presetId?.takeIf { id -> presets.any { it.id == id } }
     LabSectionLabel(stringResource(R.string.eqx_presets)) {
-        LabTextAction(stringResource(R.string.eqx_reset), R.drawable.refresh, onClick = onReset)
+        LabTextAction(stringResource(R.string.eqx_reset), R.drawable.podium_retry, onClick = onReset)
         if (ownPicked != null) LabTextAction(stringResource(R.string.edit), R.drawable.edit) { onEdit(ownPicked) }
-        LabTextAction(stringResource(R.string.eqx_save), R.drawable.add, onClick = onSave)
+        LabTextAction(stringResource(R.string.eqx_save), R.drawable.podium_add, onClick = onSave)
     }
     val customLabel = stringResource(R.string.eqx_custom)
     val builtInPresetNames = EqPresets.BuiltIn.associate { it.id to builtInPresetName(it) }
@@ -226,7 +226,7 @@ private fun Output(eq: EqSettings, headroom: Double, viewModel: AudioLabViewMode
 }
 
 @Composable
-private fun builtInPresetName(preset: EqPresets.Preset): String {
+internal fun builtInPresetName(preset: EqPresets.Preset): String {
     val res = builtInPresetNameRes(preset.id)
     return if (res != null) stringResource(res) else preset.name
 }

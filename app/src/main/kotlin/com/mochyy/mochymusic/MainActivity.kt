@@ -221,6 +221,7 @@ import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.utils.reportException
 import com.valentinilk.shimmer.LocalShimmerTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.mochyy.mochymusic.ui.OpusPresentationVisibility
 import com.mochyy.mochymusic.ui.screens.setup.SetupWizardContainer
 import kotlinx.coroutines.Dispatchers
 import androidx.datastore.preferences.core.edit
@@ -981,7 +982,7 @@ class MainActivity : ComponentActivity() {
                             navController.navigate("developer_space?person=$personIndex")
                         },
                     )
-                    com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
+                    if (OpusPresentationVisibility.DeveloperSupportPrompt) com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
                         enabled = setupCompleted && onboardedHere && !forceShowSetup && !finishingSetup,
                     )
                         SetupWizardContainer(
@@ -1385,7 +1386,10 @@ class MainActivity : ComponentActivity() {
                     // "share song" from any menu opens here, over the app and the player
                     com.mochyy.mochymusic.ui.player.share.song.SongShareHost()
 
-                    HomeUpdatePrompt(currentRoute = currentRoute)
+                    val setupVisible = !setupCompleted || !onboardedHere || forceShowSetup || finishingSetup
+                    if (if (setupVisible) OpusPresentationVisibility.StartupUpdatePrompt else OpusPresentationVisibility.HomeUpdatePrompt) {
+                        HomeUpdatePrompt(currentRoute = currentRoute)
+                    }
 
                     // holding the id card on the Mochy page opens this, the card flies into it
                     com.mochyy.mochymusic.ui.screens.profiles.ProfileSheetHost(profileSheet)

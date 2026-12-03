@@ -166,7 +166,7 @@ internal fun ProfileIdCard(
                             )
                         } else if (onPhotoClick != null) {
                             Icon(
-                                painterResource(R.drawable.add),
+                                painterResource(R.drawable.podium_add),
                                 contentDescription = stringResource(R.string.onb_add_profile_picture),
                                 tint = Color.White.copy(alpha = 0.7f),
                                 modifier = Modifier.size(unit * 34f),

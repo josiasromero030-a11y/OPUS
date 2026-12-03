@@ -117,7 +117,7 @@ fun PlaylistSearchBar(
                 ),
         ) {
             Icon(
-                painter = painterResource(R.drawable.close),
+                painter = painterResource(R.drawable.podium_close),
                 contentDescription = stringResource(R.string.close_search),
                 tint = Color.White,
                 modifier = Modifier.size(20.dp),

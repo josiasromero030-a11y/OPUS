@@ -302,7 +302,7 @@ fun OnlineSearchScreen(
                         }
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.more_vert),
+                            painter = painterResource(R.drawable.podium_more),
                             contentDescription = null
                         )
                     }
@@ -431,7 +431,7 @@ fun SuggestionItem(
                 modifier = Modifier.alpha(0.5f),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.close),
+                    painter = painterResource(R.drawable.podium_close),
                     contentDescription = null,
                 )
             }

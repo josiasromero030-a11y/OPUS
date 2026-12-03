@@ -184,7 +184,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
                 } else if (id == MonochromeModule.Id) {
                     QualityRow(stringResource(R.string.aq_quality_lossless), stringResource(R.string.aq_desc_monochrome_lossless), selected = true, enabled = active) {}
                 }
-                LabTextAction(stringResource(R.string.aq_module_settings, entry.module.info.name), R.drawable.navigate_next) {
+                LabTextAction(stringResource(R.string.aq_module_settings, entry.module.info.name), R.drawable.podium_chevron_right) {
                     navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id))
                 }
             }
@@ -334,7 +334,7 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
             modifier = Modifier.size(22.dp).graphicsLayer { scaleX = check; scaleY = check; this.alpha = check },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.podium_check), null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }

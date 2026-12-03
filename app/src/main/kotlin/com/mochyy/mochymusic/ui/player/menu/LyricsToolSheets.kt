@@ -294,7 +294,7 @@ fun LyricsProviderSheet(onDismiss: () -> Unit) {
                 picked = null,
                 onPicked = { file ->
                     mediaMetadata?.let { viewModel.saveLyrics(it.id, file.text) }
-                    TopToaster.show(text = addedText, iconRes = R.drawable.lyrics)
+                    TopToaster.show(text = addedText, iconRes = R.drawable.podium_lyrics)
                     closeSheet()
                 },
             )
@@ -710,7 +710,7 @@ private fun YouTubeTick() {
             .background(YouTubeTranslationGreen),
     ) {
         Icon(
-            painter = painterResource(R.drawable.check),
+            painter = painterResource(R.drawable.podium_check),
             contentDescription = stringResource(R.string.ps_lyrics_captions_on_youtube),
             tint = Color.White,
             modifier = Modifier.size(18.dp),

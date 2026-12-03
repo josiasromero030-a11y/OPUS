@@ -175,7 +175,7 @@ fun YouTubeAlbumMenu(
                     headlineContent = { Text(text = stringResource(R.string.already_in_playlist)) },
                     leadingContent = {
                         Image(
-                            painter = painterResource(R.drawable.close),
+                            painter = painterResource(R.drawable.podium_close),
                             contentDescription = null,
                             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
                             modifier = Modifier.size(ListThumbnailSize),
@@ -249,7 +249,7 @@ fun YouTubeAlbumMenu(
         ).joinToString(" • "),
         trailing = {
             SheetHeaderButton(
-                icon = if (album?.album?.bookmarkedAt != null) R.drawable.favorite else R.drawable.favorite_border,
+                icon = if (album?.album?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                 tint = if (album?.album?.bookmarkedAt != null) MaterialTheme.colorScheme.error else Color.White,
                 onClick = {
                     database.query {
@@ -279,7 +279,7 @@ fun YouTubeAlbumMenu(
                         NewAction(
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.play),
+                                    painter = painterResource(R.drawable.podium_play),
                                     contentDescription = null,
                                     modifier = Modifier.size(28.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -298,7 +298,7 @@ fun YouTubeAlbumMenu(
                         NewAction(
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.shuffle),
+                                    painter = painterResource(R.drawable.podium_shuffle),
                                     contentDescription = null,
                                     modifier = Modifier.size(28.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -317,7 +317,7 @@ fun YouTubeAlbumMenu(
                     NewAction(
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.share),
+                                painter = painterResource(R.drawable.podium_share),
                                 contentDescription = null,
                                 modifier = Modifier.size(28.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -337,7 +337,7 @@ fun YouTubeAlbumMenu(
                     NewAction(
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.album),
+                                painter = painterResource(R.drawable.podium_album),
                                 contentDescription = null,
                             )
                         },
@@ -351,7 +351,7 @@ fun YouTubeAlbumMenu(
                         NewAction(
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.artist),
+                                    painter = painterResource(R.drawable.podium_person),
                                     contentDescription = null,
                                 )
                             },
@@ -380,7 +380,7 @@ fun YouTubeAlbumMenu(
                             description = { Text(text = stringResource(R.string.play_next_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.playlist_play),
+                                    painter = painterResource(R.drawable.podium_playlist_play),
                                     contentDescription = null,
                                 )
                             },
@@ -399,7 +399,7 @@ fun YouTubeAlbumMenu(
                             description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.queue_music),
+                                    painter = painterResource(R.drawable.podium_queue),
                                     contentDescription = null,
                                 )
                             },
@@ -433,7 +433,7 @@ fun YouTubeAlbumMenu(
                         },
                         icon = {
                             Icon(
-                                painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.add),
+                                painter = painterResource(if (isPinned) R.drawable.remove else R.drawable.podium_add),
                                 contentDescription = null,
                             )
                         },

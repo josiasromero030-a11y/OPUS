@@ -424,7 +424,7 @@ fun AccountImportScreen(
                         listOf(
                             SettingsItem(
                                 title = { Text(stringResource(R.string.account_import_stop)) },
-                                icon = painterResource(R.drawable.close),
+                                icon = painterResource(R.drawable.podium_close),
                                 iconShape = CircleShape,
                                 onClick = viewModel::cancelReading,
                             ),
@@ -445,7 +445,7 @@ fun AccountImportScreen(
                                 add(
                                     SettingsItem(
                                         title = { Text(stringResource(R.string.account_import_try_again)) },
-                                        icon = painterResource(R.drawable.refresh),
+                                        icon = painterResource(R.drawable.podium_retry),
                                         iconShape = CircleShape,
                                         onClick = viewModel::retry,
                                     ),
@@ -575,7 +575,7 @@ private fun PickForResyncContent(
                             },
                             playlist.subtitle,
                         ).joinToString(" · ").ifEmpty { null },
-                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: painterResource(R.drawable.playlist_play),
+                    icon = playlist.coverUrl?.let { rememberAsyncImagePainter(it) } ?: painterResource(R.drawable.podium_playlist_play),
                     tintIcon = playlist.coverUrl == null,
                     iconShape = CircleShape,
                     onClick = { onPick(playlist.id) },
@@ -635,7 +635,7 @@ private fun ChoosingContent(
                         } else {
                             stringResource(R.string.account_import_use_different)
                         },
-                    icon = painterResource(R.drawable.account),
+                    icon = painterResource(R.drawable.podium_person),
                     iconShape = CircleShape,
                     onClick = onSwitchAccount,
                 ),
@@ -674,7 +674,7 @@ private fun ChoosingContent(
                             },
                         )
                     },
-                    icon = painterResource(R.drawable.check),
+                    icon = painterResource(R.drawable.podium_check),
                     iconShape = CircleShape,
                     onClick = if (allSelected) onSelectNone else onSelectAll,
                 ),
@@ -723,7 +723,7 @@ private fun ChoosingContent(
                     // the playlist's own cover from the service, when it has one
                     icon =
                         playlist.coverUrl?.let { rememberAsyncImagePainter(it) }
-                            ?: painterResource(if (playlist.isLiked) R.drawable.favorite else R.drawable.playlist_play),
+                            ?: painterResource(if (playlist.isLiked) R.drawable.podium_favorite_filled else R.drawable.podium_playlist_play),
                     tintIcon = playlist.coverUrl == null,
                     iconShape = CircleShape,
                     onClick = { onToggle(playlist.id) },

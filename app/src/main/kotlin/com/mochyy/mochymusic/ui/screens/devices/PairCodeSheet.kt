@@ -97,7 +97,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
         if (done) {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF5BD68A).copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.check), contentDescription = null, tint = Color(0xFF5BD68A), modifier = Modifier.size(30.dp))
+                    Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color(0xFF5BD68A), modifier = Modifier.size(30.dp))
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(

@@ -218,7 +218,7 @@ private fun CoverPage(
                         .background(if (image != null) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.14f)),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.add),
+                        painter = painterResource(R.drawable.podium_add),
                         contentDescription = stringResource(R.string.song_edit_cover_pick),
                         tint = Color.White,
                         modifier = Modifier.size(size * 0.12f),

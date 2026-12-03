@@ -11,6 +11,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -51,6 +53,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +81,7 @@ fun SongInfoRow(
     // hides this row's chevron while the lyrics page's (the same control, moved) is up; read while drawing
     hideChevron: () -> Boolean = { false },
     onToggleExpandMenu: () -> Unit = {},
+    onSongMenu: (() -> Unit)? = null,
     onTitlePositioned: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     onChevronPositioned: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     /** Sends a heart flying when the like button likes the song. */
@@ -216,7 +220,7 @@ fun SongInfoRow(
                 .then(if (sideLayer != null) Modifier.graphicsLayer(sideLayer) else Modifier)
             if (sideAction == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.LIKE) {
                 PressScaleActionButton(
-                    icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                    icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                     tint = if (trackInfo.liked) Color.White else Color.White.copy(alpha = 0.85f),
                     containerColor = if (trackInfo.liked) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
                     onClick = {
@@ -242,7 +246,8 @@ fun SongInfoRow(
             RowChevron(
                 open = isExpandMenuOpen,
                 hidden = hideChevron,
-                onClick = onToggleExpandMenu,
+                onClick = onSongMenu ?: onToggleExpandMenu,
+                onLongClick = onToggleExpandMenu.takeIf { onSongMenu != null },
                 modifier = Modifier
                     .onGloballyPositioned { coords ->
                         onChevronPositioned(coords.boundsInRoot())
@@ -287,7 +292,7 @@ internal fun SongInfoStill(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             PressScaleActionButton(
-                icon = R.drawable.ic_untitled_heart_unfill,
+                icon = R.drawable.podium_favorite,
                 tint = Color.White.copy(alpha = 0.85f),
                 containerColor = Color.White.copy(alpha = 0.15f),
                 onClick = {},
@@ -310,7 +315,13 @@ internal fun SongInfoStill(
 
 // the chevron on its own, so its menu opening and its colour fade recompose this button and nothing around it
 @Composable
-private fun RowChevron(open: () -> Boolean, hidden: () -> Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun RowChevron(
+    open: () -> Boolean,
+    hidden: () -> Boolean,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
     val isOpen = open()
     val arrowRotation by animateFloatAsState(
         targetValue = if (isOpen) 180f else 0f,
@@ -333,7 +344,9 @@ private fun RowChevron(open: () -> Boolean, hidden: () -> Boolean, onClick: () -
         animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
     )
     PressScaleActionButton(
-        icon = R.drawable.expand_less,
+        icon = if (onLongClick == null) R.drawable.expand_less else R.drawable.podium_more,
+        onLongClick = onLongClick,
+        contentDescription = if (onLongClick != null) stringResource(R.string.opus_song_options) else null,
         tint = chevronTint,
         containerColor = chevronBgColor,
         onClick = onClick,
@@ -483,6 +496,7 @@ internal fun FadingOverflowText(
 }
 
 /** Shared with the lyrics page, so its repeat/like pair matches the player's exactly. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PressScaleActionButton(
     icon: Int,
@@ -494,6 +508,8 @@ fun PressScaleActionButton(
     badgeText: String? = null,
     hasShadow: Boolean = false,
     size: androidx.compose.ui.unit.Dp = 34.dp,
+    onLongClick: (() -> Unit)? = null,
+    contentDescription: String? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -510,10 +526,11 @@ fun PressScaleActionButton(
     Box(
         modifier = modifier
             .size(size)
-            .clickable(
+            .combinedClickable(
                 indication = RemoteFocus,
                 interactionSource = interactionSource,
-                onClick = onClick
+                onLongClick = onLongClick,
+                onClick = onClick,
             )
     ) {
         Box(
@@ -545,7 +562,7 @@ fun PressScaleActionButton(
                 }
                 androidx.compose.foundation.Image(
                     painter = painterResource(icon),
-                    contentDescription = null,
+                    contentDescription = contentDescription,
                     colorFilter = ColorFilter.tint(tint),
                     modifier = Modifier.size(18.dp)
                 )

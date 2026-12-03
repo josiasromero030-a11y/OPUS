@@ -130,7 +130,7 @@ fun DetailCollapsingTopBar(
         animationSpec = androidx.compose.animation.core.tween(600),
         label = "detailTopBarAccentColor",
     )
-    val backdropTint = animatedAccentColor.copy(alpha = 0.55f)
+    val backdropTint = animatedAccentColor
     val density = LocalDensity.current
 
     val morphProgress = progress
@@ -144,17 +144,12 @@ fun DetailCollapsingTopBar(
             .onGloballyPositioned { barPositionInWindow = it.positionInWindow() }
     ) {
         if (morphProgress > 0.01f) {
-            ProgressiveGlassBackground(
-                state = glassState,
-                maxBlurRadius = { 40f * morphProgress },
-                tint = backdropTint,
-                direction = BlurDirection.BottomToTop,
-
-                steps = 3,
-                modifier = Modifier
+            Box(
+                Modifier
                     .fillMaxWidth()
                     .height(140.dp)
                     .graphicsLayer { alpha = morphProgress }
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(backdropTint, Color.Transparent)))
             )
         }
 
@@ -174,7 +169,7 @@ fun DetailCollapsingTopBar(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.arrow_back_ios),
+                    painter = painterResource(R.drawable.podium_chevron_left),
                     contentDescription = stringResource(R.string.back_button_desc),
                     tint = Color.White,
                     modifier = Modifier.size(20.dp)

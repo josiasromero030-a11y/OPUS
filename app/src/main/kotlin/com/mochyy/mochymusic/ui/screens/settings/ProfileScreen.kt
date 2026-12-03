@@ -135,6 +135,7 @@ import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.OpusPresentationVisibility
 import com.mochyy.mochymusic.constants.InnerTubeCookieKey
 import com.mochyy.mochymusic.constants.ProfileCardNumberKey
 import com.mochyy.mochymusic.constants.ProfileJoinedEpochDayKey
@@ -1149,8 +1150,10 @@ private fun VersionCard(
                     Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF88FF76)), maxLines = 2)
                 }
             }
-            Spacer(Modifier.width(10.dp))
-            VersionCapsule(update = updateHeadline != null, onAbout = onPillClick)
+            if (updateHeadline == null || OpusPresentationVisibility.ProfileUpdateButton) {
+                Spacer(Modifier.width(10.dp))
+                VersionCapsule(update = updateHeadline != null, onAbout = onPillClick)
+            }
         }
     }
 }
@@ -1317,7 +1320,7 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
                 .background(Color(0xFFD9D9D9)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.podium_settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
         }
         Text(stringResource(R.string.profile_open_settings), style = PageTitle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
     }

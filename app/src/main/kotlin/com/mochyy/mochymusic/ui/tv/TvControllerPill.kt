@@ -62,7 +62,7 @@ internal fun TvControllerPill(modifier: Modifier = Modifier) {
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF5BD68A)))
             Spacer(Modifier.width(8.dp))
-            Icon(painterResource(R.drawable.smartphone), contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
+            Icon(painterResource(R.drawable.podium_phone_output), contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 stringResource(R.string.tv_controlled_from, controller ?: shownName),

@@ -230,7 +230,7 @@ internal fun SkinVolume(block: SkinBlock.Volume, context: SkinContext, modifier:
     ) {
         if (block.icons) {
             Icon(
-                painter = painterResource(if (muted) R.drawable.volume_off else R.drawable.volume_down),
+                painter = painterResource(if (muted) R.drawable.podium_volume_muted else R.drawable.podium_volume_down),
                 contentDescription = null,
                 tint = filled.copy(alpha = filled.alpha * 0.75f),
                 modifier = Modifier.size(18.dp),
@@ -275,7 +275,7 @@ internal fun SkinVolume(block: SkinBlock.Volume, context: SkinContext, modifier:
         )
         if (block.icons) {
             Icon(
-                painter = painterResource(R.drawable.volume_up),
+                painter = painterResource(R.drawable.podium_volume_up),
                 contentDescription = null,
                 tint = filled.copy(alpha = filled.alpha * 0.75f),
                 modifier = Modifier.size(18.dp),
@@ -498,48 +498,48 @@ internal fun adjustVolume(context: Context, direction: Int) {
 
 @DrawableRes
 internal fun iconForButton(kind: ButtonKind, on: Boolean = false): Int = when (kind) {
-    ButtonKind.PlayPause -> if (on) R.drawable.pause else R.drawable.play
-    ButtonKind.Play -> R.drawable.play
-    ButtonKind.Pause -> R.drawable.pause
-    ButtonKind.Previous -> R.drawable.skip_previous
-    ButtonKind.Next -> R.drawable.skip_next
-    ButtonKind.Like -> if (on) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill
-    ButtonKind.Shuffle -> if (on) R.drawable.shuffle_on else R.drawable.shuffle
-    ButtonKind.Repeat -> if (on) R.drawable.repeat_on else R.drawable.repeat
-    ButtonKind.Lyrics -> R.drawable.lyrics
-    ButtonKind.Queue -> R.drawable.queue_music
+    ButtonKind.PlayPause -> if (on) R.drawable.podium_pause else R.drawable.podium_play
+    ButtonKind.Play -> R.drawable.podium_play
+    ButtonKind.Pause -> R.drawable.podium_pause
+    ButtonKind.Previous -> R.drawable.podium_previous
+    ButtonKind.Next -> R.drawable.podium_next
+    ButtonKind.Like -> if (on) R.drawable.podium_favorite_filled else R.drawable.podium_favorite
+    ButtonKind.Shuffle -> if (on) R.drawable.podium_shuffle_on else R.drawable.podium_shuffle
+    ButtonKind.Repeat -> if (on) R.drawable.podium_repeat else R.drawable.podium_repeat
+    ButtonKind.Lyrics -> R.drawable.podium_lyrics
+    ButtonKind.Queue -> R.drawable.podium_queue
     ButtonKind.Forward, ButtonKind.Forward30 -> R.drawable.forward
     ButtonKind.Rewind, ButtonKind.Rewind30, ButtonKind.Restart -> R.drawable.replay
-    ButtonKind.OtherMenu -> R.drawable.more_vert
-    ButtonKind.Artist -> R.drawable.artist
-    ButtonKind.Album -> R.drawable.album
-    ButtonKind.Menu -> R.drawable.more_horiz
+    ButtonKind.OtherMenu -> R.drawable.podium_more
+    ButtonKind.Artist -> R.drawable.podium_person
+    ButtonKind.Album -> R.drawable.podium_album
+    ButtonKind.Menu -> R.drawable.podium_more
     ButtonKind.Customise, ButtonKind.EditPlayer -> R.drawable.tune
     ButtonKind.Close -> R.drawable.expand_more
     ButtonKind.Editor, ButtonKind.LyricsEditor, ButtonKind.SongEdit -> R.drawable.edit
-    ButtonKind.Equalizer, ButtonKind.AudioLab -> R.drawable.equalizer
-    ButtonKind.FloatingLyrics -> R.drawable.lyrics
+    ButtonKind.Equalizer, ButtonKind.AudioLab -> R.drawable.podium_equalizer
+    ButtonKind.FloatingLyrics -> R.drawable.podium_lyrics
     ButtonKind.Library -> if (on) R.drawable.library_add_check else R.drawable.library_add
     ButtonKind.Download -> if (on) R.drawable.offline else R.drawable.download
-    ButtonKind.Pin -> if (on) R.drawable.remove else R.drawable.add
-    ButtonKind.Radio -> R.drawable.radio
-    ButtonKind.Share -> R.drawable.share
-    ButtonKind.SleepTimer -> R.drawable.sleep_timer
+    ButtonKind.Pin -> if (on) R.drawable.remove else R.drawable.podium_add
+    ButtonKind.Radio -> R.drawable.podium_radio
+    ButtonKind.Share -> R.drawable.podium_share
+    ButtonKind.SleepTimer -> R.drawable.podium_sleep
     ButtonKind.Output, ButtonKind.Devices -> R.drawable.cast_connected
     ButtonKind.Speed -> R.drawable.speed
-    ButtonKind.SongDetails, ButtonKind.StreamInfo -> R.drawable.info
+    ButtonKind.SongDetails, ButtonKind.StreamInfo -> R.drawable.podium_credits
     ButtonKind.AddToPlaylist, ButtonKind.CreatePlaylist -> R.drawable.playlist_add
-    ButtonKind.LyricsProvider, ButtonKind.LyricsOffset -> R.drawable.lyrics
+    ButtonKind.LyricsProvider, ButtonKind.LyricsOffset -> R.drawable.podium_lyrics
     ButtonKind.LyricsTranslation -> R.drawable.translate
-    ButtonKind.VideoQuality, ButtonKind.CanvasQuality, ButtonKind.VideoPicker, ButtonKind.FullVideo -> R.drawable.play
-    ButtonKind.VolumeUp -> R.drawable.volume_up
-    ButtonKind.VolumeDown -> R.drawable.volume_down
-    ButtonKind.Mute -> R.drawable.volume_off
+    ButtonKind.VideoQuality, ButtonKind.CanvasQuality, ButtonKind.VideoPicker, ButtonKind.FullVideo -> R.drawable.podium_play
+    ButtonKind.VolumeUp -> R.drawable.podium_volume_up
+    ButtonKind.VolumeDown -> R.drawable.podium_volume_down
+    ButtonKind.Mute -> R.drawable.podium_volume_muted
     ButtonKind.OpenPlayer -> R.drawable.expand_less
     ButtonKind.Rotate -> R.drawable.screen_rotation
-    ButtonKind.Settings -> R.drawable.settings
-    ButtonKind.Search -> R.drawable.search_filled
-    ButtonKind.Home -> R.drawable.home_filled
+    ButtonKind.Settings -> R.drawable.podium_settings
+    ButtonKind.Search -> R.drawable.podium_search
+    ButtonKind.Home -> R.drawable.podium_home_filled
     ButtonKind.Back -> R.drawable.arrow_back
 }
 
@@ -549,8 +549,8 @@ private fun iconFor(target: SkinTarget, on: Boolean): Int = when (target) {
     is SkinTarget.Action -> when (val a = target.target) {
         is ActionTarget.Control -> iconForButton(a.kind, on)
         is ActionTarget.Sheet -> iconForSheet(a.kind)
-        is ActionTarget.Search -> R.drawable.search_filled
-        is ActionTarget.Route -> R.drawable.navigate_next
+        is ActionTarget.Search -> R.drawable.podium_search
+        is ActionTarget.Route -> R.drawable.podium_chevron_right
         is ActionTarget.SetField, is ActionTarget.SetAppSetting -> R.drawable.tune
         is ActionTarget.Link, is ActionTarget.Page, is ActionTarget.ModuleSheet -> R.drawable.puzzle
     }
@@ -558,20 +558,20 @@ private fun iconFor(target: SkinTarget, on: Boolean): Int = when (target) {
 
 @DrawableRes
 internal fun iconForSheet(kind: SheetKind): Int = when (kind) {
-    SheetKind.PlayerMenu -> R.drawable.more_horiz
-    SheetKind.SleepTimer -> R.drawable.sleep_timer
+    SheetKind.PlayerMenu -> R.drawable.podium_more
+    SheetKind.SleepTimer -> R.drawable.podium_sleep
     SheetKind.Output, SheetKind.Devices -> R.drawable.cast_connected
     SheetKind.Speed -> R.drawable.speed
-    SheetKind.SongDetails, SheetKind.StreamInfo -> R.drawable.info
-    SheetKind.Share -> R.drawable.share
+    SheetKind.SongDetails, SheetKind.StreamInfo -> R.drawable.podium_credits
+    SheetKind.Share -> R.drawable.podium_share
     SheetKind.AddToPlaylist, SheetKind.CreatePlaylist -> R.drawable.playlist_add
-    SheetKind.LyricsProvider, SheetKind.LyricsOffset -> R.drawable.lyrics
+    SheetKind.LyricsProvider, SheetKind.LyricsOffset -> R.drawable.podium_lyrics
     SheetKind.LyricsTranslation -> R.drawable.translate
     SheetKind.LyricsEditor, SheetKind.SongEdit -> R.drawable.edit
     SheetKind.Customise, SheetKind.EditPlayer -> R.drawable.tune
-    SheetKind.SongMenu, SheetKind.PlaylistMenu -> R.drawable.queue_music
-    SheetKind.ArtistMenu -> R.drawable.artist
-    SheetKind.VideoQuality, SheetKind.CanvasQuality, SheetKind.VideoPicker -> R.drawable.play
+    SheetKind.SongMenu, SheetKind.PlaylistMenu -> R.drawable.podium_queue
+    SheetKind.ArtistMenu -> R.drawable.podium_person
+    SheetKind.VideoQuality, SheetKind.CanvasQuality, SheetKind.VideoPicker -> R.drawable.podium_play
     SheetKind.ModulePage -> R.drawable.puzzle
 }
 

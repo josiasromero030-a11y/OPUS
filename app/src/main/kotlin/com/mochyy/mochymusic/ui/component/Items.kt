@@ -560,7 +560,7 @@ fun ArtistListItem(
     badges: @Composable RowScope.() -> Unit = {
         if (artist.artist.bookmarkedAt != null) {
             Icon(
-                painter = painterResource(R.drawable.favorite),
+                painter = painterResource(R.drawable.podium_favorite_filled),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier
@@ -759,12 +759,12 @@ fun PlaylistListItem(
                 size = ListThumbnailSize,
                 placeHolder = {
                 val painter = when (playlist.playlist.name) {
-                    stringResource(R.string.liked) -> R.drawable.favorite_border
+                    stringResource(R.string.liked) -> R.drawable.podium_favorite
                     stringResource(R.string.offline) -> R.drawable.offline
                     stringResource(R.string.cached_playlist) -> R.drawable.cached
 
                     stringResource(R.string.uploaded_playlist) -> R.drawable.backup
-                    else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music
+                    else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.podium_queue
                 }
                 Icon(
                     painter = painterResource(painter),
@@ -850,12 +850,12 @@ fun PlaylistGridItem(
                 ),
                 placeHolder = {
                 val painter = when (playlist.playlist.name) {
-                    stringResource(R.string.liked) -> R.drawable.favorite_border
+                    stringResource(R.string.liked) -> R.drawable.podium_favorite
                     stringResource(R.string.offline) -> R.drawable.offline
                     stringResource(R.string.cached_playlist) -> R.drawable.cached
 
                     stringResource(R.string.uploaded_playlist) -> R.drawable.backup
-                    else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music
+                    else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.podium_queue
                 }
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1276,7 +1276,7 @@ fun LocalThumbnail(
                     )
                 } else {
                     Icon(
-                        painter = painterResource(R.drawable.ic_untitled_play),
+                        painter = painterResource(R.drawable.podium_play),
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(width = 12.dp, height = 13.dp)
@@ -1302,7 +1302,7 @@ fun LocalThumbnail(
                         .background(Color.Black.copy(alpha = 0.6f))
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.play),
+                        painter = painterResource(R.drawable.podium_play),
                         contentDescription = null,
                         tint = Color.White
                     )
@@ -1321,7 +1321,7 @@ fun LocalThumbnail(
                     .background(Color.Black.copy(alpha = ActiveBoxAlpha))
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.play),
+                    painter = painterResource(R.drawable.podium_play),
                     contentDescription = null,
                     tint = Color.White
                 )
@@ -1356,8 +1356,8 @@ fun PlaylistThumbnail(
             model = rememberThumbnailRequest(thumbnails[0], singleSizePx),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            placeholder = painterResource(R.drawable.queue_music),
-            error = painterResource(R.drawable.queue_music),
+            placeholder = painterResource(R.drawable.podium_queue),
+            error = painterResource(R.drawable.podium_queue),
             modifier = modifier
                 .size(size)
                 .clip(shape)
@@ -1372,8 +1372,8 @@ fun PlaylistThumbnail(
                     model = rememberThumbnailRequest(thumbnails.getOrNull(index), quadSizePx),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    placeholder = painterResource(R.drawable.queue_music),
-                    error = painterResource(R.drawable.queue_music),
+                    placeholder = painterResource(R.drawable.podium_queue),
+                    error = painterResource(R.drawable.podium_queue),
                     modifier = Modifier
                         .align(alignment)
                         .size(size / 2)
@@ -1402,7 +1402,7 @@ fun BoxScope.OverlayPlayButton(
                 .background(Color.Black.copy(alpha = ActiveBoxAlpha))
         ) {
             Icon(
-                painter = painterResource(R.drawable.play),
+                painter = painterResource(R.drawable.podium_play),
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(20.dp)
@@ -1466,7 +1466,7 @@ fun BoxScope.AlbumPlayButton(
                 .clickable(onClick = onClick)
         ) {
             Icon(
-                painter = painterResource(R.drawable.play),
+                painter = painterResource(R.drawable.podium_play),
                 contentDescription = null,
                 tint = Color.White
             )
@@ -1478,7 +1478,7 @@ object Icon {
     @Composable
     fun Favorite() {
         Icon(
-            painter = painterResource(R.drawable.favorite),
+            painter = painterResource(R.drawable.podium_favorite_filled),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
             modifier = Modifier

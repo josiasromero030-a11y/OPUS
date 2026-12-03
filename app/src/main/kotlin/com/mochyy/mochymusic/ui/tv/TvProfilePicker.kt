@@ -76,7 +76,7 @@ internal fun TvProfilePicker(onPick: (TvProfile) -> Unit, onAdd: () -> Unit) {
                     }
                 }
                 TvProfileCircle(name = stringResource(R.string.tv_add_profile), reveal = Modifier.tvReveal("add", seen, delayMillis = profiles.size * 80), onClick = onAdd) {
-                    Icon(painterResource(R.drawable.add), contentDescription = null, tint = Color.Black, modifier = Modifier.size(64.dp))
+                    Icon(painterResource(R.drawable.podium_add), contentDescription = null, tint = Color.Black, modifier = Modifier.size(64.dp))
                 }
             }
         }

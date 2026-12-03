@@ -408,7 +408,7 @@ private fun PlayerSheet(
     StudioCameraEffect(studio, studioCapture, studioPieces, barStyle)
     // while the bar is edited both its styles are built, each lifted off the player for the editor
     val barLifted by remember { derivedStateOf { studioPieces.liftedPart == LiftedPart.BAR } }
-    val showDeck = showPlayerBottomCard && barStyle == PlayerBottomBarStyle.STACK
+    val showDeck = !opusPortrait && showPlayerBottomCard && barStyle == PlayerBottomBarStyle.STACK
     val showVolumeBar = barStyle == PlayerBottomBarStyle.VOLUME
     // the flagship's volume bar has no card to grow a page from, so the page grows out of the pill's lyrics or queue half
     val pillMorph = showVolumeBar
@@ -1361,13 +1361,13 @@ private fun PlayerSheet(
                         {
                             OpusLyricsHeader(track = trackInfo, onBack = { transition.close() }) {
                                 OpusPlayerAction(
-                                    icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                                    icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                                     label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),
                                     active = trackInfo.liked,
                                     onClick = { likeBurst.likeFromButton(LikeSlot.LYRICS, trackInfo.liked, playerConnection::toggleLike) },
                                 )
                                 OpusPlayerAction(
-                                    icon = R.drawable.more_horiz,
+                                    icon = R.drawable.podium_more,
                                     label = stringResource(R.string.options),
                                     onClick = { onMenuAction(PlayerMenuAction.OTHER_MENU) },
                                 )
@@ -1519,7 +1519,7 @@ private fun PlayerSheet(
             val opusActionsHeight = if (showOpusActions) 48.dp else 0.dp
             val belowControls = opusActionsHeight + when {
                 showVolumeBar -> flagshipBarFootprint()
-                showPlayerBottomCard -> PlayerDeckHeight
+                showDeck -> PlayerDeckHeight
                 else -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
             }
             val transportGap = (screenHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + controlsDrawShift) / 2f
@@ -1598,6 +1598,12 @@ private fun PlayerSheet(
                             isExpandMenuOpen = { showExpandMenu },
                             hideChevron = { lyricsMounted },
                             onToggleExpandMenu = { showExpandMenu = !showExpandMenu },
+                            onSongMenu = if (opusPortrait && !studioEngaged) {
+                                {
+                                    menuFromLyrics = false
+                                    showActionMenu = true
+                                }
+                            } else null,
                             likeBurst = likeBurst,
                             sideAction = menuLayout.side,
                             sideActive = menuActionActive(menuLayout.side),
@@ -1709,7 +1715,7 @@ private fun PlayerSheet(
                                         com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.LIKE
                                     PressScaleActionButton(
                                         icon = if (lyricsSideIsLike) {
-                                            if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill
+                                            if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite
                                         } else {
                                             lyricsSideAction.icon
                                         },
@@ -1749,7 +1755,7 @@ private fun PlayerSheet(
                                 if (queuePageMounted) {
                                     val shuffleOn = transportState.shuffleModeEnabled
                                     PressScaleActionButton(
-                                        icon = R.drawable.shuffle,
+                                        icon = R.drawable.podium_shuffle,
                                         tint = if (shuffleOn) Color.White else Color.White.copy(alpha = 0.85f),
                                         containerColor = if (shuffleOn) Color.White.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.15f),
                                         onClick = { playerConnection.player.shuffleModeEnabled = !shuffleOn },
@@ -1770,7 +1776,7 @@ private fun PlayerSheet(
                                     ),
                                 ) {
                                     PressScaleActionButton(
-                                        icon = R.drawable.all_inclusive,
+                                        icon = R.drawable.podium_autoplay,
                                         tint = if (infiniteQueue) Color.White else Color.White.copy(alpha = 0.85f),
                                         containerColor = if (infiniteQueue) Color.White.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.15f),
                                         onClick = { playerConnection.setInfiniteQueueEnabled(!infiniteQueue) },
@@ -1821,6 +1827,7 @@ private fun PlayerSheet(
                         com.mochyy.mochymusic.ui.utils.OwnScope {
                         PlayerProgressSlider(
                             active = sheetShowing,
+                            preferTimeRemaining = opusPortrait,
                             onSeekBarPlaced = { if (!studio.editing) studioAnchors.capture(studioAnchors.seekBar, it) },
                             onEndTimePlaced = { if (!studio.editing) studioAnchors.capture(studioAnchors.endTime, it) },
                             seekBarModifier = Modifier.studioPiece(studioPieces, com.mochyy.mochymusic.ui.player.studio.StudioPieces.SEEK_BAR),
@@ -1895,8 +1902,7 @@ private fun PlayerSheet(
                     positionTop = screenHeight * com.mochyy.mochymusic.ui.player.customize.CoverRegionFraction - 12.dp,
                 )
                 if (showOpusActions) {
-                    val actionBottom = if (showPlayerBottomCard) PlayerDeckHeight else
-                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    val actionBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     Row(
                         modifier = Modifier.align(Alignment.BottomCenter)
                             .widthIn(max = 600.dp)

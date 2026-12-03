@@ -108,7 +108,7 @@ fun PopupSheetState.showAddLocalMusicSheet(viewModel: LibraryImportViewModel, on
                     sheet?.dismiss()
                     if (picked.isEmpty()) return@SheetPillButton
                     if (!viewModel.importDeviceSongs(picked)) {
-                        TopToaster.show(stillRunning, iconRes = R.drawable.library_music)
+                        TopToaster.show(stillRunning, iconRes = R.drawable.podium_library)
                     }
                     onStarted()
                 },
@@ -334,7 +334,7 @@ private fun PickerCheckbox(checked: Boolean) {
             .drawBehind { drawRect(lerp(Color.White.copy(alpha = 0.2f), Color.White, fill)) },
     ) {
         Icon(
-            painter = painterResource(R.drawable.check),
+            painter = painterResource(R.drawable.podium_check),
             contentDescription = null,
             tint = Color.Black,
             modifier = Modifier
