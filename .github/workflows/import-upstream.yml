@@ -1,0 +1,55 @@
+name: Importar código original de Mochy
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-upstream.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: opus-initial-import
+  cancel-in-progress: false
+jobs:
+  import-source:
+    if: github.repository == 'josiasromero030-a11y/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      UPSTREAM: fda4661f166b776db307893437919fc5bcabd277
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Importar snapshot verificado sin ejecutar código de origen
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(git rev-parse HEAD)"
+          # Only the new repository's license and this bootstrap may exist.
+          unexpected="$(git ls-tree -r --name-only HEAD | grep -vE '^LICENSE$|^\.github/workflows/import-upstream\.yml$' || true)"
+          if [[ -n "$unexpected" ]]; then
+            echo "::error::OPUS ya contiene otros archivos; no se sobrescribirá."
+            exit 1
+          fi
+          git show HEAD:.github/workflows/import-upstream.yml > "$RUNNER_TEMP/opus-import.yml"
+          git fetch --no-tags --depth=1 https://github.com/realidkroo/Mochy-Music.git "$UPSTREAM"
+          test "$(git rev-parse FETCH_HEAD)" = "$UPSTREAM"
+          git read-tree --reset -u "$UPSTREAM"
+          # Preserve upstream automation verbatim, but outside the active workflow
+          # directory until OPUS's own build and publishing policy is configured.
+          test ! -e .github/upstream-workflows
+          mv .github/workflows .github/upstream-workflows
+          mkdir -p .github/workflows
+          cp "$RUNNER_TEMP/opus-import.yml" .github/workflows/import-upstream.yml
+          git add -A
+          git diff --cached --exit-code "$UPSTREAM" -- . ':(exclude).github/workflows' ':(exclude).github/upstream-workflows'
+          original="$(git rev-parse "$UPSTREAM:.github/workflows")"
+          staged="$(git write-tree)"
+          test "$(git rev-parse "$staged:.github/upstream-workflows")" = "$original"
+          git config user.name "OPUS source import"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import Mochy Music source snapshot $UPSTREAM" -m "Upstream: https://github.com/realidkroo/Mochy-Music. GPL-3.0 license and original attribution retained. Original CI workflows preserved inactive under .github/upstream-workflows."
+          test "$(git rev-parse HEAD^)" = "$base"
+          git push origin HEAD:refs/heads/main
+          printf 'Imported upstream commit: %s\nOPUS commit: %s\n' "$UPSTREAM" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Upstream source tree verified. No build or publication performed.\n' >> "$GITHUB_STEP_SUMMARY"
