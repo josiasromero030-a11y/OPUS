@@ -93,7 +93,7 @@ internal fun LyricsSourceFooter(
         Row(verticalAlignment = Alignment.CenterVertically) {
             LabeledText(
                 label = stringResource(R.string.pc_lyrics_source),
-                value = sourceName(provider),
+                value = lyricsSourceName(provider),
                 onValueClick = sourceUrl?.let { url -> { uriHandler.safeOpenUri(context, url) } },
             )
             if (onSwitchSource != null) {
@@ -121,7 +121,7 @@ internal fun LyricsSourceFooter(
 
 /** The name to show for a saved provider, including the two that aren't online sources. */
 @Composable
-private fun sourceName(provider: String): String = when (provider) {
+internal fun lyricsSourceName(provider: String): String = when (provider) {
     EmbeddedLyrics.Provider -> stringResource(R.string.pc_lyrics_song_file)
     LyricsMenuViewModel.USER_EDITED -> stringResource(R.string.pc_lyrics_your_edit)
     else -> LyricsProviderRegistry.getDisplayName(provider)

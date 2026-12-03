@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_wordmark" translatable="false">Opus</string>
+    <string name="opus_now_playing">Now playing</string>
+    <string name="opus_queue">Playback queue</string>
+    <string name="opus_up_next">Up next</string>
+    <string name="opus_queue_position">%1$d of %2$d</string>
+    <string name="opus_lyrics_credit">Lyrics provided by %1$s</string>
+    <string name="opus_transport">Shuffle and repeat</string>
+    <string name="opus_transport_caption">Five controls with a bare play button</string>
+    <string name="opus_top_songs">Top songs</string>
+</resources>

@@ -1,0 +1,188 @@
+package com.mochyy.mochymusic.ui.player
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import com.mochyy.mochymusic.LocalPlayerConnection
+import coil3.compose.AsyncImage
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.OpusSelectionBlue
+import com.mochyy.mochymusic.ui.player.models.TrackInfo
+import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
+import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
+
+@Composable
+internal fun opusTrackGradient(artwork: String?): Brush {
+    val artworkTone by rememberCoverThemeColor(artwork)
+    val tone by animateColorAsState(
+        targetValue = artworkTone ?: Color(0xFF282729),
+        animationSpec = tween(520),
+        label = "trackBackdrop",
+    )
+    return Brush.verticalGradient(
+        0f to tone,
+        0.63f to androidx.compose.ui.graphics.lerp(tone, Color(0xFF141315), 0.48f),
+        1f to Color(0xFF141315),
+    )
+}
+
+@Composable
+internal fun OpusPlayerHeading(title: String, onBack: () -> Unit, subtitle: String = "", modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .stableStatusBarsPadding()
+            .padding(horizontal = 9.dp)
+            .heightIn(min = 48.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 48.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.75f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        OpusPlayerAction(
+            icon = R.drawable.arrow_back_ios,
+            label = stringResource(R.string.back_button_desc),
+            onClick = onBack,
+            modifier = Modifier.align(Alignment.CenterStart),
+        )
+    }
+}
+
+@Composable
+internal fun OpusPlayerAction(
+    icon: Int,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    active: Boolean = false,
+    filled: Boolean = true,
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = label,
+            tint = if (active) OpusSelectionBlue else Color.White,
+            modifier = Modifier
+                .background(if (filled) Color.White.copy(alpha = 0.15f) else Color.Transparent, CircleShape)
+                .padding(8.dp)
+                .size(19.dp),
+        )
+    }
+}
+
+@Composable
+internal fun OpusLyricsHeader(
+    track: TrackInfo,
+    onBack: () -> Unit,
+    actions: @Composable () -> Unit,
+) {
+    Box(Modifier.fillMaxWidth().stableStatusBarsPadding()) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 56.dp).padding(top = 48.dp),
+        ) {
+            AsyncImage(
+                model = track.thumbnailUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+            )
+            Text(
+                text = track.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            Text(
+                text = track.artist,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.76f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { actions() }
+        }
+        OpusPlayerAction(
+            icon = R.drawable.arrow_back_ios,
+            label = stringResource(R.string.back_button_desc),
+            onClick = onBack,
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 9.dp),
+        )
+    }
+}
+
+@Composable
+internal fun OpusNowPlayingChrome(onBack: () -> Unit, showPosition: Boolean, positionTop: Dp) {
+    val connection = LocalPlayerConnection.current ?: return
+    val queue by connection.queueSnapshot.collectAsState()
+    OpusPlayerHeading(
+        title = stringResource(R.string.opus_now_playing),
+        subtitle = queue.title.takeUnless { it == stringResource(R.string.opus_now_playing) }.orEmpty(),
+        onBack = onBack,
+    )
+    if (showPosition && queue.currentIndex in queue.items.indices) {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(top = positionTop),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Text(
+                text = stringResource(R.string.opus_queue_position, queue.currentIndex + 1, queue.items.size),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.9f),
+                modifier = Modifier.background(Color.White.copy(alpha = 0.13f), CircleShape)
+                    .padding(horizontal = 12.dp, vertical = 3.dp),
+            )
+        }
+    }
+}

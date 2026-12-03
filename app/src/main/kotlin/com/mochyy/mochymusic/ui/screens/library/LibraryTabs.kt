@@ -57,7 +57,6 @@ enum class LibraryTab(val labelRes: Int, val shelf: LibraryShelfKind? = null) {
 
 private val ChipTrack = Color(0xFF161618)
 private val Chip = Color(0xFF232326)
-private val ChipSelected = Color(0xFF3D3D41)
 
 private val ChipTrackPadding = 3.dp
 private val ChipGap = 4.dp
@@ -126,7 +125,7 @@ fun LibraryTabChips(
 @Composable
 private fun LibraryTabChip(tab: LibraryTab, isSelected: Boolean, onSelect: (LibraryTab) -> Unit) {
     val background by animateColorAsState(
-        targetValue = if (isSelected) ChipSelected else Chip,
+        targetValue = if (isSelected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Chip,
         animationSpec = tween(220),
         label = "libraryTabChip",
     )
@@ -141,12 +140,12 @@ private fun LibraryTabChip(tab: LibraryTab, isSelected: Boolean, onSelect: (Libr
                 indication = RemoteFocus,
                 onClick = { onSelect(tab) },
             )
-            .heightIn(min = 28.dp)
+            .heightIn(min = 38.dp)
             .padding(horizontal = 14.dp, vertical = 5.dp),
     ) {
         Text(
             text = stringResource(tab.labelRes),
-            color = if (isSelected) SearchColors.Primary else SearchColors.Primary.copy(alpha = 0.72f),
+            color = if (isSelected) Color.Black else SearchColors.Primary.copy(alpha = 0.85f),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
         )

@@ -210,6 +210,8 @@ fun AlbumScreen(
     PlaylistDetailScaffold(
         sharedElementKey = "album-${viewModel.albumId}",
         coverUrl = album?.album?.thumbnailUrl,
+        collectionTitle = album?.album?.title.orEmpty(),
+        shareText = album?.album?.playlistId?.let { "https://music.youtube.com/playlist?list=$it" },
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
@@ -322,6 +324,7 @@ fun AlbumScreen(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,
                     title = song.song.title,
+                    explicit = song.song.explicit,
                     subtitle = "${song.artists.joinToString { it.name }} • ${makeTimeString(song.song.duration * 1000L)}",
                     isActive = active,
                     isPlaying = active && isPlaying,

@@ -7,6 +7,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -199,11 +204,12 @@ class TabOwnership(private val navigationItems: List<Screens>) {
 }
 
 /** The bar itself, a stadium the mini player's 64dp matches. */
-internal val NavBarHeight = 64.dp
-internal val NavBarShape = RoundedCornerShape(50)
+internal val NavBarHeight = 60.dp
+internal val OpusSelectionBlue = Color(0xFF65B9F2)
+internal val NavBarShape = RoundedCornerShape(18.dp)
 
 /** How bright an unlit tab's icon is. */
-private const val UnlitIconAlpha = 0.7f
+private const val UnlitIconAlpha = 0.92f
 
 @Composable
 fun AppNavigationBar(
@@ -258,7 +264,7 @@ fun AppNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .padding(horizontal = 20.dp, vertical = 6.dp)
                 .align(Alignment.TopCenter)
                 .height(NavBarHeight)
                 .press3D(maxTilt = 4f, pressedScale = 0.985f)
@@ -266,7 +272,7 @@ fun AppNavigationBar(
                 .clip(NavBarShape)
                 .drawWithContent {
                     drawContent()
-                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f)
+                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx())
                 }
         ) {
             FrostedChromeGlass(
@@ -281,7 +287,7 @@ fun AppNavigationBar(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = NavRowPadding)
-                    .navHighlight(pill, tabCount) { moduleGlass?.drawsPill != true }
+                    .navHighlight(pill, tabCount) { moduleGlass?.drawsPill == false }
                     .navPillDrag(pill, tabCount, selectedIndex) { index ->
                         navigationItems.getOrNull(index)?.let { onItemClick(it, index == selectedIndex) }
                     },
@@ -295,6 +301,7 @@ fun AppNavigationBar(
                         isSelected = screen.route == selectedTabRoute,
                         onItemClick = onItemClick,
                         onDoubleTap = onSearchDoubleTap.takeIf { screen == Screens.Search },
+                        showLabel = !slimNav,
                     )
                 }
             }
@@ -328,6 +335,7 @@ internal fun RowScope.NavTab(
     isSelected: Boolean,
     onItemClick: (Screens, Boolean) -> Unit,
     onDoubleTap: (() -> Unit)?,
+    showLabel: Boolean = false,
 ) {
     val viewConfiguration = LocalViewConfiguration.current
     val interactionSource = remember { MutableInteractionSource() }
@@ -359,10 +367,25 @@ internal fun RowScope.NavTab(
             ),
         contentAlignment = Alignment.Center
     ) {
-        if (screen == Screens.Library) {
-            LibraryDownloadIcon { TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value } }
-        } else {
-            TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            if (screen == Screens.Library) {
+                LibraryDownloadIcon { TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value } }
+            } else {
+                TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value }
+            }
+            if (showLabel) {
+                Text(
+                    text = stringResource(screen.titleId),
+                    color = if (isSelected) OpusSelectionBlue else Color.White,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -391,7 +414,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = Color.White,
+            tint = OpusSelectionBlue,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

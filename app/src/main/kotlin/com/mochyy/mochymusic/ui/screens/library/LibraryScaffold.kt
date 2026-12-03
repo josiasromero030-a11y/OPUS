@@ -7,6 +7,7 @@ package com.mochyy.mochymusic.ui.screens.library
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -67,6 +68,7 @@ fun LibraryScaffold(
     bottomInset: Dp,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
+    trailingWidth: Dp = com.mochyy.mochymusic.ui.screens.search.AvatarSize,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     Box(
@@ -106,12 +108,21 @@ fun LibraryScaffold(
             subtitle = subtitle,
             titleBlockHeight = if (subtitle != null) LibraryTitleBlockHeight else 62.dp,
             trailing = trailing,
+            trailingWidth = trailingWidth,
         ) {
             SearchField(
                 value = query,
                 onValueChange = onQueryChange,
                 onSearch = {},
                 placeholder = searchPlaceholder,
+                leading = {
+                    androidx.compose.material3.Icon(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.search_outline),
+                        contentDescription = null,
+                        tint = SearchColors.Secondary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
             )
         }
     }

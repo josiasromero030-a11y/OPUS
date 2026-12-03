@@ -255,7 +255,7 @@ internal val LyricsHeaderArtSize = 60.dp
 internal val LyricsHeaderArtX = 36.dp
 internal val LyricsHeaderArtTopFromStatusBar = 28.dp
 
-private val SquaredCoverCornerRadius = 22.dp
+private val SquaredCoverCornerRadius = 10.dp
 
 // room between two squared cards while they swipe, so one card leaves whole before the next arrives
 private val SquaredCardGap = 20.dp
@@ -518,8 +518,8 @@ fun MorphingCover(
         val miniArtX = pillFrame.start + 8.dp
         val miniArtY = (miniHeight - miniArtHeight) / 2
 
-        val miniPlaySize = 36.dp * miniScale
-        val miniSkipSize = 36.dp * miniScale
+        val miniPlaySize = if (pillFrame.merged) 36.dp * miniScale else 46.dp
+        val miniSkipSize = miniPlaySize
         val miniSkipX = maxWidth - pillFrame.end - 12.dp - miniSkipSize
         val miniSkipY = (miniHeight - miniSkipSize) / 2
         val miniPlayX = miniSkipX - 8.dp - miniPlaySize

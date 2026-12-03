@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -59,6 +60,8 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.PlayerHorizontalPadding
+import com.mochyy.mochymusic.extensions.toggleRepeatMode
+import com.mochyy.mochymusic.extensions.toggleRepeatMode
 import com.mochyy.mochymusic.ui.component.PlayingIndicatorBox
 import com.mochyy.mochymusic.ui.component.SwipeAction
 import com.mochyy.mochymusic.ui.component.SwipeActionsBox
@@ -132,6 +135,10 @@ fun QueueScreen(
     // off where the queue sits in a pane with no cover above it (the full video mode)
     showHeader: Boolean = true,
     modifier: Modifier = Modifier,
+    opusPresentation: Boolean = false,
+    onOptions: (() -> Unit)? = null,
+    autoplay: Boolean = false,
+    onAutoplay: (() -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     // One value for list + current index + title, so the sections are never split against a
@@ -253,11 +260,18 @@ fun QueueScreen(
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
 
-    Column(modifier = modifier.fillMaxSize()) {
+    val pageModifier = if (opusPresentation) modifier.background(opusTrackGradient(trackInfo.thumbnailUrl)) else modifier
+    Column(modifier = pageModifier.fillMaxSize()) {
+        if (showHeader && opusPresentation) {
+            OpusPlayerHeading(
+                title = stringResource(R.string.opus_queue),
+                onBack = onClose,
+            )
+        }
         // Same box as the lyrics header: the cover is drawn here by the morph layer, so this only
         // holds its hitbox. The like button moved up here from the button column, which carries
         // shuffle and autoplay on this page.
-        if (showHeader) Row(
+        if (showHeader && !opusPresentation) Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
@@ -369,6 +383,7 @@ fun QueueScreen(
                 when (row) {
                     is QueueRow.Header -> QueueSectionHeader(
                         section = row.section,
+                        opusPresentation = opusPresentation,
                         queueTitle = queueTitle,
                         onClearHistory = {
                             playerConnection.removeQueueItems(
@@ -399,66 +414,107 @@ fun QueueScreen(
                     ) { isDragging ->
                         val uid = row.item.uid
                         val nowPlaying = row.section == QueueSection.NOW_PLAYING
-                        SwipeActionsBox(
-                            // The song playing can't be removed or moved next.
-                            enabled = draggingSection == null && !nowPlaying,
-                            start = {
-                                SwipeAction(
-                                    icon = R.drawable.remove,
-                                    color = SwipeSaveColor,
-                                    label = stringResource(R.string.remove_from_queue),
-                                ) { playerConnection.removeQueueItems(listOf(uid)) }
-                            },
-                            end = {
-                                SwipeAction(
-                                    icon = R.drawable.playlist_play,
-                                    color = SwipeQueueColor,
-                                    label = stringResource(R.string.play_next),
-                                ) { playerConnection.playQueueItemNext(uid) }
-                            },
-                        ) {
-                            QueueSongRow(
-                                item = row.item,
-                                dimmed = row.section == QueueSection.HISTORY,
-                                nowPlaying = nowPlaying,
-                                isDragging = isDragging,
-                                onClick = {
-                                    if (nowPlaying) playerConnection.togglePlayPause() else playerConnection.playQueueItem(uid)
+                        Column {
+                            SwipeActionsBox(
+                                // The song playing can't be removed or moved next.
+                                enabled = draggingSection == null && !nowPlaying,
+                                start = {
+                                    SwipeAction(
+                                        icon = R.drawable.remove,
+                                        color = SwipeSaveColor,
+                                        label = stringResource(R.string.remove_from_queue),
+                                    ) { playerConnection.removeQueueItems(listOf(uid)) }
                                 },
-                                handle = if (!row.section.reorderable) {
-                                    null
-                                } else {
-                                    {
-                                        Box(
-                                            contentAlignment = Alignment.Center,
-                                            modifier = Modifier
-                                                .size(HandleSize)
-                                                .draggableHandle(
-                                                    onDragStarted = {
-                                                        localRows = rows
-                                                        draggingSection = row.section
-                                                        haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                                                    },
-                                                    onDragStopped = {
-                                                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                                        commitDrag(row.key)
-                                                    },
-                                                ),
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.queue_drag_handle),
-                                                contentDescription = null,
-                                                tint = Color.White.copy(alpha = if (isDragging) 0.9f else 0.5f),
-                                                modifier = Modifier.size(22.dp),
+                                end = {
+                                    SwipeAction(
+                                        icon = R.drawable.playlist_play,
+                                        color = SwipeQueueColor,
+                                        label = stringResource(R.string.play_next),
+                                    ) { playerConnection.playQueueItemNext(uid) }
+                                },
+                            ) {
+                                QueueSongRow(
+                                    item = row.item,
+                                    dimmed = row.section == QueueSection.HISTORY,
+                                    nowPlaying = nowPlaying,
+                                    isDragging = isDragging,
+                                    divided = opusPresentation,
+                                    actions = if (opusPresentation && nowPlaying) {
+                                        {
+                                            OpusPlayerAction(
+                                                icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                                                label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),
+                                                active = trackInfo.liked,
+                                                onClick = {
+                                                    if (likeBurst != null) {
+                                                        likeBurst.likeFromButton(LikeSlot.QUEUE, trackInfo.liked, playerConnection::toggleLike)
+                                                    } else playerConnection.toggleLike()
+                                                },
                                             )
+                                            if (onOptions != null) {
+                                                OpusPlayerAction(R.drawable.more_horiz, stringResource(R.string.options), onOptions)
+                                            }
                                         }
-                                    }
-                                },
-                            )
+                                    } else null,
+                                    onClick = {
+                                        if (nowPlaying) playerConnection.togglePlayPause() else playerConnection.playQueueItem(uid)
+                                    },
+                                    handle = if (!row.section.reorderable) {
+                                        null
+                                    } else {
+                                        {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier
+                                                    .size(HandleSize)
+                                                    .draggableHandle(
+                                                        onDragStarted = {
+                                                            localRows = rows
+                                                            draggingSection = row.section
+                                                            haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                                                        },
+                                                        onDragStopped = {
+                                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                                            commitDrag(row.key)
+                                                        },
+                                                    ),
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.queue_drag_handle),
+                                                    contentDescription = null,
+                                                    tint = Color.White.copy(alpha = if (isDragging) 0.9f else 0.5f),
+                                                    modifier = Modifier.size(22.dp),
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                            if (opusPresentation && nowPlaying) {
+                                OpusQueueTransport(
+                                    onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },
+                                    onRepeatClick = { playerConnection.player.toggleRepeatMode() },
+                                )
+                            }
                         }
                     }
                 }
             }
+            if (opusPresentation && onAutoplay != null) {
+                item(key = "opus_autoplay_control") {
+                    androidx.compose.material3.TextButton(onClick = onAutoplay) {
+                        Icon(
+                            painter = painterResource(R.drawable.all_inclusive),
+                            contentDescription = null,
+                            tint = if (autoplay) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
+                            modifier = Modifier.size(19.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.pc_queue_autoplay), color = Color.White)
+                    }
+                }
+            }
+
         }
     }
 }
@@ -564,6 +620,7 @@ private fun precedingUid(rows: List<QueueRow>, index: Int, currentUid: Int?): In
 @Composable
 private fun QueueSectionHeader(
     section: QueueSection,
+    opusPresentation: Boolean,
     queueTitle: String?,
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier,
@@ -571,7 +628,7 @@ private fun QueueSectionHeader(
     val title = when (section) {
         QueueSection.HISTORY -> stringResource(R.string.history)
         QueueSection.NOW_PLAYING -> stringResource(R.string.now_playing)
-        QueueSection.NEXT_IN_QUEUE -> stringResource(R.string.queue_next_in_queue)
+        QueueSection.NEXT_IN_QUEUE -> stringResource(if (opusPresentation) R.string.opus_up_next else R.string.queue_next_in_queue)
         QueueSection.CONTINUE -> stringResource(R.string.continue_playing)
         QueueSection.AUTOPLAY -> stringResource(R.string.pc_queue_autoplay)
     }
@@ -633,6 +690,8 @@ private fun QueueSongRow(
     isDragging: Boolean,
     onClick: () -> Unit,
     handle: (@Composable () -> Unit)?,
+    divided: Boolean = false,
+    actions: (@Composable () -> Unit)? = null,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val artwork = remember(context, item.artworkUri) {
@@ -650,6 +709,15 @@ private fun QueueSongRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(60.dp)
+            .then(
+                if (divided) Modifier.drawBehind {
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.12f),
+                        start = androidx.compose.ui.geometry.Offset(LyricsHeaderArtX.toPx(), size.height - 1f),
+                        end = androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), size.height - 1f),
+                    )
+                } else Modifier
+            )
             .graphicsLayer {
                 val s = if (isDragging) 1.02f else 1f
                 scaleX = s
@@ -712,7 +780,9 @@ private fun QueueSongRow(
                 )
             }
         }
-        if (handle != null) {
+        if (actions != null) {
+            actions()
+        } else if (handle != null) {
             Spacer(modifier = Modifier.width(4.dp))
             handle()
         } else {
@@ -736,4 +806,45 @@ private fun NowPlayingIndicator() {
         shape = RowArtShape,
         modifier = Modifier.fillMaxSize(),
     )
+}
+
+
+@Composable
+private fun OpusQueueTransport(onShuffleClick: () -> Unit, onRepeatClick: () -> Unit) {
+    val connection = LocalPlayerConnection.current ?: return
+    val transport by connection.uiState.transportState.collectAsState()
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        OpusQueueTransportButton(
+            R.drawable.shuffle,
+            stringResource(R.string.shuffle),
+            transport.shuffleModeEnabled,
+            onShuffleClick,
+            Modifier.weight(1f),
+        )
+        val repeat = transport.repeatMode
+        OpusQueueTransportButton(
+            if (repeat == androidx.media3.common.Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat,
+            stringResource(R.string.repeat),
+            repeat != androidx.media3.common.Player.REPEAT_MODE_OFF,
+            onRepeatClick,
+            Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun OpusQueueTransportButton(icon: Int, label: String, active: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    androidx.compose.material3.FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier,
+        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+            containerColor = Color.White.copy(alpha = 0.17f),
+            contentColor = if (active) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
+        ),
+    ) {
+        Icon(painterResource(icon), contentDescription = label, modifier = Modifier.size(20.dp))
+    }
 }

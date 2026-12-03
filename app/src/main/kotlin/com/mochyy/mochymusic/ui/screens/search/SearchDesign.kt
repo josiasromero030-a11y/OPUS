@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -205,6 +206,7 @@ fun SearchGlassTopBar(
     blurActive: Boolean = true,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
+    trailingWidth: Dp = AvatarSize,
 
     /** Small line under the title, e.g. "All songs on your library listed here." */
     subtitle: String? = null,
@@ -232,7 +234,7 @@ fun SearchGlassTopBar(
     val density = LocalDensity.current
     val titleTravelPx = with(density) { titleBlockHeight.toPx() }
 
-    val avatarReservePx = with(density) { (AvatarSize + 12.dp).toPx() }
+    val avatarReservePx = with(density) { (trailingWidth + 12.dp).toPx() }
     val avatarDropPx = with(density) { (SearchFieldHeight / 2 - titleBlockHeight / 2).toPx() }
 
     val blurCache = remember { mutableMapOf<Int, androidx.compose.ui.graphics.RenderEffect>() }
@@ -292,7 +294,10 @@ fun SearchGlassTopBar(
                     modifier = Modifier
                         .height(titleBlockHeight)
                         .fillMaxWidth()
-                        .padding(horizontal = SearchHorizontalPadding)
+                        .padding(
+                            start = SearchHorizontalPadding,
+                            end = SearchHorizontalPadding + if (trailing == null) 0.dp else trailingWidth,
+                        )
                         .graphicsLayer {
                             val p = progressProvider().coerceIn(0f, 1f)
                             alpha = (1f - p * 1.6f).coerceIn(0f, 1f)
@@ -743,9 +748,9 @@ fun SearchCategoryRow(
             val selected = index == selectedIndex
             Box(
                 modifier = Modifier
-                    .height(34.dp)
+                    .heightIn(min = 40.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(if (selected) Color.White else SearchColors.Tile)
+                    .background(if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else SearchColors.Tile)
                     .clickable { onSelect(index) }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,

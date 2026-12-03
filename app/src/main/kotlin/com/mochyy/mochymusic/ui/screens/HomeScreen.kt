@@ -83,6 +83,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -780,9 +783,8 @@ fun HomeScreen(
 
     val lazylistState = rememberLazyListState()
 
-    val carouselHeightDp = com.mochyy.mochymusic.ui.component.heroHeight()
     val collapseDistancePx = with(LocalDensity.current) {
-        if (homeStyle == HomeStyle.MOCHYY) carouselHeightDp.toPx() else 140.dp.toPx()
+        140.dp.toPx()
     }
 
     val firstItemScrollOffset by remember(collapseDistancePx) {
@@ -1364,29 +1366,31 @@ fun HomeScreen(
                     ) {
                 when (homeStyle) {
                     HomeStyle.MOCHYY -> {
-                        item(key = "hero", contentType = "hero") {
-                            HeroCarousel(
-                                keepListening = keepListening,
-                                lastPlayedSong = mediaMetadataState.value ?: lastPlayedSong,
-                                dailyDiscover = dailyDiscover,
-                                playerConnection = playerConnection,
-                                navController = navController,
-                                heroScrollProgressProvider = heroScrollProgressProvider,
-                                isLoading = isFirstLoad || starterSongs == null,
-                                hold = launchHold,
-                                gachaPool = gachaPool,
-                                starterItems = starterItems,
-                                playlistPicks = playlistPicks,
-                                similarRecommendations = similarRecommendations,
-                                onRepeat = mostPlayedSongsForHome,
-                                forgottenFavorites = forgottenFavorites,
-                                speedDialCovers = speedDialCovers,
-                                onSummonSpeedDial = openSpeedDial,
-                                rewrap = rewrapCard,
-                                onOpenRewrap = { showRewrap = true },
-                                onShareRewrap = { card -> menuState.showRewrapCard(card.bundle) },
-                                modifier = Modifier.launchRise(order = 1),
-                            )
+                        item(key = "opus_home_shortcuts", contentType = "hero_compact") {
+                            val database = com.mochyy.mochymusic.LocalDatabase.current
+                            val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        start = HomeContentInset,
+                                        end = HomeContentInset,
+                                        top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 62.dp,
+                                        bottom = 14.dp,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                OpusFavoritesBanner(count = count, onClick = { openLocalPlaylist("liked") })
+                                hopInLocalItems.take(4).chunked(2).forEach { rowItems ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        rowItems.forEach { item -> hopInCard(item, Modifier.weight(1f)) }
+                                        if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
                         }
                     }
                     HomeStyle.LISTEN_NOW -> {
@@ -1757,6 +1761,37 @@ fun HomeScreen(
                     }
                 }
 
+                if (homeStyle == HomeStyle.MOCHYY) {
+                    item(key = "hero", contentType = "hero") {
+                        HeroCarousel(
+                            keepListening = keepListening,
+                            lastPlayedSong = mediaMetadataState.value ?: lastPlayedSong,
+                            dailyDiscover = dailyDiscover,
+                            playerConnection = playerConnection,
+                            navController = navController,
+                            heroScrollProgressProvider = {
+                                val info = lazylistState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "hero" }
+                                if (info == null || info.size == 0) 1f
+                                else (-info.offset.toFloat() / info.size).coerceIn(0f, 1f)
+                            },
+                            isLoading = isFirstLoad || starterSongs == null,
+                            hold = launchHold,
+                            gachaPool = gachaPool,
+                            starterItems = starterItems,
+                            playlistPicks = playlistPicks,
+                            similarRecommendations = similarRecommendations,
+                            onRepeat = mostPlayedSongsForHome,
+                            forgottenFavorites = forgottenFavorites,
+                            speedDialCovers = speedDialCovers,
+                            onSummonSpeedDial = openSpeedDial,
+                            rewrap = rewrapCard,
+                            onOpenRewrap = { showRewrap = true },
+                            onShareRewrap = { card -> menuState.showRewrapCard(card.bundle) },
+                            modifier = Modifier.launchRise(order = 1),
+                        )
+                    }
+                }
+
                 // only while something is really on its way; a page token alone used to leave
                 // these bones up forever when the next page couldn't load
                 if (launchHold || (isFirstLoad && speedDialItems.isEmpty() && keepListening.isNullOrEmpty()) || isLoadingMore) {
@@ -1854,13 +1889,13 @@ fun HomeScreen(
                     // the brand mark over the hero, swapped for a bold "Home" once the hero scrolls away.
                     // it's also where the launch intro lands the splash mark
                     Box(contentAlignment = Alignment.CenterStart) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_mochy_mark),
-                            contentDescription = "Mochy",
-                            tint = Color.White,
+                        Text(
+                            text = stringResource(R.string.opus_wordmark),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = com.mochyy.mochymusic.ui.component.OpusSelectionBlue,
                             modifier = Modifier
                                 .launchMarkTarget()
-                                .size(HomeMarkWidth, HomeMarkHeight)
                                 .graphicsLayer {
                                     alpha = 1f - topBarProgress
                                     val scale = 1f - topBarProgress * 0.25f
@@ -1943,5 +1978,59 @@ fun HomeScreen(
 
         }
     }
+    }
+}
+
+
+@Composable
+private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .drawBehind {
+                drawRect(Brush.horizontalGradient(listOf(Color(0xFF0D1A30), Color(0xFF163455))))
+                val center = Offset(size.width - 45.dp.toPx(), size.height * 0.73f)
+                for (ring in 1..25) {
+                    drawCircle(
+                        color = Color(0xFF78B9F0).copy(alpha = 0.095f),
+                        radius = (19 + ring * 2).dp.toPx(),
+                        center = center,
+                        style = Stroke(width = 0.65.dp.toPx()),
+                    )
+                }
+            }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .background(Color(0xFF245786), RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.favorite_border),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(23.dp),
+            )
+        }
+        Column(modifier = Modifier.padding(start = 12.dp)) {
+            Text(
+                text = stringResource(R.string.liked),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+            )
+            if (count != null) {
+                Text(
+                    text = pluralStringResource(R.plurals.n_song, count, count),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.79f),
+                )
+            }
+        }
     }
 }

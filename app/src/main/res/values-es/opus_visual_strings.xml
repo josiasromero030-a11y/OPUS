@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_now_playing">Reproduciendo ahora</string>
+    <string name="opus_queue">Cola de reproducción</string>
+    <string name="opus_up_next">A continuación</string>
+    <string name="opus_queue_position">%1$d de %2$d</string>
+    <string name="opus_lyrics_credit">Letras proporcionadas por %1$s</string>
+    <string name="opus_transport">Aleatorio y repetir</string>
+    <string name="opus_transport_caption">Cinco controles con el botón central sin fondo</string>
+    <string name="opus_top_songs">Canciones top</string>
+</resources>

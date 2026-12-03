@@ -88,6 +88,7 @@ fun TitleWithMarks(
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
+    explicit: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         Text(
@@ -98,6 +99,7 @@ fun TitleWithMarks(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
+        if (explicit) com.mochyy.mochymusic.ui.component.Icon.Explicit()
         OnDeviceMarks(songId, iconSize = 14.dp, badgeHeight = 13.dp, modifier = Modifier.padding(start = 6.dp))
     }
 }

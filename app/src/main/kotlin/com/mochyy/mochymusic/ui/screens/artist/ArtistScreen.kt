@@ -15,13 +15,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import com.mochyy.mochymusic.ui.utils.SnapLayoutInfoProvider
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -34,11 +33,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -96,7 +93,6 @@ import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
 import com.mochyy.mochymusic.ui.component.HomeCoverCard
-import com.mochyy.mochymusic.ui.component.homeRowHeight
 import com.mochyy.mochymusic.ui.component.HomeTrackRow
 import com.mochyy.mochymusic.ui.component.HomeVideoCard
 import com.mochyy.mochymusic.ui.component.LocalMenuState
@@ -212,18 +208,15 @@ fun ArtistScreen(
 
     // the colour comes off the banner: Apple's frame once it's there, the photo until then
     val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544))
-    val background = animateColorAsState(
-        targetValue = themeColor ?: MaterialTheme.colorScheme.background,
+    val artworkBackground = animateColorAsState(
+        targetValue = themeColor ?: Color(0xFF242428),
         animationSpec = tween(600),
         label = "artistTheme",
     )
-    val accent = LocalDetailAccentColor.current
-    SideEffect { accent.value = themeColor }
-    DisposableEffect(Unit) { onDispose { accent.value = null } }
 
     // the shelves are built outside composition, so their titles are read here first
     val shelfTitles = ArtistShelfTitles(
-        topSongs = stringResource(R.string.artist_top_songs),
+        topSongs = stringResource(R.string.opus_top_songs),
         albums = stringResource(R.string.artist_albums),
         singlesEps = stringResource(R.string.artist_singles_eps),
         videos = stringResource(R.string.artist_videos),
@@ -244,6 +237,17 @@ fun ArtistScreen(
             else (lazyListState.firstVisibleItemScrollOffset / bannerHeightPx).coerceIn(0f, 1f)
         }
     }
+    val themeSurface = MaterialTheme.colorScheme.background
+    val surfaceColor = if (themeSurface.luminance() > 0.35f) Color(0xFF17171B) else themeSurface
+    val background = remember(artworkBackground, scrollProgress, surfaceColor) {
+        derivedStateOf {
+            androidx.compose.ui.graphics.lerp(artworkBackground.value, surfaceColor, scrollProgress.value)
+        }
+    }
+    val accent = LocalDetailAccentColor.current
+    SideEffect { accent.value = surfaceColor }
+    DisposableEffect(Unit) { onDispose { accent.value = null } }
+
     // the bar frosts once the name has gone under it, with the playlist bar's spring
     val collapsed by remember(scrollProgress) { derivedStateOf { scrollProgress.value > 0.62f } }
     val morph = remember { Animatable(0f) }
@@ -374,13 +378,10 @@ fun ArtistScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = if (landscape) 0.dp else bannerHeight * ArtistAvatarAt)
+                                .padding(top = if (landscape) 0.dp else bannerHeight * 0.55f)
                                 .padding(start = PlaylistInset - 3.dp, end = PlaylistInset)
                         ) {
-                            // its room stays, so the name and the list don't jump when the circle leaves
-                            if (avatarGone) {
-                                Spacer(Modifier.height(ArtistAvatarSize))
-                            } else {
+                            if (!avatarGone) {
                                 ArtistAvatar(
                                     url = header?.avatarUrl ?: photo?.resize(544, 544),
                                     modifier = Modifier.graphicsLayer { alpha = avatarAlpha.value },
@@ -612,40 +613,34 @@ private fun LazyListScope.artistShelves(
                     .revealOnAppear(key = "top_songs_title", seenState = revealSeen),
             )
         }
-        item(key = "top_songs", contentType = "track_grid") {
-            val rows = minOf(3, songs.size)
-            val gridState = rememberLazyGridState()
-            val snap = remember(gridState) {
-                SnapLayoutInfoProvider(lazyGridState = gridState, positionInLayout = { _, _ -> 0f })
-            }
-            val columnWidth = if (screenWidth * 0.475f >= 320.dp) screenWidth * 0.475f else screenWidth * 0.76f
-            LazyHorizontalGrid(
-                state = gridState,
-                rows = GridCells.Fixed(rows.coerceAtLeast(1)),
-                flingBehavior = rememberSnapFlingBehavior(snap),
-                contentPadding = PaddingValues(horizontal = PlaylistInset),
-                horizontalArrangement = Arrangement.spacedBy(39.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemsIndexed(items = songs, key = { _, song -> "popular_${song.id}" }, contentType = { _, _ -> "track" }) { index, song ->
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(homeRowHeight() * rows + 6.dp * (rows - 1).coerceAtLeast(0))
-                    .revealOnAppear(key = "top_songs", seenState = revealSeen),
+                    .padding(horizontal = PlaylistInset)
+                    .padding(bottom = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                itemsIndexed(items = songs, key = { _, song -> song.id }) { _, song ->
-                    Box(modifier = Modifier.width(columnWidth)) {
-                        HomeTrackRow(
-                            thumbnailUrl = song.thumbnail,
-                            songId = song.id,
-                            title = song.title,
-                            subtitle = song.album?.name ?: song.artists.joinToString { it.name },
-                            isActive = song.id == mediaMetadataId(),
-                            isPlaying = isPlaying,
-                            onClick = { onPlaySong(song) },
-                            onLongClick = { onMenu(song) },
-                            onMoreClick = { onMenu(song) },
+                Box(modifier = Modifier.width(22.dp), contentAlignment = Alignment.CenterStart) {
+                    if (index < 5) {
+                        Text(
+                            text = (index + 1).toString(),
+                            color = Color.White.copy(alpha = 0.63f),
+                            style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
+                HomeTrackRow(
+                    thumbnailUrl = song.thumbnail,
+                    songId = song.id,
+                    title = song.title,
+                    subtitle = song.album?.name ?: song.artists.joinToString { it.name },
+                    isActive = song.id == mediaMetadataId(),
+                    isPlaying = isPlaying,
+                    onClick = { onPlaySong(song) },
+                    onLongClick = { onMenu(song) },
+                    onMoreClick = { onMenu(song) },
+                )
             }
         }
     }

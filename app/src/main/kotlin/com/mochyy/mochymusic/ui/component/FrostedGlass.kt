@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
@@ -37,11 +38,11 @@ import com.mochyy.mochymusic.utils.rememberPreference
  */
 
 /** How much of the chrome colour covers the blurred app. */
-private const val FrostTintAlpha = 0.78f
+private const val FrostTintAlpha = 0.63f
 
 /** The hairline is 2 real pixels on every screen, not 2dp: any thicker and it reads as a border. */
 private const val ChromeOutlineWidthPx = 2f
-private val ChromeOutlineColor = Color.White.copy(alpha = 0.05f)
+
 private val ChromeOutlineStroke = Stroke(ChromeOutlineWidthPx)
 
 /** Lifts the chrome off a light page without looking like a dark halo on a black one. */
@@ -126,6 +127,13 @@ fun FrostedChromeGlass(
     Box(
         modifier = modifier.drawWithContent {
             drawContent()
+            drawRect(
+                Brush.verticalGradient(
+                    0f to Color.White.copy(alpha = 0.11f),
+                    0.46f to Color.Transparent,
+                    1f to Color.Black.copy(alpha = 0.24f),
+                )
+            )
             if (grain) drawRect(brush = FrostGrainBrush, alpha = FrostGrainAlpha)
         }
     ) {
@@ -174,7 +182,13 @@ fun DrawScope.drawChromeOutline(
 ) {
     val half = ChromeOutlineWidthPx / 2f
     drawRoundRect(
-        color = ChromeOutlineColor,
+        brush = Brush.verticalGradient(
+            0f to Color.White.copy(alpha = 0.42f),
+            0.48f to Color.White.copy(alpha = 0.27f),
+            1f to Color.White.copy(alpha = 0.18f),
+            startY = topLeft.y,
+            endY = topLeft.y + size.height,
+        ),
         topLeft = Offset(topLeft.x + half, topLeft.y + half),
         size = Size(size.width - ChromeOutlineWidthPx, size.height - ChromeOutlineWidthPx),
         cornerRadius = CornerRadius((cornerRadius - half).coerceAtLeast(0f)),

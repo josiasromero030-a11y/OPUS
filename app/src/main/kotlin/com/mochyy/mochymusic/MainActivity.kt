@@ -157,7 +157,6 @@ import com.mochyy.mochymusic.constants.DisableScreenshotKey
 import com.mochyy.mochymusic.constants.DynamicThemeKey
 import com.mochyy.mochymusic.constants.EnableHighRefreshRateKey
 import com.mochyy.mochymusic.constants.MiniPlayerBottomSpacing
-import com.mochyy.mochymusic.constants.MiniPlayerHeight
 import com.mochyy.mochymusic.constants.NavigationBarHeight
 import com.mochyy.mochymusic.constants.SlimNavBarHeight
 import com.mochyy.mochymusic.constants.SlimNavBarKey
@@ -781,7 +780,7 @@ class MainActivity : ComponentActivity() {
                         // level with the tabs, in the same pill
                         bottomInset + navPadding - wideBar.pillGap
                     } else {
-                        bottomInset + navPadding + MiniPlayerHeight
+                        bottomInset + navPadding + miniPill.height
                     },
                     expandedBound = maxHeight,
                 )
@@ -794,10 +793,11 @@ class MainActivity : ComponentActivity() {
                     navRowHeight,
                     playerBottomSheetState.isDismissed,
                     sharedBarRow,
+                    miniPill.height,
                 ) {
                     var bottom = bottomInset + navRowHeight
                     // in the wide bar the mini player shares the tabs' row, so it takes no room of its own
-                    if (!playerBottomSheetState.isDismissed && !sharedBarRow) bottom += MiniPlayerHeight
+                    if (!playerBottomSheetState.isDismissed && !sharedBarRow) bottom += miniPill.height
                     windowsInsets
                         .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                         .add(WindowInsets(top = AppBarHeight, bottom = bottom))
@@ -1113,9 +1113,9 @@ class MainActivity : ComponentActivity() {
                                                         androidx.compose.ui.graphics.Brush.verticalGradient(
                                                             colors = listOf(
                                                                 Color.Transparent,
-                                                                tint.copy(alpha = 0.5f),
-                                                                tint.copy(alpha = 0.9f),
-                                                                tint
+                                                                tint.copy(alpha = 0.08f),
+                                                                tint.copy(alpha = 0.19f),
+                                                                tint.copy(alpha = 0.28f)
                                                             )
                                                         )
                                                     )

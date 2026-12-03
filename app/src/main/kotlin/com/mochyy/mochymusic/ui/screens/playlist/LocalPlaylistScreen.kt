@@ -576,6 +576,11 @@ fun LocalPlaylistScreen(
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
             .union(WindowInsets.ime).asPaddingValues(),
         onMoreClick = openPlaylistMenu,
+        collectionTitle = playlist?.playlist?.name.orEmpty(),
+        shareText = playlist?.let { current ->
+            current.playlist.browseId?.let { "https://music.youtube.com/playlist?list=$it" }
+                ?: songs.joinToString("\n") { it.song.song.title }
+        },
         topBarOverride = if (isSearching) {
             {
                 PlaylistSearchBar(
@@ -805,6 +810,7 @@ fun LocalPlaylistScreen(
                         thumbnailUrl = song.song.song.thumbnailUrl,
                         songId = song.song.id,
                         title = song.song.song.title,
+                        explicit = song.song.song.explicit,
                         subtitle = "$baseSubtitle$bpmSuffix",
                         isActive = active,
                         isPlaying = active && isPlaying,

@@ -55,7 +55,7 @@ import com.mochyy.mochymusic.ui.theme.subheadingTextStyle
 import coil3.compose.AsyncImage
 
 // spacing and type straight from the Figma home frames (13:11 / 14:212)
-val HomeContentInset = 36.dp
+val HomeContentInset = 18.dp
 val HomeCardSpacing = 15.dp
 
 private val HomeTracking = (-0.06).em
@@ -112,7 +112,7 @@ val HomeCardHighlight = RoundedHighlight(cornerRadius = HomeCardCornerRadius + 6
 /** square cover size on Home: the Figma 137dp card, or the compact size if the user picked small grids */
 @Composable
 fun homeCardSize(): Dp =
-    if (LocalGridItemSize.current == GridItemSize.BIG) 137.dp else 104.dp
+    if (LocalGridItemSize.current == GridItemSize.BIG) 137.dp else 110.dp
 
 /**
  * "Recently Played >" style header. the whole line is the tap target, so pressing it lights a
@@ -520,7 +520,7 @@ fun HomeSectionBones(modifier: Modifier = Modifier) {
 }
 
 private val HopInCardBg = Color(0xFF1A1A1C)
-val HopInCardHeight = 60.dp
+val HopInCardHeight = 56.dp
 
 // compact horizontal pill card used in the hop in 2x2 speed-dial grid at the top of home
 @OptIn(ExperimentalFoundationApi::class)

@@ -149,7 +149,9 @@ fun FlagshipTransportRow(
                     )
                 }
             }
-            FlagshipTransportLayout.TEN_SECONDS, FlagshipTransportLayout.QUEUE_REPEAT -> {
+            FlagshipTransportLayout.TEN_SECONDS,
+            FlagshipTransportLayout.QUEUE_REPEAT,
+            FlagshipTransportLayout.SHUFFLE_REPEAT -> {
                 val skipUnit = unit
                 val circle = (unit * TenCircle).coerceAtMost(maxWidth * 0.19f)
                 val playPad = minOf(if (compact) 6.dp else 14.dp, maxWidth * 0.025f)
@@ -163,6 +165,13 @@ fun FlagshipTransportRow(
                             },
                             description = stringResource(R.string.flagship_back_ten),
                             touch = fiveOuterTouch,
+                        )
+                    } else if (layout == FlagshipTransportLayout.SHUFFLE_REPEAT) {
+                        ShuffleGlyph(
+                            selected = transportState.shuffleModeEnabled,
+                            modifier = Modifier
+                                .size(fiveOuterTouch)
+                                .clickable { playerConnection.player.shuffleModeEnabled = !transportState.shuffleModeEnabled },
                         )
                     } else {
                         QueueButton(
@@ -186,7 +195,8 @@ fun FlagshipTransportRow(
                     PlayButton(
                         shapes = shapes, unit = unit,
                         playing = transportState.isPlaying, ended = ended,
-                        circle = true, circleSize = circle, onClick = onPlayPause, touch = circle + playPad,
+                        circle = layout != FlagshipTransportLayout.SHUFFLE_REPEAT,
+                        circleSize = circle, onClick = onPlayPause, touch = circle + playPad,
                     )
                     SkipButton(
                         shapes = shapes, unit = skipUnit, backwards = false,
@@ -625,10 +635,11 @@ fun TransportLayoutPreview(layout: FlagshipTransportLayout, modifier: Modifier =
         when (layout) {
             FlagshipTransportLayout.TEN_SECONDS -> TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight))
             FlagshipTransportLayout.QUEUE_REPEAT -> QueueIcon(DpSize(unit * QueueIconSize, unit * QueueIconSize))
+            FlagshipTransportLayout.SHUFFLE_REPEAT -> ShuffleGlyph(selected = false, modifier = Modifier.size(20.dp))
             FlagshipTransportLayout.THREE -> {}
         }
         StillSkip(shapes, unit, backwards = true)
-        if (five) {
+        if (five && layout != FlagshipTransportLayout.SHUFFLE_REPEAT) {
             Box(
                 modifier = Modifier
                     .size(unit * TenCircle)
@@ -646,7 +657,8 @@ fun TransportLayoutPreview(layout: FlagshipTransportLayout, modifier: Modifier =
         StillSkip(shapes, unit, backwards = false)
         when (layout) {
             FlagshipTransportLayout.TEN_SECONDS -> TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight))
-            FlagshipTransportLayout.QUEUE_REPEAT -> RepeatIcon(DpSize(unit * RepeatIconWidth, unit * RepeatIconHeight))
+            FlagshipTransportLayout.QUEUE_REPEAT, FlagshipTransportLayout.SHUFFLE_REPEAT ->
+                RepeatIcon(DpSize(unit * RepeatIconWidth, unit * RepeatIconHeight))
             FlagshipTransportLayout.THREE -> {}
         }
     }
@@ -676,6 +688,8 @@ internal fun TransportStill(layout: FlagshipTransportLayout, modifier: Modifier 
         SlotRow(TenCentres) {
             if (layout == FlagshipTransportLayout.TEN_SECONDS) {
                 TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight))
+            } else if (layout == FlagshipTransportLayout.SHUFFLE_REPEAT) {
+                ShuffleGlyph(selected = false, modifier = Modifier.size(24.dp))
             } else {
                 QueueIcon(DpSize(unit * QueueIconSize, unit * QueueIconSize))
             }
@@ -684,8 +698,11 @@ internal fun TransportStill(layout: FlagshipTransportLayout, modifier: Modifier 
                 modifier = Modifier
                     .size(circle)
                     .clip(CircleShape)
-                    .background(Color.White)
-                    .drawBehind { drawPlayGlyph(shapes, playing, unit.toPx(), Color.Black) },
+                    .background(if (layout == FlagshipTransportLayout.SHUFFLE_REPEAT) Color.Transparent else Color.White)
+                    .drawBehind {
+                        val tint = if (layout == FlagshipTransportLayout.SHUFFLE_REPEAT) Color.White else Color.Black
+                        drawPlayGlyph(shapes, playing, unit.toPx(), tint)
+                    },
             )
             StillSkip(shapes, unit, backwards = false)
             if (layout == FlagshipTransportLayout.TEN_SECONDS) {
@@ -704,4 +721,17 @@ private fun StillSkip(shapes: TransportShapes, unit: Dp, backwards: Boolean) {
             .size(width = unit * shapes.pairWidth + 2.dp, height = unit * shapes.skipSize.height + 2.dp)
             .drawBehind { drawSkipGlyph(shapes, 1f, unit.toPx(), Color.White, backwards) },
     )
+}
+
+
+@Composable
+private fun ShuffleGlyph(selected: Boolean, modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        androidx.compose.material3.Icon(
+            painter = painterResource(R.drawable.shuffle),
+            contentDescription = stringResource(R.string.shuffle),
+            tint = if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
+            modifier = Modifier.size(21.dp),
+        )
+    }
 }

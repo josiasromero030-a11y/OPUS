@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.res.stringResource
+import com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -72,7 +74,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.joinAll
@@ -393,11 +394,12 @@ private fun PlayerSheet(
     val isFlagship = playerStyle == PlayerStyle.FLAGSHIP
     // the flagship family's landscape layout draws the whole open player itself, the way the other styles do
     val landscapeFlagship = playerStyle.flagshipFamily && landscapeWindow
+    val opusPortrait = isFlagship && !landscapeFlagship && !onTv
     // the flagship keeps its moving-colour background while the turntable uses the shared player background
     var turntableBackground by rememberEnumPreference(PlayerBackgroundStyleKey, PlayerBackgroundStyle.COVER_GRADIENT)
     var flagshipBackground by rememberEnumPreference(FlagshipBackgroundStyleKey, PlayerBackgroundStyle.AMBIENT)
     val backgroundStyle = if (isFlagship) flagshipBackground else turntableBackground
-    var transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.THREE)
+    var transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.SHUFFLE_REPEAT)
     // the colours the flagship's backdrop and cover fade drift between
     val ambient = rememberAmbientColors()
     // what sits under the play buttons: the card deck or the volume bar
@@ -686,7 +688,7 @@ private fun PlayerSheet(
     // kept as State so toggling lyrics/queue immersion doesn't recompose the entire player every frame for 420ms
     val controlsHiddenState = animateFloatAsState(
         targetValue = if (
-            (lyricsImmersive && showLyrics) || (queueImmersive && showQueue)
+            (showLyrics && (opusPortrait || lyricsImmersive)) || (showQueue && (opusPortrait || queueImmersive))
         ) 1f else 0f,
         animationSpec = tween(durationMillis = 420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
         label = "lyricsControlsHide",
@@ -1347,14 +1349,40 @@ private fun PlayerSheet(
                     onClose = { transition.close() },
                     screenHeight = screenHeight,
 
-                    contentBottomInset = lyricsBottomInset,
+                    contentBottomInset = if (opusPortrait) 0.dp else lyricsBottomInset,
                     onImmersiveChange = { lyricsImmersive = it },
                     isSheetDragging = isSheetInTransition,
                     isMorphing = lyricsMorphing,
                     enterProgressProvider = { transition.cardMorphProgress(PlayerPage.LYRICS) },
                     morph = morph,
                     onSwitchSource = { showLyricsSource = true },
-                    onCoverBackdrop = backgroundStyle.takesSoftLight,
+                    onCoverBackdrop = opusPortrait || backgroundStyle.takesSoftLight,
+                    header = if (opusPortrait) {
+                        {
+                            OpusLyricsHeader(track = trackInfo, onBack = { transition.close() }) {
+                                OpusPlayerAction(
+                                    icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
+                                    label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),
+                                    active = trackInfo.liked,
+                                    onClick = { likeBurst.likeFromButton(LikeSlot.LYRICS, trackInfo.liked, playerConnection::toggleLike) },
+                                )
+                                OpusPlayerAction(
+                                    icon = R.drawable.more_horiz,
+                                    label = stringResource(R.string.options),
+                                    onClick = { onMenuAction(PlayerMenuAction.OTHER_MENU) },
+                                )
+                                val extraAction = menuLayout.side
+                                if (extraAction != PlayerMenuAction.LIKE && extraAction != PlayerMenuAction.OTHER_MENU) {
+                                    OpusPlayerAction(
+                                        icon = extraAction.icon,
+                                        label = stringResource(extraAction.labelRes),
+                                        onClick = { onMenuAction(extraAction) },
+                                        active = menuActionActive(extraAction),
+                                    )
+                                }
+                            }
+                        }
+                    } else null,
                     modifier = Modifier
                         .fillMaxSize()
                         .pageTransitionLayer(PlayerPage.LYRICS, transition, morph, pageLook, modulateAlpha = true) { lyricsPageProgress },
@@ -1368,8 +1396,14 @@ private fun PlayerSheet(
                     onClose = { transition.close() },
                     // Fades into the seek bar like the lyrics; rows run under the chevron/shuffle/
                     // autoplay column, which reaches this far above the bar.
-                    contentBottomInset = lyricsBottomInset,
-                    controlsClearance = QueueButtonColumnHeight + 12.dp - SeekBarLift,
+                    contentBottomInset = if (opusPortrait) 0.dp else lyricsBottomInset,
+                    controlsClearance = if (opusPortrait) {
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    } else QueueButtonColumnHeight + 12.dp - SeekBarLift,
+                    opusPresentation = opusPortrait,
+                    onOptions = { onMenuAction(PlayerMenuAction.OTHER_MENU) },
+                    autoplay = infiniteQueue,
+                    onAutoplay = { playerConnection.setInfiniteQueueEnabled(!infiniteQueue) },
                     likeBurst = likeBurst,
                     onImmersiveChange = { queueImmersive = it },
                     enterProgressProvider = { transition.cardMorphProgress(PlayerPage.QUEUE) },
@@ -1382,7 +1416,7 @@ private fun PlayerSheet(
             }
 
             // the title flying between the player and the page header, drawn over the seam blur and the growing card so it never slides under them and pops back in
-            MorphingSongInfo(
+            if (!opusPortrait) MorphingSongInfo(
                 trackInfo = trackInfo,
                 lyricsProgressProvider = { lyricsProgress },
                 sourceRectProvider = { songInfoSourceRect },
@@ -1404,7 +1438,7 @@ private fun PlayerSheet(
                 sourceRectProvider = { songInfoSourceRect },
                 headerTitleX = LyricsHeaderArtX + LyricsHeaderArtSize + 18.dp,
                 headerTitleY = statusBarTopInset + 38.dp,
-                lyricsProgressProvider = { lyricsProgress },
+                lyricsProgressProvider = { if (opusPortrait) 0f else lyricsProgress },
                 sheetProgressProvider = progressProvider,
             )
             }
@@ -1481,7 +1515,9 @@ private fun PlayerSheet(
             // recomposed the whole player through the bar's hide/show animation at the end of every
             // open and the start of every close, for a value the card layout never uses. (The
             // volume bar reads its size as if it were showing, which stays put through all that.)
-            val belowControls = when {
+            val showOpusActions = opusPortrait && !showVolumeBar
+            val opusActionsHeight = if (showOpusActions) 48.dp else 0.dp
+            val belowControls = opusActionsHeight + when {
                 showVolumeBar -> flagshipBarFootprint()
                 showPlayerBottomCard -> PlayerDeckHeight
                 else -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
@@ -1617,7 +1653,7 @@ private fun PlayerSheet(
                     // Height tracks the transitions so the controls don't jump when a page opens.
                     // In a scope of its own: the flag flips as a page opens and closes.
                     com.mochyy.mochymusic.ui.utils.OwnScope {
-                    if (lyricsMounted) {
+                    if (lyricsMounted && !opusPortrait) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1852,8 +1888,37 @@ private fun PlayerSheet(
             // a module's own sheet, asked for from the other menu, opens over the flagship too
             com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = { state.isExpanded })
 
-            // over everything on the player, pages included; a tv closes it with the back button instead
-            if (!onTv) PlayerHandle(
+            if (opusPortrait && sheetShowing && !lyricsMounted && !studioEngaged) {
+                OpusNowPlayingChrome(
+                    onBack = { state.collapseSoft() },
+                    showPosition = shownCoverStyle == PlayerCoverStyle.SQUARED,
+                    positionTop = screenHeight * com.mochyy.mochymusic.ui.player.customize.CoverRegionFraction - 12.dp,
+                )
+                if (showOpusActions) {
+                    val actionBottom = if (showPlayerBottomCard) PlayerDeckHeight else
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    Row(
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                            .widthIn(max = 600.dp)
+                            .fillMaxWidth()
+                            .padding(horizontal = PlayerHorizontalPadding)
+                            .padding(bottom = actionBottom),
+                        horizontalArrangement = Arrangement.SpaceAround,
+                    ) {
+                        for (action in listOf(PlayerMenuAction.LYRICS, PlayerMenuAction.OUTPUT, PlayerMenuAction.QUEUE)) {
+                            OpusPlayerAction(
+                                icon = action.icon,
+                                label = stringResource(action.labelRes),
+                                onClick = { onMenuAction(action) },
+                                filled = false,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Other presentations still use their drag handle.
+            if (!onTv && !opusPortrait) PlayerHandle(
                 state = handleState,
                 sheet = state,
                 statusBarTop = statusBarTopInset,

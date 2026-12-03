@@ -8,7 +8,24 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import com.mochyy.mochymusic.ui.component.OpusSelectionBlue
+import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -152,11 +169,24 @@ fun LibraryHomeScreen(
             glassState = glassState,
             collapseProvider = { collapse.value },
             pureBlack = pureBlack,
+            trailingWidth = 88.dp,
             trailing = {
-                SearchAvatar(
-                    imageUrl = profilePicStr.ifBlank { null },
-                    onClick = { navController.navigateToTab("settings") },
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = openImportSheet) {
+                        Icon(
+                            painter = painterResource(R.drawable.add),
+                            contentDescription = stringResource(R.string.add_music),
+                            tint = Color.White,
+                            modifier = Modifier.background(SearchColors.TileHigh, CircleShape)
+                                .padding(8.dp)
+                                .size(20.dp),
+                        )
+                    }
+                    SearchAvatar(
+                        imageUrl = profilePicStr.ifBlank { null },
+                        onClick = { navController.navigateToTab("settings") },
+                    )
+                }
             },
             bottomInset = bottomInset,
         ) {
@@ -214,6 +244,28 @@ fun LibraryHomeScreen(
                         onUnpin = viewModel::unpin,
                         navController = navController,
                     )
+                    item(key = "library_shortcuts") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding).padding(top = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            OpusLibraryShortcut(R.drawable.history, stringResource(R.string.history), { tab = LibraryTab.History })
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OpusLibraryShortcut(
+                                    R.drawable.download, stringResource(R.string.lib_transfer_download_title),
+                                    { openTransfer(TransferKind.Downloads) }, Modifier.weight(1f),
+                                )
+                                OpusLibraryShortcut(
+                                    R.drawable.playlist_add, stringResource(R.string.import_playlist),
+                                    openImportSheet, Modifier.weight(1f),
+                                )
+                            }
+                            OpusLibraryShortcut(
+                                R.drawable.music_note, stringResource(R.string.library_tab_local),
+                                { tab = LibraryTab.Local }, showChevron = true,
+                            )
+                        }
+                    }
                 }
 
                 LibraryTab.Local -> {
@@ -370,12 +422,22 @@ private fun LazyListScope.libraryAllTab(
     item(key = "categories") {
         LibraryCardGrid(
             listOf(
-                LibraryCardEntry(stringResource(R.string.songs), songs.size, songs.take(4).map { it.song.thumbnailUrl }, {
-                    navController.navigate("library/songs")
-                }),
-                LibraryCardEntry(stringResource(R.string.playlists), playlists, playlistCovers, { navController.navigate("library/playlists") }),
-                LibraryCardEntry(stringResource(R.string.albums), albums, albumCovers, { navController.navigate("library/albums") }),
-                LibraryCardEntry(stringResource(R.string.artists), artists, artistCovers, { navController.navigate("library/artists") }, roundCovers = true),
+                LibraryCardEntry(
+                    stringResource(R.string.songs), songs.size, songs.take(4).map { it.song.thumbnailUrl },
+                    { navController.navigate("library/songs") }, icon = { OpusLibraryIcon(R.drawable.music_note) },
+                ),
+                LibraryCardEntry(
+                    stringResource(R.string.playlists), playlists, playlistCovers,
+                    { navController.navigate("library/playlists") }, icon = { OpusLibraryIcon(R.drawable.playlist_play) },
+                ),
+                LibraryCardEntry(
+                    stringResource(R.string.albums), albums, albumCovers,
+                    { navController.navigate("library/albums") }, icon = { OpusLibraryIcon(R.drawable.album) },
+                ),
+                LibraryCardEntry(
+                    stringResource(R.string.artists), artists, artistCovers,
+                    { navController.navigate("library/artists") }, roundCovers = true, icon = { OpusLibraryIcon(R.drawable.person) },
+                ),
             ),
         )
         Spacer(modifier = Modifier.height(10.dp))
@@ -440,4 +502,43 @@ private fun playShelf(
             startIndex = startIndex.coerceAtLeast(0),
         ),
     )
+}
+
+
+@Composable
+private fun OpusLibraryIcon(icon: Int) {
+    Icon(painterResource(icon), contentDescription = null, tint = OpusSelectionBlue, modifier = Modifier.size(18.dp))
+}
+
+@Composable
+private fun OpusLibraryShortcut(
+    icon: Int,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showChevron: Boolean = false,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(SearchColors.Tile)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OpusLibraryIcon(icon)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            modifier = Modifier.weight(1f),
+        )
+        if (showChevron) {
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+        }
+    }
 }

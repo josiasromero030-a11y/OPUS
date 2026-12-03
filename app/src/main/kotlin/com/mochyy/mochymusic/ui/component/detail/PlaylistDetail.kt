@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -27,6 +28,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -154,7 +157,7 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 // geometry and type from the Figma playlist frames (16:1162 open, 16:1354 scrolled). internal so
 // the album, artist and generated pages line up on the same inset and type
-internal val PlaylistInset = 36.dp
+internal val PlaylistInset = 22.dp
 internal val PlaylistTracking = (-0.06).em
 internal val PillContent = Color(0xFF2F2F2F)
 internal val PillFill = Color.White.copy(alpha = 0.64f)
@@ -252,6 +255,8 @@ fun <A> rememberFeaturedArtists(key: Any?, artists: () -> List<A>, id: (A) -> St
 }
 
 // passes the scaffold's cover composable down to PlaylistHeader when classic or minimal style draws a framed cover
+private val LocalOpusCollection = staticCompositionLocalOf { false }
+
 internal val LocalPlaylistFramedCover = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
 
 /** the cover band at the top of a playlist, shared by the header item and the backdrop behind it */
@@ -296,6 +301,8 @@ fun PlaylistDetailScaffold(
     cover: (@Composable (Modifier) -> Unit)? = null,
     /** the theme colour for a drawn [cover], which has no picture to sample one from */
     coverThemeColor: Color? = null,
+    collectionTitle: String? = null,
+    shareText: String? = null,
     content: LazyListScope.() -> Unit,
 ) {
     // A bar that replaces the top bar (the list's own song search) sits over the list rather than
@@ -332,7 +339,8 @@ fun PlaylistDetailScaffold(
     val handedCover = remember(sharedElementKey) { containerTransformCover(sharedElementKey) }
     val coverUrl = handedCover ?: coverUrl
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
-    val effectiveShowCover = showCover && (roundCapsule || playlistStyle == PlaylistStyle.FLOW)
+    val opusCollection = showCover && !roundCapsule && collectionTitle != null && playlistStyle == PlaylistStyle.FLOW
+    val effectiveShowCover = showCover && !opusCollection && (roundCapsule || playlistStyle == PlaylistStyle.FLOW)
     val effectiveRoundCapsule = roundCapsule || (showCover && playlistStyle == PlaylistStyle.MINIMAL)
     val classicBackdrop = showCover && !roundCapsule && playlistStyle == PlaylistStyle.CLASSIC
     val framedCover: (@Composable (Modifier) -> Unit)? = remember(cover, coverUrl) {
@@ -353,7 +361,7 @@ fun PlaylistDetailScaffold(
     val sampledThemeColor by rememberCoverThemeColor(if (cover != null) null else coverUrl)
     val themeColor = if (cover != null) coverThemeColor else sampledThemeColor
     val background = animateColorAsState(
-        targetValue = themeColor ?: MaterialTheme.colorScheme.background,
+        targetValue = themeColor ?: if (opusCollection) Color(0xFF27262A) else MaterialTheme.colorScheme.background,
         animationSpec = tween(600),
         label = "playlistTheme",
     )
@@ -368,7 +376,7 @@ fun PlaylistDetailScaffold(
     val classicHeaderHeight = playlistClassicHeaderHeight()
     val effectiveHeaderHeight = when {
         headerHeight != null -> headerHeight
-        classicBackdrop -> classicHeaderHeight
+        classicBackdrop || opusCollection -> classicHeaderHeight
         !effectiveShowCover -> playlistCompactHeaderHeight()
         else -> coverHeight
     }
@@ -420,13 +428,30 @@ fun PlaylistDetailScaffold(
         return
     }
 
-    CompositionLocalProvider(LocalPlaylistFramedCover provides framedCover) {
+    val themeSurface = MaterialTheme.colorScheme.background
+    val surfaceColor = if (themeSurface.luminance() > 0.35f) Color(0xFF17171B) else themeSurface
+    CompositionLocalProvider(
+        LocalPlaylistFramedCover provides framedCover,
+        LocalOpusCollection provides opusCollection,
+    ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             .containerTransformTarget(sharedElementKey)
             .then(
-                if (effectiveRoundCapsule) {
+                if (opusCollection) {
+                    Modifier.drawBehind {
+                        drawRect(surfaceColor)
+                        drawRect(
+                            Brush.verticalGradient(
+                                0f to background.value,
+                                0.28f to background.value.copy(alpha = 0.78f),
+                                0.5f to background.value.copy(alpha = 0.38f),
+                                0.73f to Color.Transparent,
+                            )
+                        )
+                    }
+                } else if (effectiveRoundCapsule) {
                     // pinned to the screen, not the list: the colour holds at the top and settles
                     // into black over the lower half, wherever the rows have scrolled to
                     Modifier.drawBehind {
@@ -499,6 +524,8 @@ fun PlaylistDetailScaffold(
                 onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
                 roundCapsule = effectiveRoundCapsule,
                 mode = modeBar,
+                title = collectionTitle,
+                shareText = shareText,
             )
         }
 
@@ -701,6 +728,8 @@ internal fun PlaylistTopBar(
     onMiniCoverClick: () -> Unit,
     roundCapsule: Boolean = false,
     mode: PlaylistModeBar? = null,
+    title: String? = null,
+    shareText: String? = null,
 ) {
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
@@ -709,7 +738,7 @@ internal fun PlaylistTopBar(
         .stableStatusBarsPadding()
         .padding(top = 6.dp)
         .height(47.dp)
-        .padding(start = 26.dp, end = 30.dp)
+        .padding(horizontal = 12.dp)
 
     Box(modifier = Modifier.fillMaxWidth()) {
         if (showChrome) {
@@ -762,6 +791,8 @@ internal fun PlaylistTopBar(
                     onMoreClick = onMoreClick,
                     onMiniCoverClick = onMiniCoverClick,
                     roundCapsule = roundCapsule,
+                    title = title,
+                    shareText = shareText,
                 )
             }
         }
@@ -782,7 +813,10 @@ private fun PlaylistNormalBarRow(
     onMoreClick: (() -> Unit)?,
     onMiniCoverClick: () -> Unit,
     roundCapsule: Boolean,
+    title: String?,
+    shareText: String?,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
@@ -798,7 +832,37 @@ private fun PlaylistNormalBarRow(
             onMiniCoverClick = onMiniCoverClick,
             round = roundCapsule,
         )
-        Spacer(Modifier.weight(1f))
+        if (title != null) {
+            Text(
+                text = title,
+                color = Color.White,
+                style = TrackTitleStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            )
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+        if (!shareText.isNullOrBlank()) {
+            androidx.compose.material3.IconButton(onClick = {
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, shareText)
+                }
+                context.startActivity(Intent.createChooser(intent, null))
+            }) {
+                Icon(
+                    painter = painterResource(R.drawable.share),
+                    contentDescription = stringResource(R.string.share),
+                    tint = Color.White,
+                    modifier = Modifier
+                        .background(Color.White.copy(alpha = 0.16f), CircleShape)
+                        .padding(7.dp)
+                        .size(18.dp),
+                )
+            }
+        }
         if (onMoreClick != null) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -952,6 +1016,7 @@ private fun BoxScope.BackPillGlass(glassState: GlassState, tint: State<Color>, s
  * capsule under the buttons.
  */
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 fun PlaylistHeader(
     title: String,
     creators: List<CreatorUi>,
@@ -977,11 +1042,13 @@ fun PlaylistHeader(
     // on its side the cover is already at the left, so the block heads the songs without a band or a framed cover of its own
     val sideBySide = LocalPlaylistSideBySide.current
     val useMinimal = compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL)
-    val useClassic = !sideBySide && !compact && playlistStyle == PlaylistStyle.CLASSIC
+    val opusCollection = LocalOpusCollection.current && !sideBySide && !compact
+    val useClassic = !sideBySide && !compact && (opusCollection || playlistStyle == PlaylistStyle.CLASSIC)
 
     val body: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.padding(
+            horizontalAlignment = if (opusCollection) Alignment.CenterHorizontally else Alignment.Start,
+            modifier = Modifier.fillMaxWidth().padding(
                 start = PlaylistInset + 1.dp,
                 end = PlaylistInset,
                 bottom = 14.dp,
@@ -1009,6 +1076,7 @@ fun PlaylistHeader(
                 text = title,
                 style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
                 color = Color.White,
+                textAlign = if (opusCollection) TextAlign.Center else TextAlign.Start,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1031,9 +1099,8 @@ fun PlaylistHeader(
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            val actions: @Composable () -> Unit = {
                 PlayPill(isPlaying = isPlaying, onClick = onPlayClick)
-                Spacer(Modifier.width(9.dp))
                 CircleAction(
                     icon = R.drawable.shuffle,
                     contentDescription = stringResource(R.string.shuffle),
@@ -1041,7 +1108,6 @@ fun PlaylistHeader(
                     spinOnClick = true,
                 )
                 if (onSearchClick != null) {
-                    Spacer(Modifier.width(4.dp))
                     CircleAction(
                         icon = R.drawable.search_outline,
                         contentDescription = stringResource(R.string.search_this_list),
@@ -1049,16 +1115,33 @@ fun PlaylistHeader(
                     )
                 }
                 if (isSaved != null) {
-                    Spacer(Modifier.width(4.dp))
                     CircleAction(
                         icon = if (isSaved) R.drawable.library_add_check else R.drawable.library_add,
                         contentDescription = stringResource(if (isSaved) R.string.pc_in_library else R.string.add_to_library),
                         onClick = onSaveClick,
                     )
                 }
-                if (actionsEnd != null) {
-                    Spacer(Modifier.weight(1f))
-                    actionsEnd()
+            }
+            if (opusCollection) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    actions()
+                    actionsEnd?.invoke()
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    actions()
+                    if (actionsEnd != null) {
+                        Spacer(Modifier.weight(1f))
+                        actionsEnd()
+                    }
                 }
             }
             if (sortControl != null) {
@@ -1414,8 +1497,10 @@ fun PlaylistTrackRow(
     /** Optional like action; hidden when a selection-mode trailing control is present. */
     liked: Boolean? = null,
     onLikeClick: (() -> Unit)? = null,
+    explicit: Boolean = false,
 ) {
     // starts only when picking begins, so the rows of a long playlist mount without a coroutine each
+    val opusCollection = LocalOpusCollection.current
     val band by com.mochyy.mochymusic.ui.utils.animateFloatOnChange(if (selected) 1f else 0f, tween(180))
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
@@ -1423,6 +1508,15 @@ fun PlaylistTrackRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (opusCollection) Modifier.drawBehind {
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.09f),
+                        start = androidx.compose.ui.geometry.Offset(PlaylistInset.toPx(), size.height - 1f),
+                        end = androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), size.height - 1f),
+                    )
+                } else Modifier
+            )
             .selectedRowBand { band }
             .combinedClickable(
                 interactionSource = null,
@@ -1434,7 +1528,7 @@ fun PlaylistTrackRow(
     ) {
         Box(
             modifier = Modifier
-                .size(39.dp)
+                .size(if (opusCollection) 48.dp else 39.dp)
                 .then(coverModifier)
                 .background(BoneColor, coverShape)
         ) {
@@ -1456,6 +1550,7 @@ fun PlaylistTrackRow(
                 text = title,
                 songId = songId,
                 style = TrackTitleStyle,
+                explicit = explicit,
                 color = Color.White.copy(alpha = if (isActive) 1f else 0.94f),
             )
             Text(

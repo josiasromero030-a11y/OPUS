@@ -240,6 +240,7 @@ fun LyricsScreen(
     onCoverBackdrop: Boolean = false,
 
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val viewModel: LyricsScreenViewModel = hiltViewModel()
@@ -599,9 +600,30 @@ fun LyricsScreen(
         )
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    val provider = lyricsEntity?.provider?.takeUnless {
+        it == "Unknown" || it == com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider
+    }
+    val pageModifier = if (header != null) {
+        modifier.background(opusTrackGradient(mediaMetadata?.thumbnailUrl))
+    } else modifier
+    Column(modifier = pageModifier.fillMaxSize()) {
+        if (header != null) {
+            header()
+            androidx.compose.material3.HorizontalDivider(
+                modifier = Modifier.padding(horizontal = LyricsHeaderArtX),
+                color = Color.White.copy(alpha = 0.22f),
+            )
+            if (provider != null) {
+                Text(
+                    text = stringResource(R.string.opus_lyrics_credit, lyricsSourceName(provider)),
+                    color = Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = LyricsHeaderArtX, top = 6.dp, bottom = 8.dp),
+                )
+            }
+        }
 
-        if (showHeader) Row(
+        if (showHeader && header == null) Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
@@ -683,7 +705,7 @@ fun LyricsScreen(
                                         val fade = Brush.verticalGradient(
                                             0f to Color.Transparent,
                                             TopFadeFraction to Color.Black,
-                                            BottomFadeStart to Color.Black,
+                                            (if (header == null) BottomFadeStart else 0.84f) to Color.Black,
                                             1f to Color.Transparent,
                                         )
                                         onDrawWithContent {
@@ -869,10 +891,7 @@ fun LyricsScreen(
 
                     // Where the lyrics came from, after the last line. "Unknown" and "no
                     // connection" aren't sources, so there's nothing to credit for them.
-                    val provider = lyricsEntity?.provider
-                    if (provider != null && provider != "Unknown" &&
-                        provider != com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider
-                    ) {
+                    if (provider != null) {
                         item(key = "source", contentType = "source") {
                             LyricsSourceFooter(
                                 provider = provider,

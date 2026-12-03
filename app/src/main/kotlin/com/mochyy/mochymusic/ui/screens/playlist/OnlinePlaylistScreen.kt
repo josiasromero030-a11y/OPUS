@@ -187,6 +187,8 @@ fun OnlinePlaylistScreen(
     PlaylistDetailScaffold(
         sharedElementKey = "playlist-${viewModel.playlistId}",
         coverUrl = coverUrl,
+        collectionTitle = playlist?.title.orEmpty(),
+        shareText = playlist?.shareLink,
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
@@ -327,6 +329,7 @@ fun OnlinePlaylistScreen(
                     thumbnailUrl = songItem.thumbnail,
                     songId = songItem.id,
                     title = songItem.title,
+                    explicit = songItem.explicit,
                     subtitle = "${songItem.artists.joinToString { it.name }} • ${makeTimeString(songItem.duration?.times(1000L))}",
                     isActive = active,
                     isPlaying = active && isPlaying,

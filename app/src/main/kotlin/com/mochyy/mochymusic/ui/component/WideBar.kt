@@ -65,8 +65,8 @@ class MiniPillFrame(
     val height: Dp = NavBarHeight,
 )
 
-// the phone's mini player: the full width less 24dp each side, in its own glass
-val PhoneMiniPill = MiniPillFrame(start = 24.dp, end = 24.dp, merged = false, withPrevious = false)
+// The phone's mini player sits above the tabs in a separate surface.
+val PhoneMiniPill = MiniPillFrame(start = 20.dp, end = 20.dp, merged = false, withPrevious = false, height = 54.dp)
 
 val LocalMiniPillFrame = staticCompositionLocalOf { PhoneMiniPill }
 

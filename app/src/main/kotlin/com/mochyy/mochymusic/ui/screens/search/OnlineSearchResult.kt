@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -510,7 +511,7 @@ private fun TopResultCard(
             .padding(horizontal = SearchHorizontalPadding)
             .clip(RoundedCornerShape(16.dp))
             .background(SearchColors.Tile)
-            .searchCardBorder(16.dp)
+            .border(1.dp, Color.White.copy(alpha = 0.44f), RoundedCornerShape(16.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
 
@@ -522,7 +523,7 @@ private fun TopResultCard(
                 modifier = Modifier
                     .matchParentSize()
                     .graphicsLayer {
-                        alpha = 0.55f
+                        alpha = 0.78f
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             renderEffect = com.mochyy.mochymusic.ui.component.BlurEffectCache.get(
                                 70f,
@@ -536,24 +537,26 @@ private fun TopResultCard(
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.35f),
-                            0.55f to Color.Black.copy(alpha = 0.62f),
-                            1f to Color.Black.copy(alpha = 0.88f),
+                            0f to Color.White.copy(alpha = 0.16f),
+                            0.55f to Color.Black.copy(alpha = 0.18f),
+                            1f to Color.Black.copy(alpha = 0.55f),
                         )
                     )
             )
         }
 
-        Column(modifier = Modifier.padding(16.dp)) {
-        SearchArtwork(
-            url = item.thumbnail,
-            size = 108.dp,
-            circle = item is ArtistItem,
-            corner = 8.dp,
-            sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
-        )
-        Spacer(modifier = Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SearchArtwork(
+                url = item.thumbnail,
+                size = 86.dp,
+                circle = item is ArtistItem,
+                corner = 8.dp,
+                sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
+            )
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
@@ -595,7 +598,6 @@ private fun TopResultCard(
                     )
                 }
             }
-        }
         }
     }
 }
@@ -659,7 +661,6 @@ private fun ResultRow(
     val subtitle = when (item) {
         is SongItem -> listOfNotNull(
             item.artists.joinToString { it.name }.takeIf { it.isNotBlank() },
-            item.duration?.let { formatDuration(it) },
         ).joinToString("  •  ")
 
         is AlbumItem -> listOfNotNull(
@@ -692,16 +693,15 @@ private fun ResultRow(
             )
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                com.mochyy.mochymusic.ui.component.TitleWithMarks(
                     text = item.title,
+                    songId = null,
+                    explicit = item.explicit,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-
                     color = if (isActive) Color(0xFF7FD1FF) else SearchColors.Primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = subtitle,
@@ -710,6 +710,16 @@ private fun ResultRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (item is SongItem) {
+                item.duration?.let { seconds ->
+                    Text(
+                        text = formatDuration(seconds),
+                        modifier = Modifier.padding(start = 8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SearchColors.Primary,
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(8.dp))
             SearchOverflowDots(onClick = onMenu)

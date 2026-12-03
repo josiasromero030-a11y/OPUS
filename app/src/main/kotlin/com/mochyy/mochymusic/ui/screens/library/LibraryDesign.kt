@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -321,7 +322,7 @@ fun LibraryCategoryCard(
 ) {
     Box(
         modifier = modifier
-            .height(78.dp)
+            .heightIn(min = 88.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(SearchColors.Tile)
             .clickable(onClick = onClick),
@@ -334,7 +335,7 @@ fun LibraryCategoryCard(
             round = roundCovers,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .offset(x = 10.dp, y = 12.dp),
+                .offset(x = (-6).dp, y = (-5).dp),
         )
 
         Column(
@@ -371,7 +372,7 @@ fun LibraryWideCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(104.dp)
+            .height(88.dp)
             .containerTransformSource(
                 key = sharedElementKey,
                 cornerRadius = 18.dp,

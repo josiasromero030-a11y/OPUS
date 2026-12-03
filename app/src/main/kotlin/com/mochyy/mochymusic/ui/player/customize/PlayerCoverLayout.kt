@@ -54,7 +54,7 @@ fun coverArtBoxF(
     var side = (usualSide * region / usualRegion).coerceAtMost(maxSide)
     if (offset > 0f) side = side.coerceAtMost(minOf(maxSide, maxOf(usualSide, width - MinStageInsetDp * unit * 2f)))
     if (offset < 0f) side = side.coerceAtMost(maxSide.coerceAtLeast(usualSide * 0.5f))
-    val y = ((region - side) / 2f).coerceAtLeast(top)
+    val y = (region - side - 18f * unit).coerceAtLeast(top)
     return CoverBoxF((width - side) / 2f, y, side, side)
 }
 
