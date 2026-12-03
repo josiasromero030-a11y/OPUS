@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -31,13 +31,27 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          sdkmanager --list > "$RUNNER_TEMP/sdk-list.txt"
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          fi
+          test -x "$sdkmanager"
+          echo "SDK manager: $sdkmanager"
+          "$sdkmanager" --list > "$RUNNER_TEMP/sdk-list.txt"
           platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/sdk-list.txt")"
           if [[ -z "$platform" ]]; then
             echo "::error::Android API 37 platform is not available on this runner."
             exit 1
           fi
-          sdkmanager "$platform" "ndk;27.0.12077973" "cmake;3.22.1"
+          # Accept Android SDK licenses before installing the unchanged project's requirements.
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > "$RUNNER_TEMP/sdk-licenses.txt"
+          set -o pipefail
+          "$sdkmanager" "$platform" "ndk;27.0.12077973" "cmake;3.22.1"
           mkdir -p ~/.android
           if [[ ! -f ~/.android/debug.keystore ]]; then
             keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
