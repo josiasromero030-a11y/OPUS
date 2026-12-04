@@ -215,19 +215,14 @@ fun ArtistScreen(
     val isLocalArtist = libraryArtist?.artist?.isLocal == true
 
     // The banner and its ambient palette use the artist's own profile photograph.
-    val themeColor by rememberCoverThemeColor(photo?.resize(544, 544), originalTone = true, sample = CoverColorSample.ARTIST)
     val darkTheme = LocalOpusDarkTheme.current
     val surfaceColor = MaterialTheme.colorScheme.background
-    val foreground = OpusForeground
-    val ambientColors = com.mochyy.mochymusic.ui.theme.rememberArtworkAmbientColors(photo?.resize(544, 544), surfaceColor, foreground, darkTheme)
-    val artworkBackground = androidx.compose.runtime.key(darkTheme) {
-        animateColorAsState(
-            targetValue = themeColor?.let { podiumInspiredArtworkTone(it, surfaceColor, foreground, darkTheme) }
-                ?: if (darkTheme) Color(0xFF242428) else surfaceColor,
-            animationSpec = tween(600),
-            label = "artistTheme",
-        )
-    }
+    val ambientColors = com.mochyy.mochymusic.ui.theme.rememberArtworkAmbientColors(photo?.resize(544, 544))
+    val artworkBackground = animateColorAsState(
+        targetValue = ambientColors.value.firstOrNull() ?: surfaceColor,
+        animationSpec = tween(600),
+        label = "artistTheme",
+    )
 
     // the shelves are built outside composition, so their titles are read here first
     val shelfTitles = ArtistShelfTitles(
@@ -255,7 +250,7 @@ fun ArtistScreen(
     val hasReleaseCard by androidx.compose.runtime.rememberUpdatedState(
         release != null || (showArtistDescription && !bio.isNullOrBlank())
     )
-    val background = remember(artworkBackground, lazyListState, surfaceColor) {
+    val fade = remember(lazyListState, hasReleaseCard) {
         derivedStateOf {
             // The banner's own scroll effect can finish while the colour is still behind the shelves.
             // When there is a release card, its fade starts where the measured header ended.
@@ -268,11 +263,17 @@ fun ArtistScreen(
                 val offset = lazyListState.firstVisibleItemScrollOffset / height.coerceAtLeast(1).toFloat()
                 if (first == 0) headerEnd * offset else headerEnd + (1f - headerEnd) * offset
             }
-            androidx.compose.ui.graphics.lerp(
-                artworkBackground.value,
-                surfaceColor,
-                smoothstep(0.65f, 1f, progress),
-            )
+            smoothstep(0.18f, 1f, progress)
+        }
+    }
+    val background = remember(artworkBackground, fade, surfaceColor) {
+        derivedStateOf { androidx.compose.ui.graphics.lerp(artworkBackground.value, surfaceColor, fade.value) }
+    }
+    val artworkText by remember(ambientColors, background) {
+        derivedStateOf {
+            ambientColors.value.firstOrNull()?.let {
+                com.mochyy.mochymusic.ui.theme.artworkForeground(background.value)
+            }
         }
     }
 
@@ -361,11 +362,13 @@ fun ArtistScreen(
         }
     }
 
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
+    ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .ambientArtworkBackdrop(background, ambientColors, surfaceColor, fadeToSurface = false,
-                strength = { 1f - scrollProgress.value * 0.85f })
+            .ambientArtworkBackdrop(artworkBackground, ambientColors, surfaceColor, strength = { 1f - fade.value })
     ) {
         Box(
             modifier = Modifier
@@ -601,6 +604,7 @@ fun ArtistScreen(
             onBackLongClick = { navController.backToMain() },
             onProfileClick = { navController.navigateToTab("settings") },
         )
+    }
     }
 }
 

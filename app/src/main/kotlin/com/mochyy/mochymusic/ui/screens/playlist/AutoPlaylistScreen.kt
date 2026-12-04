@@ -315,6 +315,7 @@ fun AutoPlaylistScreen(
             { modifier -> LikedCover(modifier, heartSize = 0.3f, heartAlignment = BiasAlignment(0f, -0.28f), fadeToPage = emptyLiked) }
         } else null,
         coverThemeColor = likedCoverColors?.let(LikedCoverColors::theme),
+        coverPalette = likedCoverColors,
         coverFillsViewport = emptyLiked,
         lazyListState = state,
         onBackClick = { navController.navigateUp() },

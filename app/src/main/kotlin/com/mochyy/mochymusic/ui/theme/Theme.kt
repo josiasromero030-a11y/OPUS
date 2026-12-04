@@ -94,14 +94,20 @@ internal val LightOpusScheme = lightColorScheme(
 internal fun opusColor(dark: Color, light: Color): Color =
     if (LocalOpusDarkTheme.current) dark else light
 
+internal val LocalArtworkForeground = androidx.compose.runtime.compositionLocalOf<Color?> { null }
+
+/** Readable foreground chosen from the actual artwork, not the app's theme. */
+internal fun artworkForeground(color: Color): Color =
+    if (color.luminance() > 0.179f) Color.Black else Color.White
+
 internal val OpusForeground: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color.White, OpusInk)
+    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current ?: opusColor(Color.White, OpusInk)
 
 internal val OpusBackground: Color
     @Composable @ReadOnlyComposable get() = opusColor(Color.Black, Color.White)
 
 internal val OpusSecondaryForeground: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFFAAAAAE), MaterialTheme.colorScheme.onSurfaceVariant)
+    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current?.copy(alpha = 0.78f) ?: opusColor(Color(0xFFAAAAAE), MaterialTheme.colorScheme.onSurfaceVariant)
 
 internal val OpusPage: Color
     @Composable @ReadOnlyComposable get() = OpusBackground
@@ -156,6 +162,7 @@ internal fun ProvideOpusColors(scheme: ColorScheme, darkTheme: Boolean, content:
     MaterialTheme(colorScheme = scheme) {
         CompositionLocalProvider(
             LocalOpusDarkTheme provides darkTheme,
+            LocalArtworkForeground provides null,
             LocalContentColor provides scheme.onSurface,
             content = content,
         )
@@ -180,6 +187,7 @@ fun MochyTheme(
     ) {
         CompositionLocalProvider(
             LocalOpusDarkTheme provides darkTheme,
+            LocalArtworkForeground provides null,
             LocalContentColor provides colorScheme.onSurface,
         ) {
             ProvideTextStyle(value = typography.bodyLarge, content = content)

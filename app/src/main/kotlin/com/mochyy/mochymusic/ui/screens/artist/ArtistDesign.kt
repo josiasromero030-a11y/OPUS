@@ -96,6 +96,8 @@ import com.mochyy.mochymusic.ui.component.DownscaledBlur
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.ScrollAwayCover
 import com.mochyy.mochymusic.ui.component.containerTransformSource
+import com.mochyy.mochymusic.ui.component.smoothstep
+import com.mochyy.mochymusic.ui.component.detail.artworkEdgeFade
 import com.mochyy.mochymusic.ui.component.detail.CircleAction
 import com.mochyy.mochymusic.ui.component.detail.PillContent
 import com.mochyy.mochymusic.ui.component.detail.PillFill
@@ -188,7 +190,7 @@ internal fun ArtistBanner(
             .height(height),
     ) {
         // each video frame would repaint the whole window and both glass bars; bounded, only the banner repaints
-        Box(modifier = Modifier.fillMaxSize().damageBoundary()) {
+        Box(modifier = Modifier.fillMaxSize().artworkEdgeFade { 1f - smoothstep(0.15f, 0.95f, scrollProgress()) }.damageBoundary()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -237,7 +239,6 @@ internal fun ArtistBanner(
             if (edgeBlur) {
                 BannerBlurBand(mediaLayer, atTop = false, heightFraction = 0.55f, radius = 30f)
             }
-            BannerScrims(background)
         }
     }
 }

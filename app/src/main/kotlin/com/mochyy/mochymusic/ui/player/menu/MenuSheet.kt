@@ -379,12 +379,27 @@ fun MenuSheetSurface(
         // true while a finger pulls the sheet down from where the pull began, so its bar folds into an arrow
         var pulling by remember { mutableStateOf(false) }
         var pullStartPx by remember { mutableFloatStateOf(0f) }
+        var pullDirection by remember { mutableStateOf(0) }
+        val gestureSlopPx = with(density) { 4.dp.toPx() }
         val arrowAfterPx = with(density) { ArrowAfterPull.toPx() }
 
         fun startPull() {
             if (pulling) return
             pulling = true
             pullStartPx = offsetPx.floatValue
+            pullDirection = 0
+        }
+
+        fun recordPull(delta: Float) {
+            if (!pulling) startPull()
+            if (pullDirection == 0) {
+                val distance = offsetPx.floatValue - pullStartPx + delta
+                if (kotlin.math.abs(distance) >= gestureSlopPx || kotlin.math.abs(delta) >= gestureSlopPx) {
+                    pullDirection = if (delta < 0f) -1 else 1
+                } else if (delta < 0f && offsetPx.floatValue <= 0f) {
+                    pullDirection = -1
+                }
+            }
         }
 
         // a sheet that can't be dismissed only rubber-bands, so its bar just stays a line
@@ -459,13 +474,24 @@ fun MenuSheetSurface(
         )
 
         fun settle(velocity: Float) {
-            pulling = false
+            if (closing || !pulling) return
             val current = offsetPx.floatValue
+            val start = pullStartPx
+            val direction = pullDirection
+            pulling = false
+            pullDirection = 0
+            val openDetent = if (start < restingOffsetPx / 2f) 0f else restingOffsetPx
+            val upward = direction < 0 || (direction == 0 && (current < start || velocity < 0f))
+            val dismissalDistance = (closedOffsetPx - restingOffsetPx) * 0.25f
+            val deliberateDown = direction > 0 && current > start + gestureSlopPx
             val target = when {
                 !dismissEnabled -> restingOffsetPx
-                velocity > FlingThreshold -> if (current > restingOffsetPx * 0.6f) closedOffsetPx else restingOffsetPx
-                velocity < -FlingThreshold -> 0f
-                else -> listOf(0f, restingOffsetPx, closedOffsetPx).minBy { kotlin.math.abs(it - current) }
+                upward -> if (restingOffsetPx > 0f &&
+                    (velocity < -FlingThreshold || current < restingOffsetPx * 0.55f)) 0f else openDetent
+                deliberateDown && (current >= restingOffsetPx + dismissalDistance ||
+                    (velocity > FlingThreshold && current > restingOffsetPx + gestureSlopPx * 3f)) -> closedOffsetPx
+                deliberateDown && current > restingOffsetPx * 0.5f -> restingOffsetPx
+                else -> openDetent
             }
             if (target >= closedOffsetPx && dismissEnabled) {
                 closing = true
@@ -475,11 +501,13 @@ fun MenuSheetSurface(
             }
         }
 
-        val sheetNestedScroll = remember(fullHeightPx, restingOffsetPx) {
+        val sheetNestedScroll = remember(fullHeightPx, restingOffsetPx, dismissEnabled, closedOffsetPx) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
 
+                    if (source != NestedScrollSource.UserInput || closing) return Offset.Zero
                     if (available.y < 0f && offsetPx.floatValue > 0f) {
+                        recordPull(available.y)
                         val take = (-available.y).coerceAtMost(offsetPx.floatValue)
                         setOffset(offsetPx.floatValue - take)
                         return Offset(0f, -take)
@@ -493,25 +521,26 @@ fun MenuSheetSurface(
                     source: NestedScrollSource,
                 ): Offset {
 
+                    if (source != NestedScrollSource.UserInput || closing) return Offset.Zero
                     if (available.y > 0f && !dismissEnabled) return Offset.Zero
                     if (available.y > 0f) {
-                        startPull()
-                        setOffset((offsetPx.floatValue + available.y).coerceAtMost(fullHeightPx))
+                        recordPull(available.y)
+                        setOffset((offsetPx.floatValue + available.y).coerceAtMost(closedOffsetPx))
                         return available
                     }
                     return Offset.Zero
                 }
 
                 override suspend fun onPreFling(available: Velocity): Velocity {
-                    if (offsetPx.floatValue > 0f && available.y < 0f) {
-                        settle(-available.y)
+                    if (pulling && available.y < 0f) {
+                        settle(available.y)
                         return available
                     }
                     return Velocity.Zero
                 }
 
                 override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                    if (offsetPx.floatValue > 0f) {
+                    if (pulling) {
                         settle(available.y)
                         return available
                     }
@@ -585,6 +614,7 @@ fun MenuSheetSurface(
         ) {
             val dragHandle = Modifier.draggable(
                 state = rememberDraggableState { delta ->
+                    recordPull(delta)
                     if (dismissEnabled) {
                         setOffset((offsetPx.floatValue + delta).coerceIn(0f, closedOffsetPx))
                     } else {

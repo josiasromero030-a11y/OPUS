@@ -74,7 +74,7 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 
 internal val BubbleColor: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1E), Color.White)
+        @Composable get() = com.mochyy.mochymusic.ui.theme.OpusPanel
 private val SelectedBubbleColor: Color
         @Composable get() = opusColor(Color(0xFF3A3A3E), Color(0xFFDFE9FF))
 

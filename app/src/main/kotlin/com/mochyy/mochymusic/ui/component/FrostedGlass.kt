@@ -129,7 +129,7 @@ fun FrostedChromeGlass(
     Box(
         modifier = modifier.drawWithCache {
             val shine = Brush.verticalGradient(
-                0f to Color.White.copy(alpha = if (darkTheme) 0.11f else 0.55f),
+                0f to Color.White.copy(alpha = 0.11f),
                 0.46f to Color.Transparent,
                 1f to Color.Black.copy(alpha = if (darkTheme) 0.24f else 0.035f),
             )
@@ -143,7 +143,7 @@ fun FrostedChromeGlass(
         GlassPillBackground(
             state = state,
             blurRadius = { GlassChromeBlurRadius },
-            tint = color.copy(alpha = if (darkTheme) FrostTintAlpha else 0.89f),
+            tint = color.copy(alpha = FrostTintAlpha),
             foundationColor = color,
             neutralBackdrop = true,
             // Only reaches the margin's outer edge now, too far out to show.

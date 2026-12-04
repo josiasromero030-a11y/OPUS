@@ -62,6 +62,10 @@ internal fun PlaylistSideBySide(
     coverUrl: String?,
     cover: (@Composable (Modifier) -> Unit)?,
     background: State<Color>,
+    artworkBase: State<Color>,
+    ambientColors: State<List<Color>>,
+    fade: State<Float>,
+    artworkText: Color?,
     lazyListState: LazyListState,
     contentPadding: PaddingValues,
     onBackClick: () -> Unit,
@@ -90,6 +94,7 @@ internal fun PlaylistSideBySide(
     val overrideBarHeight = with(density) { overrideBarHeightPx.intValue.toDp() }
 
     CompositionLocalProvider(
+        com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistSideBySide provides true,
         LocalAlbumArtwork provides (title != null),
     ) {
@@ -97,8 +102,7 @@ internal fun PlaylistSideBySide(
             modifier = Modifier
                 .fillMaxSize()
                 .containerTransformTarget(sharedElementKey)
-                .then(if (title != null) Modifier.collectionArtworkBackdrop(background, surface)
-                    else Modifier.drawBehind { drawRect(background.value) })
+                .ambientArtworkBackdrop(artworkBase, ambientColors, surface, strength = { 1f - fade.value })
                 .then(modifier),
         ) {
             val coverWidth = (maxWidth * SideCoverShare).coerceIn(SideCoverMin, SideCoverMax)

@@ -108,7 +108,7 @@ private fun ClassicItems(items: List<SettingsItem>) {
                         .padding(bottom = 8.dp),
                     shape = shape,
                     colors = CardDefaults.cardColors(
-                        containerColor = com.mochyy.mochymusic.ui.screens.search.SearchColors.Field
+                        containerColor = com.mochyy.mochymusic.ui.theme.OpusPanel
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
@@ -144,7 +144,7 @@ private fun GroupedItems(items: List<SettingsItem>) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = com.mochyy.mochymusic.ui.screens.search.SearchColors.Field
+            containerColor = com.mochyy.mochymusic.ui.theme.OpusPanel
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {

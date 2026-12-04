@@ -105,59 +105,104 @@ fun rememberCoverThemeColor(url: String?, originalTone: Boolean = false, sample:
 }
 
 
-/** Several independently sampled tones, rather than tinting the whole page with one swatch. */
+/** Original-image palette. No theme-dependent tone mapping or synthetic hue. */
 private val AmbientPaletteCache = LruCache<String, List<Color>>(96)
 
-@Composable
-internal fun rememberArtworkAmbientColors(url: String?, surface: Color, foreground: Color, dark: Boolean): State<List<Color>> {
-    val context = LocalContext.current
-    val raw = androidx.compose.runtime.produceState(initialValue = emptyList<Color>(), url) {
-        value = emptyList()
-        val key = url?.takeIf { it.isNotBlank() } ?: return@produceState
-        AmbientPaletteCache.get(key)?.let { value = it; return@produceState }
-        try {
-            val colors = withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(context).data(key).size(128, 128).allowHardware(false).build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext emptyList<Color>()
-                withContext(Dispatchers.Default) {
-                    val w = bitmap.width
-                    val h = bitmap.height
-                    val all = Palette.from(bitmap).maximumColorCount(24).generate().swatches
-                    val regions = listOf(
-                        intArrayOf(0, 0, w, h),
-                        intArrayOf(0, 0, (w / 2).coerceAtLeast(1), h),
-                        intArrayOf(w / 2, 0, w, h),
-                        intArrayOf(0, h / 2, w, h),
-                    )
-                    val candidates = regions.mapNotNull { r ->
-                        Palette.from(bitmap).setRegion(r[0], r[1], r[2], r[3]).maximumColorCount(16)
-                            .generate().swatches.maxByOrNull { it.population * (0.8f + it.hsl[1]) }
-                    } + all.sortedByDescending { it.population * (0.8f + it.hsl[1]) }
-                    val chosen = mutableListOf<Color>()
-                    for (swatch in candidates) {
-                        val color = Color(swatch.rgb)
-                        if (chosen.none {
-                            val dr = it.red - color.red
-                            val dg = it.green - color.green
-                            val db = it.blue - color.blue
-                            dr * dr + dg * dg + db * db < 0.035f
-                        }) chosen.add(color)
-                        if (chosen.size == 5) break
+internal suspend fun extractArtworkAmbientColors(context: Context, url: String): List<Color> {
+    AmbientPaletteCache.get(url)?.let { return it }
+    return try {
+        val colors = withContext(Dispatchers.IO) {
+            val request = ImageRequest.Builder(context).data(url).size(160, 160).allowHardware(false).build()
+            val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext emptyList<Color>()
+            withContext(Dispatchers.Default) {
+                val w = bitmap.width
+                val h = bitmap.height
+                val pixels = IntArray(w * h)
+                bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+                // Quantize only for grouping. Each representative is an actual image pixel.
+                val counts = IntArray(4096)
+                val reps = IntArray(4096)
+                val regionCounts = Array(4) { IntArray(4096) }
+                val stride = maxOf(1, maxOf(w, h) / 160)
+                for (y in 0 until h step stride) {
+                    for (x in 0 until w step stride) {
+                        val p = pixels[y * w + x]
+                        if ((p ushr 24) < 224) continue
+                        val key = ((p ushr 20) and 15) * 256 + ((p ushr 12) and 15) * 16 + ((p ushr 4) and 15)
+                        counts[key]++
+                        reps[key] = p
+                        regionCounts[(if (y < h / 2) 0 else 2) + (if (x < w / 2) 0 else 1)][key]++
                     }
-                    chosen.toList()
                 }
+                val occupied = counts.indices.filter { counts[it] > 0 }
+                val total = counts.sum().coerceAtLeast(1)
+                fun score(k: Int, population: Int): Float {
+                    val c = Color(reps[k])
+                    val high = maxOf(c.red, c.green, c.blue)
+                    val low = minOf(c.red, c.green, c.blue)
+                    val chroma = high - low
+                    // Prefer substantial chromatic regions without discarding neutral artwork.
+                    return population * (0.75f + chroma * 1.9f)
+                }
+                val ranked = occupied.sortedByDescending { score(it, counts[it]) }
+                // Rank hue families by their combined coverage. A bright flame or a skin
+                // highlight should not win merely because its pixels share a single RGB bin.
+                val families = Array(12) { mutableListOf<Int>() }
+                val hsl = FloatArray(3)
+                for (k in occupied) {
+                    val c = Color(reps[k])
+                    val chroma = maxOf(c.red, c.green, c.blue) - minOf(c.red, c.green, c.blue)
+                    if (chroma < 0.11f) continue
+                    ColorUtils.colorToHSL(reps[k], hsl)
+                    families[((hsl[0] + 15f) / 30f).toInt() % 12].add(k)
+                }
+                val dominantFamily = families.maxByOrNull { family ->
+                    family.sumOf { score(it, counts[it]).toDouble() }
+                }.orEmpty()
+                val dominant = if (dominantFamily.sumOf { counts[it] } >= total * 0.08f)
+                    dominantFamily.maxByOrNull { score(it, counts[it]) }
+                else ranked.firstOrNull()
+                val chosen = mutableListOf<Color>()
+                fun add(k: Int) {
+                    val c = Color(reps[k])
+                    if (chosen.none {
+                        val dr = it.red - c.red
+                        val dg = it.green - c.green
+                        val db = it.blue - c.blue
+                        dr * dr + dg * dg + db * db < 0.045f
+                    }) chosen.add(c)
+                }
+                dominant?.let(::add)
+                for (region in regionCounts) {
+                    if (chosen.size >= 5) break
+                    val winner = occupied.filter { region[it] > 0 && counts[it] >= total * 0.012f }
+                        .maxByOrNull { score(it, region[it]) }
+                    winner?.let(::add)
+                }
+                for (k in ranked) {
+                    if (chosen.size >= 5) break
+                    if (counts[k] >= total * 0.012f) add(k)
+                }
+                chosen.toList()
             }
-            if (colors.isNotEmpty()) AmbientPaletteCache.put(key, colors)
-            value = colors
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            value = emptyList()
+        }
+        if (colors.isNotEmpty()) AmbientPaletteCache.put(url, colors)
+        colors
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyList()
+    }
+}
+
+@Composable
+internal fun rememberArtworkAmbientColors(url: String?): State<List<Color>> {
+    val context = LocalContext.current
+    val state = remember(url) { mutableStateOf(url?.let { AmbientPaletteCache.get(it) }.orEmpty()) }
+    LaunchedEffect(url) {
+        if (!url.isNullOrBlank() && state.value.isEmpty()) {
+            state.value = extractArtworkAmbientColors(context, url)
         }
     }
-    return remember(raw, surface, foreground, dark) {
-        androidx.compose.runtime.derivedStateOf {
-            raw.value.map { podiumInspiredArtworkTone(it, surface, foreground, dark) }
-        }
-    }
+    return state
 }

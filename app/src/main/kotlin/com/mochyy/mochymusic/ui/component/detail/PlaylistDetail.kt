@@ -316,6 +316,7 @@ fun PlaylistDetailScaffold(
     cover: (@Composable (Modifier) -> Unit)? = null,
     /** the theme colour for a drawn [cover], which has no picture to sample one from */
     coverThemeColor: Color? = null,
+    coverPalette: List<Color>? = null,
     coverFillsViewport: Boolean = false,
     collectionTitle: String? = null,
     isAlbum: Boolean = false,
@@ -380,18 +381,15 @@ fun PlaylistDetailScaffold(
 
     val darkTheme = LocalOpusDarkTheme.current
     val pageSurface = MaterialTheme.colorScheme.background
-    val foreground = OpusForeground
-    val sampledThemeColor by rememberCoverThemeColor(if (cover != null) null else coverUrl, originalTone = true, sample = CoverColorSample.COLLECTION)
-    val themeColor = if (cover != null) coverThemeColor else sampledThemeColor
-    val ambientColors = rememberArtworkAmbientColors(coverUrl, pageSurface, foreground, darkTheme)
-    val background = androidx.compose.runtime.key(darkTheme) {
-        animateColorAsState(
-            targetValue = themeColor?.let { podiumInspiredArtworkTone(it, pageSurface, foreground, darkTheme) }
-                ?: if (darkTheme && opusCollection) Color(0xFF27262A) else pageSurface,
-            animationSpec = tween(600),
-            label = "playlistTheme",
-        )
+    val imageColors = rememberArtworkAmbientColors(if (coverPalette != null) null else coverUrl)
+    val ambientColors = remember(imageColors, coverPalette) {
+        derivedStateOf { coverPalette?.takeIf { it.isNotEmpty() } ?: imageColors.value }
     }
+    val artworkBase = animateColorAsState(
+        targetValue = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface,
+        animationSpec = tween(600),
+        label = "playlistArtwork",
+    )
 
     val coverHeight = playlistCoverHeight()
     val classicHeaderHeight = playlistClassicHeaderHeight()
@@ -418,6 +416,17 @@ fun PlaylistDetailScaffold(
         }
     }
 
+    val fade = remember(scrollProgress) { derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) } }
+    val background = remember(artworkBase, fade, pageSurface) {
+        derivedStateOf { androidx.compose.ui.graphics.lerp(artworkBase.value, pageSurface, fade.value) }
+    }
+    val artworkText by remember(background, ambientColors, coverThemeColor) {
+        derivedStateOf {
+            if (ambientColors.value.isNotEmpty() || coverThemeColor != null)
+                com.mochyy.mochymusic.ui.theme.artworkForeground(background.value) else null
+        }
+    }
+
     // flips once the title has slid under the top bar; a soft spring with a little bounce on the
     // way in, a calmer one on the way out
     val collapsed by remember(scrollProgress) { derivedStateOf { scrollProgress.value > 0.55f } }
@@ -441,6 +450,10 @@ fun PlaylistDetailScaffold(
             coverUrl = coverUrl,
             cover = cover,
             background = background,
+            artworkBase = artworkBase,
+            ambientColors = ambientColors,
+            fade = fade,
+            artworkText = artworkText,
             lazyListState = lazyListState,
             contentPadding = contentPadding,
             onBackClick = onBackClick,
@@ -460,6 +473,7 @@ fun PlaylistDetailScaffold(
 
     val surfaceColor = pageSurface
     CompositionLocalProvider(
+        com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistFramedCover provides framedCover,
         LocalOpusCollection provides opusCollection,
         LocalCollectionCoverVisible provides (showCover && collectionTitle != null && !roundCapsule),
@@ -475,7 +489,7 @@ fun PlaylistDetailScaffold(
                 if (coverFillsViewport) {
                     Modifier.background(surfaceColor)
                 } else if (collectionTitle != null || coverUrl != null) {
-                    Modifier.ambientArtworkBackdrop(background, ambientColors, surfaceColor)
+                    Modifier.ambientArtworkBackdrop(artworkBase, ambientColors, surfaceColor, strength = { 1f - fade.value })
                 } else {
                     Modifier.drawBehind { drawRect(background.value) }
                 }
@@ -615,6 +629,7 @@ private fun PlaylistCoverBackdrop(
             .fillMaxWidth()
             .height(coverHeight),
     ) {
+        Box(Modifier.fillMaxSize().artworkEdgeFade { 1f - smoothstep(0.1f, 0.95f, scrollProgress()) }) {
         if (cover != null) {
             cover(Modifier.fillMaxSize())
         } else {
@@ -647,27 +662,7 @@ private fun PlaylistCoverBackdrop(
                     ),
             )
         }
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .drawWithCache {
-                    val bg = background.value
-                    val top = Brush.verticalGradient(
-                        0f to topScrim,
-                        1f to Color.Transparent,
-                        endY = size.height * 0.24f,
-                    )
-                    val bottom = Brush.verticalGradient(
-                        0.56f to Color.Transparent,
-                        0.84f to bg.copy(alpha = 0.78f),
-                        1f to (bottomColor ?: bg),
-                    )
-                    onDrawBehind {
-                        drawRect(top, size = Size(size.width, size.height * 0.24f))
-                        drawRect(bottom)
-                    }
-                }
-        )
+        }
     }
 }
 
@@ -708,12 +703,7 @@ private fun PlaylistClassicBackdrop(
                 scaleY = zoom
                 transformOrigin = TransformOrigin(0.5f, 0.35f)
             }
-            .drawWithContent {
-                drawContent()
-                // fading it by laying the page's own colour over it keeps it one layer, no offscreen pass while scrolling
-                val fade = smoothstep(0.2f, 0.85f, scrollProgress())
-                if (fade > 0f) drawRect(background.value.copy(alpha = fade))
-            },
+            .artworkEdgeFade { 1f - smoothstep(0.12f, 0.95f, scrollProgress()) },
     ) {
         if (cover != null) {
             cover(Modifier.fillMaxSize())
@@ -725,117 +715,7 @@ private fun PlaylistClassicBackdrop(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .drawWithCache {
-                    val bg = background.value
-                    val top = Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.3f),
-                        1f to Color.Transparent,
-                        endY = size.height * 0.25f,
-                    )
-                    // tinted a touch all the way down so the sharp square stands off it, then sinking into the page
-                    val bottom = Brush.verticalGradient(
-                        0f to bg.copy(alpha = 0.18f),
-                        0.5f to bg.copy(alpha = 0.4f),
-                        0.85f to bg.copy(alpha = 0.92f),
-                        1f to bg,
-                    )
-                    onDrawBehind {
-                        drawRect(bottom)
-                        drawRect(top, size = Size(size.width, size.height * 0.25f))
-                    }
-                }
-        )
-    }
-}
 
-@Composable
-internal fun PlaylistTopBar(
-    glassState: GlassState,
-    morph: () -> Float,
-    coverUrl: String?,
-    cover: (@Composable (Modifier) -> Unit)?,
-    background: State<Color>,
-    onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit,
-    onMoreClick: (() -> Unit)?,
-    onMiniCoverClick: () -> Unit,
-    roundCapsule: Boolean = false,
-    mode: PlaylistModeBar? = null,
-    title: String? = null,
-    shareText: String? = null,
-) {
-    val showChrome by remember { derivedStateOf { morph() > 0.01f } }
-    val safeInsets = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
-    val safePadding = safeInsets.asPaddingValues()
-    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
-    val statusBarTop = safePadding.calculateTopPadding()
-    val safeSide = maxOf(safePadding.calculateLeftPadding(direction), safePadding.calculateRightPadding(direction))
-    val barModifier = Modifier
-        .fillMaxWidth()
-        .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top))
-        .padding(top = 6.dp)
-        .height(47.dp)
-        .padding(horizontal = 12.dp + safeSide)
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        if (showChrome) {
-            // the theme colour underneath keeps the sharp rows from showing through the frost
-            ProgressiveGlassBackground(
-                state = glassState,
-                maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
-                tint = background.value.copy(alpha = 0.4f),
-                foundationColor = background.value,
-                direction = BlurDirection.BottomToTop,
-                steps = 3,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(statusBarTop + 96.dp)
-                    .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
-            )
-        }
-
-        // keyed on the kind of mode only: a new count or a new lambda updates the bar in place,
-        // only going in or out of a mode plays the swap
-        AnimatedContent(
-            targetState = mode,
-            contentKey = { it?.javaClass },
-            transitionSpec = {
-                (fadeIn(tween(180, delayMillis = 60)) + slideInVertically(spring(dampingRatio = 0.8f, stiffness = 500f)) { -it / 3 })
-                    .togetherWith(fadeOut(tween(110)) + slideOutVertically(tween(160)) { -it / 4 })
-                    .using(SizeTransform(clip = false))
-            },
-            label = "playlistTopBarMode",
-        ) { shownMode ->
-            if (shownMode != null) {
-                PlaylistModeBarRow(
-                    mode = shownMode,
-                    glassState = glassState,
-                    coverUrl = coverUrl,
-                    cover = cover,
-                    tint = background,
-                    modifier = barModifier,
-                )
-            } else {
-                PlaylistNormalBarRow(
-                    modifier = barModifier,
-                    morph = morph,
-                    glassState = glassState,
-                    coverUrl = coverUrl,
-                    cover = cover,
-                    background = background,
-                    onBackClick = onBackClick,
-                    onBackLongClick = onBackLongClick,
-                    onMoreClick = onMoreClick,
-                    onMiniCoverClick = onMiniCoverClick,
-                    roundCapsule = roundCapsule,
-                    title = title,
-                    shareText = shareText,
-                )
-            }
-        }
     }
 }
 
@@ -885,7 +765,7 @@ private fun PlaylistNormalBarRow(
         val isDark = LocalOpusDarkTheme.current
         val actionFill = OpusPanel
         val shareFill = opusColor(Color.White.copy(alpha = 0.16f), OpusPanel)
-        val actionTint = OpusForeground
+        val actionTint = opusColor(Color.White, Color(0xFF0B0F1A))
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
             if (!shareText.isNullOrBlank()) {
                 androidx.compose.material3.IconButton(onClick = {
@@ -954,7 +834,7 @@ private fun BackPill(
 ) {
     val lightActions = !LocalOpusDarkTheme.current
     val actionFill = OpusPanel
-    val actionTint = OpusForeground
+    val actionTint = opusColor(Color.White, Color(0xFF0B0F1A))
     val density = LocalDensity.current
     // the round one is a true capsule, ends fully rounded like the Library's search field
     val pillShape = if (round) RoundedCornerShape(50) else RoundedCornerShape(17.dp)
@@ -1872,43 +1752,60 @@ fun rememberArtistThumbnail(artistId: String?, artistName: String): State<String
 }
 
 
-/** A restrained ambient field with independent artwork-derived regions and a soft lower fade. */
+/** One continuous artwork field. The theme only enters through the scroll fade. */
 internal fun Modifier.ambientArtworkBackdrop(
     base: State<Color>,
     palette: State<List<Color>>,
     surface: Color,
-    fadeToSurface: Boolean = true,
     strength: () -> Float = { 1f },
 ): Modifier = drawWithCache {
     val root = base.value
     val colors = palette.value
-    val a = colors.getOrElse(0) { root }
-    val b = colors.getOrElse(1) { a }
-    val c = colors.getOrElse(2) { b }
-    val d = colors.getOrElse(3) { c }
-    val e = colors.getOrElse(4) { d }
-    val vertical = Brush.verticalGradient(
-        0f to root, 0.23f to a, 0.50f to b, 0.72f to c,
-        0.87f to d, 1f to (if (fadeToSurface) surface else e),
-    )
+    val foreground = com.mochyy.mochymusic.ui.theme.artworkForeground(root)
+    // Retain the exact primary color. Limit only the contribution of extreme secondary colors
+    // to the background when necessary for text contrast; this is identical in both themes.
+    fun tone(index: Int, fallback: Color): Color = colors.getOrNull(index)?.let {
+        com.mochyy.mochymusic.ui.theme.readableArtworkColor(it, root, foreground)
+    } ?: fallback
+    val a = tone(0, root)
+    val b = tone(1, a)
+    val c = tone(2, b)
+    val d = tone(3, c)
+    val e = tone(4, d)
+    val vertical = Brush.verticalGradient(0f to root, 0.24f to a, 0.54f to b, 0.79f to c, 1f to d)
     val radius = maxOf(size.width, size.height) * 0.82f
     val left = Brush.radialGradient(
-        colors = listOf(d.copy(alpha = 0.70f), Color.Transparent),
+        colors = listOf(d.copy(alpha = 0.68f), d.copy(alpha = 0f)),
         center = Offset(size.width * 0.10f, size.height * 0.36f),
         radius = radius.coerceAtLeast(1f),
     )
     val right = Brush.radialGradient(
-        colors = listOf(e.copy(alpha = 0.60f), Color.Transparent),
+        colors = listOf(e.copy(alpha = 0.60f), e.copy(alpha = 0f)),
         center = Offset(size.width * 0.95f, size.height * 0.57f),
         radius = radius.coerceAtLeast(1f),
     )
     onDrawBehind {
         drawRect(root)
-        val amount = strength().coerceIn(0f, 1f)
-        if (amount > 0f) {
-            drawRect(vertical, alpha = amount)
-            drawRect(left, alpha = amount)
-            drawRect(right, alpha = amount)
-        }
+        drawRect(vertical)
+        drawRect(left)
+        drawRect(right)
+        val fade = 1f - strength().coerceIn(0f, 1f)
+        if (fade > 0f) drawRect(surface, alpha = fade)
     }
 }
+
+/** Mask the entire header layer, including its blurred edges, into the shared field. */
+internal fun Modifier.artworkEdgeFade(strength: () -> Float = { 1f }): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithCache {
+            val mask = Brush.verticalGradient(
+                0f to Color.White, 0.36f to Color.White,
+                0.65f to Color.White.copy(alpha = 0.65f),
+                0.85f to Color.White.copy(alpha = 0.14f),
+                1f to Color.Transparent,
+            )
+            onDrawWithContent {
+                drawContent()
+                drawRect(mask, alpha = strength().coerceIn(0f, 1f), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            }
+        }

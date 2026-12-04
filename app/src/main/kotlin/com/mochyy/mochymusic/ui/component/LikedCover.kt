@@ -63,61 +63,15 @@ object LikedCoverColors {
 
     /** the colours for these covers, top-left, top-right, bottom-left, bottom-right */
     suspend fun of(context: Context, urls: List<String>): List<Color> {
-        val read = urls.take(4).mapNotNull { extract(context, it) }
-        val colors = when {
-            read.isEmpty() -> Default
-            // fewer than four liked: the ones there are fill the rest, a shade apart so it isn't flat
-            else -> List(4) { i -> read.getOrNull(i) ?: shade(read[i % read.size], if (i % 2 == 0) -0.08f else 0.07f) }
-        }
+        val palettes = urls.take(4).map { com.mochyy.mochymusic.ui.theme.extractArtworkAmbientColors(context, it) }
+            .filter { it.isNotEmpty() }
+        val read = (palettes.map { it.first() } + palettes.flatten()).distinct().take(4)
+        val colors = if (read.isEmpty()) Default else List(4) { i -> read[i % read.size] }
         last = colors
         return colors
     }
 
-    /** the Liked page's theme colour: the bottom of the cover, pushed dark like a sampled cover is */
-    fun theme(colors: List<Color>): Color {
-        val bottom = ColorUtils.blendARGB(colors[2].toArgb(), colors[3].toArgb(), 0.5f)
-        return Color(CoverThemeColor.darken(bottom))
-    }
-
-    private suspend fun extract(context: Context, url: String): Color? {
-        cache.get(url)?.let { return Color(it) }
-        return try {
-            withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(context)
-                    .data(url)
-                    .size(112, 112)
-                    .allowHardware(false)
-                    .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-                    .build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
-                val argb = withContext(Dispatchers.Default) {
-                    val palette = Palette.from(bitmap).maximumColorCount(12).generate()
-                    // the colour the cover is mostly made of, leaning towards ones with some colour in
-                    // them and away from near-black and near-white backgrounds
-                    palette.swatches.maxByOrNull { swatch ->
-                        val (_, saturation, lightness) = swatch.hsl
-                        swatch.population * (0.35f + saturation) * (1.15f - abs(lightness - 0.45f) * 1.6f).coerceAtLeast(0.1f)
-                    }?.rgb?.let(::tone)
-                } ?: return@withContext null
-                cache.put(url, argb)
-                Color(argb)
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    // keeps the hue and evens out the rest, so no one cover shouts over the others and the heart
-    // always reads. a grey cover stays grey: lifting its saturation would turn it red (hue 0)
-    private fun tone(argb: Int): Int {
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(argb, hsl)
-        if (hsl[1] >= 0.08f) hsl[1] = hsl[1].coerceIn(0.2f, 0.58f)
-        hsl[2] = hsl[2].coerceIn(0.28f, 0.5f)
-        return ColorUtils.HSLToColor(hsl)
-    }
+    fun theme(colors: List<Color>): Color = colors.firstOrNull() ?: Default.first()
 
     private fun shade(color: Color, by: Float): Color {
         val hsl = FloatArray(3)
