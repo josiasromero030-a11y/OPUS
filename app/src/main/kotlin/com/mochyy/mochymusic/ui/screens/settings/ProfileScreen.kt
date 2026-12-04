@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import app.podium.LocalVintageLaunch
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPage
@@ -880,6 +881,13 @@ fun ProfileScreen(navController: NavController) {
                             Box(Modifier.weight(1f).height(1.dp).background(OpusDivider))
                             Box(Modifier.width(24.dp).height(2.dp).background(Color(0xFF00A9E2)))
                         }
+                        LocalVintageLaunch.current?.let { openVintage ->
+                            OpenSettingsRow(
+                                onClick = openVintage,
+                                title = R.string.opus_vintage_mode,
+                                icon = R.drawable.podium_note,
+                            )
+                        }
                         OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
                         Spacer(Modifier.height(180.dp))
                     }
@@ -1313,7 +1321,11 @@ private fun DiscordCard(onClick: () -> Unit) {
 }
 
 @Composable
-private fun OpenSettingsRow(onClick: () -> Unit) {
+private fun OpenSettingsRow(
+    onClick: () -> Unit,
+    title: Int = R.string.profile_open_settings,
+    icon: Int = R.drawable.podium_settings,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -1333,10 +1345,10 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
                 .background(Color(0xFFD9D9D9)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.podium_settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
+            Icon(painterResource(icon), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
         }
         Text(
-            stringResource(R.string.profile_open_settings),
+            stringResource(title),
             style = PageTitle.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
             modifier = Modifier.weight(1f),
         )

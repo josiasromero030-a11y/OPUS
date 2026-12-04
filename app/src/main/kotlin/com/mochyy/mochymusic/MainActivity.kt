@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic
 
+import app.podium.LocalVintageLaunch
+import app.podium.OpusVintage
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.PendingIntent
@@ -658,6 +660,8 @@ class MainActivity : ComponentActivity() {
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
+                var vintageOpen by rememberSaveable { mutableStateOf(false) }
+                val openVintage = remember { { vintageOpen = true } }
                 val artistStatusBackdrop = remember { mutableStateOf(false) }
                 val focusManager = LocalFocusManager.current
                 val density = LocalDensity.current
@@ -965,6 +969,7 @@ class MainActivity : ComponentActivity() {
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
                     LocalHideAppChrome provides hideAppChrome,
+                    LocalVintageLaunch provides openVintage,
                     LocalArtistStatusBackdrop provides artistStatusBackdrop,
                     LocalArtworkColor provides themeColor,
                     LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,
@@ -1425,6 +1430,23 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = vintageOpen && playerConnection != null,
+                        modifier = Modifier.fillMaxSize(),
+                        enter = androidx.compose.animation.fadeIn(tween(180)),
+                        exit = androidx.compose.animation.fadeOut(tween(180)),
+                    ) {
+                        playerConnection?.let { connection ->
+                            OpusVintage(
+                                activity = this@MainActivity,
+                                database = database,
+                                connection = connection,
+                                onClose = { vintageOpen = false },
+                                onModernRoute = { route -> vintageOpen = false; navController.navigate(route) },
+                            )
                         }
                     }
 

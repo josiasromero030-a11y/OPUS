@@ -1,0 +1,109 @@
+name: OPUS Vintage - APK de prueba
+on:
+  push:
+    branches: [feat/opus-vintage-integration]
+permissions:
+  contents: read
+concurrency:
+  group: opus-vintage-integration
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Prepare Android SDK and test signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          fi
+          test -x "$sdkmanager"
+          echo "SDK manager: $sdkmanager"
+          "$sdkmanager" --list > "$RUNNER_TEMP/sdk-list.txt"
+          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/sdk-list.txt")"
+          if [[ -z "$platform" ]]; then
+            echo "::error::Android API 37 platform is not available on this runner."
+            exit 1
+          fi
+          # Accept Android SDK licenses before installing the unchanged project's requirements.
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > "$RUNNER_TEMP/sdk-licenses.txt"
+          set -o pipefail
+          "$sdkmanager" "$platform" "ndk;27.0.12077973" "cmake;3.22.1"
+          mkdir -p ~/.android
+          if [[ ! -f ~/.android/debug.keystore ]]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Test Vintage adapters and build Universal FOSS debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Hilt's pinned plugin marker is also published on Maven Central.
+          cat > "$RUNNER_TEMP/opus-plugin-repositories.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          GRADLE
+          gradle_log="$RUNNER_TEMP/opus-gradle-build.log"
+          build_status=0
+          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" \
+            :app:testUniversalFossDebugUnitTest \
+            --tests 'app.podium.opus.*' \
+            --tests 'com.mochyy.mochymusic.ui.theme.OpusAppearanceTest' \
+            --tests 'com.mochyy.mochymusic.crossmix.*' \
+            assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary \
+            > "$gradle_log" 2>&1 || build_status=$?
+          echo "Gradle exit status: $build_status"
+          if [[ "$build_status" -ne 0 ]]; then
+            echo "::group::Gradle error diagnostics (bounded)"
+            LC_ALL=C grep -aE '(^e: |error:|^FAILURE:|^\* What went wrong:|^Execution failed for task|^Caused by:|^> Task .* FAILED|^BUILD FAILED)' "$gradle_log" | cut -b1-1200 | tail -n 100 || true
+            echo "::endgroup::"
+          fi
+          echo "::group::Gradle final output (bounded)"
+          tail -c 32000 "$gradle_log" | tail -n 80 | cut -b1-1200
+          echo "::endgroup::"
+          exit "$build_status"
+      - name: Verify APK structure and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find app/build/outputs/apk/universalFoss/debug -maxdepth 1 -name '*.apk' -type f)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n1)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n1)"
+          "$aapt" dump badging "$apk" > "$RUNNER_TEMP/opus-badging.txt"
+          grep -q "^package: " "$RUNNER_TEMP/opus-badging.txt"
+          "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/opus-signature.txt"
+          mkdir -p artifact
+          cp "$apk" artifact/Opus-Vintage-universal-foss-debug.apk
+          cp "$RUNNER_TEMP/opus-badging.txt" "$RUNNER_TEMP/opus-signature.txt" artifact/
+          (cd artifact && sha256sum Opus-Vintage-universal-foss-debug.apk > SHA256SUMS)
+          printf 'Source: %s\nBased on Mochy Music by realidkroo, GPL-3.0. https://github.com/realidkroo/Mochy-Music\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Opus-Vintage-debug
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14

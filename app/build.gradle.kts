@@ -453,6 +453,12 @@ dependencies {
     implementation(libs.hilt.navigation)
     implementation(libs.datastore)
 
+    // Original PODIUM Vintage glass and offline sticker cutout.
+    implementation("androidx.navigation3:navigation3-runtime:1.1.0")
+    implementation("androidx.navigation3:navigation3-ui:1.1.0")
+    implementation("io.github.kyant0:backdrop:2.0.0-alpha03")
+    implementation("io.github.kyant0:shapes:1.2.0")
+    implementation("com.google.ai.edge.litert:litert:2.3.0")
     implementation(libs.compose.runtime)
     // the profiling build names every composable in system traces, so a slow frame says what it was
     "profileableImplementation"("androidx.compose.runtime:runtime-tracing:1.10.2")
