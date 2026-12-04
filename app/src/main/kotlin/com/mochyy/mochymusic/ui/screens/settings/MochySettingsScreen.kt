@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.modules.browser.ModuleFeed
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
@@ -67,13 +71,16 @@ import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 
-internal val BubbleColor = Color(0xFF1C1C1E)
-private val SelectedBubbleColor = Color(0xFF3A3A3E)
+internal val BubbleColor: Color
+        @Composable get() = opusColor(Color(0xFF1C1C1E), Color(0xFFF0F3F7))
+private val SelectedBubbleColor: Color
+        @Composable get() = opusColor(Color(0xFF3A3A3E), Color(0xFFDFE9FF))
 
 // the header holds the mochy mark with the big "Settings" under it, taller than search's title-only header
 private val SettingsTitleBlockHeight = 88.dp
 private val SettingsMarkSize = 32.dp
-internal val IconBgColor = Color(0xFF333338)
+internal val IconBgColor: Color
+        @Composable get() = opusColor(Color(0xFF333338), Color(0xFFDEE7F4))
 
 @Composable
 fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null) {
@@ -129,7 +136,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (customBg) Color.Transparent else Color.Black),
+            .background(if (customBg) Color.Transparent else OpusBackground),
     ) {
         Box(
             modifier = Modifier
@@ -160,7 +167,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             text = stringResource(R.string.settings_nothing_matches, query.text),
                             fontFamily = InterFontFamily,
                             fontSize = 15.sp,
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = OpusForeground.copy(alpha = 0.6f),
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
                         )
                     } else {
@@ -187,7 +194,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                         Icon(
                                             painter = painterResource(R.drawable.podium_settings),
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = OpusForeground,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -198,13 +205,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                             fontFamily = InterFontFamily,
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 16.sp,
-                                            color = Color.White
+                                            color = OpusForeground
                                         )
                                         Text(
                                             text = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
                                             fontFamily = InterFontFamily,
                                             fontSize = 12.sp,
-                                            color = Color.White.copy(alpha = 0.55f)
+                                            color = OpusForeground.copy(alpha = 0.55f)
                                         )
                                     }
                                 }
@@ -240,7 +247,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
                             .height(0.8.dp)
-                            .background(Color.White.copy(alpha = 0.1f))
+                            .background(OpusForeground.copy(alpha = 0.1f))
                     )
 
                     Spacer(modifier = Modifier.height(18.dp))
@@ -336,15 +343,15 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         // beside the profile avatar.
         SearchGlassTopBar(
             progressProvider = { collapseProgress },
-            pureBlack = true,
+            pureBlack = LocalOpusDarkTheme.current,
             title = stringResource(R.string.settings),
             titleBlockHeight = SettingsTitleBlockHeight,
             titleContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = "Mochy",
-                        tint = Color.White,
+                        contentDescription = stringResource(R.string.app_name),
+                        tint = Color.Unspecified,
                         modifier = Modifier.size(SettingsMarkSize),
                     )
                     Text(
@@ -353,7 +360,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         fontWeight = FontWeight.Bold,
                         fontSize = 34.sp,
                         lineHeight = 40.sp,
-                        color = Color.White,
+                        color = OpusForeground,
                         maxLines = 1,
                     )
                 }
@@ -385,7 +392,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         Icon(
                             painter = painterResource(R.drawable.podium_close),
                             contentDescription = stringResource(R.string.settings_clear_search),
-                            tint = Color.White.copy(alpha = 0.7f),
+                            tint = OpusForeground.copy(alpha = 0.7f),
                             modifier = Modifier
                                 .size(20.dp)
                                 .clip(CircleShape)
@@ -432,7 +439,7 @@ internal fun CategoryBubble(
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = OpusForeground,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -442,7 +449,7 @@ internal fun CategoryBubble(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 17.sp,
-                color = Color.White,
+                color = OpusForeground,
             )
         }
     }

@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -55,8 +56,10 @@ enum class LibraryTab(val labelRes: Int, val shelf: LibraryShelfKind? = null) {
     Imported(R.string.library_tab_imported),
 }
 
-private val ChipTrack = Color(0xFF161618)
-private val Chip = Color(0xFF232326)
+private val ChipTrack: Color
+        @Composable get() = opusColor(Color(0xFF161618), Color(0xFFF0F3F7))
+private val Chip: Color
+        @Composable get() = opusColor(Color(0xFF232326), Color(0xFFE7ECF4))
 
 private val ChipTrackPadding = 3.dp
 private val ChipGap = 4.dp
@@ -145,7 +148,7 @@ private fun LibraryTabChip(tab: LibraryTab, isSelected: Boolean, onSelect: (Libr
     ) {
         Text(
             text = stringResource(tab.labelRes),
-            color = if (isSelected) Color.Black else SearchColors.Primary.copy(alpha = 0.85f),
+            color = if (isSelected) com.mochyy.mochymusic.ui.component.OpusSelectionInk else SearchColors.Primary.copy(alpha = 0.85f),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
         )

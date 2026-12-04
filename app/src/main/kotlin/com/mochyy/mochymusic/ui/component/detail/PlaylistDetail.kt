@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.lightArtworkTint
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -358,10 +362,16 @@ fun PlaylistDetailScaffold(
         }
     }
 
+    val darkTheme = LocalOpusDarkTheme.current
+    val pageSurface = MaterialTheme.colorScheme.background
     val sampledThemeColor by rememberCoverThemeColor(if (cover != null) null else coverUrl)
     val themeColor = if (cover != null) coverThemeColor else sampledThemeColor
     val background = animateColorAsState(
-        targetValue = themeColor ?: if (opusCollection) Color(0xFF27262A) else MaterialTheme.colorScheme.background,
+        targetValue = if (darkTheme) {
+            themeColor ?: if (opusCollection) Color(0xFF27262A) else pageSurface
+        } else {
+            themeColor?.let { lightArtworkTint(it, pageSurface) } ?: pageSurface
+        },
         animationSpec = tween(600),
         label = "playlistTheme",
     )
@@ -369,7 +379,7 @@ fun PlaylistDetailScaffold(
     // the bottom nav scrim picks this up, so the whole screen reads as one colour. a page that
     // sinks to black hands it black, or the nav would sit in a band of the theme colour
     val accent = LocalDetailAccentColor.current
-    SideEffect { accent.value = if (effectiveRoundCapsule) Color.Black else themeColor }
+    SideEffect { accent.value = if (!darkTheme || effectiveRoundCapsule) pageSurface else themeColor }
     DisposableEffect(Unit) { onDispose { accent.value = null } }
 
     val coverHeight = playlistCoverHeight()
@@ -428,8 +438,7 @@ fun PlaylistDetailScaffold(
         return
     }
 
-    val themeSurface = MaterialTheme.colorScheme.background
-    val surfaceColor = if (themeSurface.luminance() > 0.35f) Color(0xFF17171B) else themeSurface
+    val surfaceColor = pageSurface
     CompositionLocalProvider(
         LocalPlaylistFramedCover provides framedCover,
         LocalOpusCollection provides opusCollection,
@@ -439,7 +448,7 @@ fun PlaylistDetailScaffold(
             .fillMaxSize()
             .containerTransformTarget(sharedElementKey)
             .then(
-                if (opusCollection) {
+                if (opusCollection || !darkTheme) {
                     Modifier.drawBehind {
                         drawRect(surfaceColor)
                         drawRect(
@@ -455,7 +464,7 @@ fun PlaylistDetailScaffold(
                     // pinned to the screen, not the list: the colour holds at the top and settles
                     // into black over the lower half, wherever the rows have scrolled to
                     Modifier.drawBehind {
-                        drawRect(Color.Black)
+                        drawRect(surfaceColor)
                         drawRect(
                             Brush.verticalGradient(
                                 0f to background.value,
@@ -572,6 +581,7 @@ private fun PlaylistCoverBackdrop(
         }
     }
 
+    val topScrim = opusColor(Color.Black.copy(alpha = 0.34f), Color.White.copy(alpha = 0.84f))
     ScrollAwayCover(
         progress = scrollProgress,
         follow = -CoverFollow,
@@ -617,7 +627,7 @@ private fun PlaylistCoverBackdrop(
                 .drawWithCache {
                     val bg = background.value
                     val top = Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.34f),
+                        0f to topScrim,
                         1f to Color.Transparent,
                         endY = size.height * 0.24f,
                     )
@@ -835,7 +845,7 @@ private fun PlaylistNormalBarRow(
         if (title != null) {
             Text(
                 text = title,
-                color = Color.White,
+                color = OpusForeground,
                 style = TrackTitleStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -995,7 +1005,7 @@ private fun BoxScope.BackPillGlass(glassState: GlassState, tint: State<Color>, s
     GlassPillBackground(
         state = glassState,
         blurRadius = { 28f },
-        tint = Color.White.copy(alpha = 0.12f),
+        tint = OpusForeground.copy(alpha = 0.12f),
         foundationColor = tint.value,
         shape = shape,
         modifier = Modifier.matchParentSize()
@@ -1075,7 +1085,7 @@ fun PlaylistHeader(
             Text(
                 text = title,
                 style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
-                color = Color.White,
+                color = OpusForeground,
                 textAlign = if (opusCollection) TextAlign.Center else TextAlign.Start,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -1093,7 +1103,7 @@ fun PlaylistHeader(
                 Text(
                     text = stats,
                     style = PlaylistStatsStyle,
-                    color = Color.White.copy(alpha = 0.62f),
+                    color = OpusForeground.copy(alpha = 0.62f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1213,7 +1223,7 @@ internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = PlaylistStatsStyle.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
-        color = Color.White.copy(alpha = 0.74f),
+        color = OpusForeground.copy(alpha = 0.74f),
         maxLines = if (expanded) Int.MAX_VALUE else 2,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
@@ -1362,7 +1372,7 @@ private fun CreatorRow(creators: List<CreatorUi>, onClick: ((CreatorUi) -> Unit)
                 else -> "${creators[0].name}, ${creators[1].name} & ${creators.size - 2} more"
             },
             style = PlaylistCreatorStyle,
-            color = Color.White.copy(alpha = 0.88f),
+            color = OpusForeground.copy(alpha = 0.88f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1395,7 +1405,7 @@ private fun CreatorAvatar(creator: CreatorUi, size: Dp, modifier: Modifier = Mod
             Text(
                 text = creator.name.take(1).uppercase(),
                 style = PlaylistStatsStyle.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = OpusForeground,
             )
         }
     }
@@ -1424,12 +1434,12 @@ fun <T : Enum<T>> PlaylistSortControl(
             Text(
                 text = label(current).lowercase(),
                 style = PlaylistStatsStyle.copy(fontSize = 12.sp),
-                color = Color.White.copy(alpha = 0.72f),
+                color = OpusForeground.copy(alpha = 0.72f),
             )
             Icon(
                 painter = painterResource(R.drawable.expand_more),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.72f),
+                tint = OpusForeground.copy(alpha = 0.72f),
                 modifier = Modifier
                     .size(16.dp)
                     .graphicsLayer { rotationZ = if (showDirection(current) && !descending) 180f else 0f }
@@ -1439,7 +1449,7 @@ fun <T : Enum<T>> PlaylistSortControl(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             shape = RoundedCornerShape(18.dp),
-            containerColor = Color(0xFF1E1F23),
+            containerColor = opusColor(Color(0xFF1E1F23), Color(0xFFF0F3F7)),
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -1447,7 +1457,7 @@ fun <T : Enum<T>> PlaylistSortControl(
                         Text(
                             text = label(option),
                             style = TrackTitleStyle,
-                            color = if (option == current) Color.White else Color.White.copy(alpha = 0.7f),
+                            color = if (option == current) OpusForeground else OpusForeground.copy(alpha = 0.7f),
                         )
                     },
                     trailingIcon = if (option == current && showDirection(option)) {
@@ -1455,7 +1465,7 @@ fun <T : Enum<T>> PlaylistSortControl(
                             Icon(
                                 painter = painterResource(R.drawable.expand_more),
                                 contentDescription = stringResource(if (descending) R.string.pc_sort_descending else R.string.pc_sort_ascending),
-                                tint = Color.White,
+                                tint = OpusForeground,
                                 modifier = Modifier
                                     .size(18.dp)
                                     .graphicsLayer { rotationZ = if (descending) 0f else 180f }
@@ -1501,6 +1511,7 @@ fun PlaylistTrackRow(
 ) {
     // starts only when picking begins, so the rows of a long playlist mount without a coroutine each
     val opusCollection = LocalOpusCollection.current
+    val rowRule = OpusForeground.copy(alpha = 0.09f)
     val band by com.mochyy.mochymusic.ui.utils.animateFloatOnChange(if (selected) 1f else 0f, tween(180))
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
@@ -1511,7 +1522,7 @@ fun PlaylistTrackRow(
             .then(
                 if (opusCollection) Modifier.drawBehind {
                     drawLine(
-                        color = Color.White.copy(alpha = 0.09f),
+                        color = rowRule,
                         start = androidx.compose.ui.geometry.Offset(PlaylistInset.toPx(), size.height - 1f),
                         end = androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), size.height - 1f),
                     )
@@ -1551,12 +1562,12 @@ fun PlaylistTrackRow(
                 songId = songId,
                 style = TrackTitleStyle,
                 explicit = explicit,
-                color = Color.White.copy(alpha = if (isActive) 1f else 0.94f),
+                color = OpusForeground.copy(alpha = if (isActive) 1f else 0.94f),
             )
             Text(
                 text = subtitle,
                 style = TrackSubtitleStyle,
-                color = Color.White.copy(alpha = 0.55f),
+                color = OpusForeground.copy(alpha = 0.55f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1572,7 +1583,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) MaterialTheme.colorScheme.error else Color.White.copy(alpha = 0.65f),
+                    tint = if (liked) MaterialTheme.colorScheme.error else OpusForeground.copy(alpha = 0.65f),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -1590,7 +1601,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(R.drawable.podium_more),
                     contentDescription = stringResource(R.string.more_options),
-                    tint = Color.White.copy(alpha = 0.78f),
+                    tint = OpusForeground.copy(alpha = 0.78f),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -1642,14 +1653,14 @@ fun PlaylistEndOfLine(
             Text(
                 text = pluralStringResource(R.plurals.pc_detail_songs, songCount, songCount).uppercase(),
                 style = ReceiptSmallStyle,
-                color = Color.White.copy(alpha = 0.6f),
+                color = OpusForeground.copy(alpha = 0.6f),
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = stringResource(R.string.pc_detail_end_of_line),
                 style = ReceiptCenterStyle,
-                color = Color.White.copy(alpha = 0.78f),
+                color = OpusForeground.copy(alpha = 0.78f),
                 maxLines = 1,
                 textAlign = TextAlign.Center,
             )
@@ -1657,7 +1668,7 @@ fun PlaylistEndOfLine(
             Text(
                 text = pluralStringResource(R.plurals.pc_detail_minutes, minutes, minutes).uppercase(),
                 style = ReceiptSmallStyle,
-                color = Color.White.copy(alpha = 0.6f),
+                color = OpusForeground.copy(alpha = 0.6f),
                 maxLines = 1,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f),
@@ -1669,13 +1680,14 @@ fun PlaylistEndOfLine(
 
 @Composable
 private fun ReceiptRule() {
+    val ruleColor = OpusForeground.copy(alpha = 0.24f)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
             .drawBehind {
                 drawLine(
-                    color = Color.White.copy(alpha = 0.24f),
+                    color = ruleColor,
                     start = Offset(0f, size.height / 2f),
                     end = Offset(size.width, size.height / 2f),
                     strokeWidth = 0.75.dp.toPx(),
@@ -1700,13 +1712,13 @@ fun PlaylistSectionTitle(
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
-        Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
+        Text(text = title, style = SectionTitleStyle, color = OpusForeground, maxLines = 1)
         if (showChevron) {
             Spacer(Modifier.width(6.dp))
             Icon(
                 painter = painterResource(R.drawable.podium_chevron_right),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.6f),
+                tint = OpusForeground.copy(alpha = 0.6f),
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -1759,7 +1771,7 @@ fun FeaturedArtistsRow(
                             Icon(
                                 painter = painterResource(R.drawable.podium_person),
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.6f),
+                                tint = OpusForeground.copy(alpha = 0.6f),
                                 modifier = Modifier.size(38.dp),
                             )
                         }
@@ -1768,7 +1780,7 @@ fun FeaturedArtistsRow(
                     Text(
                         text = artist.name,
                         style = TrackTitleStyle.copy(fontSize = 13.sp),
-                        color = Color.White.copy(alpha = 0.88f),
+                        color = OpusForeground.copy(alpha = 0.88f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,

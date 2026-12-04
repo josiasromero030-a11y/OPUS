@@ -1,3 +1,7 @@
+# Opus
+
+Opus is based on [Mochy Music by realidkroo](https://github.com/realidkroo/mochy-music), under the GPL-3.0 license.
+
 <img width="1799" height="927" alt="Frame 420" src="https://github.com/user-attachments/assets/27c15815-ac02-4785-99b8-9dc9d7ffd4a2" />
 
 <div align="center">
@@ -226,6 +230,8 @@ Mochy is an independent, unofficial project made for personal and educational us
 - Importing music MAY need your own account with its password. WE'RE NEVER see your password.
 
 ---
+
+Opus credits the original [Mochy Music project](https://github.com/realidkroo/mochy-music) and its author, realidkroo.
 
 <!-- mochy-credit:start · f208ad37 -->
 ## Forking Mochy

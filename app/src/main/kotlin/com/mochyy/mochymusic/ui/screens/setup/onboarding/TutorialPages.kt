@@ -345,7 +345,8 @@ private fun TutorialStage(
                 },
             )
         }
-        // long eased top fade over the phone and its bezels whenever the phone slides up under the header
+        val pageColor = Onb.Page
+    // long eased top fade over the phone and its bezels whenever the phone slides up under the header
         Spacer(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -353,11 +354,11 @@ private fun TutorialStage(
                 .height(topFadeHeight)
                 .drawWithCache {
                     val fade = Brush.verticalGradient(
-                        0.00f to Onb.Page,
-                        0.18f to Onb.Page.copy(alpha = 0.94f),
-                        0.40f to Onb.Page.copy(alpha = 0.72f),
-                        0.64f to Onb.Page.copy(alpha = 0.36f),
-                        0.84f to Onb.Page.copy(alpha = 0.10f),
+                        0.00f to pageColor,
+                        0.18f to pageColor.copy(alpha = 0.94f),
+                        0.40f to pageColor.copy(alpha = 0.72f),
+                        0.64f to pageColor.copy(alpha = 0.36f),
+                        0.84f to pageColor.copy(alpha = 0.10f),
                         1.00f to Color.Transparent,
                     )
                     onDrawBehind {
@@ -377,12 +378,12 @@ private fun TutorialStage(
                     val solidStart = ((bottomFadeAbove + ButtonSize * 0.55f) / bottomFadeTotal).coerceIn(0.45f, 0.92f)
                     val fade = Brush.verticalGradient(
                         0.00f to Color.Transparent,
-                        solidStart * 0.22f to Onb.Page.copy(alpha = 0.10f),
-                        solidStart * 0.45f to Onb.Page.copy(alpha = 0.34f),
-                        solidStart * 0.68f to Onb.Page.copy(alpha = 0.68f),
-                        solidStart * 0.88f to Onb.Page.copy(alpha = 0.92f),
-                        solidStart to Onb.Page,
-                        1.00f to Onb.Page,
+                        solidStart * 0.22f to pageColor.copy(alpha = 0.10f),
+                        solidStart * 0.45f to pageColor.copy(alpha = 0.34f),
+                        solidStart * 0.68f to pageColor.copy(alpha = 0.68f),
+                        solidStart * 0.88f to pageColor.copy(alpha = 0.92f),
+                        solidStart to pageColor,
+                        1.00f to pageColor,
                     )
                     onDrawBehind {
                         val phoneBottom = topRest.toPx() - travel.toPx() * camera.value + phoneHeight.toPx()

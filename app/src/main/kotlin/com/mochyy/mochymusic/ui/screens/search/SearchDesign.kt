@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -95,16 +99,25 @@ val SearchTitleBlockHeight = 62.dp
 val SearchTopClearance = 18.dp
 
 object SearchColors {
-    val Field = Color(0xFF141416)
-    val FieldFocused = Color(0xFF1E1E21)
-    val Tile = Color(0xFF121214)
-    val TileHigh = Color(0xFF1C1C1F)
-    val Divider = Color(0xFF232326)
-    val Primary = Color.White
-    val Secondary = Color(0xFF9A9AA0)
-    val Placeholder = Color(0xFF77777D)
+    val Field: Color
+        @Composable get() = opusColor(Color(0xFF141416), Color(0xFFEDF1F6))
+    val FieldFocused: Color
+        @Composable get() = opusColor(Color(0xFF1E1E21), Color(0xFFE3EAF4))
+    val Tile: Color
+        @Composable get() = opusColor(Color(0xFF121214), Color(0xFFF3F5F8))
+    val TileHigh: Color
+        @Composable get() = opusColor(Color(0xFF1C1C1F), Color(0xFFE9EEF5))
+    val Divider: Color
+        @Composable get() = opusColor(Color(0xFF232326), Color(0xFFD8DFEA))
+    val Primary: Color
+        @Composable get() = opusColor(Color.White, Color(0xFF0B0F1A))
+    val Secondary: Color
+        @Composable get() = opusColor(Color(0xFF9A9AA0), Color(0xFF475366))
+    val Placeholder: Color
+        @Composable get() = opusColor(Color(0xFF77777D), Color(0xFF59677A))
 
-    fun page(pureBlack: Boolean): Color = Color.Black
+    @Composable
+    fun page(pureBlack: Boolean): Color = if (pureBlack) Color.Black else OpusBackground
 }
 
 val SearchCollapseEasing = CubicBezierEasing(0.57f, 0.53f, 0f, 1f)
@@ -572,11 +585,13 @@ fun MoodTile(
 
     var titleWraps by remember(title) { mutableStateOf(false) }
 
-    val tileBrush = remember(tint) {
+    val tile = SearchColors.Tile
+    val tintStrength = if (LocalOpusDarkTheme.current) 0.55f else 0.23f
+    val tileBrush = remember(tint, tile, tintStrength) {
         Brush.linearGradient(
             colors = listOf(
-                blendOver(tint.copy(alpha = 0.55f), SearchColors.Tile),
-                blendOver(tint.copy(alpha = 0.16f), SearchColors.Tile),
+                blendOver(tint.copy(alpha = tintStrength), tile),
+                blendOver(tint.copy(alpha = 0.16f), tile),
             )
         )
     }
@@ -730,7 +745,7 @@ fun SearchCategoryRow(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                     ),
-                    color = if (selected) Color.Black else SearchColors.Primary,
+                    color = if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionInk else SearchColors.Primary,
                     maxLines = 1,
                 )
             }
@@ -889,15 +904,16 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
                         scaleY = s
                     }
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(OpusForeground)
             )
         }
     }
 }
 
+@Composable
 fun Modifier.searchCardBorder(radius: Dp = 16.dp): Modifier = this.border(
     width = androidx.compose.ui.unit.Dp.Hairline,
-    color = Color.White.copy(alpha = 0.05f),
+    color = opusColor(Color.White.copy(alpha = 0.05f), Color(0xFFDCE3EC)),
     shape = RoundedCornerShape(radius),
 )
 

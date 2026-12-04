@@ -8,6 +8,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -116,15 +118,17 @@ object TopToaster {
     }
 }
 
-private val ToastCard = Color(0xFF1E1E1E)
+private val ToastCard: Color
+    @Composable get() = opusColor(Color(0xFF1E1E1E), Color(0xFFF0F3F7))
 private val ToastSquare = Color(0xFFD9D9D9)
 private val ToastError = Color(0xFFEE5A52)
 private val ToastEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 private val ToastTitleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp),
 )
-private val ToastTitle: TextStyle get() = ToastTitleCache.current()
+private val ToastTitle: TextStyle
+    @Composable get() = ToastTitleCache.current().copy(color = OpusForeground)
 
 /** Draws the current toast over everything in its parent; touches elsewhere pass straight through. */
 @Composable

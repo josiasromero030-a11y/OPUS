@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -173,7 +174,7 @@ fun LibraryHomeScreen(
                         Icon(
                             painter = painterResource(R.drawable.podium_add),
                             contentDescription = stringResource(R.string.add_music),
-                            tint = Color.White,
+                            tint = OpusForeground,
                             modifier = Modifier.background(SearchColors.TileHigh, CircleShape)
                                 .padding(8.dp)
                                 .size(20.dp),
@@ -531,11 +532,11 @@ private fun OpusLibraryShortcut(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = OpusForeground,
             modifier = Modifier.weight(1f),
         )
         if (showChevron) {
-            Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+            Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = null, tint = OpusForeground, modifier = Modifier.size(15.dp))
         }
     }
 }

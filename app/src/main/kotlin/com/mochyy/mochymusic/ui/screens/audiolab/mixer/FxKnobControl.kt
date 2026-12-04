@@ -85,6 +85,7 @@ fun FxKnobControl(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(6.dp))
+        val stageLine = LabColors.StageLine
         Canvas(
             Modifier
                 .size(size)
@@ -117,7 +118,7 @@ fun FxKnobControl(
             val inset = stroke / 2 + 2.dp.toPx()
             val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
             val topLeft = Offset(inset, inset)
-            drawArc(LabColors.StageLine, StartDegrees, SweepDegrees, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(stageLine, StartDegrees, SweepDegrees, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             val fraction = knob.toFraction(value())
             // a knob centred on zero (pan, gain) fills out from the middle
             val zero = if (knob.min < 0f && knob.max > 0f) knob.toFraction(0f) else 0f

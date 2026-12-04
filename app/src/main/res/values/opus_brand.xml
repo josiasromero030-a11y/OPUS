@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="opus_launch_background">#0B0F1A</color>
+    <string name="opus_upstream_credit">Based on Mochy Music by realidkroo (GPL-3.0).</string>
+    <string name="opus_version_brand">%1$s | %2$s</string>
+</resources>

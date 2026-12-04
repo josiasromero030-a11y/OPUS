@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -316,7 +317,7 @@ private fun PlayButton(
     val press = pressScale(source)
     val glyph = if (podiumIcons) null else rememberPlayGlyph(playing)
     val description = stringResource(if (playing) R.string.flagship_pause else R.string.flagship_play)
-    val glyphColor = if (circle) Color.Black else Color.White
+    val glyphColor = if (circle) Color.Black else OpusForeground
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -438,11 +439,12 @@ private fun SkipButton(
             Image(
                 painter = painterResource(if (backwards) R.drawable.podium_previous else R.drawable.podium_next),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(Color.White),
+                colorFilter = ColorFilter.tint(OpusForeground),
                 modifier = Modifier.size(34.dp),
             )
         } else {
-            Spacer(Modifier.fillMaxSize().drawBehind { drawSkipGlyph(shapes, cycle.phase(), unit.toPx(), Color.White, backwards) })
+            val ink = OpusForeground
+            Spacer(Modifier.fillMaxSize().drawBehind { drawSkipGlyph(shapes, cycle.phase(), unit.toPx(), ink, backwards) })
         }
         if (badge > 0.01f) {
             Text(
@@ -659,7 +661,7 @@ private fun RepeatIcon(size: DpSize, spin: () -> Float = { 0f }) {
     Image(
         painter = painterResource(R.drawable.podium_repeat),
         contentDescription = null,
-        colorFilter = ColorFilter.tint(Color.White),
+        colorFilter = ColorFilter.tint(OpusForeground),
         modifier = Modifier
             .size(size)
             .graphicsLayer { rotationZ = spin() },
@@ -776,7 +778,7 @@ private fun ShuffleGlyph(selected: Boolean, modifier: Modifier = Modifier) {
         androidx.compose.material3.Icon(
             painter = painterResource(R.drawable.podium_shuffle),
             contentDescription = stringResource(R.string.shuffle),
-            tint = if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
+            tint = if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else OpusForeground,
             modifier = Modifier.size(21.dp),
         )
     }
@@ -793,7 +795,7 @@ private fun OpusTransportGlyph(playing: Boolean) {
         Image(
             painter = painterResource(if (pausedIcon) R.drawable.podium_pause else R.drawable.podium_play),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(Color.White),
+            colorFilter = ColorFilter.tint(OpusForeground),
             modifier = Modifier.size(40.dp),
         )
     }

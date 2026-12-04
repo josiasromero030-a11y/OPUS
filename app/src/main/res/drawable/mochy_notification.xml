@@ -1,31 +1,8 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="128"
-    android:viewportHeight="139">
-    <!-- the notification icon, the same outline mark as ic_mochy_mark; android only reads its alpha -->
-    <group
-        android:translateX="-58"
-        android:translateY="-48">
-        <path
-            android:pathData="M163.5 96.3493C180.167 105.972 180.167 130.028 163.5 139.651L108 171.694C91.3333 181.316 70.5 169.288 70.5 150.043V85.9569C70.5 66.7119 91.3333 54.6838 108 64.3063L163.5 96.3493Z"
-            android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="19"
-            android:strokeLineJoin="round" />
-        <path
-            android:pathData="M97 112L108.5 98L120 112"
-            android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="11"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-        <path
-            android:pathData="M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92"
-            android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="11"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from 10_isotipo_reducido.svg supplied by OPUS. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:translateX="140.0" android:translateY="253.75206611570246" android:scaleX="3.074380165289256" android:scaleY="3.074380165289256">
+        <path android:pathData="M18,78 H18 A18,18 0 0,1 36,96 V112 A18,18 0 0,1 18,130 H18 A18,18 0 0,1 0,112 V96 A18,18 0 0,1 18,78 Z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M 48,89 C 48,63 61,43 79,43 C 98,43 108,60 112,79 L 112,31 C 112,14 126,0 143,0 C 160,0 174,14 174,31 L 174,84 C 174,99 178,102 183,102 C 189,102 190,88 195,77 C 201,65 208,60 219,60 C 232,60 242,72 242,88 L 242,102 C 242,116 232,126 219,126 C 210,126 204,120 200,112 C 196,104 192,109 188,120 C 179,144 168,168 145,168 C 126,168 112,153 112,130 L 112,102 C 112,92 109,89 105,91 C 101,94 100,104 100,114 C 100,132 90,143 75,143 C 59,143 48,130 48,113 Z" android:fillColor="#FFFFFF" />
     </group>
 </vector>

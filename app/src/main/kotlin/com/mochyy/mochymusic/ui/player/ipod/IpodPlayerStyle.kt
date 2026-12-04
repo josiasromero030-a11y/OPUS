@@ -54,7 +54,7 @@ import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
 import com.mochyy.mochymusic.constants.PlayerStatusBarKey
 import com.mochyy.mochymusic.ui.player.findActivity
-import com.mochyy.mochymusic.ui.theme.ForceDarkTheme
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.utils.rememberPreference
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalView
@@ -310,15 +310,16 @@ private fun Chevron(geometry: IpodGeometry, sheet: BottomSheetState?, preview: B
 private fun DarkStatusIcons() {
     val view = LocalView.current
     val sheet = LocalPlayerBottomSheetState.current
-    LaunchedEffect(view, sheet) {
+    val darkTheme = LocalOpusDarkTheme.current
+    LaunchedEffect(view, sheet, darkTheme) {
         val window = view.context.findActivity()?.window ?: return@LaunchedEffect
         val controller = WindowCompat.getInsetsController(window, view)
         try {
             snapshotFlow { sheet == null || sheet.progress > 0.5f }
                 .distinctUntilChanged()
-                .collect { light -> controller.isAppearanceLightStatusBars = light || !ForceDarkTheme }
+                .collect { light -> controller.isAppearanceLightStatusBars = light || !darkTheme }
         } finally {
-            controller.isAppearanceLightStatusBars = !ForceDarkTheme
+            controller.isAppearanceLightStatusBars = !darkTheme
         }
     }
 }

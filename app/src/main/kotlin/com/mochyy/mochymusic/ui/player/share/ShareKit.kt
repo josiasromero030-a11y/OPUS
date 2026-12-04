@@ -30,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.ui.component.BetaBadge
-import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -62,11 +61,12 @@ internal fun DrawScope.drawShareRowLook(
     outline: Float,
     palette: List<Color>,
     corner: Float,
+    rowSurface: Color,
     size: Size = this.size,
     alpha: Float = 1f,
 ) {
     val radius = CornerRadius(corner)
-    drawRoundRect(MenuRowSurface, size = size, cornerRadius = radius, alpha = alpha)
+    drawRoundRect(rowSurface, size = size, cornerRadius = radius, alpha = alpha)
     val brush = pickedBrush(palette, size.width)
     if (fill > 0f) drawRoundRect(brush, size = size, cornerRadius = radius, alpha = fill * alpha)
     if (outline > 0f) {

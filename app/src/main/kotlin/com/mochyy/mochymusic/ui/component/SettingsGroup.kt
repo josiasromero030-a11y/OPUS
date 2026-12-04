@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -177,7 +178,7 @@ private fun ClusterRows(cluster: ItemCluster) {
     )
 
     // Expanded sub-menu background slightly brighter than accent surface
-    val pillColor = Color(0xFF282830).copy(alpha = pillAlpha)
+    val pillColor = opusColor(Color(0xFF282830), Color(0xFFE7EDF6)).copy(alpha = pillAlpha)
 
     Box(
         modifier = Modifier

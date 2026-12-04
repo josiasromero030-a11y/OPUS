@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -493,8 +496,20 @@ fun AllTimeHitsCard(
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-private val HomeMarkWidth = 31.dp
-private val HomeMarkHeight = 34.dp
+private val HomeMarkWidth = 156.dp
+private val HomeMarkHeight = 62.4.dp
+
+@Composable
+private fun HomeBrand(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Image(
+        painter = painterResource(
+            if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) R.drawable.opus_logo_horizontal_light
+            else R.drawable.opus_logo_horizontal
+        ),
+        contentDescription = stringResource(R.string.app_name),
+        modifier = Modifier.launchMarkTarget().size(HomeMarkWidth, HomeMarkHeight).then(modifier),
+    )
+}
 private val HomeTopBarRise = 16.dp
 
 /**
@@ -541,14 +556,7 @@ private fun HomeShell() {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_mochy_mark),
-                contentDescription = stringResource(R.string.app_name),
-                tint = Color.White,
-                modifier = Modifier
-                    .launchMarkTarget()
-                    .size(HomeMarkWidth, HomeMarkHeight)
-            )
+            HomeBrand()
             Box(
                 modifier = Modifier
                     .launchRise(order = 0, distance = HomeTopBarRise)
@@ -929,7 +937,7 @@ fun HomeScreen(
                             Icon(
                                 painter = painterResource(R.drawable.podium_queue),
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.6f),
+                                tint = OpusForeground.copy(alpha = 0.65f),
                                 modifier = Modifier.size(size / 3)
                             )
                         },
@@ -1325,7 +1333,7 @@ fun HomeScreen(
                                     Icon(
                                         painter = painterResource(R.drawable.podium_queue),
                                         contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.6f),
+                                        tint = OpusForeground.copy(alpha = 0.65f),
                                         modifier = Modifier.size(size / 3)
                                     )
                                 },
@@ -1639,7 +1647,7 @@ fun HomeScreen(
                                                     Icon(
                                                         painter = painterResource(id = R.drawable.podium_person),
                                                         contentDescription = null,
-                                                        tint = Color.White.copy(alpha = 0.69f),
+                                                        tint = OpusForeground.copy(alpha = 0.69f),
                                                         modifier = Modifier.size(30.dp)
                                                     )
                                                 }
@@ -1813,7 +1821,7 @@ fun HomeScreen(
                     .onSizeChanged { measuredHeader = with(density) { it.height.toDp() } }
             ) {
 
-                Box(Modifier.matchParentSize().background(Color.Black))
+                Box(Modifier.matchParentSize().background(OpusBackground))
 
                 Row(
                     modifier = Modifier
@@ -1837,14 +1845,8 @@ fun HomeScreen(
                     // the brand mark over the hero, swapped for a bold "Home" once the hero scrolls away.
                     // it's also where the launch intro lands the splash mark
                     Box(contentAlignment = Alignment.CenterStart) {
-                        Text(
-                            text = stringResource(R.string.opus_wordmark),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = com.mochyy.mochymusic.ui.component.OpusSelectionBlue,
-                            modifier = Modifier
-                                .launchMarkTarget()
-                                .graphicsLayer {
+                        HomeBrand(
+                            modifier = Modifier.graphicsLayer {
                                     alpha = 1f - topBarProgress
                                     val scale = 1f - topBarProgress * 0.25f
                                     scaleX = scale
@@ -1862,7 +1864,7 @@ fun HomeScreen(
                                 fontSize = 32.sp,
                                 letterSpacing = (-0.06).em,
                             ),
-                            color = Color.White,
+                            color = OpusForeground,
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 alpha = topBarProgress

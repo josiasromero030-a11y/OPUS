@@ -79,7 +79,7 @@ private enum class ImportStep { Providers, ProviderSetup, WhatToSync, SyncOption
 /** Opens the import sheet over whatever is showing: the onboarding's import pages, in one sheet. */
 fun PopupSheetState.showLibraryImportSheet() {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, surface = Onb.Page) {
+    sheet = showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
         LibraryImportFlow(onClose = { sheet?.dismiss() })
     }
 }

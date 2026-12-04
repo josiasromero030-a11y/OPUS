@@ -137,6 +137,7 @@ internal val SettingsIndex = listOf(
     // Customisation
     SettingsEntry(FontHighlightKey, "Customisation", "customisation_settings", "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴", R.string.customise_font),
     SettingsEntry("Customisation", "Customisation", "customisation_settings", "customize cover rounding playlist player home styles gesture swipe blur animation lyrics"),
+    SettingsEntry("Dark theme", "Customisation", "customisation_settings", "appearance light dark follow system theme"),
     SettingsEntry("Cover rounding", "Customisation", "customisation_settings", "square rounded corner radius px thumbnail art"),
     SettingsEntry("Playlist styles", "Customisation", "customisation_settings", "flow classic minimal header layout"),
     SettingsEntry("Player styles", "Customisation", "customisation_settings", "flagship turntable ipod poster timeline lyrics studio customize player cover"),

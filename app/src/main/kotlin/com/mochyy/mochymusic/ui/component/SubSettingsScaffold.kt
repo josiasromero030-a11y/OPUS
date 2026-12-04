@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
@@ -135,6 +137,7 @@ fun SubSettingsScaffold(
         snapshotFlow { collapse.value < 0.5f }.collect { opened -> if (opened) searchOverlayVisible = false }
     }
 
+    val pageColor = OpusBackground
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -167,9 +170,9 @@ fun SubSettingsScaffold(
             Box(
                 Modifier.matchParentSize().drawWithCache {
                     val gradient = Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.90f),
-                        0.20f to Color.Black.copy(alpha = 0.50f),
-                        0.45f to Color.Black.copy(alpha = 0.18f),
+                        0f to pageColor.copy(alpha = 0.90f),
+                        0.20f to pageColor.copy(alpha = 0.50f),
+                        0.45f to pageColor.copy(alpha = 0.18f),
                         0.75f to Color.Transparent,
                     )
                     onDrawBehind { drawRect(gradient) }
@@ -196,7 +199,7 @@ fun SubSettingsScaffold(
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_left),
                     contentDescription = stringResource(R.string.back_content_desc),
-                    tint = Color.White,
+                    tint = OpusForeground,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -207,7 +210,7 @@ fun SubSettingsScaffold(
                     text = backLabel,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = OpusForeground,
                     maxLines = 1,
                     modifier = Modifier
                         .padding(top = HeaderTopPadding, start = BackButtonSize + 10.dp)
@@ -316,7 +319,7 @@ fun SubSettingsScaffold(
                             rememberAsyncImagePainter(model = R.raw.search)
                         },
                         contentDescription = stringResource(if (searchOverlayVisible) R.string.pc_hide_search else R.string.search),
-                        tint = Color.White,
+                        tint = OpusForeground,
                         modifier = Modifier.size(if (searchOverlayVisible) 18.dp else 16.dp)
                     )
                 }
@@ -369,10 +372,10 @@ fun SubSettingsSearchBar(
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
                     fontSize = 16.sp,
-                    color = Color.White,
+                    color = OpusForeground,
                     fontWeight = FontWeight.Normal
                 ),
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(OpusForeground),
                 modifier = Modifier.weight(1f),
                 decorationBox = { innerTextField ->
                     if (query.isEmpty()) {
@@ -380,7 +383,7 @@ fun SubSettingsSearchBar(
                             text = stringResource(R.string.settings_search_placeholder),
                             fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
                             fontSize = 16.sp,
-                            color = Color.White.copy(alpha = 0.5f)
+                            color = OpusForeground.copy(alpha = 0.5f)
                         )
                     }
                     innerTextField()
@@ -392,7 +395,7 @@ fun SubSettingsSearchBar(
                 Icon(
                     painter = painterResource(R.drawable.podium_close),
                     contentDescription = stringResource(R.string.settings_clear_search),
-                    tint = Color.White.copy(alpha = 0.7f),
+                    tint = OpusForeground.copy(alpha = 0.7f),
                     modifier = Modifier
                         .size(20.dp)
                         .clip(CircleShape)

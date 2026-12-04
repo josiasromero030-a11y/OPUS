@@ -44,6 +44,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun ShareFlight(session: LyricsShareSession) {
+    val rowSurface = com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
     val source = session.flightSource ?: return
     val choreo = session.choreography
     val measurer = rememberTextMeasurer()
@@ -68,7 +69,7 @@ internal fun ShareFlight(session: LyricsShareSession) {
                 val to = session.flightTarget?.takeIf { it.isAttached }?.fullBoundsInWindow()
                 // flying back to a line that has scrolled away: fade out on the way instead
                 val gone = if (live == null) choreo.travel() else 1f
-                drawFlight(session, source, from, to, measurer, clip, choreo.pillAlpha() * gone)
+                drawFlight(session, source, from, to, measurer, clip, choreo.pillAlpha() * gone, rowSurface)
             },
     )
 }
@@ -81,6 +82,7 @@ private fun DrawScope.drawFlight(
     measurer: TextMeasurer,
     clip: Path,
     alpha: Float,
+    rowSurface: Color,
 ) {
     if (alpha <= 0f) return
     val choreo = session.choreography
@@ -134,6 +136,7 @@ private fun DrawScope.drawFlight(
         if (landed > 0f) {
             val picked = session.isPicked(session.held)
             drawShareRowLook(
+                rowSurface = rowSurface,
                 fill = if (picked && !session.pastCard(session.held)) 1f else 0f,
                 outline = if (picked && session.pastCard(session.held)) 1f else 0f,
                 palette = session.palette,

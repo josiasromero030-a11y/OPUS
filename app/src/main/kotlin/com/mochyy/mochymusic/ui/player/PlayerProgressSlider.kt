@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -163,7 +164,7 @@ fun PlayerProgressSlider(
     val barActiveColor = if (isM3Bar) {
         com.mochyy.mochymusic.ui.theme.ArtworkPalette.from(artworkColor).accent
     } else {
-        Color.White
+        OpusForeground
     }
 
     val failureProgress = rememberStreamFailureProgress()
@@ -222,7 +223,8 @@ fun PlayerProgressSlider(
         animationSpec = SeekBarExpandSpring,
         label = "playerSeekExpand",
     )
-    val timeColor = remember(expand) { ColorProducer { Color.White.copy(alpha = TimeRestAlpha + (1f - TimeRestAlpha) * expand.value) } }
+    val ink = OpusForeground
+    val timeColor = remember(expand, ink) { ColorProducer { ink.copy(alpha = TimeRestAlpha + (1f - TimeRestAlpha) * expand.value) } }
 
     Row(
         modifier = modifier
@@ -238,7 +240,7 @@ fun PlayerProgressSlider(
                     style = seekBarStyle,
                     fractionProvider = { fill.fraction },
                     activeColor = barActiveColor,
-                    inactiveColor = Color.White.copy(alpha = 0.24f),
+                    inactiveColor = OpusForeground.copy(alpha = 0.24f),
                     animateWave = transportState.isPlaying,
                     active = held,
                     loading = showBuffering,
@@ -267,7 +269,7 @@ fun PlayerProgressSlider(
             .padding(horizontal = horizontalPadding + 4.dp)
     ) {
         val timeStyle = MaterialTheme.typography.labelMedium
-        val restColor = Color.White.copy(alpha = TimeRestAlpha)
+        val restColor = OpusForeground.copy(alpha = TimeRestAlpha)
         AnimatedContent(
             targetState = if (failureLabel != null) FailureKey else if (showLoading) LoadingKey else null,
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
@@ -310,8 +312,8 @@ internal fun SeekBarStill(fraction: Float, elapsed: String, remaining: String, m
         com.mochyy.mochymusic.ui.component.SeekBarTrack(
             style = seekBarStyle,
             fraction = fraction,
-            activeColor = Color.White,
-            inactiveColor = Color.White.copy(alpha = 0.24f),
+            activeColor = OpusForeground,
+            inactiveColor = OpusForeground.copy(alpha = 0.24f),
             animateWave = false,
             modifier = Modifier
                 .fillMaxWidth()
@@ -324,7 +326,7 @@ internal fun SeekBarStill(fraction: Float, elapsed: String, remaining: String, m
                 .fillMaxWidth()
                 .padding(horizontal = PlayerHorizontalPadding + 4.dp),
         ) {
-            val timeColor = Color.White.copy(alpha = TimeRestAlpha)
+            val timeColor = OpusForeground.copy(alpha = TimeRestAlpha)
             Text(elapsed, style = MaterialTheme.typography.labelMedium, color = timeColor)
             Text(remaining, style = MaterialTheme.typography.labelMedium, color = timeColor)
         }

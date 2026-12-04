@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
 import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -122,15 +124,16 @@ fun FrostedChromeGlass(
             return
         }
     }
-    val color = if (pureBlack) Color.Black else GlassChromeColor
+    val darkTheme = LocalOpusDarkTheme.current
+    val color = if (pureBlack) Color.Black else opusColor(GlassChromeColor, Color(0xFFF4F7FC))
     // the grain only matters on the finer, high quality glass
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
         modifier = modifier.drawWithCache {
             val shine = Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.11f),
+                0f to Color.White.copy(alpha = if (darkTheme) 0.11f else 0.55f),
                 0.46f to Color.Transparent,
-                1f to Color.Black.copy(alpha = 0.24f),
+                1f to Color.Black.copy(alpha = if (darkTheme) 0.24f else 0.035f),
             )
             onDrawWithContent {
                 drawContent()
@@ -142,7 +145,7 @@ fun FrostedChromeGlass(
         GlassPillBackground(
             state = state,
             blurRadius = { GlassChromeBlurRadius },
-            tint = color.copy(alpha = FrostTintAlpha),
+            tint = color.copy(alpha = if (darkTheme) FrostTintAlpha else 0.89f),
             foundationColor = color,
             accentWash = accentWash,
             // Only reaches the margin's outer edge now, too far out to show.
@@ -182,13 +185,14 @@ fun DrawScope.drawChromeOutline(
     size: Size,
     cornerRadius: Float,
     alpha: Float = 1f,
+    edgeColor: Color = Color.White,
 ) {
     val half = ChromeOutlineWidthPx / 2f
     drawRoundRect(
         brush = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.42f),
-            0.48f to Color.White.copy(alpha = 0.27f),
-            1f to Color.White.copy(alpha = 0.18f),
+            0f to edgeColor.copy(alpha = 0.42f),
+            0.48f to edgeColor.copy(alpha = 0.27f),
+            1f to edgeColor.copy(alpha = 0.18f),
             startY = topLeft.y,
             endY = topLeft.y + size.height,
         ),

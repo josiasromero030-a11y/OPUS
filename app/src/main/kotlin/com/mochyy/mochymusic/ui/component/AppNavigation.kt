@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -206,7 +208,11 @@ class TabOwnership(private val navigationItems: List<Screens>) {
 
 /** The bar itself, a stadium the mini player's 64dp matches. */
 internal val NavBarHeight = 60.dp
-internal val OpusSelectionBlue = Color(0xFF65B9F2)
+internal val OpusSelectionBlue: Color
+    @Composable get() = opusColor(Color(0xFF65B9F2), Color(0xFF1C4DCE))
+
+internal val OpusSelectionInk: Color
+    @Composable get() = opusColor(Color.Black, Color(0xFFFFFFFF))
 internal val NavBarShape = RoundedCornerShape(18.dp)
 
 /** How bright an unlit tab's icon is. */
@@ -255,6 +261,7 @@ fun AppNavigationBar(
     val pill = rememberNavPill(selectedIndex)
     // a look's glass can draw its own edge and its own pill, and then mochy leaves its hairline, shadow or highlight out
     val moduleGlass = rememberChromeModuleGlass()
+    val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
     val density = LocalDensity.current
     val glassPill = remember(pill, tabCount, density) {
         { bar: Size -> pill.forGlass(bar, with(density) { NavRowPadding.toPx() }, tabCount, density) }
@@ -273,7 +280,7 @@ fun AppNavigationBar(
                 .clip(NavBarShape)
                 .drawWithContent {
                     drawContent()
-                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx())
+                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx(), edgeColor = chromeEdge)
                 }
         ) {
             FrostedChromeGlass(
@@ -380,7 +387,7 @@ internal fun RowScope.NavTab(
             if (showLabel) {
                 Text(
                     text = stringResource(screen.titleId),
-                    color = if (isSelected) OpusSelectionBlue else Color.White,
+                    color = if (isSelected) OpusSelectionBlue else OpusForeground,
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
                     maxLines = 1,
@@ -404,7 +411,7 @@ private fun TabIcons(
         Icon(
             painter = unlitIcon,
             contentDescription = stringResource(screen.titleId),
-            tint = Color.White,
+            tint = OpusForeground,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

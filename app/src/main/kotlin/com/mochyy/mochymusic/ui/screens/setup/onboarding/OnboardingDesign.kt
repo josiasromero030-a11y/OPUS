@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,17 +58,28 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 internal object Onb {
-    val Page = Color(0xFF1C1C1C)
-    val Card = Color(0xFF2C2C2C)
-    val CardPressed = Color(0xFF353535)
-    val Field = Color(0xFF2C2C2C)
-    val Title = Color.White
-    val Subtitle = Color(0xFFBDBDBD)
-    val Muted = Color(0xFF8C8C8C)
-    val Faint = Color(0xFF6A6A6A)
-    val ButtonPrimary = Color(0xFF5E5E5E)
-    val ButtonSecondary = Color(0xFF353535)
-    val Badge = Color(0xFFD9D9D9)
+    val Page: Color
+        @Composable get() = opusColor(Color(0xFF1C1C1C), Color(0xFFFFFFFF))
+    val Card: Color
+        @Composable get() = opusColor(Color(0xFF2C2C2C), Color(0xFFEFF2F7))
+    val CardPressed: Color
+        @Composable get() = opusColor(Color(0xFF353535), Color(0xFFE1E9F6))
+    val Field: Color
+        @Composable get() = opusColor(Color(0xFF2C2C2C), Color(0xFFEFF2F7))
+    val Title: Color
+        @Composable get() = opusColor(Color.White, Color(0xFF0B0F1A))
+    val Subtitle: Color
+        @Composable get() = opusColor(Color(0xFFBDBDBD), Color(0xFF475366))
+    val Muted: Color
+        @Composable get() = opusColor(Color(0xFF8C8C8C), Color(0xFF526071))
+    val Faint: Color
+        @Composable get() = opusColor(Color(0xFF6A6A6A), Color(0xFF637085))
+    val ButtonPrimary: Color
+        @Composable get() = opusColor(Color(0xFF5E5E5E), Color(0xFF1C4DCE))
+    val ButtonSecondary: Color
+        @Composable get() = opusColor(Color(0xFF353535), Color(0xFFE7EDF6))
+    val Badge: Color
+        @Composable get() = opusColor(Color(0xFFD9D9D9), Color(0xFFDCE7FA))
 
     /** wider than this and pages stop growing, centred, so a tablet doesn't get 1000dp lines */
     val MaxContentWidth = 560.dp
@@ -76,7 +89,8 @@ internal object Onb {
 }
 
 /** what went wrong, soft enough to sit on the dark pages */
-internal val OnbError = Color(0xFFFF8A80)
+internal val OnbError: Color
+        @Composable get() = opusColor(Color(0xFFFF8A80), Color(0xFFB3261E))
 
 /** title tracking as tight as home's headings, the old looser values made them read wider than the text around them */
 internal val OnbTitleTracking = (-0.04).em
@@ -222,8 +236,8 @@ internal fun OnbTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = TextStyle(color = Color.White, fontFamily = InterFontFamily, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
-        cursorBrush = SolidColor(Color.White),
+        textStyle = TextStyle(color = OpusForeground, fontFamily = InterFontFamily, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
+        cursorBrush = SolidColor(OpusForeground),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
         keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
         modifier = modifier,
@@ -298,7 +312,7 @@ internal fun OnbToggleCard(
                     Spacer(Modifier.width(14.dp))
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(title, color = OpusForeground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     if (description.isNotEmpty()) {
                         Spacer(Modifier.height(3.dp))
                         Text(description, color = Onb.Muted, fontSize = 11.sp, lineHeight = 14.sp)
@@ -312,4 +326,10 @@ internal fun OnbToggleCard(
 }
 
 /** soft fade at the bottom of scrolling content so it slides under the buttons instead of ending in a hard line */
-internal val BottomFade = Brush.verticalGradient(listOf(Color.Transparent, Onb.Page))
+internal val BottomFade: Brush
+    @Composable get() {
+        val page = Onb.Page
+        return androidx.compose.runtime.remember(page) {
+            Brush.verticalGradient(listOf(Color.Transparent, page))
+        }
+    }

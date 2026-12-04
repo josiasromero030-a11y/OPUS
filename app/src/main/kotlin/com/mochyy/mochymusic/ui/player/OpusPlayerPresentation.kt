@@ -1,5 +1,10 @@
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.runtime.remember
+import com.mochyy.mochymusic.ui.theme.lightArtworkTint
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -54,16 +59,21 @@ import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 @Composable
 internal fun opusTrackGradient(artwork: String?): Brush {
     val artworkTone by rememberCoverThemeColor(artwork)
+    val dark = LocalOpusDarkTheme.current
+    val base = opusColor(Color(0xFF141315), Color(0xFFF8FAFE))
+    val tint = if (dark) artworkTone else artworkTone?.let { lightArtworkTint(it, base) }
     val tone by animateColorAsState(
-        targetValue = artworkTone ?: Color(0xFF282729),
+        targetValue = tint ?: opusColor(Color(0xFF282729), base),
         animationSpec = tween(520),
         label = "trackBackdrop",
     )
-    return Brush.verticalGradient(
-        0f to tone,
-        0.63f to androidx.compose.ui.graphics.lerp(tone, Color(0xFF141315), 0.48f),
-        1f to Color(0xFF141315),
-    )
+    return remember(tone, base) {
+        Brush.verticalGradient(
+            0f to tone,
+            0.63f to androidx.compose.ui.graphics.lerp(tone, base, 0.48f),
+            1f to base,
+        )
+    }
 }
 
 @Composable
@@ -83,14 +93,14 @@ internal fun OpusPlayerHeading(title: String, onBack: () -> Unit, subtitle: Stri
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = OpusForeground,
                 textAlign = TextAlign.Center,
             )
             if (subtitle.isNotBlank()) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.75f),
+                    color = OpusForeground.copy(alpha = 0.75f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -119,9 +129,9 @@ internal fun OpusPlayerAction(
         Icon(
             painter = painterResource(icon),
             contentDescription = label,
-            tint = if (active) OpusSelectionBlue else Color.White,
+            tint = if (active) OpusSelectionBlue else OpusForeground,
             modifier = Modifier
-                .background(if (filled) Color.White.copy(alpha = 0.15f) else Color.Transparent, CircleShape)
+                .background(if (filled) OpusForeground.copy(alpha = 0.15f) else Color.Transparent, CircleShape)
                 .padding(if (filled) 8.dp else 0.dp)
                 .size(iconSize),
         )
@@ -149,7 +159,7 @@ internal fun OpusLyricsHeader(
                 text = track.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = OpusForeground,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -158,7 +168,7 @@ internal fun OpusLyricsHeader(
             Text(
                 text = track.artist,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.76f),
+                color = OpusForeground.copy(alpha = 0.76f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -230,9 +240,9 @@ internal fun OpusPlaybackInfo(modifier: Modifier = Modifier) {
         else -> stringResource(R.string.opus_eq_on)
     }
     val parts = listOfNotNull(position?.let { R.drawable.podium_queue to it }, origin, R.drawable.podium_equalizer to eqStatus)
-    val ink = Color.White.copy(alpha = 0.8f)
+    val ink = OpusForeground.copy(alpha = 0.8f)
     Layout(
-        modifier = modifier.background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+        modifier = modifier.background(OpusForeground.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
             .padding(horizontal = 9.dp, vertical = 5.dp),
         content = {
             parts.forEachIndexed { index, (icon, label) ->

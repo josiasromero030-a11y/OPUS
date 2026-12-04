@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -54,6 +55,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mochyy.mochymusic.constants.DarkModeKey
+import com.mochyy.mochymusic.ui.screens.DarkMode
+import com.mochyy.mochymusic.ui.screens.audiolab.LabSegmented
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -127,6 +131,7 @@ fun GestureScreen(navController: NavController) = CustomisationScreen(navControl
 
 // the customize page's parts in order, with what a search or a settings result can find each one by
 private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List<String>, val words: String) {
+    THEME(R.string.dark_theme, listOf("Dark theme"), "appearance theme light dark system mode"),
     ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
@@ -201,7 +206,7 @@ fun CustomisationScreen(navController: NavController) {
                         Text(
                             text = stringResource(R.string.customise_title),
                             style = PageTitleStyle.copy(fontSize = 26.sp, lineHeight = 30.sp),
-                            color = Color.White,
+                            color = OpusForeground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -214,7 +219,7 @@ fun CustomisationScreen(navController: NavController) {
                 } else {
                     LabBackButton(onBack = { navController.navigateUp() })
                     Spacer(Modifier.height(14.dp))
-                    Text(text = stringResource(R.string.customise_title), style = PageTitleStyle, color = Color.White)
+                    Text(text = stringResource(R.string.customise_title), style = PageTitleStyle, color = OpusForeground)
                     Spacer(Modifier.height(16.dp))
                     SubSettingsSearchBar(query = query, onQueryChange = { query = it })
                     Spacer(Modifier.height(18.dp))
@@ -225,7 +230,7 @@ fun CustomisationScreen(navController: NavController) {
                         text = stringResource(R.string.customise_nothing_matches, query),
                         fontFamily = InterFontFamily,
                         fontSize = 15.sp,
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = OpusForeground.copy(alpha = 0.6f),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
                     )
                 } else if (landscape && shown.size > 1) {
@@ -295,6 +300,7 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
                 modifier = pagerBleed,
             ) { PlaylistStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
         }
+        CustomiseSection.THEME -> AppearanceSection()
         CustomiseSection.PLAYER -> PlayerSection()
         CustomiseSection.HOME -> {
             val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 25f)
@@ -316,6 +322,21 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
         CustomiseSection.BOTTOM_BAR -> BottomBarSection()
         CustomiseSection.GESTURE -> GestureSection()
     }
+}
+
+@Composable
+private fun AppearanceSection() {
+    var mode by rememberEnumPreference(DarkModeKey, DarkMode.ON)
+    val modes = DarkMode.entries
+    LabSegmented(
+        options = listOf(
+            stringResource(R.string.dark_theme_follow_system),
+            stringResource(R.string.cd_dark_mode),
+            stringResource(R.string.cd_light_mode),
+        ),
+        selectedIndex = modes.indexOf(mode),
+        onSelect = { mode = modes[it] },
+    )
 }
 
 // the player has its own editor (covering both portrait and landscape cover styles), so this card opens it directly
@@ -353,7 +374,7 @@ private fun GestureSection() {
                 fontSize = 24.sp,
                 letterSpacing = (-0.05).em,
             ),
-            color = Color.White,
+            color = OpusForeground,
         )
         Spacer(Modifier.height(14.dp))
         SwipeCard(
@@ -381,6 +402,7 @@ private fun GestureSection() {
 private fun Modifier.highlightTarget(keys: List<String>): Modifier {
     val requester = remember { BringIntoViewRequester() }
     val flash = remember { Animatable(0f) }
+    val highlightInk = OpusForeground
     val settingsScroll = LocalSettingsScroll.current
     val density = LocalDensity.current
     val placement = remember { SettingsPlacement() }
@@ -404,7 +426,7 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
             val a = flash.value
             if (a > 0f) {
                 drawRoundRect(
-                    color = Color.White.copy(alpha = 0.9f * a),
+                    color = highlightInk.copy(alpha = 0.9f * a),
                     cornerRadius = CornerRadius(22.dp.toPx()),
                     style = Stroke(width = 2.dp.toPx()),
                 )
@@ -416,7 +438,7 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
 private fun SectionRule() {
     HorizontalDivider(
         thickness = 1.dp,
-        color = Color.White.copy(alpha = 0.1f),
+        color = OpusForeground.copy(alpha = 0.1f),
         modifier = Modifier.padding(top = 18.dp, bottom = 20.dp),
     )
 }

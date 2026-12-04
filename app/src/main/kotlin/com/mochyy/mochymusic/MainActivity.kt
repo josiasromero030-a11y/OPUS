@@ -147,7 +147,6 @@ import com.mochyy.mochymusic.constants.AppBarHeight
 import com.mochyy.mochymusic.constants.DarkModeKey
 import com.mochyy.mochymusic.ui.utils.defaultMotionEnter
 import com.mochyy.mochymusic.ui.utils.defaultMotionExit
-import com.mochyy.mochymusic.ui.theme.ForceDarkTheme
 import com.mochyy.mochymusic.constants.DefaultOpenTabKey
 import com.mochyy.mochymusic.constants.CropAlbumArtKey
 import com.mochyy.mochymusic.constants.GridItemsSizeKey
@@ -584,10 +583,11 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val useDarkTheme = ForceDarkTheme
-
-        LaunchedEffect(useDarkTheme) {
-            setSystemBarAppearance(useDarkTheme)
+        val darkMode by rememberEnumPreference(DarkModeKey, DarkMode.ON)
+        val useDarkTheme = when (darkMode) {
+            DarkMode.ON -> true
+            DarkMode.OFF -> false
+            DarkMode.AUTO -> isSystemInDarkTheme()
         }
 
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
@@ -705,6 +705,11 @@ class MainActivity : ComponentActivity() {
                     // an anime icon's splash shows the icon itself, so the intro bounces out of it; every other launch starts from the bare mark
                     val icon = com.mochyy.mochymusic.utils.AppIcons.launchedFrom(intent)?.takeIf(com.mochyy.mochymusic.utils.AppIcons::splashShows)
                     LaunchIntroState(plays, icon)
+                }
+                LaunchedEffect(useDarkTheme, launchIntro) {
+                    androidx.compose.runtime.snapshotFlow { launchIntro.done }.collect { introDone ->
+                        setSystemBarAppearance(useDarkTheme || !introDone)
+                    }
                 }
 
                 val topLevelScreens = remember {
@@ -1701,7 +1706,7 @@ class MainActivity : ComponentActivity() {
             window.statusBarColor = (if (isDark) Color.Transparent else Color.Black.copy(alpha = 0.2f)).toArgb()
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            window.navigationBarColor = (if (isDark) Color.Transparent else Color.Black.copy(alpha = 0.2f)).toArgb()
+            window.navigationBarColor = (if (isDark) Color.Transparent else Color(0xFF0B0F1A)).toArgb()
         }
     }
 }

@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import android.os.Build
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -73,8 +76,8 @@ import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
 /** the backdrop behind the sheet, and the sheet itself */
-private val PageBackdrop = Color(0xFF141416)
-private val SheetColor = Color.Black
+private val PageBackdrop: Color
+    @Composable get() = opusColor(Color(0xFF141416), Color(0xFFF0F3F7))
 private val SheetCorner = 40.dp
 private val SheetShape = RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner)
 
@@ -115,7 +118,7 @@ fun AudioLabPage(
         modifier = modifier
             .fillMaxSize()
             // what shows round the backdrop's edges as it shrinks back
-            .background(Color.Black),
+            .background(OpusBackground),
     ) {
         val wide = maxWidth > ContentMaxWidth + SideMargin * 2
         // on a tablet the title lines up with the sheet's content, not the screen's edge
@@ -162,7 +165,7 @@ fun AudioLabPage(
                                     // black to the bottom even when there's little on the page
                                     .heightIn(min = viewport - headerDp + SheetCorner)
                                     // drawn round, never clipped: a two-corner clip is a path, and compose drops every touch past 8192 px down a path
-                                    .background(SheetColor, SheetShape),
+                                    .background(OpusBackground, SheetShape),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Column(
@@ -221,7 +224,7 @@ private fun LabBackdrop(scroll: ScrollState, headerHeight: Int, content: @Compos
                 }
             }
             .background(PageBackdrop)
-            .dotGrid(),
+            .dotGrid(OpusForeground.copy(alpha = 0.06f)),
         content = content,
     )
 }
@@ -235,7 +238,7 @@ fun LabSheetTitle(text: String, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         letterSpacing = (-0.02).em,
-        color = Color(0xFF8E8E93),
+        color = LabColors.Secondary,
         modifier = modifier.padding(start = 4.dp, top = 6.dp, bottom = 12.dp),
     )
 }
@@ -247,7 +250,7 @@ fun LabGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(opusColor(Color(0xFF1A1A1C), Color(0xFFF0F3F7)))
             .padding(12.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         content = content,
@@ -277,7 +280,7 @@ private fun LabHeader(
             fontSize = title.firstSize * keep,
             lineHeight = title.firstSize * keep * 0.95f,
             letterSpacing = (-0.035).em,
-            color = if (title.firstDim) Color(0xFF8A8A8E) else Color.White,
+            color = if (title.firstDim) opusColor(Color(0xFF8A8A8E), Color(0xFF475366)) else OpusForeground,
             maxLines = 1,
             overflow = TextOverflow.Clip,
             softWrap = false,
@@ -292,7 +295,7 @@ private fun LabHeader(
                     fontSize = title.secondSize * keep,
                     lineHeight = title.secondSize * keep * 0.92f,
                     letterSpacing = (-0.04).em,
-                    color = if (title.secondDim) Color(0xFF8A8A8E) else Color.White,
+                    color = if (title.secondDim) opusColor(Color(0xFF8A8A8E), Color(0xFF475366)) else OpusForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
                     softWrap = false,
@@ -311,7 +314,7 @@ private fun LabHeader(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 letterSpacing = 0.06.em,
-                color = Color(0xFF8A8A8E),
+                color = opusColor(Color(0xFF8A8A8E), Color(0xFF475366)),
                 maxLines = 2,
                 modifier = Modifier.widthIn(max = 220.dp),
             )
@@ -344,6 +347,10 @@ private fun LabBadge(text: String) {
 /** keeps what scrolls up under the status bar and the back button readable */
 @Composable
 private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
+    val page = OpusBackground
+    val fade = remember(page) {
+        Brush.verticalGradient(listOf(page, page.copy(alpha = 0.85f), Color.Transparent))
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -353,7 +360,7 @@ private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
                 val reach = headerHeight - (statusTop + 64.dp).toPx()
                 alpha = ((scroll.value - reach) / 48.dp.toPx()).coerceIn(0f, 1f)
             }
-            .background(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.85f), Color.Transparent))),
+            .background(fade),
     )
 }
 
@@ -364,25 +371,25 @@ internal fun LabBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(BackSize)
             .clip(CircleShape)
-            .background(Color(0xFF5E5E62))
+            .background(opusColor(Color(0xFF5E5E62), Color(0xFFE1EAF7)))
             .clickable(onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(R.drawable.podium_chevron_left),
             contentDescription = stringResource(R.string.lab_back),
-            tint = Color.White,
+            tint = OpusForeground,
             modifier = Modifier.size(15.dp),
         )
     }
 }
 
 /** the faint dot grid of the backdrop: one dot drawn into a tile once and repeated by the gpu, drawing every dot was thousands of circles per paint */
-private fun Modifier.dotGrid(): Modifier = drawWithCache {
+private fun Modifier.dotGrid(dot: Color): Modifier = drawWithCache {
     val step = 12.dp.toPx().roundToInt().coerceAtLeast(2)
     val tile = ImageBitmap(step, step)
     val paint = Paint().apply {
-        color = Color.White.copy(alpha = 0.06f)
+        color = dot
         isAntiAlias = true
     }
     androidx.compose.ui.graphics.Canvas(tile).drawCircle(Offset(step / 2f, step / 2f), 0.9.dp.toPx(), paint)

@@ -82,6 +82,7 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
     var active by remember { mutableIntStateOf(-1) }
 
     val valueStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = LabColors.Secondary)
+    val disabledBandColor = LabColors.Faint
     val freqStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = LabColors.Faint)
 
     Canvas(
@@ -178,7 +179,7 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
             val node = nodes[i]
             val cx = colWidth * (c + 0.5f)
             val isActive = c == active
-            val color = if (node.enabled) LabColors.node(i) else LabColors.Faint
+            val color = if (node.enabled) LabColors.node(i) else disabledBandColor
             drawRoundRect(
                 Color.White.copy(alpha = 0.08f),
                 Offset(cx - trackWidth / 2, top), Size(trackWidth, bottom - top), CornerRadius(trackWidth / 2),

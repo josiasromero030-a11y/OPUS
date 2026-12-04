@@ -70,14 +70,18 @@ internal fun PreviewFrame(
 
 private val FloatingFrameShape = RoundedCornerShape(15.dp)
 
-private val SinkingFoot = Modifier.drawWithCache {
-    val top = size.height * 0.72f
-    val foot = Brush.verticalGradient(0f to Color.Transparent, 1f to LabColors.Card, startY = top, endY = size.height)
-    onDrawWithContent {
-        drawContent()
-        drawRect(foot, topLeft = Offset(0f, top))
+private val SinkingFoot: Modifier
+    @Composable get() {
+        val footColor = LabColors.Card
+        return Modifier.drawWithCache {
+            val top = size.height * 0.72f
+            val foot = Brush.verticalGradient(0f to Color.Transparent, 1f to footColor, startY = top, endY = size.height)
+            onDrawWithContent {
+                drawContent()
+                drawRect(foot, topLeft = Offset(0f, top))
+            }
+        }
     }
-}
 
 @Composable
 internal fun PlaylistStylePreview(style: PlaylistStyle, coverRadius: Dp) {

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -107,19 +109,23 @@ internal fun rememberNavPill(selectedIndex: Int): NavPillState {
 }
 
 /** mochy's own pill behind the lit tab, left out while [drawn] says the look's glass draws it; only read while drawing, so it never recomposes the bar */
-internal fun Modifier.navHighlight(pill: NavPillState, tabCount: Int, drawn: () -> Boolean = { true }): Modifier = drawBehind {
-    if (!drawn()) return@drawBehind
-    val rect = pill.rect(size, tabCount, this) ?: return@drawBehind
-    val lift = pill.lift.value
-    // lifted, it swells a little past its slot and brightens, as if it rose off the bar
-    val grow = lift * 3.dp.toPx()
-    drawRoundRect(
-        color = ChromeHighlightColor.copy(alpha = ChromeHighlightColor.alpha * (1f + 0.7f * lift)),
-        topLeft = Offset(rect.left - grow, rect.top - grow),
-        size = Size(rect.width + grow * 2f, rect.height + grow * 2f),
-        cornerRadius = CornerRadius(rect.height / 2f + grow),
-        alpha = pill.shown.value,
-    )
+@Composable
+internal fun Modifier.navHighlight(pill: NavPillState, tabCount: Int, drawn: () -> Boolean = { true }): Modifier {
+    val highlight = opusColor(ChromeHighlightColor, Color(0xFF2563FF).copy(alpha = 0.12f))
+    return drawBehind {
+        if (!drawn()) return@drawBehind
+        val rect = pill.rect(size, tabCount, this) ?: return@drawBehind
+        val lift = pill.lift.value
+        // lifted, it swells a little past its slot and brightens, as if it rose off the bar
+        val grow = lift * 3.dp.toPx()
+        drawRoundRect(
+            color = highlight.copy(alpha = highlight.alpha * (1f + 0.7f * lift)),
+            topLeft = Offset(rect.left - grow, rect.top - grow),
+            size = Size(rect.width + grow * 2f, rect.height + grow * 2f),
+            cornerRadius = CornerRadius(rect.height / 2f + grow),
+            alpha = pill.shown.value,
+        )
+    }
 }
 
 // a finger on the bar lifts the pill under it; a sideways drag takes over from the tabs and picks the tab it ends on, a plain tap stays the tab's own

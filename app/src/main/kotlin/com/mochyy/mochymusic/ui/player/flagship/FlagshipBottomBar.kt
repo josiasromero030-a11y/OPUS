@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
@@ -182,6 +183,7 @@ internal fun FlagshipBottomBar(
 // the volume the way the iphone does it: a thin line that swells under the finger, stretches past its ends and springs back
 @Composable
 private fun AppleVolume(listening: Boolean) {
+    val ink = OpusForeground
     val volume = rememberMusicVolume(listening)
     val scope = rememberCoroutineScope()
     // read while drawing only, so a drag redraws the line at the screen's own rate and recomposes nothing
@@ -278,11 +280,11 @@ private fun AppleVolume(listening: Boolean) {
                     val thickness = (TrackThin.toPx() + (TrackThick.toPx() - TrackThin.toPx()) * h) * (1f - 0.18f * pull)
                     val radius = CornerRadius(thickness / 2f)
                     val top = cy - thickness / 2f
-                    drawRoundRect(Color.White.copy(alpha = 0.22f + 0.08f * h), Offset(left, top), Size(right - left, thickness), radius)
+                    drawRoundRect(ink.copy(alpha = 0.22f + 0.08f * h), Offset(left, top), Size(right - left, thickness), radius)
                     val level = if (volume.isDragging) volume.shown else line.value
                     val filled = (right - left) * level.coerceIn(0f, 1f)
                     if (filled > 0.5f) {
-                        drawRoundRect(Color.White, Offset(left, top), Size(filled.coerceAtLeast(thickness), thickness), radius)
+                        drawRoundRect(ink, Offset(left, top), Size(filled.coerceAtLeast(thickness), thickness), radius)
                     }
                     val alpha = 0.6f + 0.4f * h.coerceAtMost(1f)
                     drawQuietSpeaker(
@@ -344,12 +346,12 @@ private fun OutputPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 .height(PillHeight)
                 .pressShrink(source)
                 .clip(RoundedCornerShape(50))
-                .background(PillFill)
+                .background(OpusForeground.copy(alpha = PillFill.alpha))
                 .padding(horizontal = 11.dp),
         ) {
-            Icon(painter = painter, contentDescription = null, tint = Color.White, modifier = Modifier.size(11.5.dp))
+            Icon(painter = painter, contentDescription = null, tint = OpusForeground, modifier = Modifier.size(11.5.dp))
             Spacer(Modifier.width(5.dp))
-            Text(text = label, style = PillText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = label, style = PillText.copy(color = OpusForeground), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

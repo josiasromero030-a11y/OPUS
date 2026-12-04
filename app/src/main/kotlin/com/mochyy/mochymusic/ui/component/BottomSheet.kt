@@ -1,6 +1,8 @@
 // BottomSheet.kt
 
 package com.mochyy.mochymusic.ui.component
+import androidx.compose.ui.graphics.Color
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -329,6 +331,7 @@ fun BottomSheet(
             val pillFrame = LocalMiniPillFrame.current
             // a look's glass that draws its own edge leaves mochy's hairline and shadow off the mini player
             val moduleGlass = rememberChromeModuleGlass()
+    val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
             val currentPillFrame by androidx.compose.runtime.rememberUpdatedState(pillFrame)
             // in the wide bar the pill is a stadium like the bar round it, so it lifts out of it cleanly
             val pillCorner = if (pillFrame.merged) pillFrame.height / 2 else PillCornerRadius
@@ -408,6 +411,7 @@ fun BottomSheet(
                                     ),
                                     cornerRadius = androidx.compose.ui.unit.lerp(pillCorner, 0.dp, p).toPx(),
                                     alpha = edge,
+                                    edgeColor = chromeEdge,
                                 )
                             }
                         }

@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -163,6 +165,7 @@ fun WideBarBackground(
     val accentWash = rememberChromeAccentWash()
     // a look's glass that draws its own edge leaves mochy's hairline and shadow out
     val moduleGlass = rememberChromeModuleGlass()
+    val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
     Box(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -178,7 +181,7 @@ fun WideBarBackground(
                 .clip(NavBarShape)
                 .drawWithContent {
                     drawContent()
-                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f)
+                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f, edgeColor = chromeEdge)
                 },
         ) {
             FrostedChromeGlass(
@@ -289,7 +292,7 @@ private fun RowScope.WideBarToggle(icon: Int, on: Boolean, label: String, onClic
         Icon(
             painter = painterResource(icon),
             contentDescription = label,
-            tint = Color.White,
+            tint = OpusForeground,
             modifier = Modifier
                 .size(21.dp)
                 .graphicsLayer { alpha = 0.5f + 0.5f * lit },
@@ -304,7 +307,7 @@ private fun RowScope.WideBarToggle(icon: Int, on: Boolean, label: String, onClic
                     scaleX = lit
                     scaleY = lit
                 }
-                .background(Color.White, CircleShape),
+                .background(OpusForeground, CircleShape),
         )
     }
 }

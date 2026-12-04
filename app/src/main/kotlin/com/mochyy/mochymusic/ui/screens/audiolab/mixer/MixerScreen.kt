@@ -237,11 +237,12 @@ private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
         }
         Spacer(Modifier.height(12.dp))
         LabStage(height = 92.dp) {
+            val stageLine = LabColors.StageLine
             Canvas(Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 10.dp, vertical = 10.dp)) {
                 meters.tick.longValue
                 val h = size.height
                 fun y(lufs: Float) = h * (1f - ((lufs + 36f) / 30f).coerceIn(0f, 1f))
-                drawLine(LabColors.StageLine, Offset(0f, y(-14f)), Offset(size.width, y(-14f)), strokeWidth = 1.dp.toPx())
+                drawLine(stageLine, Offset(0f, y(-14f)), Offset(size.width, y(-14f)), strokeWidth = 1.dp.toPx())
                 val history = meters.history
                 val path = Path()
                 var started = false

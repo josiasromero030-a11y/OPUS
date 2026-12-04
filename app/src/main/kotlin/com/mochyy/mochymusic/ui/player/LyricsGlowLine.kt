@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.os.Build
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.RepeatMode
@@ -292,14 +294,20 @@ fun LyricsGlowLine(
         spec = tween(durationMillis = 350),
     )
 
-    val baseColor = LocalContentColor.current
+    val activeInk = OpusForeground
+    val darkTheme = LocalOpusDarkTheme.current
+    val baseColor = if (darkTheme) LocalContentColor.current else activeInk
     // eased with the alpha and scale, and read only while drawing so the fade doesn't recompose the line every frame
     val lineColor = com.mochyy.mochymusic.ui.utils.animateColorOnChange(
-        target = if (state == LyricsLineState.ACTIVE) Color.White else baseColor,
+        target = if (state == LyricsLineState.ACTIVE) activeInk else baseColor,
         spec = tween(durationMillis = 600),
     )
     val textColor = remember(lineColor) { ColorProducer { lineColor.value } }
-    val unsungAlpha = if (blend != null) TintedUnsungAlpha else ActiveUnsungAlpha
+    val unsungAlpha = when {
+        !darkTheme -> 0.69f
+        blend != null -> TintedUnsungAlpha
+        else -> ActiveUnsungAlpha
+    }
     val unsungColor = remember(lineColor, unsungAlpha) { ColorProducer { lineColor.value.copy(alpha = unsungAlpha) } }
     val readingColor = remember(lineColor) { ColorProducer { lineColor.value.copy(alpha = 0.4f) } }
     val subLineColor = remember(lineColor) { ColorProducer { lineColor.value.copy(alpha = 0.6f) } }
@@ -455,7 +463,7 @@ fun LyricsGlowLine(
                 fontWeight = LyricsSungWeight,
                 baseColor = unsungColor,
 
-                highlightColor = Color.White,
+                highlightColor = OpusForeground,
                 // The reading is drawn below, in one place for both paths. It used to move into
                 // the karaoke block when the line went active (above any backing vocal, and at a
                 // dimmer colour) and back out when it ended, so it jumped every line change.
@@ -1458,7 +1466,7 @@ private fun BackingVocalLine(
                 positionProvider = positionProvider,
                 waveAmplitudeProvider = waveAmplitudeProvider,
                 baseColor = { color().copy(alpha = ActiveUnsungAlpha) },
-                highlightColor = Color.White,
+                highlightColor = OpusForeground,
                 fontSize = BackingVocalFontSize,
                 lineHeight = BackingVocalLineHeight,
                 highBloom = highBloom,

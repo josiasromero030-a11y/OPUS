@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.lightArtworkTint
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -206,8 +209,11 @@ fun ArtistScreen(
 
     // the colour comes off the banner: Apple's frame once it's there, the photo until then
     val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544))
+    val darkTheme = LocalOpusDarkTheme.current
+    val surfaceColor = MaterialTheme.colorScheme.background
     val artworkBackground = animateColorAsState(
-        targetValue = themeColor ?: Color(0xFF242428),
+        targetValue = if (darkTheme) themeColor ?: Color(0xFF242428)
+        else themeColor?.let { lightArtworkTint(it, surfaceColor) } ?: surfaceColor,
         animationSpec = tween(600),
         label = "artistTheme",
     )
@@ -235,8 +241,6 @@ fun ArtistScreen(
             else (lazyListState.firstVisibleItemScrollOffset / bannerHeightPx).coerceIn(0f, 1f)
         }
     }
-    val themeSurface = MaterialTheme.colorScheme.background
-    val surfaceColor = if (themeSurface.luminance() > 0.35f) Color(0xFF17171B) else themeSurface
     val background = remember(artworkBackground, scrollProgress, surfaceColor) {
         derivedStateOf {
             androidx.compose.ui.graphics.lerp(artworkBackground.value, surfaceColor, scrollProgress.value)
@@ -393,7 +397,7 @@ fun ArtistScreen(
                                 Text(
                                     text = stats,
                                     style = PlaylistStatsStyle,
-                                    color = Color.White.copy(alpha = 0.7f),
+                                    color = OpusForeground.copy(alpha = 0.7f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -619,7 +623,7 @@ private fun LazyListScope.artistShelves(
                     if (index < 5) {
                         Text(
                             text = (index + 1).toString(),
-                            color = Color.White.copy(alpha = 0.63f),
+                            color = OpusForeground.copy(alpha = 0.63f),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -929,7 +933,7 @@ private fun ArtistAbout(name: String, bio: String, modifier: Modifier = Modifier
         Text(
             text = stringResource(R.string.artist_about, name),
             style = AboutTitleStyle,
-            color = Color.White,
+            color = OpusForeground,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -937,7 +941,7 @@ private fun ArtistAbout(name: String, bio: String, modifier: Modifier = Modifier
         Text(
             text = bio,
             style = AboutBodyStyle,
-            color = Color.White.copy(alpha = 0.82f),
+            color = OpusForeground.copy(alpha = 0.82f),
             maxLines = if (expanded) Int.MAX_VALUE else 6,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -959,7 +963,7 @@ private fun ArtistRetry(onRetry: () -> Unit) {
         Text(
             text = stringResource(R.string.artist_load_failed),
             style = PlaylistStatsStyle,
-            color = Color.White.copy(alpha = 0.7f),
+            color = OpusForeground.copy(alpha = 0.7f),
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .clickable(onClick = onRetry)

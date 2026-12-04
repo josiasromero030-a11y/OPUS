@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.compose.foundation.selection.selectableGroup
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -96,16 +98,26 @@ import kotlinx.coroutines.flow.first
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 object LabColors {
-    val Card = Color(0xFF1C1C1E)
-    val Stage = Color(0xFF0E0E10)
-    val StageLine = Color(0xFF2E2E32)
-    val Row = Color(0xFF26262A)
-    val RowSelected = Color(0xFF34343A)
-    val Chip = Color(0xFF232327)
-    val Primary = Color.White
-    val Secondary = Color(0xFF9A9AA0)
-    val Faint = Color(0xFF5C5C63)
-    val Ink = Color(0xFF8A8A92)
+    val Card: Color
+        @Composable get() = opusColor(Color(0xFF1C1C1E), Color(0xFFF0F3F7))
+    val Stage: Color
+        @Composable get() = opusColor(Color(0xFF0E0E10), Color(0xFFF8FAFD))
+    val StageLine: Color
+        @Composable get() = opusColor(Color(0xFF2E2E32), Color(0xFFC4CDDB))
+    val Row: Color
+        @Composable get() = opusColor(Color(0xFF26262A), Color(0xFFE7ECF4))
+    val RowSelected: Color
+        @Composable get() = opusColor(Color(0xFF34343A), Color(0xFFDFE9FF))
+    val Chip: Color
+        @Composable get() = opusColor(Color(0xFF232327), Color(0xFFE9EEF5))
+    val Primary: Color
+        @Composable get() = opusColor(Color.White, Color(0xFF0B0F1A))
+    val Secondary: Color
+        @Composable get() = opusColor(Color(0xFF9A9AA0), Color(0xFF475366))
+    val Faint: Color
+        @Composable get() = opusColor(Color(0xFF5C5C63), Color(0xFF576578))
+    val Ink: Color
+        @Composable get() = opusColor(Color(0xFF8A8A92), Color(0xFF475366))
 
     /** the equalizer's node colours, soft enough to sit on mochy's greys and apart enough to tell */
     val Nodes = listOf(
@@ -341,13 +353,13 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
             val turn = if (busy) rememberInfiniteTransition(label = "busy")
                 .animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "turn") else null
             Icon(
-                painterResource(iconRes), null, tint = if (enabled) Color.White else LabColors.Faint,
+                painterResource(iconRes), null, tint = if (enabled) LabColors.Primary else LabColors.Faint,
                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = turn?.value ?: 0f },
             )
             Spacer(Modifier.width(6.dp))
         }
         Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-            color = if (enabled) Color.White else LabColors.Faint)
+            color = if (enabled) LabColors.Primary else LabColors.Faint)
     }
 }
 
@@ -380,8 +392,8 @@ fun LabChips(
 
 @Composable
 private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> Unit, onLongPress: ((String) -> Unit)?) {
-    val bg by animateColorAsState(if (selected) Color.White else LabColors.Chip, tween(180), label = "chipBg")
-    val fg by animateColorAsState(if (selected) Color.Black else Color.White, tween(180), label = "chipFg")
+    val bg by animateColorAsState(if (selected) opusColor(Color.White, Color(0xFF1C4DCE)) else LabColors.Chip, tween(180), label = "chipBg")
+    val fg by animateColorAsState(if (selected) opusColor(Color.Black, Color.White) else LabColors.Primary, tween(180), label = "chipFg")
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
@@ -439,17 +451,23 @@ fun LabSegmented(
                 .width(segment)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(height / 2))
-                .background(Color.White)
+                .background(opusColor(Color.White, Color(0xFF1C4DCE)))
         )
-        Row(Modifier.fillMaxWidth().fillMaxHeight()) {
+        Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
             options.forEachIndexed { index, label ->
-                val color by animateColorAsState(if (index == selectedIndex) Color.Black else Color.White, tween(160), label = "segText")
+                val color by animateColorAsState(if (index == selectedIndex) opusColor(Color.Black, Color.White) else LabColors.Primary, tween(160), label = "segText")
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(height / 2))
-                        .clickable(remember { MutableInteractionSource() }, null) { onSelect(index) },
+                        .selectable(
+                            selected = index == selectedIndex,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(index) },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = color,
@@ -620,7 +638,7 @@ fun LabSelect(
             Icon(
                 painter = painterResource(com.mochyy.mochymusic.R.drawable.expand_more),
                 contentDescription = contentDescription,
-                tint = if (open) Color.White else LabColors.Secondary,
+                tint = if (open) LabColors.Primary else LabColors.Secondary,
                 modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = chevron },
             )
         }
@@ -687,6 +705,9 @@ private fun LabSelectRow(label: String, picked: Boolean, onClick: () -> Unit) {
 private const val LabSelectUnrollMs = 240
 private val LabSelectRowHeight = 44.dp
 private val LabSelectShape = RoundedCornerShape(16.dp)
-private val LabSelectColor = Color(0xFF141416)
-private val LabSelectEdge = Color(0xFF2A2A2F)
-private val LabSelectEdgeOpen = Color(0xFF3C3C42)
+private val LabSelectColor: Color
+        @Composable get() = opusColor(Color(0xFF141416), Color(0xFFF1F4F8))
+private val LabSelectEdge: Color
+        @Composable get() = opusColor(Color(0xFF2A2A2F), Color(0xFFCCD5E3))
+private val LabSelectEdgeOpen: Color
+        @Composable get() = opusColor(Color(0xFF3C3C42), Color(0xFF899AB2))

@@ -93,6 +93,7 @@ fun DecayGraph(
 
     Column(Modifier.fillMaxWidth()) {
         LabStage(height = 150.dp) {
+            val stageLine = LabColors.StageLine
             Canvas(
                 Modifier
                     .fillMaxSize()
@@ -132,7 +133,7 @@ fun DecayGraph(
                 val h = size.height
                 fun y(db: Float) = (db / FloorDb).coerceIn(0f, 1f) * h
                 for (db in listOf(-24f, -48f)) {
-                    drawLine(LabColors.StageLine, Offset(0f, y(db)), Offset(w, y(db)), strokeWidth = 1.dp.toPx())
+                    drawLine(stageLine, Offset(0f, y(db)), Offset(w, y(db)), strokeWidth = 1.dp.toPx())
                 }
                 val t = tail ?: return@Canvas
                 fun x(slice: Int) = slice / (Points - 1f) * w

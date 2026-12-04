@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import androidx.compose.material3.MaterialTheme
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -525,10 +528,12 @@ private fun ColumnScope.AboutSheetContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(38.dp),
+                        painter = painterResource(
+                            if (LocalOpusDarkTheme.current) R.drawable.opus_logo_vertical_light else R.drawable.opus_logo_vertical,
+                        ),
+                        contentDescription = stringResource(R.string.app_name),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(65.dp),
                     )
                 }
                 Spacer(Modifier.height(14.dp))
@@ -541,11 +546,18 @@ private fun ColumnScope.AboutSheetContent(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.about_mochy_music_version, installed),
+                    text = stringResource(R.string.opus_version_brand, stringResource(R.string.app_name), installed),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.4).sp,
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = com.mochyy.mochymusic.ui.theme.OpusForeground.copy(alpha = 0.9f),
+                )
+                Text(
+                    text = stringResource(R.string.opus_upstream_credit),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable { context.openUrl("https://github.com/realidkroo/mochy-music") }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
 
@@ -815,7 +827,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.2).sp,
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = OpusForeground.copy(alpha = 0.55f),
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -842,7 +854,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                     Text(
                         text = stringResource(R.string.about_license_failed),
                         fontSize = 13.sp,
-                        color = Color.White.copy(alpha = 0.65f),
+                        color = OpusForeground.copy(alpha = 0.65f),
                     )
                 }
             }
@@ -851,7 +863,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                     Text(
                         text = stringResource(R.string.about_license_loading),
                         fontSize = 13.sp,
-                        color = Color.White.copy(alpha = 0.65f),
+                        color = OpusForeground.copy(alpha = 0.65f),
                     )
                 }
             }
@@ -862,7 +874,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.5.sp,
                         lineHeight = 16.sp,
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = OpusForeground.copy(alpha = 0.85f),
                     )
                 }
             }
@@ -877,7 +889,7 @@ private fun SectionHeader(title: String) {
         fontSize = 15.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.3).sp,
-        color = Color.White.copy(alpha = 0.55f),
+        color = OpusForeground.copy(alpha = 0.55f),
     )
 }
 
@@ -979,7 +991,7 @@ private fun PersonRow(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     letterSpacing = (-0.2).sp,
-                    color = Color.White.copy(alpha = 0.65f),
+                    color = OpusForeground.copy(alpha = 0.65f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1061,7 +1073,7 @@ private fun LicenseCard(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.2).sp,
-                color = Color.White.copy(alpha = 0.55f),
+                color = OpusForeground.copy(alpha = 0.55f),
             )
             Spacer(Modifier.height(2.dp))
             Text(
@@ -1076,7 +1088,7 @@ private fun LicenseCard(
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = (-0.2).sp,
-                color = Color.White.copy(alpha = 0.55f),
+                color = OpusForeground.copy(alpha = 0.55f),
             )
         }
         Spacer(Modifier.width(12.dp))
@@ -1092,12 +1104,12 @@ private fun ArrowBadge() {
             Modifier
                 .size(20.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.16f)),
+                .background(OpusForeground.copy(alpha = 0.16f)),
     ) {
         Icon(
             painter = painterResource(R.drawable.arrow_forward),
             contentDescription = null,
-            tint = Color.White.copy(alpha = 0.85f),
+            tint = OpusForeground.copy(alpha = 0.85f),
             modifier = Modifier.size(12.dp),
         )
     }

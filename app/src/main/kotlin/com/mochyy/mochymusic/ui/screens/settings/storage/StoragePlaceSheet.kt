@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -243,7 +244,7 @@ private fun AccessCard(folder: String, onAllow: () -> Unit) {
     ) {
         Text(
             stringResource(R.string.storage_place_access_needed, folder),
-            style = storageText(13f, FontWeight.Medium, Color.White, -0.1f),
+            style = storageText(13f, FontWeight.Medium, OpusForeground, -0.1f),
         )
         Box(
             contentAlignment = Alignment.Center,
@@ -252,7 +253,7 @@ private fun AccessCard(folder: String, onAllow: () -> Unit) {
                 .fillMaxWidth()
                 .height(42.dp)
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(OpusForeground)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
@@ -271,9 +272,9 @@ private fun PlaceIcon(painter: Painter) {
         modifier = Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.1f)),
+            .background(OpusForeground.copy(alpha = 0.1f)),
     ) {
-        Icon(painter, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(painter, contentDescription = null, tint = OpusForeground, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -285,7 +286,7 @@ private fun PlaceRow(place: StoragePlace, selected: Boolean, isCurrent: Boolean,
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(MenuRowSurface)
-            .border(1.5.dp, if (selected) Color.White.copy(alpha = 0.8f) else Color.Transparent, RoundedCornerShape(20.dp))
+            .border(1.5.dp, if (selected) OpusForeground.copy(alpha = 0.8f) else Color.Transparent, RoundedCornerShape(20.dp))
             .clickable(
                 enabled = fits,
                 interactionSource = remember { MutableInteractionSource() },

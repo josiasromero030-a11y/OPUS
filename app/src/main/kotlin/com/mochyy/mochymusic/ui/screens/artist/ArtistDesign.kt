@@ -6,6 +6,10 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.graphics.Shader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -275,27 +279,29 @@ private fun BoxScope.BannerBlurBand(
 /** a little dim for the white text, darker under the status bar, and the foot sinking into the page */
 @Composable
 private fun BoxScope.BannerScrims(background: State<Color>) {
+    val darkTheme = LocalOpusDarkTheme.current
+    val topTone = opusColor(Color.Black, OpusBackground)
     Box(
         modifier = Modifier
             .matchParentSize()
             .drawWithCache {
                 val h = size.height
                 val top = Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = 0.5f),
+                    0f to topTone.copy(alpha = if (darkTheme) 0.5f else 0.84f),
                     1f to Color.Transparent,
                     endY = h * 0.3f,
                 )
                 val bg = background.value
                 val baseFade = Brush.verticalGradient(
                     0f to Color.Transparent,
-                    0.5f to bg.copy(alpha = 0.55f),
+                    0.5f to bg.copy(alpha = if (darkTheme) 0.55f else 0.78f),
                     0.82f to bg.copy(alpha = 0.92f),
                     1f to bg,
                     startY = h * 0.42f,
                     endY = h,
                 )
                 onDrawBehind {
-                    drawRect(Color.Black.copy(alpha = 0.14f))
+                    if (darkTheme) drawRect(Color.Black.copy(alpha = 0.14f))
                     drawRect(top, size = Size(size.width, h * 0.3f))
                     drawRect(
                         brush = baseFade,
@@ -360,7 +366,7 @@ internal fun ArtistName(
             Text(
                 text = name,
                 style = ArtistNameStyle,
-                color = Color.White,
+                color = OpusForeground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -429,11 +435,11 @@ internal fun ArtistActions(
 private fun SubscribePill(subscribed: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val fill by androidx.compose.animation.animateColorAsState(
-        if (subscribed) Color.White.copy(alpha = 0.16f) else PillFill,
+        if (subscribed) OpusForeground.copy(alpha = 0.16f) else PillFill,
         tween(220),
         label = "subscribeFill",
     )
-    val content = if (subscribed) Color.White else PillContent
+    val content = if (subscribed) OpusForeground else PillContent
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -512,7 +518,7 @@ private fun ArtistCard(onClick: () -> Unit, content: @Composable BoxScope.() -> 
             .fillMaxWidth()
             .height(98.dp)
             .clip(ArtistCardShape)
-            .background(Color.White.copy(alpha = 0.08f))
+            .background(OpusForeground.copy(alpha = 0.08f))
             .border(1.dp, Color.White.copy(alpha = 0.13f), ArtistCardShape)
             .clickable(onClick = onClick)
             .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
@@ -535,7 +541,7 @@ private fun ReleaseCard(
                 Text(
                     text = release.label,
                     style = CardLabelStyle,
-                    color = Color.White,
+                    color = OpusForeground,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
                 )
@@ -543,7 +549,7 @@ private fun ReleaseCard(
                     Text(
                         text = release.dateLabel,
                         style = PlaylistStatsStyle,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = OpusForeground.copy(alpha = 0.7f),
                         maxLines = 1,
                     )
                 }
@@ -577,14 +583,14 @@ private fun ReleaseCard(
                     Text(
                         text = release.title,
                         style = TrackTitleStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                        color = Color.White,
+                        color = OpusForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = release.subtitle,
                         style = TrackSubtitleStyle,
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = OpusForeground.copy(alpha = 0.6f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -614,7 +620,7 @@ private fun BioCard(name: String, bio: String, onClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.artist_about, name),
                 style = CardLabelStyle,
-                color = Color.White,
+                color = OpusForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -622,7 +628,7 @@ private fun BioCard(name: String, bio: String, onClick: () -> Unit) {
             Text(
                 text = bio,
                 style = AboutBodyStyle.copy(fontSize = 12.sp, lineHeight = 16.sp),
-                color = Color.White.copy(alpha = 0.74f),
+                color = OpusForeground.copy(alpha = 0.74f),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -654,13 +660,13 @@ internal fun ArtistShelfTitle(
                 .clickable(enabled = onClick != null) { onClick?.invoke() }
                 .padding(horizontal = 4.dp, vertical = 4.dp)
         ) {
-            Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
+            Text(text = title, style = SectionTitleStyle, color = OpusForeground, maxLines = 1)
             if (menu == null && onClick != null) {
                 Spacer(Modifier.width(6.dp))
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_right),
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.6f),
+                    tint = OpusForeground.copy(alpha = 0.6f),
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -677,7 +683,7 @@ internal fun ArtistShelfTitle(
                     Icon(
                         painter = painterResource(R.drawable.podium_more),
                         contentDescription = stringResource(R.string.more_label),
-                        tint = Color.White.copy(alpha = 0.78f),
+                        tint = OpusForeground.copy(alpha = 0.78f),
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -701,7 +707,7 @@ internal fun ArtistShelfTitle(
                     Icon(
                         painter = painterResource(R.drawable.podium_chevron_right),
                         contentDescription = stringResource(R.string.platform_artist_see_all),
-                        tint = Color.White.copy(alpha = 0.6f),
+                        tint = OpusForeground.copy(alpha = 0.6f),
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -713,12 +719,12 @@ internal fun ArtistShelfTitle(
 @Composable
 internal fun ArtistMenuItem(text: String, icon: Int, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(text = text, style = TrackTitleStyle, color = Color.White) },
+        text = { Text(text = text, style = TrackTitleStyle, color = OpusForeground) },
         leadingIcon = {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.8f),
+                tint = OpusForeground.copy(alpha = 0.8f),
                 modifier = Modifier.size(18.dp),
             )
         },
@@ -789,7 +795,7 @@ internal fun ArtistTopBar(
             Text(
                 text = title,
                 style = ArtistBarTitleStyle,
-                color = Color.White,
+                color = OpusForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

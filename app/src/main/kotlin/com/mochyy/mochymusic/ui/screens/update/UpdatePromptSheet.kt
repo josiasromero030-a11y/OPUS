@@ -54,7 +54,8 @@ import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
-private val CardSurface = MenuRowSurface
+private val CardSurface: Color
+    @Composable get() = MenuRowSurface
 
 @Composable
 fun UpdatePromptSheet(

@@ -39,6 +39,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
@@ -165,6 +167,7 @@ class PopupSheetState {
         val onClosed: (() -> Unit)?,
         /** The sheet's own colour, for a [fullBleed] sheet that paints a different one; null = [MenuSurface]. */
         val surface: Color?,
+        val themedSurface: (@Composable () -> Color)?,
         // false for a sheet whose art runs up to its top edge on purpose, the fade would only muddy it
         val topFade: Boolean,
         val content: @Composable ColumnScope.() -> Unit,
@@ -217,7 +220,7 @@ class PopupSheetState {
         topFade: Boolean = true,
         content: @Composable ColumnScope.() -> Unit,
     ) {
-        showWithHandle(locked, buttonBar, fullBleed, onClosed, surface, topFade, content)
+        showWithHandle(locked, buttonBar, fullBleed, onClosed, surface, topFade, content = content)
     }
 
     /**
@@ -233,6 +236,7 @@ class PopupSheetState {
         onClosed: (() -> Unit)? = null,
         surface: Color? = null,
         topFade: Boolean = true,
+        themedSurface: (@Composable () -> Color)? = null,
         content: @Composable ColumnScope.() -> Unit,
     ): PopupSheetHandle {
         // A frame already on its way out stays on top until it's gone, so the new one slides in
@@ -240,7 +244,7 @@ class PopupSheetState {
         var index = frames.size
         while (index > 0 && frames[index - 1].closing) index--
         val covered = frames.getOrNull(index - 1)
-        val frame = Frame(locked, buttonBar, fullBleed, covered?.heightPx ?: 0f, onClosed, surface, topFade, content)
+        val frame = Frame(locked, buttonBar, fullBleed, covered?.heightPx ?: 0f, onClosed, surface, themedSurface, topFade, content)
         frames.add(index, frame)
         return PopupSheetHandle(this, frame)
     }
@@ -431,7 +435,7 @@ fun PopupSheetHost(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { alpha = sheetDim * active.presence }
-                        .background(Color.Black)
+                        .background(OpusBackground)
                 )
             }
 
@@ -625,13 +629,13 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
     }
 
     val activeSheet = ActiveSkin.sheet
-    val defaultSurface = resolvedSheetSurface()
+    val defaultSurface = frame.themedSurface?.invoke() ?: frame.surface ?: resolvedSheetSurface()
     val defaultRow = resolvedSheetRowSurface()
     val sheetStroke = activeSheet?.sheet?.stroke
     val sheetStrokeColor = activeSheet?.sheet?.strokeColor?.onChrome(
         androidx.compose.material3.MaterialTheme.colorScheme.primary,
         activeSheet.values,
-    ) ?: Color.White.copy(alpha = 0.16f)
+    ) ?: OpusForeground.copy(alpha = 0.16f)
 
     // the sheet's colour, stepping up to the row gray as it recedes; the fade behind its bar matches it
     val surfaceColor: () -> Color = remember(state, frame, defaultSurface, defaultRow) {
@@ -639,7 +643,7 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
             val frames = state.frames
             val index = frames.indexOf(frame)
             val recede = if (index < 0) 0f else frames.depthAbove(index).coerceAtMost(1f)
-            lerp(frame.surface ?: defaultSurface, defaultRow, recede)
+            lerp(defaultSurface, defaultRow, recede)
         }
     }
 
@@ -982,4 +986,5 @@ private fun SheetBody(
 }
 
 /** Elevated row/card/button sitting directly on a [MenuSurface] sheet - see docs/popup-sheet.skill.md. */
-val PopupSheetRowSurface: Color get() = MenuRowSurface
+val PopupSheetRowSurface: Color
+    @Composable get() = MenuRowSurface

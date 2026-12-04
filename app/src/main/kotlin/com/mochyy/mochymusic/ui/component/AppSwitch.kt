@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -36,21 +37,23 @@ fun AppSwitch(
     enabled: Boolean = true,
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
+    val checkedTrack = opusColor(Grey, Color(0xFF1C4DCE))
+    val idleThumb = opusColor(Grey, Color(0xFF68758A))
     val alpha = if (enabled) 1f else 0.38f
     val animSpec = tween<Color>(150)
 
     val trackColor by animateColorAsState(
-        targetValue = if (checked) Grey.copy(alpha = alpha) else Color.Transparent,
+        targetValue = if (checked) checkedTrack.copy(alpha = alpha) else Color.Transparent,
         animationSpec = animSpec,
         label = "trackColor"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (checked) Color.Transparent else Grey.copy(alpha = 0.45f * alpha),
+        targetValue = if (checked) Color.Transparent else idleThumb.copy(alpha = 0.45f * alpha),
         animationSpec = animSpec,
         label = "borderColor"
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) Color.White.copy(alpha = alpha) else Grey.copy(alpha = alpha),
+        targetValue = if (checked) Color.White.copy(alpha = alpha) else idleThumb.copy(alpha = alpha),
         animationSpec = animSpec,
         label = "thumbColor"
     )

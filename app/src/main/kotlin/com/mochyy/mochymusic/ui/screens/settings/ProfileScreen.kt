@@ -7,6 +7,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.activity.compose.BackHandler
@@ -234,10 +237,12 @@ private object MochyGreeting {
 /** Where the header is in its pull-down / scratch / recap life. */
 private enum class HeaderStage { Collapsed, Pulling, Expanding, Expanded, Scanning, Invalid, Story }
 
-private val PageCard = Color(0xFF0F0F0F)
+private val PageCard: Color
+        @Composable get() = opusColor(Color(0xFF0F0F0F), Color(0xFFF1F4F8))
 
 @Composable
 fun ProfileScreen(navController: NavController) {
+    val pageBackground = OpusBackground
     val context = LocalContext.current
     val database = LocalDatabase.current
     val density = LocalDensity.current
@@ -459,11 +464,11 @@ fun ProfileScreen(navController: NavController) {
     val bottomBarInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     // the Mochy page, and over it the profile page when the card has been tapped
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize().background(OpusBackground)) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(OpusBackground)
                 .onGloballyPositioned { rootOnScreen = it.positionOnScreen() }
                 .pointerInput(Unit) {
                     // a new touch is "in the header" only if the header itself says so (it sees it next)
@@ -744,7 +749,7 @@ fun ProfileScreen(navController: NavController) {
                             Icon(
                                 painter = painterResource(R.drawable.expand_more),
                                 contentDescription = stringResource(R.string.profile_pull_down_cd),
-                                tint = Color.White.copy(alpha = 0.35f),
+                                tint = OpusForeground.copy(alpha = 0.55f),
                                 modifier = Modifier
                                     .size(30.dp)
                                     .graphicsLayer {
@@ -757,7 +762,7 @@ fun ProfileScreen(navController: NavController) {
                             if (recapWaiting) {
                                 Text(
                                     text = if (landscape) stringResource(R.string.recap_tap_hint) else stringResource(R.string.profile_swipe_down_hint),
-                                    style = MonoSmall.copy(color = Color.White.copy(alpha = 0.6f)),
+                                    style = MonoSmall.copy(color = OpusForeground.copy(alpha = 0.7f)),
                                     maxLines = 1,
                                     modifier = Modifier.graphicsLayer {
                                         val w = hintWords.value
@@ -792,12 +797,12 @@ fun ProfileScreen(navController: NavController) {
                             if (invalid) {
                                 Text(
                                     text = (recap as? RecapAvailability.NotYet)?.comeBackText?.invoke(context).orEmpty(),
-                                    style = PageTitle.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, color = Color.White.copy(alpha = 0.6f)),
+                                    style = PageTitle.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, color = OpusForeground.copy(alpha = 0.7f)),
                                     modifier = Modifier.padding(top = 6.dp),
                                 )
                                 Text(
                                     text = stringResource(R.string.profile_swipe_up_to_close),
-                                    style = MonoSmall.copy(color = Color.White.copy(alpha = 0.35f)),
+                                    style = MonoSmall.copy(color = OpusForeground.copy(alpha = 0.65f)),
                                     modifier = Modifier.padding(top = 26.dp),
                                 )
                             }
@@ -866,7 +871,7 @@ fun ProfileScreen(navController: NavController) {
                         .align(Alignment.TopCenter)
                         .drawWithCache {
                             val fade = Brush.verticalGradient(
-                                listOf(Color.Black, Color.Black.copy(alpha = 0.85f), Color.Transparent),
+                                listOf(pageBackground, pageBackground.copy(alpha = 0.85f), Color.Transparent),
                             )
                             onDrawBehind { drawRect(fade, alpha = collapseProgress) }
                         },
@@ -875,9 +880,9 @@ fun ProfileScreen(navController: NavController) {
 
             // ---- logo, and the greeting sliding into the bar beside it ----
             Icon(
-                painter = painterResource(R.drawable.ic_mochy_mark),
-                contentDescription = "Mochy",
-                tint = Color.White,
+                painter = painterResource(R.drawable.opus_isotipo),
+                contentDescription = stringResource(R.string.app_name),
+                tint = Color.Unspecified,
                 modifier = Modifier
                     .padding(start = HomeContentInset, top = statusBarTop + TopBarLogoTop)
                     .size(width = 31.dp, height = 34.dp)
@@ -1014,9 +1019,10 @@ private fun Modifier.clipBottomRounded(radius: () -> Float): Modifier = graphics
 }
 
 private val PageTitleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 23.sp, letterSpacing = (-0.6).sp, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 23.sp, letterSpacing = (-0.6).sp),
 )
-private val PageTitle: TextStyle get() = PageTitleCache.current()
+private val PageTitle: TextStyle
+    @Composable get() = PageTitleCache.current().copy(color = OpusForeground)
 
 private val MonoSmall = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
 
@@ -1049,23 +1055,23 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
                         .padding(horizontal = (14 * k).dp)
                         .width(1.dp)
                         .height((34 * k).dp)
-                        .background(Color.White.copy(alpha = 0.4f)),
+                        .background(OpusForeground.copy(alpha = 0.4f)),
                 )
                 TimeValue((totalMinutes % 60).toString(), stringResource(R.string.profile_unit_minute_short), k)
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(R.string.profile_total_listening_time),
-                    style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 18.sp, color = Color(0xFF8A8A8A), textAlign = TextAlign.End),
+                    style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 18.sp, color = opusColor(Color(0xFF8A8A8A), Color(0xFF475366)), textAlign = TextAlign.End),
                     modifier = Modifier.weight(1f),
                 )
             }
         }
         Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF474747)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(opusColor(Color(0xFF474747), Color(0xFFD4DDEA))))
         Spacer(Modifier.height(12.dp))
         Text(
             stringResource(R.string.profile_view_stats),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFF8A8A8A)),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = opusColor(Color(0xFF8A8A8A), Color(0xFF475366))),
         )
     }
 }
@@ -1078,12 +1084,12 @@ private fun TimeValue(value: String, unit: String, k: Float) {
             fontSize = figureSp(44f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
-            color = Color.White,
+            color = OpusForeground,
             letterSpacing = (-2).sp,
         )
         Text(
             unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = Color.White),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = OpusForeground),
             modifier = Modifier.padding(start = 1.dp, bottom = (6 * k).dp),
         )
     }
@@ -1107,11 +1113,11 @@ private fun VersionCard(
                 .padding(CardPadding),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.profile_version_about_app), style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFF9A9A9A)))
+                Text(stringResource(R.string.profile_version_about_app), style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = opusColor(Color(0xFF9A9A9A), Color(0xFF475366))))
                 Text(
                     // "7.1.1 build#1093" -> "7.1.1"
                     BuildConfig.VERSION_NAME.substringBefore(' '),
-                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = Color.White),
+                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = OpusForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1157,7 +1163,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
                 scaleY = pop.value
             }
             .clip(CircleShape)
-            .background(Color(0xFF4D4D4D))
+            .background(opusColor(Color(0xFF4D4D4D), Color(0xFFDFE9FF)))
             .clickable(onClick = onAbout)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
@@ -1187,7 +1193,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
         ) { label ->
             Text(
                 label,
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
+                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = OpusForeground),
                 maxLines = 1,
                 softWrap = false,
             )
@@ -1229,7 +1235,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Text(
             stringResource(R.string.profile_meet_dev_contributors),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color(0xFF9A9A9A)),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = opusColor(Color(0xFF9A9A9A), Color(0xFF475366))),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),

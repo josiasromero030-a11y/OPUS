@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -54,14 +56,17 @@ import com.mochyy.mochymusic.ui.utils.safeOpenUri
 import com.mochyy.mochymusic.viewmodels.LyricsMenuViewModel
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
-private val LabelColor = Color.White.copy(alpha = 0.55f)
-private val ValueColor = Color.White.copy(alpha = 0.38f)
+private val LabelColor: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.55f), Color(0xFF475366))
+private val ValueColor: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.38f), Color(0xFF59677A))
 private val StarColor = Color(0xFFFFD60A)
 
 private val FooterTextStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontSize = 17.sp, letterSpacing = (-0.01).em, color = ValueColor),
+    TextStyle(fontSize = 17.sp, letterSpacing = (-0.01).em),
 )
-private val FooterTextStyle: TextStyle get() = FooterTextStyleCache.current()
+private val FooterTextStyle: TextStyle
+    @Composable get() = FooterTextStyleCache.current().copy(color = ValueColor)
 
 private val ButtonTextStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
     TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
@@ -152,7 +157,7 @@ private fun SwitchSourceButton(onClick: () -> Unit) {
     FooterButton(
         onClick = onClick,
         shape = RoundedCornerShape(8.dp),
-        background = Color.White.copy(alpha = 0.08f),
+        background = OpusForeground.copy(alpha = 0.08f),
     ) {
         FooterIcon(Icons.Rounded.SwapVert, tint = LabelColor)
         Text(text = stringResource(R.string.pc_lyrics_switch), style = ButtonTextStyle.copy(color = LabelColor))
@@ -165,15 +170,15 @@ private fun StarOnGitHubButton(onClick: () -> Unit) {
     FooterButton(
         onClick = onClick,
         shape = CircleShape,
-        background = Color.White.copy(alpha = 0.12f),
+        background = OpusForeground.copy(alpha = 0.12f),
     ) {
         Icon(
             painter = painterResource(R.drawable.github),
             contentDescription = null,
-            tint = Color.White.copy(alpha = 0.85f),
+            tint = OpusForeground.copy(alpha = 0.85f),
             modifier = Modifier.size(15.dp),
         )
-        Text(text = stringResource(R.string.pc_star_github), style = ButtonTextStyle.copy(color = Color.White.copy(alpha = 0.85f)))
+        Text(text = stringResource(R.string.pc_star_github), style = ButtonTextStyle.copy(color = OpusForeground.copy(alpha = 0.85f)))
         FooterIcon(Icons.Rounded.Star, tint = StarColor)
     }
 }

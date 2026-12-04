@@ -151,7 +151,7 @@ class ProfileSheetController {
         isOpen = true
         handle = popup.showWithHandle(
             fullBleed = true,
-            surface = Onb.Page,
+            themedSurface = { Onb.Page },
             onClosed = { closed() },
         ) {
             ProfilesSheetContent(controller = this@ProfileSheetController, popup = popup)

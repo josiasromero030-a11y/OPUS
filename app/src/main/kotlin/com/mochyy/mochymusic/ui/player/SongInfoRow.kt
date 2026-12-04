@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -221,8 +222,8 @@ fun SongInfoRow(
             if (sideAction == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.LIKE) {
                 PressScaleActionButton(
                     icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    tint = if (trackInfo.liked) Color.White else Color.White.copy(alpha = 0.85f),
-                    containerColor = if (trackInfo.liked) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
+                    tint = if (trackInfo.liked) OpusForeground else OpusForeground.copy(alpha = 0.85f),
+                    containerColor = if (trackInfo.liked) OpusForeground.copy(alpha = 0.30f) else OpusForeground.copy(alpha = 0.15f),
                     onClick = {
                         if (likeBurst != null) {
                             likeBurst.likeFromButton(LikeSlot.PLAYER, trackInfo.liked, playerConnection::toggleLike)
@@ -236,8 +237,8 @@ fun SongInfoRow(
             } else {
                 PressScaleActionButton(
                     icon = sideAction.icon,
-                    tint = if (sideActive) Color.White else Color.White.copy(alpha = 0.85f),
-                    containerColor = if (sideActive) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
+                    tint = if (sideActive) OpusForeground else OpusForeground.copy(alpha = 0.85f),
+                    containerColor = if (sideActive) OpusForeground.copy(alpha = 0.30f) else OpusForeground.copy(alpha = 0.15f),
                     onClick = { onSideAction(sideAction) },
                     hasShadow = false,
                     modifier = sidePlaced,
@@ -280,28 +281,28 @@ internal fun SongInfoStill(
             FadingOverflowText(
                 text = title,
                 style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = OpusForeground,
             )
             Text(
                 text = artist,
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = Color.White.copy(alpha = 0.7f),
+                color = OpusForeground.copy(alpha = 0.7f),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             PressScaleActionButton(
                 icon = R.drawable.podium_favorite,
-                tint = Color.White.copy(alpha = 0.85f),
-                containerColor = Color.White.copy(alpha = 0.15f),
+                tint = OpusForeground.copy(alpha = 0.85f),
+                containerColor = OpusForeground.copy(alpha = 0.15f),
                 onClick = {},
             )
             Box(contentAlignment = Alignment.Center) {
                 PressScaleActionButton(
                     icon = R.drawable.expand_less,
-                    tint = Color.White.copy(alpha = 0.90f),
-                    containerColor = Color.White.copy(alpha = 0.15f),
+                    tint = OpusForeground.copy(alpha = 0.90f),
+                    containerColor = OpusForeground.copy(alpha = 0.15f),
                     onClick = { onChevronClick?.invoke() },
                     modifier = Modifier
                         .onGloballyPositioned { onChevronPlaced?.invoke(it) }
@@ -334,12 +335,12 @@ private fun RowChevron(
         animationSpec = spring(dampingRatio = 0.55f, stiffness = 380f)
     )
     val chevronBgColor by animateColorAsState(
-        targetValue = if (isOpen) Color.White.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.15f),
+        targetValue = if (isOpen) OpusForeground.copy(alpha = 0.32f) else OpusForeground.copy(alpha = 0.15f),
         label = "chevronBgColor",
         animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
     )
     val chevronTint by animateColorAsState(
-        targetValue = if (isOpen) Color.White else Color.White.copy(alpha = 0.90f),
+        targetValue = if (isOpen) OpusForeground else OpusForeground.copy(alpha = 0.90f),
         label = "chevronTint",
         animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
     )
@@ -398,7 +399,7 @@ private fun SongLines(
             FadingOverflowText(
                 text = title,
                 style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = OpusForeground,
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .graphicsLayer { alpha = infoAlpha() },
@@ -439,7 +440,7 @@ private fun SongLines(
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = Color.White.copy(alpha = 0.7f),
+                color = OpusForeground.copy(alpha = 0.7f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer { alpha = infoAlpha() }

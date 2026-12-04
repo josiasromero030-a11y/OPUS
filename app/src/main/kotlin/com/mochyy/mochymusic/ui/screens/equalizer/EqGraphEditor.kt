@@ -234,6 +234,7 @@ private fun EqGraph(
     var dragging by remember { mutableIntStateOf(-1) }
     val selectedPulse by animateFloatAsState(if (dragging >= 0) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "drag")
 
+    val disabledNodeColor = LabColors.Faint
     val labelStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Faint)
     val plotOf: DrawScope.() -> Plot = {
         Plot(left = 30.dp.toPx(), top = 10.dp.toPx(), right = size.width - 10.dp.toPx(), bottom = size.height - 24.dp.toPx())
@@ -334,7 +335,7 @@ private fun EqGraph(
 
         nodes.forEachIndexed { i, n ->
             val center = Offset(plot.x(n.frequency), plot.y(n.nodeGain().coerceIn(-GraphRangeDb, GraphRangeDb)))
-            val color = if (n.enabled) LabColors.node(i) else LabColors.Faint
+            val color = if (n.enabled) LabColors.node(i) else disabledNodeColor
             val isSelected = i == selected
             val r = (if (isSelected) 8.5.dp else 6.5.dp).toPx() + if (isSelected) 3.dp.toPx() * selectedPulse else 0f
             if (isSelected) {

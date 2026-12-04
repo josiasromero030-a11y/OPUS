@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from 09_monocromo_claro.svg supplied by OPUS. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="156dp" android:height="62.4dp" android:viewportWidth="1800" android:viewportHeight="720">
+    <group android:translateX="191.47500000000002" android:translateY="162.6" android:scaleX="2.35" android:scaleY="2.35">
+        <path android:pathData="M18,78 H20 A18,18 0 0,1 38,96 V112 A18,18 0 0,1 20,130 H18 A18,18 0 0,1 0,112 V96 A18,18 0 0,1 18,78 Z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M 50,91 C 50,63 63,43 80,43 C 98,43 109,59 112,80 L 113,85 L 113,31 C 113,14 126,0 143,0 C 160,0 173,14 173,31 L 173,86 C 173,99 176,104 181,104 C 187,104 188,91 192,80 C 197,66 206,60 218,60 C 232,60 242,73 242,88 L 242,102 C 242,116 232,125 219,125 C 209,125 203,119 199,111 C 196,104 193,108 189,118 C 179,144 168,168 145,168 C 125,168 113,153 113,130 L 113,101 C 113,90 110,85 106,88 C 102,91 101,103 101,113 C 101,131 91,143 76,143 C 61,143 50,130 50,113 Z" android:fillColor="#FFFFFF" />
+        <group android:translateX="265" android:translateY="41">
+            <path android:pathData="M43 0 C67 0 86 18 86 42 C86 66 67 84 43 84 C19 84 0 66 0 42 C0 18 19 0 43 0 Z M43 24 C33 24 26 32 26 42 C26 52 33 60 43 60 C53 60 60 52 60 42 C60 32 53 24 43 24 Z" android:fillType="evenOdd" android:fillColor="#FFFFFF" />
+            <path android:pathData="M91 42 C91 18 110 0 135 0 C159 0 179 18 179 42 C179 66 160 84 136 84 C128 84 122 82 116 78 L116 102 C116 109 111 114 103.5 114 C96 114 91 109 91 102 Z M135 24 C125 24 117 32 117 42 C117 52 125 60 135 60 C145 60 153 52 153 42 C153 32 145 24 135 24 Z" android:fillType="evenOdd" android:fillColor="#FFFFFF" />
+            <path android:pathData="M185 13 C185 6 190 1 197.5 1 C205 1 210 6 210 13 L210 46 C210 56 215 61 225 61 C235 61 240 56 240 46 L240 13 C240 6 245 1 252.5 1 C260 1 265 6 265 13 L265 46 C265 70 250 84 225 84 C200 84 185 70 185 46 Z" android:fillColor="#FFFFFF" />
+            <path android:pathData="M328 8 C334 12 336 19 332 25 C329 31 322 32 316 29 C309 25 303 23 298 24 C293 24 290 26 290 29 C290 33 298 35 308 38 C326 43 338 50 338 63 C338 77 325 85 305 85 C290 85 278 81 271 75 C265 70 264 63 269 57 C273 52 280 52 286 56 C293 61 300 63 307 63 C312 63 315 61 315 58 C315 54 309 52 299 49 C281 44 269 37 269 25 C269 10 282 0 301 0 C311 0 321 3 328 8 Z" android:fillColor="#FFFFFF" />
+        </group>
+    </group>
+</vector>

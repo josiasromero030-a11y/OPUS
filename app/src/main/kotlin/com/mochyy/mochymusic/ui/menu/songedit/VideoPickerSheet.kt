@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -335,7 +336,8 @@ private fun VideoPickerContent(state: VideoPickState) {
     }
 }
 
-private val PickedRow = lerp(MenuRowSurface, Color.White, 0.12f)
+private val PickedRow: Color
+    @Composable get() = lerp(MenuRowSurface, MaterialTheme.colorScheme.onSurface, 0.12f)
 
 @Composable
 private fun ChoiceRow(title: String, detail: String, picked: Boolean, onClick: () -> Unit) {

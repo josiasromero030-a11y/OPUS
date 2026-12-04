@@ -120,6 +120,7 @@ internal fun TermsPage(
             )
             Spacer(Modifier.height(28.dp))
             val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            val termsPage = Onb.Page
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -135,7 +136,7 @@ internal fun TermsPage(
                         .fillMaxWidth()
                         .height(FooterRoom + 40.dp + navBottom)
                         .drawWithCache {
-                            val fade = Brush.verticalGradient(0f to Color.Transparent, 0.45f to Onb.Page.copy(alpha = 0.92f), 1f to Onb.Page)
+                            val fade = Brush.verticalGradient(0f to Color.Transparent, 0.45f to termsPage.copy(alpha = 0.92f), 1f to termsPage)
                             onDrawBehind { drawRect(fade) }
                         },
                 )
@@ -173,6 +174,7 @@ internal fun PoppingMascot(
     width: Dp = MascotWidth,
     modifier: Modifier = Modifier,
 ) {
+    val termsPage = Onb.Page
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         snapshotFlow { entrance() > 0.3f }.first { it }
@@ -192,7 +194,7 @@ internal fun PoppingMascot(
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .drawWithCache {
-                val fade = Brush.verticalGradient(0.66f to Color.Transparent, 1f to Onb.Page)
+                val fade = Brush.verticalGradient(0.66f to Color.Transparent, 1f to termsPage)
                 onDrawWithContent {
                     drawContent()
                     drawRect(fade)

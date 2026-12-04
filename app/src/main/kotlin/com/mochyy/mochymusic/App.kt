@@ -1,3 +1,4 @@
+// Opus builds on realidkroo’s Mochy Music: https://github.com/realidkroo/mochy-music
 // App.kt
 
 package com.mochyy.mochymusic

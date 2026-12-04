@@ -208,6 +208,8 @@ private fun Fader(db: Float, accent: Color, description: String, onChange: (Floa
     val latest by rememberUpdatedState(onChange)
     val current by rememberUpdatedState(db)
     val grab = remember { mutableFloatStateOf(0f) }
+    val trackColor = LabColors.Stage
+    val marks = LabColors.Faint
     Canvas(
         Modifier
             .width(26.dp)
@@ -243,11 +245,11 @@ private fun Fader(db: Float, accent: Color, description: String, onChange: (Floa
         fun y(p: Float) = thumbH / 2 + (1f - p) * (h - thumbH)
         for (mark in listOf(12f, 6f, 0f, -6f, -12f, -24f, -48f)) {
             val my = y(faderPosition(mark))
-            drawLine(LabColors.Faint.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(0f, my), Offset(w * 0.22f, my), strokeWidth = 1.dp.toPx())
-            drawLine(LabColors.Faint.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(w * 0.78f, my), Offset(w, my), strokeWidth = 1.dp.toPx())
+            drawLine(marks.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(0f, my), Offset(w * 0.22f, my), strokeWidth = 1.dp.toPx())
+            drawLine(marks.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(w * 0.78f, my), Offset(w, my), strokeWidth = 1.dp.toPx())
         }
         val r = CornerRadius(track / 2, track / 2)
-        drawRoundRect(LabColors.Stage, Offset(x - track / 2, 0f), Size(track, h), r)
+        drawRoundRect(trackColor, Offset(x - track / 2, 0f), Size(track, h), r)
         val ty = y(faderPosition(db))
         drawRoundRect(accent.copy(alpha = 0.85f), Offset(x - track / 2, ty), Size(track, h - ty), r)
         drawRoundRect(Color(0xFF3A3A40), Offset(0f, ty - thumbH / 2), Size(w, thumbH), CornerRadius(5.dp.toPx(), 5.dp.toPx()))
@@ -258,6 +260,8 @@ private fun Fader(db: Float, accent: Color, description: String, onChange: (Floa
 /** two segmented bars, left and right, with a held peak line; drawn from the meter arrays, so a moving level never recomposes */
 @Composable
 fun StereoMeter(meters: MixerMeterState, index: Int, modifier: Modifier = Modifier) {
+    val meterBackground = LabColors.Stage
+    val peakColor = LabColors.Primary
     Canvas(modifier) {
         meters.tick.longValue
         val gap = 2.dp.toPx()
@@ -278,12 +282,12 @@ fun StereoMeter(meters: MixerMeterState, index: Int, modifier: Modifier = Modifi
                     db > -6f -> MeterYellow
                     else -> MeterGreen
                 }
-                drawRect(if (top >= litFrom) color else LabColors.Stage, Offset(x, top), Size(bar, segment))
+                drawRect(if (top >= litFrom) color else meterBackground, Offset(x, top), Size(bar, segment))
                 top -= pitch
             }
             if (hold > MixerMeterState.Floor + 1f) {
                 val hy = y(hold)
-                drawRect(if (hold > 0f) MeterRed else LabColors.Primary, Offset(x, hy), Size(bar, 1.5.dp.toPx()))
+                drawRect(if (hold > 0f) MeterRed else peakColor, Offset(x, hy), Size(bar, 1.5.dp.toPx()))
             }
         }
     }
@@ -295,6 +299,7 @@ private const val MeterTopDb = 6f
 private fun PanDial(pan: Float, accent: Color, description: String, onChange: (Float) -> Unit) {
     val latest by rememberUpdatedState(onChange)
     val current by rememberUpdatedState(pan)
+    val stageLine = LabColors.StageLine
     Canvas(
         Modifier
             .size(34.dp)
@@ -315,7 +320,7 @@ private fun PanDial(pan: Float, accent: Color, description: String, onChange: (F
     ) {
         val stroke = 3.dp.toPx()
         val inset = stroke
-        drawArc(LabColors.StageLine, 135f, 270f, false, Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(stroke, cap = StrokeCap.Round))
+        drawArc(stageLine, 135f, 270f, false, Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(stroke, cap = StrokeCap.Round))
         val sweep = 135f * pan
         if (abs(sweep) > 0.5f) drawArc(accent, 270f, sweep, false, Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(stroke, cap = StrokeCap.Round))
         val angle = Math.toRadians((270f + 135f * pan).toDouble())

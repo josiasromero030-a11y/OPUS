@@ -69,7 +69,7 @@ import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 fun PopupSheetState.showEditProfileSheet(currentName: String, currentPhoto: Any?, profileId: String? = null) {
     val popup = this
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, surface = Onb.Page) {
+    sheet = showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
         EditProfileContent(currentName, currentPhoto, profileId, popup, onSaved = { sheet?.dismiss() })
     }
 }

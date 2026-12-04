@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -506,7 +507,7 @@ private fun AlbumRetry(onRetry: () -> Unit) {
         Text(
             text = stringResource(R.string.album_load_failed),
             style = PlaylistStatsStyle,
-            color = Color.White.copy(alpha = 0.7f),
+            color = OpusForeground.copy(alpha = 0.7f),
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .clickable(onClick = onRetry)

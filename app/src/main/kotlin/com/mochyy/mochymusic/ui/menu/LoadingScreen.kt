@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -29,7 +30,7 @@ fun LoadingScreen(
 
                 Text(
                     text = stringResource(R.string.progress_percent, value.toString()),
-                    color = Color.White,
+                    color = OpusForeground,
                     fontSize = 26.sp,
                 )
 

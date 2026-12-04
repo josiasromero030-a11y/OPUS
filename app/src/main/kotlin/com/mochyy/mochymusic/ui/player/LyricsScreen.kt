@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -611,12 +612,12 @@ fun LyricsScreen(
             header()
             androidx.compose.material3.HorizontalDivider(
                 modifier = Modifier.padding(horizontal = LyricsHeaderArtX),
-                color = Color.White.copy(alpha = 0.22f),
+                color = OpusForeground.copy(alpha = 0.22f),
             )
             if (provider != null) {
                 Text(
                     text = stringResource(R.string.opus_lyrics_credit, lyricsSourceName(provider)),
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = OpusForeground.copy(alpha = 0.7f),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(start = LyricsHeaderArtX, top = 6.dp, bottom = 8.dp),
                 )
@@ -679,7 +680,7 @@ fun LyricsScreen(
                     Text(
                         text = stringResource(R.string.lyrics_not_found),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = OpusForeground.copy(alpha = 0.5f),
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .align(Alignment.Center)
@@ -1110,7 +1111,7 @@ internal fun LyricsLoadingDots(
                         scaleY = s
                     }
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(OpusForeground)
             )
         }
     }

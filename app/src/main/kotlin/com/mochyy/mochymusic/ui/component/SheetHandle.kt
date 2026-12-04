@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.spring
@@ -47,8 +48,6 @@ private val ArrowDepth = 10.dp
 // tall enough for the arrow's point and caps, so nothing of it is cut when the box is clipped
 private val GrabberHeight = 16.dp
 
-private val GrabberColor = Color.White.copy(alpha = 0.7f)
-
 // the same bend the player's handle does, a quick spring with no wobble
 private val BendSpring = spring<Float>(dampingRatio = 0.82f, stiffness = 420f)
 
@@ -76,7 +75,7 @@ fun SheetHandleRow(
 
 // the bar alone; bend() is read in draw, so a drag never recomposes it
 @Composable
-fun SheetGrabber(bend: () -> Float, modifier: Modifier = Modifier, color: Color = GrabberColor) {
+fun SheetGrabber(bend: () -> Float, modifier: Modifier = Modifier, color: Color = OpusForeground.copy(alpha = 0.7f)) {
     Spacer(
         modifier
             .size(BarLength, GrabberHeight)

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -264,7 +265,7 @@ fun SongMenu(
         trailing = {
             SheetHeaderButton(
                 icon = if (song.song.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                tint = if (song.song.liked) MaterialTheme.colorScheme.error else Color.White,
+                tint = if (song.song.liked) MaterialTheme.colorScheme.error else OpusForeground,
                 onClick = {
                     val s = song.song.toggleLike()
                     database.query {

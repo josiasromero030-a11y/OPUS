@@ -20,6 +20,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -108,7 +109,7 @@ internal fun MenuItemRow(
                 modifier = Modifier.size(SheetIconSize),
             ) {
                 CompositionLocalProvider(
-                    LocalContentColor provides Color.White.copy(alpha = contentAlpha),
+                    LocalContentColor provides OpusForeground.copy(alpha = contentAlpha),
                 ) {
                     icon()
                 }
@@ -121,7 +122,7 @@ internal fun MenuItemRow(
                 MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White.copy(alpha = contentAlpha),
+                    color = OpusForeground.copy(alpha = contentAlpha),
                 )
             ) {
                 title()

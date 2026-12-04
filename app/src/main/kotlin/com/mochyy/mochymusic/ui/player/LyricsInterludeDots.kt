@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -88,6 +89,7 @@ fun LyricsInterludeDots(
     onDotsStart: ((Offset) -> Unit)? = null,
 ) {
     // the row's own frame, so the first dot can say where it sits inside it
+    val dotInk = OpusForeground
     val rowCoords = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
     val span = (endMs - startMs).coerceAtLeast(1L)
 
@@ -217,7 +219,7 @@ fun LyricsInterludeDots(
                         // read in draw so the per-frame fill never recomposes the row
                         .drawBehind {
                             val fill = fills[index].floatValue
-                            drawCircle(Color.White.copy(alpha = 0.75f + 0.25f * fill), size.minDimension / 2f)
+                            drawCircle(dotInk.copy(alpha = 0.75f + 0.25f * fill), size.minDimension / 2f)
                         }
                 )
                 if (index < DotCount - 1) Spacer(modifier = Modifier.size(DotGap))

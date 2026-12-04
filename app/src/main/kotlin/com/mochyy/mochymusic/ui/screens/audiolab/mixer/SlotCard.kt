@@ -238,6 +238,7 @@ private fun SlotMeters(uid: Long, kind: FxKind, accent: Color) {
         kind.meters.take(MixerNative.MaxMeters).forEachIndexed { i, meter ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(fxText(meter.name), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.width(84.dp))
+                val stageLine = LabColors.StageLine
                 Canvas(Modifier.weight(1f).height(8.dp)) {
                     tick.longValue
                     val v = readings[1 + i]
@@ -245,7 +246,7 @@ private fun SlotMeters(uid: Long, kind: FxKind, accent: Color) {
                     // a reduction meter fills from the right, the way a compressor's needle drops
                     val fraction = if (span == 0f) 0f else ((meter.max - v) / span).coerceIn(0f, 1f)
                     val r = CornerRadius(size.height / 2, size.height / 2)
-                    drawRoundRect(LabColors.StageLine, cornerRadius = r)
+                    drawRoundRect(stageLine, cornerRadius = r)
                     drawRoundRect(accent, Offset(size.width * (1f - fraction), 0f), Size(size.width * fraction, size.height), cornerRadius = r)
                 }
                 Spacer(Modifier.width(8.dp))

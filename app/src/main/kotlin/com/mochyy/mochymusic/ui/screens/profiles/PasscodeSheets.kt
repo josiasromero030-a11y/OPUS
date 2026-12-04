@@ -57,7 +57,7 @@ enum class PasscodeChange { Set, Change, Remove }
 /** setting, changing or removing a profile's passcode; changing and removing ask for the current one first */
 fun PopupSheetState.showPasscodeSheet(profileId: String, change: PasscodeChange) {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(surface = Onb.Page) {
+    sheet = showWithHandle(themedSurface = { Onb.Page }) {
         PasscodeContent(profileId, change, onDone = { sheet?.dismiss() })
     }
 }
@@ -65,7 +65,7 @@ fun PopupSheetState.showPasscodeSheet(profileId: String, change: PasscodeChange)
 /** the backup question that can reset a forgotten passcode; it asks for the passcode first, or anyone could set their own */
 fun PopupSheetState.showBackupQuestionSheet(profileId: String) {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(surface = Onb.Page) {
+    sheet = showWithHandle(themedSurface = { Onb.Page }) {
         BackupQuestionContent(profileId, onDone = { sheet?.dismiss() })
     }
 }

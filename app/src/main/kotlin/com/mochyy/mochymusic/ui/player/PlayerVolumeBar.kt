@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -110,8 +111,8 @@ internal fun PlayerVolumeBar(
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
                     PressScaleActionButton(
                         icon = action.icon,
-                        tint = if (on) Color.White else Color.White.copy(alpha = 0.85f),
-                        containerColor = if (on) Color.White.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.15f),
+                        tint = if (on) OpusForeground else OpusForeground.copy(alpha = 0.85f),
+                        containerColor = if (on) OpusForeground.copy(alpha = 0.32f) else OpusForeground.copy(alpha = 0.15f),
                         onClick = { onAction(action) },
                         hasShadow = false,
                     )
@@ -147,7 +148,7 @@ private fun VolumeRow(listening: Boolean) {
         Icon(
             painter = painterResource(if (volume.shown <= 0f) R.drawable.podium_volume_muted else R.drawable.podium_volume_down),
             contentDescription = null,
-            tint = Color.White,
+            tint = OpusForeground,
             modifier = Modifier
                 .size(18.dp)
                 .speakerLight(held),
@@ -162,8 +163,8 @@ private fun VolumeRow(listening: Boolean) {
                 SeekBarTrack(
                     style = SeekBarStyle.DEFAULT,
                     fraction = volume.shown,
-                    activeColor = Color.White,
-                    inactiveColor = Color.White.copy(alpha = 0.24f),
+                    activeColor = OpusForeground,
+                    inactiveColor = OpusForeground.copy(alpha = 0.24f),
                     animateWave = false,
                     active = dragged || pressed,
                 )
@@ -176,7 +177,7 @@ private fun VolumeRow(listening: Boolean) {
         Icon(
             painter = painterResource(R.drawable.podium_volume_up),
             contentDescription = null,
-            tint = Color.White,
+            tint = OpusForeground,
             modifier = Modifier
                 .size(18.dp)
                 .speakerLight(held),

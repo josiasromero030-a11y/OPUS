@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -289,8 +290,8 @@ fun QueueScreen(
             Spacer(modifier = Modifier.weight(1f))
             PressScaleActionButton(
                 icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                tint = if (trackInfo.liked) Color.White else Color.White.copy(alpha = 0.85f),
-                containerColor = if (trackInfo.liked) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
+                tint = if (trackInfo.liked) OpusForeground else OpusForeground.copy(alpha = 0.85f),
+                containerColor = if (trackInfo.liked) OpusForeground.copy(alpha = 0.30f) else OpusForeground.copy(alpha = 0.15f),
                 onClick = {
                     if (likeBurst != null) {
                         likeBurst.likeFromButton(LikeSlot.QUEUE, trackInfo.liked, playerConnection::toggleLike)
@@ -396,7 +397,7 @@ fun QueueScreen(
                     QueueRow.Empty -> Text(
                         text = stringResource(R.string.pc_queue_empty),
                         fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.45f),
+                        color = OpusForeground.copy(alpha = 0.45f),
                         modifier = Modifier
                             .animateItem()
                             .then(enter)
@@ -482,7 +483,7 @@ fun QueueScreen(
                                                 Icon(
                                                     painter = painterResource(R.drawable.podium_drag_handle),
                                                     contentDescription = null,
-                                                    tint = Color.White.copy(alpha = if (isDragging) 0.9f else 0.5f),
+                                                    tint = OpusForeground.copy(alpha = if (isDragging) 0.9f else 0.5f),
                                                     modifier = Modifier.size(22.dp),
                                                 )
                                             }
@@ -506,11 +507,11 @@ fun QueueScreen(
                         Icon(
                             painter = painterResource(R.drawable.podium_autoplay),
                             contentDescription = null,
-                            tint = if (autoplay) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
+                            tint = if (autoplay) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else OpusForeground,
                             modifier = Modifier.size(19.dp),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.pc_queue_autoplay), color = Color.White)
+                        Text(stringResource(R.string.pc_queue_autoplay), color = OpusForeground)
                     }
                 }
             }
@@ -652,14 +653,14 @@ private fun QueueSectionHeader(
                 fontSize = 17.sp,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = OpusForeground,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     fontSize = 13.sp,
                     lineHeight = 17.sp,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = OpusForeground.copy(alpha = 0.6f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -670,10 +671,10 @@ private fun QueueSectionHeader(
                 text = stringResource(R.string.clear),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White.copy(alpha = 0.85f),
+                color = OpusForeground.copy(alpha = 0.85f),
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.12f))
+                    .background(OpusForeground.copy(alpha = 0.12f))
                     .clickable(onClick = onClearHistory)
                     .padding(horizontal = 12.dp, vertical = 5.dp),
             )
@@ -701,6 +702,7 @@ private fun QueueSongRow(
             .size(RowArtPx)
             .build()
     }
+    val rowRule = OpusForeground.copy(alpha = 0.12f)
     val interactionSource = remember { MutableInteractionSource() }
 
     Row(
@@ -712,7 +714,7 @@ private fun QueueSongRow(
             .then(
                 if (divided) Modifier.drawBehind {
                     drawLine(
-                        color = Color.White.copy(alpha = 0.12f),
+                        color = rowRule,
                         start = androidx.compose.ui.geometry.Offset(LyricsHeaderArtX.toPx(), size.height - 1f),
                         end = androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), size.height - 1f),
                     )
@@ -728,15 +730,15 @@ private fun QueueSongRow(
             .clip(RowHighlightShape)
             .background(
                 when {
-                    isDragging -> Color.White.copy(alpha = 0.12f)
-                    nowPlaying -> Color.White.copy(alpha = 0.07f)
+                    isDragging -> OpusForeground.copy(alpha = 0.12f)
+                    nowPlaying -> OpusForeground.copy(alpha = 0.07f)
                     else -> Color.Transparent
                 }
             )
             .clickable(
                 enabled = !isDragging,
                 interactionSource = interactionSource,
-                indication = ripple(color = Color.White),
+                indication = ripple(color = OpusForeground),
                 onClick = onClick,
             )
             .padding(start = LyricsHeaderArtX - RowHighlightInset, end = RowEndPadding - RowHighlightInset),
@@ -749,7 +751,7 @@ private fun QueueSongRow(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RowArtShape)
-                    .background(Color.White.copy(alpha = 0.10f))
+                    .background(OpusForeground.copy(alpha = 0.10f))
                     .graphicsLayer { alpha = if (dimmed) 0.6f else 1f },
             )
             if (nowPlaying) NowPlayingIndicator()
@@ -765,7 +767,7 @@ private fun QueueSongRow(
                 fontSize = 15.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = OpusForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -774,7 +776,7 @@ private fun QueueSongRow(
                     text = item.artist,
                     fontSize = 13.sp,
                     lineHeight = 17.sp,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = OpusForeground.copy(alpha = 0.6f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -841,8 +843,8 @@ private fun OpusQueueTransportButton(icon: Int, label: String, active: Boolean, 
         onClick = onClick,
         modifier = modifier,
         colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-            containerColor = Color.White.copy(alpha = 0.17f),
-            contentColor = if (active) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
+            containerColor = OpusForeground.copy(alpha = 0.17f),
+            contentColor = if (active) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else OpusForeground,
         ),
     ) {
         Icon(painterResource(icon), contentDescription = label, modifier = Modifier.size(20.dp))

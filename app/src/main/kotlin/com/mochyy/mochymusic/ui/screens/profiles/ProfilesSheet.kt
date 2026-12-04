@@ -127,7 +127,7 @@ internal fun ProfilesSheetContent(
 
     fun openUnlock(profile: MochyProfile, then: AfterUnlock) {
         var sheet: PopupSheetHandle? = null
-        sheet = popup.showWithHandle(fullBleed = true, surface = Onb.Page) {
+        sheet = popup.showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
             UnlockSheetContent(
                 profileId = profile.id,
                 onUnlocked = { unlocked ->
@@ -146,7 +146,7 @@ internal fun ProfilesSheetContent(
 
     fun openDelete(profile: MochyProfile) {
         var sheet: PopupSheetHandle? = null
-        sheet = popup.showWithHandle(fullBleed = true, surface = Onb.Page) {
+        sheet = popup.showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
             val currentProfiles by Profiles.profiles.collectAsState()
             val live = currentProfiles.firstOrNull { it.id == profile.id } ?: return@showWithHandle
             var deleting by remember { mutableStateOf(false) }
@@ -179,7 +179,7 @@ internal fun ProfilesSheetContent(
 
     fun openCreate() {
         var sheet: PopupSheetHandle? = null
-        sheet = popup.showWithHandle(fullBleed = true, surface = Onb.Page) {
+        sheet = popup.showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
             var creating by remember { mutableStateOf(false) }
             Box(Modifier.fillMaxSize()) {
                 CreateProfilePage(

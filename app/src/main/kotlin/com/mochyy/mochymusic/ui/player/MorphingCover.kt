@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -1505,7 +1506,19 @@ private fun PlayerBackdropCrossfade(
         }
     }
 
-    Box(modifier = modifier) {
+    val lightSurface = MaterialTheme.colorScheme.surface
+    val backdrop = if (LocalOpusDarkTheme.current) modifier else modifier.drawWithCache {
+        val veil = Brush.verticalGradient(
+            0f to lightSurface.copy(alpha = 0.75f),
+            0.62f to lightSurface.copy(alpha = 0.84f),
+            1f to lightSurface.copy(alpha = 0.96f),
+        )
+        onDrawWithContent {
+            drawContent()
+            drawRect(veil)
+        }
+    }
+    Box(modifier = backdrop) {
         Box(
             modifier = Modifier
                 .fillMaxSize()

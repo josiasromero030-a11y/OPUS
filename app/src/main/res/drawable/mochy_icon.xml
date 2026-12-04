@@ -1,23 +1,26 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24.0"
-    android:viewportHeight="24.0"
-    android:tint="@android:color/white">
-
-    <!-- Thick Outer Ring (Radius 11 and 9) -->
-    <path
-        android:fillColor="@android:color/white"
-        android:fillType="evenOdd"
-        android:pathData="M12,1c-6.08,0 -11,4.92 -11,11s4.92,11,11,11s11,-4.92,11,-11S18.08,1,12,1z
-        M12,3c4.97,0 9,4.03 9,9s-4.03,9 -9,9s-9,-4.03 -9,-9S7.03,3,12,3z" />
-
-    <!-- Library Music Icon (Centered) -->
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M14.4,8.4v1.2h-1.2v3c0,0.66 -0.54,1.2 -1.2,1.2s-1.2,-0.54 -1.2,-1.2s0.54,-1.2 1.2,-1.2c0.22,0 0.42,0.06 0.6,0.17V8.4h0.6z" />
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M15.6,16.8H7.2V8.4H6.6v9h9v-0.6z M17.4,6.6H8.4v9h9V6.6z M9,7.2h7.8v7.8H9V7.2z" />
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from 01_isotipo.svg supplied by OPUS. -->
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:translateX="140.0" android:translateY="253.75206611570246" android:scaleX="3.074380165289256" android:scaleY="3.074380165289256">
+        <path android:pathData="M18,78 H20 A18,18 0 0,1 38,96 V112 A18,18 0 0,1 20,130 H18 A18,18 0 0,1 0,112 V96 A18,18 0 0,1 18,78 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="242" android:endY="40">
+                    <item android:offset="0" android:color="#00C6FF" />
+                    <item android:offset=".28" android:color="#008FFA" />
+                    <item android:offset=".56" android:color="#2563FF" />
+                    <item android:offset="1" android:color="#00C6FF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M 50,91 C 50,63 63,43 80,43 C 98,43 109,59 112,80 L 113,85 L 113,31 C 113,14 126,0 143,0 C 160,0 173,14 173,31 L 173,86 C 173,99 176,104 181,104 C 187,104 188,91 192,80 C 197,66 206,60 218,60 C 232,60 242,73 242,88 L 242,102 C 242,116 232,125 219,125 C 209,125 203,119 199,111 C 196,104 193,108 189,118 C 179,144 168,168 145,168 C 125,168 113,153 113,130 L 113,101 C 113,90 110,85 106,88 C 102,91 101,103 101,113 C 101,131 91,143 76,143 C 61,143 50,130 50,113 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="242" android:endY="40">
+                    <item android:offset="0" android:color="#00C6FF" />
+                    <item android:offset=".28" android:color="#008FFA" />
+                    <item android:offset=".56" android:color="#2563FF" />
+                    <item android:offset="1" android:color="#00C6FF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
 </vector>

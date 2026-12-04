@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -131,6 +133,8 @@ fun DetailCollapsingTopBar(
         label = "detailTopBarAccentColor",
     )
     val backdropTint = animatedAccentColor
+    val backFill = opusColor(Color.Black.copy(alpha = 0.3f), Color(0xE8F7F9FC))
+    val backInk = opusColor(Color.White, OpusForeground)
     val density = LocalDensity.current
 
     val morphProgress = progress
@@ -164,14 +168,14 @@ fun DetailCollapsingTopBar(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.3f * (1f - 0.5f * morphProgress)))
+                    .background(backFill.copy(alpha = backFill.alpha * (1f - 0.5f * morphProgress)))
                     .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_left),
                     contentDescription = stringResource(R.string.back_button_desc),
-                    tint = Color.White,
+                    tint = backInk,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -197,7 +201,7 @@ fun DetailCollapsingTopBar(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = OpusForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -205,7 +209,7 @@ fun DetailCollapsingTopBar(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = OpusForeground.copy(alpha = 0.7f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

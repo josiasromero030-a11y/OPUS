@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -330,7 +331,7 @@ internal fun MiniLyricsTicker(
                         text = stringResource(R.string.video_mode_no_lyrics),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.55f),
+                        color = OpusForeground.copy(alpha = 0.55f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -470,7 +471,7 @@ private fun UpcomingLine(text: String, alpha: Float, blur: Dp) {
         text = text,
         style = MaterialTheme.typography.bodyMedium.copy(fontSize = UpcomingFontSize, lineHeight = UpcomingLineHeight),
         fontWeight = FontWeight.SemiBold,
-        color = Color.White,
+        color = OpusForeground,
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
@@ -496,6 +497,7 @@ private fun TickerLine(
     val parts = remember(line.text, line.words) { splitBackingVocal(line.text, line.words) }
     val text = parts.lead.ifBlank { line.text }
     val words = parts.leadWords
+    val lyricInk = OpusForeground
     val karaoke = !dim && !words.isNullOrEmpty() && text.isNotEmpty()
 
     val probe = remember(entry) { SweepProbe() }
@@ -587,8 +589,8 @@ private fun TickerLine(
                     positionProvider = positionProvider,
                     waveAmplitudeProvider = { if (waveEnabled) 1f else 0f },
                     riseAmplitudeProvider = { 1f },
-                    baseColor = { Color.White.copy(alpha = UnsungAlpha) },
-                    highlightColor = Color.White,
+                    baseColor = { lyricInk.copy(alpha = UnsungAlpha) },
+                    highlightColor = OpusForeground,
                     fontSize = TickerFontSize,
                     lineHeight = TickerLineHeight,
                     highBloom = highBloom,
@@ -606,7 +608,7 @@ private fun TickerLine(
                         lineHeight = TickerLineHeight,
                     ).withLetterMotionFeatures(motionStyle.risesWords),
                     fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = if (dim) 0.55f else 1f),
+                    color = OpusForeground.copy(alpha = if (dim) 0.55f else 1f),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,

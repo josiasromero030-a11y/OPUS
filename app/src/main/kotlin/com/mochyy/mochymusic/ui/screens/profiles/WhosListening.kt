@@ -299,9 +299,10 @@ fun WhosListening(onDone: () -> Unit) {
 
             if (!wide && !cropping) {
                 // rubber-band grabber matching onboarding: responsive to touch without dismissing the mandatory picker
+                val pageColor = Onb.Page
                 SheetHandleRow(
                     bend = { 0f },
-                    fade = { Onb.Page },
+                    fade = { pageColor },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .height(40.dp)

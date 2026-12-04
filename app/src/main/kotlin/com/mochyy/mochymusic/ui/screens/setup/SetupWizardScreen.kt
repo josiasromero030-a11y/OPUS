@@ -639,9 +639,10 @@ fun SetupWizardScreen(
             }
 
             // the onboarding sheet's own handle; dragging it only rubber-bands the sheet, so its bar never turns into an arrow
+            val pageColor = Onb.Page
             SheetHandleRow(
                 bend = { 0f },
-                fade = { Onb.Page },
+                fade = { pageColor },
                 modifier = Modifier
                     .height(40.dp)
                     .pointerInput(Unit) {

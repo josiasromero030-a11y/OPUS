@@ -42,6 +42,7 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
         picture = {
             Box(Modifier.fillMaxSize().clickable(onClick = onOpen)) {
                 val buses = state.buses + state.master
+                val stageLine = LabColors.StageLine
                 Canvas(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
                     meters.tick.longValue
                     val count = buses.size
@@ -53,7 +54,7 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
                         val level = maxOf(meters.levelL[index], meters.levelR[index])
                         val fill = ((level - MixerMeterState.Floor) / -MixerMeterState.Floor).coerceIn(0f, 1f)
                         val x = slot * i + (slot - bar) / 2
-                        drawRoundRect(LabColors.StageLine, Offset(x, 0f), Size(bar, size.height), r)
+                        drawRoundRect(stageLine, Offset(x, 0f), Size(bar, size.height), r)
                         // a quiet bus still shows a sliver of its colour, so the row reads as buses even in silence
                         val h = size.height * maxOf(fill, 0.04f)
                         drawRoundRect(busColor(bus).copy(alpha = if (state.enabled) 0.9f else 0.35f), Offset(x, size.height - h), Size(bar, h), r)
