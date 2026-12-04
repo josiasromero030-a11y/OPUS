@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.CubicBezierEasing
@@ -399,7 +400,7 @@ fun MenuSheetSurface(
         val sheetStrokeColor = activeSheet?.sheet?.strokeColor?.onChrome(
             androidx.compose.material3.MaterialTheme.colorScheme.primary,
             activeSheet.values,
-        ) ?: Color.White.copy(alpha = 0.16f)
+        ) ?: OpusDivider
 
         // the sheet's colour, stepping up to the row gray as it recedes; the fade behind its bar matches it
         val surfaceColor: () -> Color = remember(stack, entry, sheetBaseColor, sheetRecedeColor) {

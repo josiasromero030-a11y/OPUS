@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -89,7 +90,7 @@ private fun ColumnScope.DeviceSheetContent(link: DevicesLink, deviceId: String, 
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
             letterSpacing = (-0.02).em,
-            color = Color.White,
+            color = OpusForeground,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

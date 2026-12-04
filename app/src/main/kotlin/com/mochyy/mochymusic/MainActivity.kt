@@ -58,7 +58,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -67,7 +66,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.animateFloatAsState
@@ -584,11 +582,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val darkMode by rememberEnumPreference(DarkModeKey, DarkMode.ON)
-        val useDarkTheme = when (darkMode) {
-            DarkMode.ON -> true
-            DarkMode.OFF -> false
-            DarkMode.AUTO -> isSystemInDarkTheme()
-        }
+        val useDarkTheme = darkMode.usesDarkColors(isSystemInDarkTheme())
 
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
         // Pure black only makes sense on top of the dark scheme; forcing it in light mode
@@ -951,7 +945,6 @@ class MainActivity : ComponentActivity() {
 
                 CompositionLocalProvider(
                     LocalDatabase provides database,
-                    LocalContentColor provides if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),
                     com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState provides playerBottomSheetState,
 
                     LocalPlayerConnection provides playerConnection,

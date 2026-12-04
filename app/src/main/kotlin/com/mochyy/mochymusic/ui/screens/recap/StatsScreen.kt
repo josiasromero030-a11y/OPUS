@@ -8,6 +8,11 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -100,14 +105,17 @@ import java.util.Locale
 import java.time.format.TextStyle as JavaTextStyle
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
-private val StatsCard = Color(0xFF0F0F0F)
-private val ChipBg = Color(0xFF2A2A2A)
+private val StatsCard: Color
+    @Composable get() = opusColor(Color(0xFF0F0F0F), OpusPanel)
+private val ChipBg: Color
+    @Composable get() = opusColor(Color(0xFF2A2A2A), OpusPanel)
 private val PagePadding = 20.dp
 
+@Composable
 private fun statsText(
     size: Float,
     weight: FontWeight = FontWeight.Bold,
-    color: Color = StatsInk,
+    color: Color = OpusForeground,
     tracking: Float = -0.02f * size,
 ) = TextStyle(fontFamily = InterFontFamily, fontWeight = weight, fontSize = size.sp, letterSpacing = tracking.sp, color = color)
 
@@ -205,7 +213,8 @@ fun StatsScreen(navController: NavController) {
             }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    val page = OpusBackground
+    Box(modifier = Modifier.fillMaxSize().background(page)) {
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
@@ -224,7 +233,7 @@ fun StatsScreen(navController: NavController) {
                         Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(R.string.rc_stats_year_recap_link, year),
-                            style = statsText(22f, color = StatsInkMuted, tracking = -0.6f),
+                            style = statsText(22f, color = OpusSecondaryForeground, tracking = -0.6f),
                             modifier =
                                 Modifier
                                     .padding(bottom = 6.dp)
@@ -283,7 +292,7 @@ fun StatsScreen(navController: NavController) {
                             )
                             Text(
                                 stringResource(R.string.rc_stats_empty_hint),
-                                style = statsText(13f, FontWeight.Medium, StatsInkMuted, 0f),
+                                style = statsText(13f, FontWeight.Medium, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                                 modifier = Modifier.padding(top = 4.dp),
                             )
                         }
@@ -309,7 +318,7 @@ fun StatsScreen(navController: NavController) {
                     item(key = "privacy") {
                         Text(
                             stringResource(R.string.rc_stats_privacy),
-                            style = statsText(11f, FontWeight.SemiBold, StatsInkMuted, 0f),
+                            style = statsText(11f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                             modifier = Modifier.padding(horizontal = PagePadding + 4.dp, vertical = 10.dp),
                         )
                     }
@@ -331,10 +340,10 @@ fun StatsScreen(navController: NavController) {
             Box(
                 Modifier.fillMaxSize().background(
                     if (progressiveBar) {
-                        Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.7f), Color.Transparent))
+                        Brush.verticalGradient(listOf(page, page.copy(alpha = 0.7f), Color.Transparent))
                     } else {
                         androidx.compose.ui.graphics.SolidColor(
-                            Color.Black.copy(alpha = com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha),
+                            page.copy(alpha = com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha),
                         )
                     },
                 ),
@@ -360,7 +369,7 @@ fun StatsScreen(navController: NavController) {
                 Icon(
                     painter = painterResource(R.drawable.ic_mochy_mark),
                     contentDescription = stringResource(R.string.app_name),
-                    tint = Color.White,
+                    tint = OpusForeground,
                     modifier =
                         Modifier
                             .size(width = 31.dp, height = 34.dp)
@@ -386,7 +395,7 @@ fun StatsScreen(navController: NavController) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.rc_stats_year_recap, year),
-                        style = statsText(15f, color = StatsInkMuted, tracking = -0.3f),
+                        style = statsText(15f, color = OpusSecondaryForeground, tracking = -0.3f),
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
                 }
@@ -402,7 +411,7 @@ fun StatsScreen(navController: NavController) {
                     Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF2A2A2A)),
+                        .background(ChipBg),
             )
         }
     }
@@ -477,7 +486,7 @@ private fun Chevron(
     Icon(
         painter = painterResource(R.drawable.expand_more),
         contentDescription = stringResource(if (open) R.string.rc_stats_cd_collapse else R.string.rc_stats_cd_expand),
-        tint = Color.White,
+        tint = OpusForeground,
         modifier = Modifier.size(size.dp).graphicsLayer { rotationZ = turn },
     )
 }
@@ -511,7 +520,7 @@ private fun TotalCard(
                 } else {
                     stringResource(R.string.rc_stats_every_month, s.range.year)
                 },
-                style = statsText(13f, FontWeight.SemiBold, StatsInkMuted, 0f),
+                style = statsText(13f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             if (s.range.kind == StatsRange.Kind.Month) {
@@ -569,7 +578,7 @@ private fun Fact(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(11.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFD9D9D9)))
         Spacer(Modifier.width(5.dp))
-        Text(text, style = statsText(13f, FontWeight.SemiBold, StatsInkSecondary, 0f), maxLines = 1)
+        Text(text, style = statsText(13f, FontWeight.SemiBold, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f), maxLines = 1)
     }
 }
 
@@ -606,7 +615,7 @@ private fun GenreCard(
             GenreState.Loading -> {
                 Text(
                     stringResource(R.string.rc_stats_genre_loading),
-                    style = statsText(14f, FontWeight.Medium, StatsInkMuted, 0f),
+                    style = statsText(14f, FontWeight.Medium, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                     modifier = Modifier.padding(vertical = 30.dp),
                 )
             }
@@ -614,7 +623,7 @@ private fun GenreCard(
             GenreState.Unavailable -> {
                 Text(
                     stringResource(R.string.rc_stats_genre_unavailable),
-                    style = statsText(14f, FontWeight.Medium, StatsInkMuted, 0f),
+                    style = statsText(14f, FontWeight.Medium, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                     modifier = Modifier.padding(vertical = 18.dp),
                 )
             }
@@ -635,7 +644,7 @@ private fun GenreCard(
                         Text("${(top.fraction * 100).toInt()}%", style = statsText(22f))
                         Text(
                             top.name,
-                            style = statsText(12f, FontWeight.SemiBold, StatsInkSecondary, 0f),
+                            style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -654,7 +663,7 @@ private fun GenreCard(
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 name,
-                                style = statsText(11f, FontWeight.Medium, StatsInkMuted, 0f),
+                                style = statsText(11f, FontWeight.Medium, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.widthIn(max = 140.dp),
@@ -697,7 +706,7 @@ private fun ArtistCard(
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(80.dp).clip(CircleShape).background(Color(0xFF2A2A2A)),
+                modifier = Modifier.size(80.dp).clip(CircleShape).background(ChipBg),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -705,7 +714,7 @@ private fun ArtistCard(
                 Text(top.name, style = statsText(24f, tracking = -0.8f))
                 Text(
                     pluralStringResource(R.plurals.rc_stats_artist_summary, top.plays, shortDuration(top.playTimeMs), top.plays, top.name),
-                    style = statsText(12f, FontWeight.SemiBold, StatsInkMuted, 0f),
+                    style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                 )
             }
         }
@@ -748,7 +757,7 @@ private fun SongCard(
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(78.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF2A2A2A)),
+                modifier = Modifier.size(78.dp).clip(RoundedCornerShape(12.dp)).background(ChipBg),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -758,7 +767,7 @@ private fun SongCard(
                 )
                 Text(
                     pluralStringResource(R.plurals.rc_stats_song_summary, top.plays, shortDuration(top.playTimeMs), top.plays),
-                    style = statsText(12f, FontWeight.SemiBold, StatsInkMuted, 0f),
+                    style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f),
                 )
             }
         }
@@ -801,7 +810,7 @@ private fun WeekdayCard(
         )
         Text(
             stringResource(R.string.rc_stats_totaling_hours, formatHoursDecimal(s.weekdayMs[best])),
-            style = statsText(12f, FontWeight.SemiBold, StatsInkSecondary, 0f),
+            style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f),
         )
     }
 }
@@ -834,7 +843,7 @@ private fun HourCard(
         Text(hourLabel(best), style = statsText(32f, tracking = -1.2f), modifier = Modifier.padding(vertical = 2.dp))
         Text(
             stringResource(R.string.rc_stats_totaling_hours_time, formatHoursDecimal(s.hourMs[best])),
-            style = statsText(12f, FontWeight.SemiBold, StatsInkSecondary, 0f),
+            style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f),
         )
     }
 }
@@ -854,7 +863,7 @@ private fun ComparisonLine(s: ListeningStats) {
         }
     Text(
         text,
-        style = statsText(13f, FontWeight.SemiBold, if (percent >= 3) StatsAccent else StatsInkSecondary, 0f),
+        style = statsText(13f, FontWeight.SemiBold, if (percent >= 3) StatsAccent else opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f),
         modifier = Modifier.padding(top = 2.dp),
     )
 }
@@ -868,12 +877,12 @@ private fun RepeatCard(repeat: RepeatDay) {
                 model = repeat.song.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2A2A2A)),
+                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)).background(ChipBg),
             )
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(repeat.song.title, style = statsText(18f, tracking = -0.5f))
-                Text(repeat.song.artistName, style = statsText(12f, FontWeight.SemiBold, StatsInkMuted, 0f))
+                Text(repeat.song.artistName, style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f))
                 Text(
                     pluralStringResource(R.plurals.rc_stats_repeat_times, repeat.plays, repeat.plays, shortDate(repeat.date)),
                     style = statsText(13f, FontWeight.SemiBold, StatsAccent, 0f),
@@ -914,18 +923,18 @@ private fun NewFindsCard(
             style = statsText(32f, tracking = -1.2f),
             modifier = Modifier.padding(vertical = 2.dp),
         )
-        Text(stringResource(R.string.rc_stats_new_share, share), style = statsText(12f, FontWeight.SemiBold, StatsInkSecondary, 0f))
+        Text(stringResource(R.string.rc_stats_new_share, share), style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f))
         s.newSongs.firstOrNull()?.let { best ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp)) {
                 AsyncImage(
                     model = best.thumbnailUrl?.resize(160, 160),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF2A2A2A)),
+                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(ChipBg),
                 )
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(stringResource(R.string.rc_stats_new_best), style = statsText(11f, FontWeight.SemiBold, StatsInkMuted, 0f))
+                    Text(stringResource(R.string.rc_stats_new_best), style = statsText(11f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f))
                     Text(stringResource(R.string.rc_stats_song_from, best.title, best.artistName), style = statsText(14f, tracking = -0.2f))
                 }
             }
@@ -984,12 +993,12 @@ private fun RowScope.HabitTile(
             Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF1A1A1A))
+                .background(StatsCard)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Text(label, style = statsText(12f, FontWeight.SemiBold, StatsInkMuted, 0f))
+        Text(label, style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f))
         Text(value, style = statsText(22f, tracking = -0.8f), modifier = Modifier.padding(vertical = 2.dp))
-        if (hint != null) Text(hint, style = statsText(11f, FontWeight.Medium, StatsInkSecondary, 0f))
+        if (hint != null) Text(hint, style = statsText(11f, FontWeight.Medium, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f))
     }
 }
 
@@ -1077,11 +1086,11 @@ private fun ColumnScope.StatsPicker(
                         .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFD9D9D9)), contentAlignment = Alignment.Center) {
-                    if (on) Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF2A2A2A)))
+                    if (on) Box(Modifier.size(12.dp).clip(CircleShape).background(ChipBg))
                 }
                 Spacer(Modifier.width(14.dp))
                 Text(label, style = statsText(18f), modifier = Modifier.weight(1f))
-                if (on) Text(stringResource(R.string.rc_stats_selected), style = statsText(13f, FontWeight.SemiBold, StatsInkMuted, 0f))
+                if (on) Text(stringResource(R.string.rc_stats_selected), style = statsText(13f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f))
             }
         }
         Box(

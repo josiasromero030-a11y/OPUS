@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.unit.em
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -77,7 +80,7 @@ internal fun SheetLabel(text: String, modifier: Modifier = Modifier) {
         text = text,
         fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
-        color = Color.White,
+        color = OpusForeground,
         modifier = modifier,
     )
 }
@@ -105,7 +108,7 @@ internal fun SheetTextField(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         textStyle = sheetFieldTextStyle(),
-        cursorBrush = SolidColor(Color.White),
+        cursorBrush = SolidColor(OpusForeground),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner -> SheetFieldBox(value.isEmpty(), placeholder, leading, inner) },
     )
@@ -128,15 +131,16 @@ internal fun SheetTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         textStyle = sheetFieldTextStyle(),
-        cursorBrush = SolidColor(Color.White),
+        cursorBrush = SolidColor(OpusForeground),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner -> SheetFieldBox(value.text.isEmpty(), placeholder, null, inner) },
     )
 }
 
 // built each time, the app's font can change under it
+@Composable
 private fun sheetFieldTextStyle() = TextStyle(
-    color = Color.White,
+    color = OpusForeground,
     fontFamily = InterFontFamily,
     fontSize = 15.sp,
     fontWeight = FontWeight.Medium,
@@ -170,7 +174,7 @@ private fun SheetFieldBox(
                     text = placeholder,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.White.copy(alpha = 0.4f),
+                    color = opusColor(Color.White.copy(alpha = 0.4f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -217,7 +221,7 @@ internal fun SheetPillButton(
             .heightIn(min = ControlMinHeight)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(RoundedCornerShape(percent = 50))
-            .background(lerp(MenuRowSurface, Color.White, 0.22f))
+            .background(lerp(MenuRowSurface, OpusForeground, 0.15f))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -230,7 +234,7 @@ internal fun SheetPillButton(
             text = text,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White,
+            color = OpusForeground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -278,7 +282,7 @@ internal fun SheetOptionRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = OpusForeground,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -287,7 +291,7 @@ internal fun SheetOptionRow(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                     fontSize = 12.sp,
                     maxLines = subtitleLines,
                     overflow = TextOverflow.Ellipsis,
@@ -307,7 +311,7 @@ internal fun SheetIcon(
     icon: Int,
     modifier: Modifier = Modifier,
     size: Dp = SheetIconSize,
-    tint: Color = Color.White,
+    tint: Color = OpusForeground,
 ) {
     Icon(
         painter = painterResource(icon),
@@ -399,7 +403,7 @@ private fun SheetHeaderRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = OpusForeground,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -408,7 +412,7 @@ private fun SheetHeaderRow(
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
                     fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -431,7 +435,7 @@ internal fun SheetHeaderButton(
     icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = Color.White,
+    tint: Color = OpusForeground,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -521,7 +525,7 @@ internal fun SheetActionCard(
         Spacer(Modifier.height(16.dp))
         Text(
             text = title,
-            color = Color.White,
+            color = OpusForeground,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
@@ -552,7 +556,7 @@ internal fun SheetDownloadCard(
         Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> SheetActionCard(
             icon = {
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = OpusForeground,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(24.dp),
                 )
@@ -598,7 +602,7 @@ internal fun SheetSearchLauncher(
             text = placeholder,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = Color.White.copy(alpha = 0.4f),
+            color = opusColor(Color.White.copy(alpha = 0.4f), OpusSecondaryForeground),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

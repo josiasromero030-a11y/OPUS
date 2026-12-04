@@ -30,30 +30,30 @@ import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
-private val CardShape = RoundedCornerShape(26.dp)
+private val CardShape = RoundedCornerShape(18.dp)
 
 @Composable
 internal fun ModuleStoreCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(112.dp)
+            .height(82.dp)
             .clip(CardShape)
-            .background(LabColors.Card)
+            .background(BubbleColor)
             .clickable(onClick = onClick)
-            .padding(start = 24.dp, end = 18.dp),
+            .padding(start = 12.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // the drawing ends at her jacket, so sitting on the card's bottom edge cuts her off there like the design
         Image(
             rememberResourcePainter(R.drawable.modules_bar_mochy), null,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.Bottom).padding(top = 10.dp).fillMaxHeight(),
+            modifier = Modifier.align(Alignment.Bottom).padding(top = 4.dp).fillMaxHeight(),
         )
         Spacer(Modifier.width(22.dp))
         Text(
             stringResource(R.string.settings_module_store),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp, lineHeight = 24.sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 20.sp,
             letterSpacing = (-0.7).sp, color = OpusForeground, modifier = Modifier.weight(1f),
         )
     }

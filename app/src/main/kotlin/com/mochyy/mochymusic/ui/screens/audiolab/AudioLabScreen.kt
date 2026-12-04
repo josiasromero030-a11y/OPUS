@@ -2,6 +2,21 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusPage
+import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
+import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -76,8 +91,8 @@ import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val HubCard = Color(0xFF222225)
-private val Sketch = Color(0xFF6A6A70)
+private val Sketch: Color
+    @Composable get() = opusColor(Color(0xFF99999F), Color(0xFF5F6168))
 
 @Composable
 fun AudioLabScreen(
@@ -107,88 +122,100 @@ fun AudioLabScreen(
     val stage by viewModel.stage.collectAsState()
     val effects = activeEffects(reverb, loudness, spatial, eightD, playback, volume, stage)
 
-    AudioLabPage(
-        title = LabTitle("Audio", "Lab"),
-        onBack = { navController.navigateUp() },
-    ) {
-        val equalizer: @Composable (Modifier) -> Unit = { modifier ->
-            BigHubCard(
-                title = stringResource(R.string.lab_equalizer),
-                status = equalizerStatus(eq, presets.associate { it.id to it.name }),
-                on = eq.enabled,
-                onClick = { navController.navigate("equalizer") },
-                modifier = modifier,
-            ) { EqualizerSketch(eq) }
+    val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
+    val scroller = rememberScrollState()
+    Column(Modifier.fillMaxSize().background(OpusPage).stableStatusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 42.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            LabBackButton(onBack = { navController.navigateUp() })
+            Text(stringResource(R.string.opus_audio_lab), color = OpusForeground, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         }
-        val effect: @Composable (Modifier) -> Unit = { modifier ->
-            BigHubCard(
-                title = stringResource(R.string.lab_audio_effect),
-                status = effectsStatus(effects),
-                on = effects.isNotEmpty(),
-                onClick = { navController.navigate("audio_fx") },
-                modifier = modifier,
-            ) { FxSketch(active = effects.isNotEmpty()) }
-        }
-        val qualityCard: @Composable (Modifier) -> Unit = { modifier ->
-            SmallHubCard(
-                title = stringResource(R.string.lab_audio_quality),
-                status = qualityName(quality, firstProvider),
-                onClick = { navController.navigate("audio_quality") },
-                modifier = modifier,
-            ) { QualitySketch(quality, firstProvider) }
-        }
-        val transition: @Composable (Modifier) -> Unit = { modifier ->
-            SmallHubCard(
-                title = stringResource(R.string.lab_transition),
-                status = when (mode) {
-                    CrossmixMode.OFF -> stringResource(R.string.lab_transition_off)
-                    CrossmixMode.AUTO_CROSSFADE -> stringResource(R.string.lab_transition_auto)
-                    CrossmixMode.MANUAL_CROSSFADE -> stringResource(R.string.lab_transition_manual)
-                    CrossmixMode.CROSSMIX -> stringResource(R.string.lab_transition_crossmix)
-                },
-                onClick = { navController.navigate("crossmix_settings") },
-                modifier = modifier,
-            ) { TransitionSketch(active = mode != CrossmixMode.OFF) }
-        }
-
-        val outputs = LocalPlayerConnection.current?.service?.audioOutputs
-        val devices by remember(outputs) { outputs?.devices ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList()) }.collectAsState()
-        val usbDac = devices.firstOrNull { it.kind == AudioOutputs.Kind.USB }
-        val pass: @Composable (Modifier) -> Unit = { modifier ->
-            SmallHubCard(
-                title = stringResource(R.string.audiopass_hub_title),
-                status = when {
-                    usbDac != null -> usbDac.name.ifBlank { stringResource(R.string.audiopass_kind_usb) }
-                    devices.any { it.isActive && it.kind == AudioOutputs.Kind.BLUETOOTH } -> stringResource(R.string.audiopass_status_bluetooth)
-                    else -> stringResource(R.string.audiopass_status_none)
-                },
-                onClick = { navController.navigate("audio_pass") },
-                modifier = modifier,
-            ) { PassSketch(plugged = usbDac != null) }
-        }
-
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (maxWidth >= 560.dp) {
-                // a tablet: side by side, so the cards don't stretch into long thin bars
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-                        equalizer(Modifier.weight(1f).fillMaxHeight())
-                        effect(Modifier.weight(1f).fillMaxHeight())
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-                        qualityCard(Modifier.weight(1f).fillMaxHeight())
-                        transition(Modifier.weight(1f).fillMaxHeight())
-                        pass(Modifier.weight(1f).fillMaxHeight())
-                    }
+        HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = OpusDivider)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 680.dp).fillMaxWidth().verticalScroll(scroller)
+                    .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = bottom + 20.dp),
+            ) {
+                val equalizer: @Composable (Modifier) -> Unit = { modifier ->
+                    BigHubCard(
+                        title = stringResource(R.string.lab_equalizer),
+                        status = equalizerStatus(eq, presets.associate { it.id to it.name }),
+                        on = eq.enabled,
+                        onClick = { navController.navigate("equalizer") },
+                        modifier = modifier,
+                    ) { EqualizerSketch(eq) }
                 }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    equalizer(Modifier)
-                    effect(Modifier)
-                    qualityCard(Modifier)
-                    transition(Modifier)
-                    pass(Modifier)
+                val effect: @Composable (Modifier) -> Unit = { modifier ->
+                    BigHubCard(
+                        title = stringResource(R.string.lab_audio_effect),
+                        status = effectsStatus(effects),
+                        on = effects.isNotEmpty(),
+                        onClick = { navController.navigate("audio_fx") },
+                        modifier = modifier,
+                    ) { FxSketch(active = effects.isNotEmpty()) }
                 }
+                val qualityCard: @Composable (Modifier) -> Unit = { modifier ->
+                    SmallHubCard(
+                        title = stringResource(R.string.lab_audio_quality),
+                        status = qualityName(quality, firstProvider),
+                        onClick = { navController.navigate("audio_quality") },
+                        modifier = modifier,
+                    ) { QualitySketch(quality, firstProvider) }
+                }
+                val transition: @Composable (Modifier) -> Unit = { modifier ->
+                    SmallHubCard(
+                        title = stringResource(R.string.lab_transition),
+                        status = when (mode) {
+                            CrossmixMode.OFF -> stringResource(R.string.lab_transition_off)
+                            CrossmixMode.AUTO_CROSSFADE -> stringResource(R.string.lab_transition_auto)
+                            CrossmixMode.MANUAL_CROSSFADE -> stringResource(R.string.lab_transition_manual)
+                            CrossmixMode.CROSSMIX -> stringResource(R.string.lab_transition_crossmix)
+                        },
+                        onClick = { navController.navigate("crossmix_settings") },
+                        modifier = modifier,
+                    ) { TransitionSketch(active = mode != CrossmixMode.OFF) }
+                }
+
+                val outputs = LocalPlayerConnection.current?.service?.audioOutputs
+                val devices by remember(outputs) { outputs?.devices ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList()) }.collectAsState()
+                val usbDac = devices.firstOrNull { it.kind == AudioOutputs.Kind.USB }
+                val pass: @Composable (Modifier) -> Unit = { modifier ->
+                    SmallHubCard(
+                        title = stringResource(R.string.audiopass_hub_title),
+                        status = when {
+                            usbDac != null -> usbDac.name.ifBlank { stringResource(R.string.audiopass_kind_usb) }
+                            devices.any { it.isActive && it.kind == AudioOutputs.Kind.BLUETOOTH } -> stringResource(R.string.audiopass_status_bluetooth)
+                            else -> stringResource(R.string.audiopass_status_none)
+                        },
+                        onClick = { navController.navigate("audio_pass") },
+                        modifier = modifier,
+                    ) { PassSketch(plugged = usbDac != null) }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+                        .clip(RoundedCornerShape(19.dp)).background(OpusPanel),
+                ) {
+                    equalizer(Modifier.weight(1f).fillMaxHeight())
+                    Box(Modifier.fillMaxHeight().padding(vertical = 12.dp).width(1.dp).background(OpusDivider))
+                    effect(Modifier.weight(1f).fillMaxHeight())
+                }
+                Text(
+                    text = stringResource(R.string.opus_audio_output_heading),
+                    color = OpusSecondaryForeground,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(start = 3.dp, top = 16.dp, bottom = 8.dp),
+                )
+                HorizontalDivider(color = OpusDivider)
+                qualityCard(Modifier)
+                HorizontalDivider(color = OpusDivider)
+                transition(Modifier)
+                HorizontalDivider(color = OpusDivider)
+                pass(Modifier)
+                HorizontalDivider(color = OpusDivider)
             }
         }
     }
@@ -242,31 +269,19 @@ private fun BigHubCard(
     sketch: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    Box(
+    Column(
         modifier = modifier
-            .fillMaxWidth()
-            // at least the mock's height; a big system font makes it taller instead of cutting it
-            .heightIn(min = 128.dp)
-            .pressBounce(interaction, pressedScale = 0.97f)
-            .clip(RoundedCornerShape(26.dp))
-            .background(HubCard)
+            .pressBounce(interaction, pressedScale = 0.98f)
             .clickable(interaction, null, onClick = onClick)
-            .damageBoundary(),
+            .padding(horizontal = 13.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Box(Modifier.matchParentSize()) { sketch() }
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 18.dp)) {
-            StatusLine(status, on, Modifier.fillMaxWidth(0.66f))
-            Spacer(Modifier.height(30.dp))
-            Text(
-                title,
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp,
-                letterSpacing = (-0.03).em, color = Color.White,
-            )
-        }
+        Box(Modifier.fillMaxWidth().height(65.dp).damageBoundary(), content = sketch)
+        Text(title, color = OpusForeground, fontWeight = FontWeight.Bold, fontSize = 18.sp, minLines = 2)
+        StatusLine(status, on)
     }
 }
 
-/** the shorter card for quality and transitions: the name, its state under it, the drawing at the right */
 @Composable
 private fun SmallHubCard(
     title: String,
@@ -276,40 +291,39 @@ private fun SmallHubCard(
     sketch: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 60.dp)
-            .pressBounce(interaction, pressedScale = 0.97f)
-            .clip(RoundedCornerShape(20.dp))
-            .background(HubCard)
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = 62.dp)
+            .pressBounce(interaction, pressedScale = 0.99f)
             .clickable(interaction, null, onClick = onClick)
-            .damageBoundary(),
-        contentAlignment = Alignment.CenterStart,
+            .padding(horizontal = 3.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.matchParentSize()) { sketch() }
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth(0.62f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
-            Text(
-                status.uppercase(),
-                fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = Color(0xFF8A8A8E),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, color = OpusForeground, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text(status.uppercase(), color = OpusSecondaryForeground, fontFamily = FontFamily.Monospace, fontSize = 10.sp)
         }
+        Box(Modifier.width(92.dp).height(38.dp).damageBoundary(), content = sketch)
+        Icon(
+            painter = painterResource(R.drawable.podium_chevron_right),
+            contentDescription = null,
+            tint = OpusSecondaryForeground,
+            modifier = Modifier.size(15.dp),
+        )
     }
 }
 
 @Composable
 private fun StatusLine(status: String, on: Boolean, modifier: Modifier = Modifier) {
     val dot by androidx.compose.animation.animateColorAsState(
-        if (on) Color(0xFF8BE07A) else Color(0xFF5C5C63), tween(300), label = "dot",
+        if (on) opusColor(Color(0xFF8BE07A), Color(0xFF35702B)) else OpusSecondaryForeground,
+        tween(300), label = "dot",
     )
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
         Spacer(Modifier.width(8.dp))
         Text(
             status,
-            fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = Color(0xFF8A8A8E),
+            fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = OpusSecondaryForeground,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -337,23 +351,35 @@ private fun BoxScope.EqualizerSketch(eq: EqSettings) {
     val level = remember { LevelFollower() }
     val time = sketchTime { eq.enabled && com.mochyy.mochymusic.eq.audio.AudioTap.isLive }
     val last = remember { floatArrayOf(-1f) }
+    val stroke = Sketch
+    val fill = OpusPanel
     Canvas(Modifier.fillMaxSize()) {
         val t = time.value
-        if (t != last[0]) { level.update(0.016f); last[0] = t }
-        val panel = size.height * 1.05f
-        val origin = Offset(size.width - panel * 0.78f, size.height * 0.05f)
-        rotate(-14f, Offset(origin.x + panel / 2, origin.y + panel / 2)) {
-            drawRoundRect(Sketch, origin, Size(panel, panel), CornerRadius(panel * 0.2f), style = Stroke(3.5.dp.toPx()))
-            listOf(low, mid, high).forEachIndexed { i, gain ->
-                val x = origin.x + panel * (0.25f + i * 0.22f)
-                val top = origin.y + panel * 0.16f
-                val bottom = origin.y + panel * 0.84f
-                drawLine(Sketch, Offset(x, top), Offset(x, bottom), 4.dp.toPx(), StrokeCap.Round)
-                val bob = level.punch * 4.dp.toPx() * sin(t * 9f + i * 2f)
-                val y = (top + bottom) / 2 - (gain / 12f) * (bottom - top) / 2 + bob
-                drawCircle(HubCard, 11.dp.toPx(), Offset(x, y))
-                drawCircle(if (eq.enabled) Color(0xFF9A9AA0) else Sketch, 11.dp.toPx(), Offset(x, y), style = Stroke(4.dp.toPx()))
+        if (t != last[0]) {
+            level.update(0.016f)
+            last[0] = t
+        }
+        val step = size.width.coerceAtMost(size.height * 1.65f) * 0.29f
+        val top = 4.dp.toPx()
+        val bottom = size.height - top
+        val radius = 7.dp.toPx()
+        for (index in 0..2) {
+            val gain = when (index) {
+                0 -> low
+                1 -> mid
+                else -> high
             }
+            val x = center.x + (index - 1) * step
+            val resting = when (index) {
+                0 -> 0.55f
+                1 -> 0.30f
+                else -> 0.67f
+            }
+            val fraction = (resting - gain / 25f + level.punch * 0.04f * sin(t * 9f + index * 2f)).coerceIn(0.15f, 0.85f)
+            val y = top + (bottom - top) * fraction
+            drawLine(stroke, Offset(x, top), Offset(x, bottom), 2.dp.toPx(), StrokeCap.Round)
+            drawCircle(fill, radius, Offset(x, y))
+            drawCircle(stroke, radius, Offset(x, y), style = Stroke(2.dp.toPx()))
         }
     }
 }
@@ -364,22 +390,24 @@ private fun BoxScope.FxSketch(active: Boolean) {
     val measurer = rememberTextMeasurer()
     val glow by animateFloatAsState(if (active) 1f else 0f, tween(500), label = "fx")
     val time = sketchTime { active }
+    val sketch = Sketch
+    val shimmer = OpusForeground
     Canvas(Modifier.fillMaxSize()) {
         val style = TextStyle(
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Light, fontStyle = FontStyle.Italic,
-            fontSize = (size.height / density * 1.05f).sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
+            fontSize = (size.height / density * 0.72f).sp,
             drawStyle = Stroke(width = 1.6.dp.toPx()),
         )
         val layout = measurer.measure("FX", style)
-        val topLeft = Offset(size.width - layout.size.width * 0.86f, (size.height - layout.size.height) / 2f + size.height * 0.08f)
-        drawText(layout, color = Sketch, topLeft = topLeft)
+        val topLeft = Offset((size.width - layout.size.width) / 2f, (size.height - layout.size.height) / 2f)
+        drawText(layout, color = sketch, topLeft = topLeft)
         if (glow > 0.01f) {
             val sweep = (time.value * 0.35f) % 1f
             val x = topLeft.x + layout.size.width * (sweep * 1.6f - 0.3f)
             drawText(
                 layout,
                 brush = Brush.horizontalGradient(
-                    listOf(Color.Transparent, Color.White.copy(alpha = 0.85f * glow), Color.Transparent),
+                    listOf(Color.Transparent, shimmer.copy(alpha = 0.85f * glow), Color.Transparent),
                     startX = x - 60.dp.toPx(), endX = x + 60.dp.toPx(),
                 ),
                 topLeft = topLeft,
@@ -399,7 +427,8 @@ private fun BoxScope.QualitySketch(quality: AudioQuality, firstProvider: String?
         else -> 0.65f
     }
     val resolution by animateFloatAsState(fine, tween(600), label = "res")
-    Canvas(Modifier.fillMaxHeight().width(120.dp).align(Alignment.CenterEnd).padding(end = 14.dp)) {
+    val sketch = Sketch
+    Canvas(Modifier.fillMaxHeight().width(80.dp).align(Alignment.CenterEnd).padding(end = 6.dp)) {
         val step = (5f - 3.6f * resolution).dp.toPx()
         val levels = (3 + 12 * resolution).roundToInt()
         var x = 0f
@@ -408,7 +437,7 @@ private fun BoxScope.QualitySketch(quality: AudioQuality, firstProvider: String?
             val a = (0.35f + 0.35f * sin(p * 23f) + 0.3f * sin(p * 57f + 1f)).coerceIn(0f, 1f) * (1f - p * 0.6f)
             val q = (a * levels).roundToInt() / levels.toFloat()
             val half = q * size.height * 0.32f
-            drawLine(Sketch, Offset(x, size.height / 2 - half), Offset(x, size.height / 2 + half), (step * 0.55f).coerceAtLeast(1.dp.toPx()))
+            drawLine(sketch, Offset(x, size.height / 2 - half), Offset(x, size.height / 2 + half), (step * 0.55f).coerceAtLeast(1.dp.toPx()))
             x += step
         }
     }
@@ -418,9 +447,10 @@ private fun BoxScope.QualitySketch(quality: AudioQuality, firstProvider: String?
 @Composable
 private fun BoxScope.PassSketch(plugged: Boolean) {
     val on by animateFloatAsState(if (plugged) 1f else 0.4f, tween(400), label = "plug")
-    Canvas(Modifier.fillMaxHeight().width(72.dp).align(Alignment.CenterEnd).padding(end = 14.dp, top = 20.dp, bottom = 20.dp)) {
+    val sketch = Sketch
+    Canvas(Modifier.fillMaxHeight().width(56.dp).align(Alignment.CenterEnd).padding(end = 7.dp, top = 5.dp, bottom = 5.dp)) {
         val mid = size.height / 2f
-        val color = Sketch.copy(alpha = on)
+        val color = sketch.copy(alpha = on)
         val head = Size(size.width * 0.18f, size.height * 0.36f)
         drawRoundRect(color, Offset(0f, mid - head.height / 2f), head, CornerRadius(1.5.dp.toPx()), style = Stroke(1.6.dp.toPx()))
         val body = Size(size.width * 0.42f, size.height * 0.62f)
@@ -433,12 +463,13 @@ private fun BoxScope.PassSketch(plugged: Boolean) {
 @Composable
 private fun BoxScope.TransitionSketch(active: Boolean) {
     val on by animateFloatAsState(if (active) 1f else 0.4f, tween(400), label = "t")
-    Canvas(Modifier.fillMaxHeight().width(56.dp).align(Alignment.CenterEnd).padding(end = 14.dp, top = 18.dp, bottom = 18.dp)) {
+    val sketch = Sketch
+    Canvas(Modifier.fillMaxHeight().width(48.dp).align(Alignment.CenterEnd).padding(end = 7.dp, top = 6.dp, bottom = 6.dp)) {
         val w = size.width
         val h = size.height
         val out = Path().apply { moveTo(0f, 0f); cubicTo(w * 0.5f, 0f, w * 0.5f, h, w, h) }
         val inn = Path().apply { moveTo(0f, h); cubicTo(w * 0.5f, h, w * 0.5f, 0f, w, 0f) }
-        drawPath(out, Sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-        drawPath(inn, Sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(out, sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(inn, sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
     }
 }

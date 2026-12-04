@@ -211,12 +211,14 @@ fun ArtistScreen(
     val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544))
     val darkTheme = LocalOpusDarkTheme.current
     val surfaceColor = MaterialTheme.colorScheme.background
-    val artworkBackground = animateColorAsState(
-        targetValue = if (darkTheme) themeColor ?: Color(0xFF242428)
-        else themeColor?.let { lightArtworkTint(it, surfaceColor) } ?: surfaceColor,
-        animationSpec = tween(600),
-        label = "artistTheme",
-    )
+    val artworkBackground = androidx.compose.runtime.key(darkTheme) {
+        animateColorAsState(
+            targetValue = if (darkTheme) themeColor ?: Color(0xFF242428)
+            else themeColor?.let { lightArtworkTint(it, surfaceColor) } ?: surfaceColor,
+            animationSpec = tween(600),
+            label = "artistTheme",
+        )
+    }
 
     // the shelves are built outside composition, so their titles are read here first
     val shelfTitles = ArtistShelfTitles(

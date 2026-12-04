@@ -52,7 +52,13 @@ enum class NavigationTab {
 }
 
 enum class DarkMode {
-    AUTO, ON, OFF
+    AUTO, ON, OFF;
+
+    fun usesDarkColors(systemDark: Boolean): Boolean = when (this) {
+        AUTO -> systemDark
+        ON -> true
+        OFF -> false
+    }
 }
 
 enum class LyricsPosition {

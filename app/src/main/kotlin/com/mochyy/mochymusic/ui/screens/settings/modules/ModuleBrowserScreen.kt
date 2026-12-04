@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
@@ -180,7 +181,7 @@ fun ModuleBrowserScreen(
         else -> null
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().background(OpusBackground), contentAlignment = Alignment.TopCenter) {
         if (store != null) TopPicksGlow(glow, list)
         Box(Modifier.fillMaxSize().widthIn(max = StoreMaxWidth)) {
             LazyColumn(

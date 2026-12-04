@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -91,7 +96,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(OpusBackground)
             .coverTintBackground(art, seed = id),
     ) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -103,7 +108,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
             Column(Modifier.padding(horizontal = 20.dp)) {
                 ModuleHeader(entry)
                 Spacer(Modifier.height(20.dp))
-                Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(1.dp).background(Color.White.copy(alpha = 0.3f)))
+                Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(1.dp).background(OpusDivider))
                 Spacer(Modifier.height(20.dp))
                 EnableCard(entry) { turningOn ->
                     val needsWarn = turningOn &&
@@ -161,7 +166,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
                     Spacer(Modifier.height(14.dp))
                     Text(
                         stringResource(R.string.module_apple_limits), fontFamily = InterFontFamily, fontSize = 12.sp,
-                        lineHeight = 17.sp, color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(horizontal = 6.dp),
+                        lineHeight = 17.sp, color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground), modifier = Modifier.padding(horizontal = 6.dp),
                     )
                 }
                 Spacer(Modifier.height(bottom + 40.dp))
@@ -174,7 +179,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
 /** the module's banner, or its icon blown up and blurred when it has none, fading into the page */
 @Composable
 internal fun ModuleBanner(banner: String?, icon: String?) {
-    val fade = Brush.verticalGradient(0f to Color.Black, 0.55f to Color.Black, 1f to Color.Transparent)
+    val fade = Brush.verticalGradient(0f to OpusBackground, 0.55f to OpusBackground, 1f to Color.Transparent)
     Box(
         Modifier
             .fillMaxWidth()
@@ -216,7 +221,7 @@ private fun ModuleHeader(entry: ModuleEntry) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp,
-                letterSpacing = (-1).sp, lineHeight = 36.sp, color = Color.White, modifier = Modifier.weight(1f, fill = false),
+                letterSpacing = (-1).sp, lineHeight = 36.sp, color = OpusForeground, modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.width(12.dp))
             StatusDot(statusColor(entry), size = 18.dp)
@@ -224,7 +229,7 @@ private fun ModuleHeader(entry: ModuleEntry) {
         Spacer(Modifier.height(4.dp))
         Text(
             builtInModuleDescription(entry), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-            lineHeight = 20.sp, color = Color.White.copy(alpha = 0.92f),
+            lineHeight = 20.sp, color = OpusForeground.copy(alpha = 0.92f),
         )
         Spacer(Modifier.height(8.dp))
         FeatureChips(entry.module.adds)

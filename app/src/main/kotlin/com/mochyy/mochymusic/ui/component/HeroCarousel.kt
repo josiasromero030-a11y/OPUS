@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import android.content.Context
 import android.graphics.Shader
 import android.media.AudioAttributes
@@ -1412,7 +1413,7 @@ private fun QuietHero(modifier: Modifier = Modifier) {
                 .align(Alignment.BottomStart)
                 .padding(start = HomeContentInset, end = HomeContentInset, bottom = 64.dp)
         ) {
-            Text(text = stringResource(R.string.pc_hero_nothing_yet), style = HomeLabelStyle, color = HeroLabelColor, maxLines = 1)
+            Text(text = stringResource(R.string.pc_hero_nothing_yet), style = HomeLabelStyle, color = OpusSecondaryForeground, maxLines = 1)
             Text(
                 text = stringResource(R.string.pc_hero_play_something),
                 style = HomeTitleStyle,

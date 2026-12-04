@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.theme
 
 import android.graphics.Bitmap
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
@@ -16,7 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.palette.graphics.Palette
@@ -30,7 +31,7 @@ private val OpusInk = Color(0xFF0B0F1A)
 private val OpusBlue = Color(0xFF2563FF)
 private val OpusActionBlue = Color(0xFF1C4DCE)
 
-private val DarkOpusScheme = darkColorScheme(
+internal val DarkOpusScheme = darkColorScheme(
     primary = Color(0xFFE0E0E0),
     onPrimary = Color.Black,
     primaryContainer = Color(0xFF333333),
@@ -48,7 +49,7 @@ private val DarkOpusScheme = darkColorScheme(
     surfaceTint = Color.Black
 )
 
-private val LightOpusScheme = lightColorScheme(
+internal val LightOpusScheme = lightColorScheme(
     primary = OpusActionBlue,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFE4EBFF),
@@ -97,9 +98,21 @@ internal val OpusForeground: Color
 internal val OpusBackground: Color
     @Composable @ReadOnlyComposable get() = opusColor(Color.Black, Color.White)
 
+internal val OpusSecondaryForeground: Color
+    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFFAAAAAE), MaterialTheme.colorScheme.onSurfaceVariant)
+
+internal val OpusPage: Color
+    @Composable @ReadOnlyComposable get() = opusColor(Color.Black, Color(0xFFF6F6F7))
+
+internal val OpusPanel: Color
+    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF1B1B1D), Color(0xFFEDEDEF))
+
+internal val OpusDivider: Color
+    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF37373B), Color(0xFFD5D6DA))
+
 /** Keep the artwork hue while leaving room for dark text and controls over light surfaces. */
-internal fun lightArtworkTint(artwork: Color, surface: Color, strength: Float = 0.23f): Color =
-    lerp(surface, artwork.copy(alpha = 1f), strength)
+internal fun lightArtworkTint(artwork: Color, surface: Color): Color =
+    artwork.copy(alpha = 0.18f).compositeOver(surface)
 
 @Composable
 fun MochyTheme(
@@ -117,7 +130,10 @@ fun MochyTheme(
         colorScheme = colorScheme,
         typography = typography,
     ) {
-        CompositionLocalProvider(LocalOpusDarkTheme provides darkTheme) {
+        CompositionLocalProvider(
+            LocalOpusDarkTheme provides darkTheme,
+            LocalContentColor provides colorScheme.onSurface,
+        ) {
             ProvideTextStyle(value = typography.bodyLarge, content = content)
         }
     }

@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -85,7 +89,8 @@ private val HomeRankStyleCache = headingTextStyle(
 )
 private val HomeRankStyle: TextStyle get() = HomeRankStyleCache.current()
 
-private val SectionLabelColor = Color.White.copy(alpha = 0.69f)
+private val SectionLabelColor: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.69f), OpusForeground)
 private val HomeRowShape = RoundedCornerShape(14.dp)
 val HomeRowHeight = 54.dp
 
@@ -159,7 +164,7 @@ fun HomeSectionTitle(
                 Text(
                     text = label,
                     style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.45f),
+                    color = opusColor(Color.White.copy(alpha = 0.45f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -184,7 +189,7 @@ private fun SectionChevron() {
     Icon(
         painter = painterResource(R.drawable.podium_chevron_right),
         contentDescription = null,
-        tint = Color.White.copy(alpha = 0.55f),
+        tint = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
         modifier = Modifier.size(18.dp),
     )
 }
@@ -247,7 +252,7 @@ fun HomeCoverCard(
         Text(
             text = title,
             style = HomeCardTitleStyle,
-            color = Color.White.copy(alpha = 0.92f),
+            color = OpusForeground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (circular) TextAlign.Center else TextAlign.Start,
@@ -259,7 +264,7 @@ fun HomeCoverCard(
                 Text(
                     text = subtitle,
                     style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -424,7 +429,7 @@ fun HomeTrackRow(
             Text(
                 text = rank.toString(),
                 style = HomeRankStyle,
-                color = Color.White,
+                color = OpusForeground,
                 maxLines = 1,
                 modifier = Modifier.width(37.dp),
             )
@@ -452,13 +457,13 @@ fun HomeTrackRow(
                 text = title,
                 songId = songId,
                 style = HomeCardTitleStyle.copy(fontSize = 15.sp),
-                color = if (isActive) Color.White else Color.White.copy(alpha = 0.92f),
+                color = OpusForeground,
             )
             if (!subtitle.isNullOrEmpty()) {
                 Text(
                     text = subtitle,
                     style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -475,12 +480,12 @@ fun HomeTrackRow(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(24.dp)
-                    .background(Color.White.copy(alpha = 0.14f), CircleShape),
+                    .background(OpusForeground.copy(alpha = 0.14f), CircleShape),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_more),
                     contentDescription = stringResource(R.string.more_label),
-                    tint = Color.White.copy(alpha = 0.85f),
+                    tint = OpusForeground,
                     modifier = Modifier.size(17.dp),
                 )
             }
@@ -545,7 +550,7 @@ fun HomeHopInCard(
         modifier = modifier
             .height(HopInCardHeight)
             .clip(shape)
-            .background(HopInCardBg)
+            .background(opusColor(HopInCardBg, OpusPanel))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -578,7 +583,7 @@ fun HomeHopInCard(
             Text(
                 text = title,
                 style = HomeCardTitleStyle.copy(fontSize = 13.5.sp, lineHeight = 16.sp),
-                color = Color.White.copy(alpha = 0.94f),
+                color = OpusForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -587,7 +592,7 @@ fun HomeHopInCard(
                 Text(
                     text = subtitle,
                     style = HomeCardSubtitleStyle.copy(fontSize = 11.sp, lineHeight = 13.sp),
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

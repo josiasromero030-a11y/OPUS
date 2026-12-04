@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.Context
 import android.media.AudioManager
 import android.net.ConnectivityManager
@@ -324,17 +327,17 @@ internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (S
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(BubbleColor)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
         Text(
             text = stringResource(R.string.settings_recommended_item),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            color = Color.White.copy(alpha = 0.55f),
-            modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 4.dp),
+            fontSize = 12.sp,
+            color = OpusSecondaryForeground,
+            modifier = Modifier.padding(start = 10.dp, top = 5.dp, bottom = 4.dp),
         )
         recommendations.forEachIndexed { index, recommendation ->
             if (index > 0) {
@@ -343,7 +346,7 @@ internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (S
                         .fillMaxWidth()
                         .padding(start = 66.dp, end = 10.dp)
                         .height(0.8.dp)
-                        .background(Color.White.copy(alpha = 0.08f)),
+                        .background(OpusDivider),
                 )
             }
             RecommendationRow(
@@ -365,11 +368,11 @@ private fun RecommendationRow(recommendation: RecommendedSetting, onClick: () ->
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(10.dp),
+            .padding(horizontal = 8.dp, vertical = 7.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(34.dp)
                 .clip(CircleShape)
                 .background(IconBgColor),
             contentAlignment = Alignment.Center,
@@ -377,8 +380,8 @@ private fun RecommendationRow(recommendation: RecommendedSetting, onClick: () ->
             Icon(
                 painter = recommendation.icon(),
                 contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(22.dp),
+                tint = OpusForeground,
+                modifier = Modifier.size(17.dp),
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -387,16 +390,16 @@ private fun RecommendationRow(recommendation: RecommendedSetting, onClick: () ->
                 text = stringResource(recommendation.titleRes),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = Color.White,
+                fontSize = 14.sp,
+                color = OpusForeground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.settings_crumb, stringResource(recommendation.pageRes)),
                 fontFamily = InterFontFamily,
-                fontSize = 13.sp,
-                color = Color.White.copy(alpha = 0.55f),
+                fontSize = 12.sp,
+                color = OpusSecondaryForeground,
             )
         }
     }

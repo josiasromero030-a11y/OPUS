@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -105,7 +106,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 17.sp,
-                    color = Color.White,
+                    color = OpusForeground,
                 )
                 Spacer(Modifier.height(20.dp))
                 SheetPrimaryButton(stringResource(R.string.tv_done), onClick = onClose)
@@ -129,8 +130,8 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                         value = address,
                         onValueChange = { address = it.filter { char -> char.isDigit() || char == '.' || char == ':' }.take(21) },
                         singleLine = true,
-                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
-                        cursorBrush = SolidColor(Color.White),
+                        textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = OpusForeground),
+                        cursorBrush = SolidColor(OpusForeground),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -139,7 +140,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                             .focusRequester(addressFocus)
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         decorationBox = { inner ->
-                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = Color.White.copy(alpha = 0.3f), fontSize = 18.sp, fontFamily = InterFontFamily)
+                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = OpusForeground.copy(alpha = 0.3f), fontSize = 18.sp, fontFamily = InterFontFamily)
                             inner()
                         },
                     )

@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPage
+import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
@@ -72,15 +76,15 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 
 internal val BubbleColor: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1E), Color(0xFFF0F3F7))
+        @Composable get() = opusColor(Color(0xFF1C1C1E), Color.White)
 private val SelectedBubbleColor: Color
         @Composable get() = opusColor(Color(0xFF3A3A3E), Color(0xFFDFE9FF))
 
 // the header holds the mochy mark with the big "Settings" under it, taller than search's title-only header
-private val SettingsTitleBlockHeight = 88.dp
-private val SettingsMarkSize = 32.dp
+private val SettingsTitleBlockHeight = 74.dp
+private val SettingsMarkSize = 27.dp
 internal val IconBgColor: Color
-        @Composable get() = opusColor(Color(0xFF333338), Color(0xFFDEE7F4))
+        @Composable get() = opusColor(Color(0xFF333338), Color(0xFFEDEDEF))
 
 @Composable
 fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null) {
@@ -136,7 +140,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (customBg) Color.Transparent else OpusBackground),
+            .background(if (customBg) Color.Transparent else OpusPage),
     ) {
         Box(
             modifier = Modifier
@@ -239,90 +243,86 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    // Divider
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .height(0.8.dp)
-                            .background(OpusForeground.copy(alpha = 0.1f))
-                    )
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    // Separate Bubble Pills for Categories (No outlines, individually bubble-wrapped)
+                    Spacer(Modifier.height(14.dp))
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        // in the order of the design: sound first, then how the app acts and looks, then the rest
-                        CategoryBubble(
-                            title = stringResource(R.string.settings_audio_lab_category),
-                            iconRes = R.drawable.podium_equalizer,
-                            selected = selected == "audio_lab",
-                            onClick = { open("audio_lab") }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.settings_playback_category),
-                            iconRes = R.drawable.podium_play,
-                            selected = selected == PlaybackSettingsRoute,
-                            onClick = { open(PlaybackSettingsRoute) }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.settings_now_playing),
-                            iconRes = R.drawable.podium_lyrics,
-                            selected = selected == NowPlayingSettingsRoute,
-                            onClick = { open(NowPlayingSettingsRoute) }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.settings_app_behaviour),
-                            iconRes = R.drawable.podium_settings,
-                            selected = selected == "general_settings",
-                            onClick = { open("general_settings") }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.settings_customisation_category),
-                            iconRes = R.drawable.podium_palette,
-                            selected = selected == "customisation_settings",
-                            onClick = { open("customisation_settings") }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.storage),
-                            iconRes = R.drawable.storage,
-                            selected = selected == "storage_settings",
-                            onClick = { open("storage_settings") }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.integrations),
-                            iconRes = R.drawable.integration,
-                            selected = selected == IntegrationsRoute,
-                            onClick = { open(IntegrationsRoute) }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.devices_title),
-                            iconRes = R.drawable.cast_connected,
-                            selected = false,
-                            onClick = { open(com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute) }
-                        )
-
-                        CategoryBubble(
-                            title = stringResource(R.string.settings_modules_category),
-                            iconRes = R.drawable.library_add,
-                            selected = selected == "modules",
-                            onClick = { open("modules") }
-                        )
-
+                        SettingsCategoryGroup(stringResource(R.string.opus_settings_audio_group)) {
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.settings_playback_category),
+                                iconRes = R.drawable.podium_play,
+                                selected = selected == PlaybackSettingsRoute,
+                                onClick = { open(PlaybackSettingsRoute) }
+                            )
+                            SettingsCategoryDivider()
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.settings_now_playing),
+                                iconRes = R.drawable.podium_lyrics,
+                                selected = selected == NowPlayingSettingsRoute,
+                                onClick = { open(NowPlayingSettingsRoute) }
+                            )
+                            SettingsCategoryDivider()
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.settings_audio_lab_category),
+                                iconRes = R.drawable.podium_equalizer,
+                                selected = selected == "audio_lab",
+                                onClick = { open("audio_lab") }
+                            )
+                        }
+                        SettingsCategoryGroup(stringResource(R.string.opus_settings_app_group)) {
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.settings_customisation_category),
+                                iconRes = R.drawable.podium_palette,
+                                selected = selected == "customisation_settings",
+                                onClick = { open("customisation_settings") }
+                            )
+                            SettingsCategoryDivider()
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.settings_app_behaviour),
+                                iconRes = R.drawable.podium_settings,
+                                selected = selected == "general_settings",
+                                onClick = { open("general_settings") }
+                            )
+                            SettingsCategoryDivider()
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.storage),
+                                iconRes = R.drawable.storage,
+                                selected = selected == "storage_settings",
+                                onClick = { open("storage_settings") }
+                            )
+                        }
+                        SettingsCategoryGroup(stringResource(R.string.opus_settings_connections_group)) {
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.devices_title),
+                                iconRes = R.drawable.cast_connected,
+                                selected = false,
+                                onClick = { open(com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute) }
+                            )
+                            SettingsCategoryDivider()
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.integrations),
+                                iconRes = R.drawable.integration,
+                                selected = selected == IntegrationsRoute,
+                                onClick = { open(IntegrationsRoute) }
+                            )
+                            SettingsCategoryDivider()
+                            CategoryBubble(
+                                    grouped = true,
+                                title = stringResource(R.string.settings_modules_category),
+                                iconRes = R.drawable.library_add,
+                                selected = selected == "modules",
+                                onClick = { open("modules") }
+                            )
+                        }
                         // pages the modules that are on bring to settings, right under modules
                         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
                     }
@@ -331,7 +331,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
 
             val bottomInset = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues()
             val bottomPadding = bottomInset.calculateBottomPadding()
-            val bottomSpacerHeight = maxOf(340.dp, bottomPadding + 160.dp)
+            val bottomSpacerHeight = bottomPadding + 26.dp
 
             // Headroom spacer for smooth scrolling past collapse threshold and bottom bar
             Spacer(modifier = Modifier.height(bottomSpacerHeight))
@@ -346,10 +346,11 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             pureBlack = LocalOpusDarkTheme.current,
             title = stringResource(R.string.settings),
             titleBlockHeight = SettingsTitleBlockHeight,
+            backgroundColor = OpusPage,
             titleContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
+                        painter = painterResource(R.drawable.opus_isotipo_reducido),
                         contentDescription = stringResource(R.string.app_name),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(SettingsMarkSize),
@@ -358,8 +359,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         text = stringResource(R.string.settings),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 34.sp,
-                        lineHeight = 40.sp,
+                        fontSize = 28.sp,
+                        lineHeight = 33.sp,
                         color = OpusForeground,
                         maxLines = 1,
                     )
@@ -387,6 +388,15 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 placeholder = stringResource(R.string.settings_search_placeholder),
                 focused = isSearchFocused,
                 onFocusChanged = { isSearchFocused = it },
+                modifier = Modifier.height(42.dp),
+                leading = {
+                    Icon(
+                        painter = painterResource(R.drawable.podium_search),
+                        contentDescription = null,
+                        tint = OpusSecondaryForeground,
+                        modifier = Modifier.size(17.dp),
+                    )
+                },
                 trailing = if (query.text.isNotEmpty()) {
                     {
                         Icon(
@@ -414,15 +424,17 @@ internal fun CategoryBubble(
     onClick: () -> Unit,
     // lit while its page is open beside the list on a wide screen
     selected: Boolean = false,
+    grouped: Boolean = false,
 ) {
+    val shape = if (grouped) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .heightIn(min = if (grouped) 53.dp else 64.dp)
+            .clip(shape)
             .background(if (selected) SelectedBubbleColor else BubbleColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
@@ -431,7 +443,7 @@ internal fun CategoryBubble(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
                     .background(IconBgColor),
                 contentAlignment = Alignment.Center
@@ -448,9 +460,39 @@ internal fun CategoryBubble(
                 text = title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
+                fontSize = 15.sp,
                 color = OpusForeground,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                painter = painterResource(R.drawable.podium_chevron_right),
+                contentDescription = null,
+                tint = OpusSecondaryForeground,
+                modifier = Modifier.size(14.dp),
             )
         }
     }
+}
+
+@Composable
+private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text(
+            text = title,
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+            color = OpusSecondaryForeground,
+            modifier = Modifier.padding(start = 5.dp),
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(BubbleColor),
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SettingsCategoryDivider() {
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 54.dp, end = 12.dp), color = OpusDivider)
 }

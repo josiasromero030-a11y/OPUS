@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -96,7 +98,8 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
     }
     val ready = stats != null || !loading
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    val page = OpusBackground
+    Box(Modifier.fillMaxSize().background(page)) {
         Box(Modifier.fillMaxSize()) {
             HorizontalPager(
                 state = pagerState,
@@ -135,9 +138,9 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
                     .fillMaxSize()
                     .background(
                         if (progressiveBar) {
-                            Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.7f), Color.Transparent))
+                            Brush.verticalGradient(listOf(page, page.copy(alpha = 0.7f), Color.Transparent))
                         } else {
-                            androidx.compose.ui.graphics.SolidColor(Color.Black.copy(alpha = com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha))
+                            androidx.compose.ui.graphics.SolidColor(page.copy(alpha = com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha))
                         },
                     ),
             )
@@ -182,6 +185,6 @@ private fun BackButton(onClick: () -> Unit) {
             .background(DevBarButtonFill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
     ) {
-        Icon(painterResource(R.drawable.chevron_leftpx), contentDescription = stringResource(R.string.back_content_desc), tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(painterResource(R.drawable.chevron_leftpx), contentDescription = stringResource(R.string.back_content_desc), tint = OpusForeground, modifier = Modifier.size(20.dp))
     }
 }

@@ -2,6 +2,13 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.border
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
@@ -66,6 +73,7 @@ import kotlinx.coroutines.flow.first
 
 /** width to height of the card, from the mock (332 x 176) */
 internal const val IdCardAspect = 1.89f
+internal const val OpusCredentialAspect = 2.19f
 
 /** the name the card shows, shared with the profile page so the two always say the same thing */
 internal fun idCardName(username: String): String = username.trim().ifEmpty { "{username}" }
@@ -107,22 +115,35 @@ internal fun ProfileIdCard(
     showEditHint: Boolean = false,
     /** true while a finger is down on the card, the whole card lights up a little */
     pressed: () -> Boolean = { false },
+    opusCredential: Boolean = false,
 ) {
     val name = idCardName(username)
-    val shape = RoundedCornerShape(22.dp)
-    val bodyText = if (silver) Color(0xFF111114) else Color.White
-    val mutedText = if (silver) Color(0xFF3A3A40) else Color(0xFFB5B5B5)
+    val shape = if (opusCredential) OpusCredentialShape else RoundedCornerShape(22.dp)
+    val bodyText = when {
+        silver -> Color(0xFF111114)
+        opusCredential -> OpusForeground
+        else -> Color.White
+    }
+    val mutedText = when {
+        silver -> Color(0xFF3A3A40)
+        opusCredential -> OpusSecondaryForeground
+        else -> Color(0xFFB5B5B5)
+    }
+    val surface = if (opusCredential) opusColor(Color(0xFF17181A), Color(0xFFF3F3F4)) else Color(0xFF2F2F2F)
+    val detailInk = OpusSecondaryForeground
+    val outline = opusColor(Color(0xFF68686D), Color(0xFF72747B))
 
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(IdCardAspect)
+            .aspectRatio(if (opusCredential) OpusCredentialAspect else IdCardAspect)
             .then(if (anchors != null) Modifier.onPlaced { anchors.root = it } else Modifier)
             .clip(shape)
-            .then(if (silver) Modifier.silverSurface(sheen) else Modifier.background(Color(0xFF2F2F2F)))
+            .then(if (silver) Modifier.silverSurface(sheen) else Modifier.background(surface))
+            .then(if (opusCredential) Modifier.border(1.dp, outline, shape) else Modifier)
             .drawWithContent {
                 drawContent()
-                if (pressed()) drawRect(Color.White.copy(alpha = if (silver) 0.28f else 0.14f))
+                if (pressed()) drawRect(bodyText.copy(alpha = if (silver) 0.14f else 0.10f))
             },
     ) {
         // everything scales with the card, so it reads the same on a narrow phone and a tablet
@@ -132,7 +153,8 @@ internal fun ProfileIdCard(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(start = unit * 22f, top = unit * 20f, end = unit * 12f, bottom = unit * 18f),
+                    .padding(start = unit * if (opusCredential) 18f else 22f, top = unit * if (opusCredential) 14f else 20f,
+                        end = unit * 12f, bottom = unit * if (opusCredential) 13f else 18f),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -150,10 +172,10 @@ internal fun ProfileIdCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(unit * 96f)
+                            .size(unit * if (opusCredential) 80f else 96f)
                             .flyingPart(anchors, photoAlpha) { this.photo = it }
                             .clip(CircleShape)
-                            .background(if (silver) Color(0xFF5A5A60) else Color(0xFF4F4F4F))
+                            .background(if (opusCredential) OpusPanel else if (silver) Color(0xFF5A5A60) else Color(0xFF4F4F4F))
                             .then(if (onPhotoClick != null) Modifier.clickable(onClick = onPhotoClick) else Modifier),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -173,7 +195,11 @@ internal fun ProfileIdCard(
                             )
                         }
                     }
-                    Spacer(Modifier.width(unit * 18f))
+                    Spacer(Modifier.width(unit * 10f))
+                    if (opusCredential) {
+                        Box(Modifier.height(unit * 57f).width(1.dp).background(outline))
+                    }
+                    Spacer(Modifier.width(unit * 8f))
                     Column(modifier = Modifier.weight(1f)) {
                         if (showIdCardOf) {
                             Text(
@@ -214,17 +240,77 @@ internal fun ProfileIdCard(
                 }
                 Spacer(Modifier.weight(1f))
             }
-            MarqueeStrip(
-                text = stringResource(R.string.onb_card_of_name, name),
-                color = if (silver) Color(0xFF2B2B30).copy(alpha = 0.75f) else Color(0xFF8A8A8A),
-                background = if (silver) Color.Black.copy(alpha = 0.18f) else Color(0xFF1B1B1B),
-                modifier = Modifier
-                    .width(unit * 40f)
-                    .fillMaxHeight(),
-                fontSizeSp = unit.value * 17f,
-                running = marqueeRunning,
-            )
+            if (opusCredential) {
+                OpusCredentialStripe(Modifier.width(unit * 38f).fillMaxHeight())
+            } else {
+                MarqueeStrip(
+                    text = stringResource(R.string.onb_card_of_name, name),
+                    color = if (silver) Color(0xFF2B2B30).copy(alpha = 0.75f) else Color(0xFF8A8A8A),
+                    background = if (silver) Color.Black.copy(alpha = 0.18f) else Color(0xFF1B1B1B),
+                    modifier = Modifier
+                        .width(unit * 40f)
+                        .fillMaxHeight(),
+                    fontSizeSp = unit.value * 17f,
+                    running = marqueeRunning,
+                )
+            }
         }
+        if (opusCredential) {
+            Canvas(Modifier.fillMaxSize()) {
+                val stripe = unit.toPx() * 38f
+                val barsStart = size.width - stripe - 65.dp.toPx()
+                val y = size.height - 19.dp.toPx()
+                repeat(26) { index ->
+                    val x = barsStart + index * 1.9.dp.toPx()
+                    val thickness = if (index % 4 == 0 || index % 7 == 0) 1.25.dp else 0.65.dp
+                    drawLine(detailInk, Offset(x, y), Offset(x, y + 7.dp.toPx()), thickness.toPx())
+                }
+                for (index in 0..2) {
+                    val x = (15.dp + 6.dp * index).toPx()
+                    val bottom = size.height - 10.dp.toPx()
+                    drawLine(detailInk, Offset(x, bottom), Offset(x + 4.dp.toPx(), bottom - 4.dp.toPx()), 1.5.dp.toPx())
+                }
+            }
+        }
+    }
+}
+
+private val OpusCredentialShape = GenericShape { size, _ ->
+    val cut = size.height * 0.085f
+    val w = size.width
+    val h = size.height
+    moveTo(cut, 0f)
+    lineTo(w - cut, 0f)
+    lineTo(w, cut)
+    lineTo(w, h - cut)
+    lineTo(w - cut, h)
+    lineTo(w * 0.35f, h)
+    lineTo(w * 0.33f, h - cut * 0.55f)
+    lineTo(cut, h - cut * 0.55f)
+    lineTo(0f, h - cut * 1.55f)
+    lineTo(0f, cut)
+    close()
+}
+
+@Composable
+private fun OpusCredentialStripe(modifier: Modifier) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val stripeWidth = maxWidth
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2563FF), Color(0xFF00C6FF)))))
+        Icon(
+            painter = painterResource(R.drawable.opus_logotipo),
+            contentDescription = null,
+            tint = Color(0xFF0B0F1A),
+            modifier = Modifier.requiredSize(width = stripeWidth * 2.7f, height = stripeWidth)
+                .graphicsLayer { rotationZ = 90f }
+                .align(Alignment.Center),
+        )
+        Icon(
+            painter = painterResource(R.drawable.opus_isotipo_reducido),
+            contentDescription = null,
+            tint = Color(0xFF0B0F1A),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 15.dp).size(stripeWidth * 0.55f),
+        )
     }
 }
 

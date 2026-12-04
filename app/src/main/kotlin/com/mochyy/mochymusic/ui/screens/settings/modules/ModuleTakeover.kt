@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -105,7 +106,7 @@ private fun TakeoverPage(
     val subject = rememberPageSubject(name, entry)
     if (name == "mochy_settings") {
         // settings takeover always pins a native escape bar above the module page so Modules and native Settings can never be hidden
-        Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Column(Modifier.fillMaxSize().background(OpusBackground)) {
             ModuleSafetyBanner(
                 moduleName = module.module.info.name,
                 onOpenModules = { navController.navigate("modules") },

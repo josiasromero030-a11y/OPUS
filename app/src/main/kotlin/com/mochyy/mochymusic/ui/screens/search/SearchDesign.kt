@@ -233,10 +233,11 @@ fun SearchGlassTopBar(
     titleBlockHeight: Dp = SearchTitleBlockHeight,
 
     below: (@Composable () -> Unit)? = null,
+    backgroundColor: Color? = null,
     field: @Composable () -> Unit,
 ) {
     val statusBar = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
-    val pageColor = SearchColors.page(pureBlack)
+    val pageColor = backgroundColor ?: SearchColors.page(pureBlack)
     val density = LocalDensity.current
     val titleTravelPx = with(density) { titleBlockHeight.toPx() }
 

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -211,7 +212,7 @@ private fun PagePlayer(block: PageBlock.Player, page: PageContext) {
             Modifier
                 .size(screenWidth * scale, screenHeight * scale)
                 .clip(RoundedCornerShape(block.corner))
-                .background(Color.Black),
+                .background(OpusBackground),
             contentAlignment = Alignment.Center,
         ) {
             // laid out at the screen's own size, then shrunk, so the preview is the real layout and not a squeezed one

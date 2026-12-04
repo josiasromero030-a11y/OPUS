@@ -57,7 +57,7 @@ class AppIcon private constructor(
     val color: AppIconColor? = null,
 ) {
     companion object {
-        val Default = AppIcon("Default", "IconDefault", AppIconFamily.Mark, R.drawable.ic_launcher_mark, R.color.ic_launcher_background, R.string.app_icon_default)
+        val Default = AppIcon("Default", "IconDefault", AppIconFamily.Mark, R.drawable.opus_launcher_foreground, R.color.opus_launcher_background, R.string.app_icon_default)
 
         // the ready-made ones, each family's in the order its row shows them
         val presets: List<AppIcon> = listOf(

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -92,7 +93,7 @@ internal fun RemoteSettingsSection(link: DevicesLink, target: RemoteTarget) {
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
-                color = Color.White,
+                color = OpusForeground,
                 modifier = Modifier.padding(start = 2.dp, top = 4.dp, bottom = 8.dp),
             )
             Card {
@@ -126,7 +127,7 @@ private fun SettingRow(setting: RemoteSetting, onChange: (Any) -> Unit) {
 @Composable
 private fun ChoiceRow(setting: RemoteSetting, onPick: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
+        Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground)
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             setting.options.forEach { (value, label) ->
@@ -144,7 +145,7 @@ private fun SecondsRow(setting: RemoteSetting, onPick: (Float) -> Unit) {
     val steps = ((setting.max - setting.min) / setting.step).roundToInt() - 1
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, modifier = Modifier.weight(1f))
+            Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.remote_seconds, dragged.roundToInt()), fontFamily = InterFontFamily, fontSize = 13.sp, color = Muted)
         }
         Slider(

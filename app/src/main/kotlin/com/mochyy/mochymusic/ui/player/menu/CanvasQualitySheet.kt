@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +42,7 @@ internal fun CanvasQualitySheet(onDismiss: () -> Unit) {
         ) {
             Text(
                 text = stringResource(R.string.canvas_quality),
-                color = Color.White,
+                color = OpusForeground,
                 fontFamily = InterFontFamily,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,

@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +30,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +44,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,10 +55,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import coil3.compose.AsyncImage
@@ -78,8 +86,6 @@ import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
-import com.mochyy.mochymusic.ui.component.SheetDownloadCard
-import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetIcon
 import com.mochyy.mochymusic.ui.menu.AddToPlaylistDialog
 import com.mochyy.mochymusic.ui.utils.resize
@@ -88,6 +94,10 @@ import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.flow.flowOf
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 
 /**
  * @param fromLyrics true when the menu was opened from the lyrics page. The lyrics tools are only
@@ -179,13 +189,13 @@ fun PlayerActionMenu(
                         modifier = Modifier
                             .size(52.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.08f)),
+                            .background(OpusForeground.copy(alpha = 0.08f)),
                     )
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = trackInfo.title,
-                            color = Color.White,
+                            color = OpusForeground,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -193,7 +203,7 @@ fun PlayerActionMenu(
                         )
                         Text(
                             text = trackInfo.artist.ifBlank { stringResource(R.string.ps_menu_unknown) },
-                            color = Color(0xFFB3B3B3),
+                            color = OpusSecondaryForeground,
                             fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -201,7 +211,7 @@ fun PlayerActionMenu(
                         if (trackInfo.album.isNotBlank()) {
                             Text(
                                 text = trackInfo.album,
-                                color = Color(0xFFB3B3B3),
+                                color = OpusSecondaryForeground,
                                 fontSize = 11.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -210,7 +220,7 @@ fun PlayerActionMenu(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(SheetHeaderGap))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Opened from the lyrics page, the lyrics tools are what the menu is for, so they
                 // come first and take the two big cards.
@@ -264,12 +274,24 @@ fun PlayerActionMenu(
                     Spacer(modifier = Modifier.height(SectionGap))
                 }
 
-                // The three primary song actions share the first row.
                 SheetActionCardRow {
-                    // the song keeps playing and everything after it becomes songs like it, as spotify and apple music do; a file on the phone has no station
-                    SheetActionCard(
+                    PlayerQuickAction(
+                        icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
+                        title = stringResource(if (trackInfo.liked) R.string.menu_remove_from_liked else R.string.menu_add_to_liked),
+                        enabled = currentMetadata != null,
+                        onClick = { playerConnection.toggleLike() },
+                        modifier = Modifier.weight(1f),
+                    )
+                    PlayerQuickAction(
+                        icon = R.drawable.playlist_add,
+                        title = stringResource(R.string.add_to_playlist),
+                        enabled = currentMetadata != null,
+                        onClick = { showChoosePlaylistDialog = true },
+                        modifier = Modifier.weight(1f),
+                    )
+                    PlayerQuickAction(
                         icon = R.drawable.podium_radio,
-                        title = androidx.compose.ui.res.stringResource(R.string.start_radio),
+                        title = stringResource(R.string.start_radio),
                         enabled = currentMetadata != null && currentMetadata?.localUri == null,
                         onClick = {
                             playerConnection.startRadioSeamlessly()
@@ -277,17 +299,12 @@ fun PlayerActionMenu(
                         },
                         modifier = Modifier.weight(1f),
                     )
-                    SheetActionCard(
-                        icon = R.drawable.playlist_add,
-                        title = stringResource(R.string.add_to_playlist),
-                        enabled = currentMetadata != null,
-                        onClick = { showChoosePlaylistDialog = true },
-                        modifier = Modifier.weight(1f),
-                    )
-                    // opens the song share over everything: a card, its lyrics, a video with the song, or the link
-                    SheetActionCard(
+                }
+                Spacer(Modifier.height(8.dp))
+                PlayerMenuGroup {
+                    MenuRow(
                         icon = R.drawable.podium_share,
-                        title = androidx.compose.ui.res.stringResource(R.string.share),
+                        title = stringResource(R.string.share),
                         enabled = currentMetadata != null,
                         onClick = {
                             currentMetadata?.let { metadata ->
@@ -295,169 +312,171 @@ fun PlayerActionMenu(
                                 com.mochyy.mochymusic.ui.player.share.song.SongShare.open(metadata)
                             }
                         },
-                        modifier = Modifier.weight(1f),
                     )
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                SheetActionCardRow {
-                    // a song imported from the phone is already a file here; downloading it only looked it up online by name
-                    if (currentMetadata?.id?.startsWith("LOCAL_") != true) SheetDownloadCard(
-                        downloadState = download?.state,
-                        onDownload = {
-                            currentMetadata?.let { metadata ->
-                                // The song has to be in the database for the download to be
-                                // listed and played back from there.
-                                database.transaction { insert(metadata) }
-                                val request = DownloadRequest.Builder(metadata.id, metadata.id.toUri())
-                                    .setCustomCacheKey(metadata.id)
-                                    .setData(metadata.title.toByteArray())
-                                    .build()
-                                DownloadService.sendAddDownload(
-                                    context, ExoDownloadService::class.java, request, false,
-                                )
-                            }
-                        },
-                        // Done, or on its way: tapping takes it back out.
-                        onRemove = {
-                            currentMetadata?.let { metadata ->
-                                DownloadService.sendRemoveDownload(
-                                    context, ExoDownloadService::class.java, metadata.id, false,
-                                )
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-
-                }
-
-                if (onFullVideo != null) {
-                    Spacer(modifier = Modifier.height(SectionGap))
+                    PlayerMenuDivider()
+                    val inLibrary = librarySong?.song?.inLibrary != null
                     MenuRow(
-                        icon = R.drawable.fullscreen,
-                        title = androidx.compose.ui.res.stringResource(R.string.video_mode),
+                        icon = if (inLibrary) R.drawable.library_add_check else R.drawable.library_add,
+                        title = stringResource(if (inLibrary) R.string.remove_from_library else R.string.add_to_library),
+                        enabled = currentMetadata != null,
+                        onClick = { playerConnection.toggleLibrary() },
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                PlayerMenuGroup {
+                    DeviceVolumeRow()
+                    PlayerMenuDivider()
+                    MenuRow(
+                        icon = R.drawable.cast,
+                        title = stringResource(R.string.menu_change_output),
+                        onClick = { showAudioDevices = true },
+                    )
+                }
+                DeviceMenuRows(onDismiss = onDismiss)
+
+                Spacer(Modifier.height(8.dp))
+                PlayerMenuGroup {
+                    SleepTimerRow(onClick = { showSleepTimer = true })
+                    if (onEqualizer != null) {
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.podium_equalizer,
+                            title = stringResource(R.string.player_menu_equalizer),
+                            onClick = {
+                                onDismiss()
+                                onEqualizer()
+                            },
+                        )
+                    }
+                    PlayerMenuDivider()
+                    MenuRow(
+                        icon = R.drawable.speed,
+                        title = stringResource(R.string.video_mode_speed),
+                        onClick = { showPlaybackSpeed = true },
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+                PlayerMenuGroup {
+                    if (currentMetadata?.id?.startsWith("LOCAL_") != true) {
+                        val state = download?.state
+                        val downloading = state == Download.STATE_QUEUED || state == Download.STATE_DOWNLOADING
+                        val saved = download?.state == Download.STATE_COMPLETED
+                        MenuRow(
+                            icon = if (saved) R.drawable.offline else R.drawable.download,
+                            title = stringResource(when {
+                                downloading -> R.string.downloading
+                                saved -> R.string.remove_download
+                                else -> R.string.action_download
+                            }),
+                            enabled = currentMetadata != null,
+                            onClick = {
+                                currentMetadata?.let { metadata ->
+                                    if (downloading || saved) {
+                                        DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, metadata.id, false)
+                                    } else {
+                                        database.transaction { insert(metadata) }
+                                        val request = DownloadRequest.Builder(metadata.id, metadata.id.toUri())
+                                            .setCustomCacheKey(metadata.id)
+                                            .setData(metadata.title.toByteArray())
+                                            .build()
+                                        DownloadService.sendAddDownload(context, ExoDownloadService::class.java, request, false)
+                                    }
+                                }
+                            },
+                            leading = if (downloading) {
+                                {
+                                    CircularProgressIndicator(
+                                        color = LocalContentColor.current,
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            } else null,
+                        )
+                        PlayerMenuDivider()
+                    }
+                    if (onFullVideo != null) {
+                        MenuRow(
+                            icon = R.drawable.fullscreen,
+                            title = stringResource(R.string.video_mode),
+                            onClick = {
+                                onDismiss()
+                                onFullVideo()
+                            },
+                        )
+                        PlayerMenuDivider()
+                    }
+                    FloatingLyricsRow()
+                    PlayerMenuDivider()
+                    KeepScreenOnRow()
+                }
+
+                Spacer(Modifier.height(8.dp))
+                PlayerMenuGroup {
+                    MenuRow(
+                        icon = R.drawable.edit,
+                        title = stringResource(R.string.song_edit_menu),
+                        enabled = currentMetadata != null,
+                        onClick = { songToEdit = currentMetadata },
+                    )
+                    PlayerMenuDivider()
+                    MenuRow(
+                        icon = R.drawable.edit,
+                        title = stringResource(R.string.menu_edit_player),
                         onClick = {
                             onDismiss()
-                            onFullVideo()
+                            onEditPlayer()
                         },
                     )
                 }
 
-                var videoRowsShown = onFullVideo != null
-                // with videos on, the song's video can be put right: "wrong video?" once one was found, "find video" when none was
                 val videoSong = currentMetadata
-                if (videoSong != null && (videoBackgroundOn || videoSong.isVideoSong)) {
-                    val found = remember(videoSong.id) { hasFoundVideo(videoSong.id, videoSong.isVideoSong) }
-                    Spacer(modifier = Modifier.height(if (videoRowsShown) 8.dp else SectionGap))
-                    MenuRow(
-                        icon = R.drawable.slow_motion_video,
-                        title = androidx.compose.ui.res.stringResource(if (found) R.string.video_wrong else R.string.video_find),
-                        onClick = { songForVideo = videoSong },
-                    )
-                    videoRowsShown = true
-                }
-
-                // how sharp the cover plays, only while it really plays something: the youtube video over it, or else its animated cover
                 val coverVideo = YouTubeVideoSessions.showing?.takeIf { it.hasFrame }
                 val canvasSide = PlayerCanvasPlayback.playingSide
-                if (coverVideo != null) {
-                    val (videoQuality) = rememberEnumPreference(VideoQualityKey, VideoQuality.AUTO)
-                    Spacer(modifier = Modifier.height(if (videoRowsShown) 8.dp else SectionGap))
-                    MenuRow(
-                        icon = R.drawable.tune,
-                        title = stringResource(R.string.video_quality),
-                        onClick = { showVideoQuality = true },
-                        trailing = { TrailingValue(qualityLabel(videoQuality, coverVideo)) },
-                    )
-                } else if (canvasSide > 0) {
-                    val (canvasBest) = rememberPreference(CanvasBestQualityKey, defaultValue = true)
-                    Spacer(modifier = Modifier.height(if (videoRowsShown) 8.dp else SectionGap))
-                    MenuRow(
-                        icon = R.drawable.tune,
-                        title = stringResource(R.string.canvas_quality),
-                        onClick = { showCanvasQuality = true },
-                        trailing = { TrailingValue(canvasQualityLabel(canvasBest, canvasSide)) },
-                    )
+                val showVideoFinder = videoSong != null && (videoBackgroundOn || videoSong.isVideoSong)
+                if (showVideoFinder || coverVideo != null || canvasSide > 0 || isAutoplaySong) {
+                    Spacer(Modifier.height(8.dp))
+                    PlayerMenuGroup {
+                        if (showVideoFinder && videoSong != null) {
+                            val found = remember(videoSong.id) { hasFoundVideo(videoSong.id, videoSong.isVideoSong) }
+                            MenuRow(
+                                icon = R.drawable.slow_motion_video,
+                                title = stringResource(if (found) R.string.video_wrong else R.string.video_find),
+                                onClick = { songForVideo = videoSong },
+                            )
+                            if (coverVideo != null || canvasSide > 0 || isAutoplaySong) PlayerMenuDivider()
+                        }
+                        if (coverVideo != null) {
+                            val (videoQuality) = rememberEnumPreference(VideoQualityKey, VideoQuality.AUTO)
+                            MenuRow(
+                                icon = R.drawable.tune,
+                                title = stringResource(R.string.video_quality),
+                                onClick = { showVideoQuality = true },
+                                trailing = { TrailingValue(qualityLabel(videoQuality, coverVideo)) },
+                            )
+                        } else if (canvasSide > 0) {
+                            val (canvasBest) = rememberPreference(CanvasBestQualityKey, defaultValue = true)
+                            MenuRow(
+                                icon = R.drawable.tune,
+                                title = stringResource(R.string.canvas_quality),
+                                onClick = { showCanvasQuality = true },
+                                trailing = { TrailingValue(canvasQualityLabel(canvasBest, canvasSide)) },
+                            )
+                        }
+                        if (isAutoplaySong) {
+                            if (coverVideo != null || canvasSide > 0) PlayerMenuDivider()
+                            MenuRow(
+                                icon = R.drawable.thumb_down,
+                                title = stringResource(R.string.not_recommended_menu),
+                                onClick = {
+                                    onDismiss()
+                                    playerConnection.stopRecommendingCurrent()
+                                },
+                            )
+                        }
+                    }
                 }
-
-                Spacer(modifier = Modifier.height(SectionGap))
-
-                DeviceVolumeRow()
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.cast,
-                    title = stringResource(R.string.menu_change_output),
-                    onClick = { showAudioDevices = true },
-                )
-                // a linked tv with mochy open: play there, line it up there, or work it as a remote
-                DeviceMenuRows(onDismiss = onDismiss)
-                Spacer(modifier = Modifier.height(8.dp))
-                SleepTimerRow(onClick = { showSleepTimer = true })
-                Spacer(modifier = Modifier.height(8.dp))
-                KeepScreenOnRow()
-                Spacer(modifier = Modifier.height(8.dp))
-                FloatingLyricsRow()
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.speed,
-                    title = stringResource(R.string.video_mode_speed),
-                    onClick = { showPlaybackSpeed = true },
-                )
-                if (onEqualizer != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    MenuRow(
-                        icon = R.drawable.podium_equalizer,
-                        title = androidx.compose.ui.res.stringResource(R.string.player_menu_equalizer),
-                        onClick = {
-                            onDismiss()
-                            onEqualizer()
-                        },
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(SectionGap))
-
-                MenuRow(
-                    icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    title = if (trackInfo.liked) stringResource(R.string.menu_remove_from_liked) else stringResource(R.string.menu_add_to_liked),
-                    onClick = { playerConnection.toggleLike() },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                val inLibrary = librarySong?.song?.inLibrary != null
-                MenuRow(
-                    icon = if (inLibrary) R.drawable.library_add_check else R.drawable.library_add,
-                    title = if (inLibrary) stringResource(R.string.remove_from_library) else stringResource(R.string.add_to_library),
-                    enabled = currentMetadata != null,
-                    onClick = { playerConnection.toggleLibrary() },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.edit,
-                    title = androidx.compose.ui.res.stringResource(R.string.song_edit_menu),
-                    enabled = currentMetadata != null,
-                    onClick = { songToEdit = currentMetadata },
-                )
-                if (isAutoplaySong) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    MenuRow(
-                        icon = R.drawable.thumb_down,
-                        title = androidx.compose.ui.res.stringResource(R.string.not_recommended_menu),
-                        onClick = {
-                            onDismiss()
-                            playerConnection.stopRecommendingCurrent()
-                        },
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(SectionGap))
-
-                MenuRow(
-                    icon = R.drawable.edit,
-                    title = stringResource(R.string.menu_edit_player),
-                    onClick = {
-                        onDismiss()
-                        onEditPlayer()
-                    },
-                )
 
                 ModuleMenuRows(currentMetadata, onDismiss, onOpenRoute, onCustomise = { showSkinCustomise = true })
             }
@@ -522,7 +541,42 @@ fun PlayerActionMenu(
     }
 }
 
-/** Space between the menu's groups of rows. It used to be a line; the sheets don't draw lines any more. */
+private val LocalPlayerMenuGroup = compositionLocalOf { false }
+
+@Composable
+private fun PlayerMenuGroup(content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(OpusPanel),
+    ) {
+        CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)
+    }
+}
+
+@Composable
+private fun PlayerMenuDivider() {
+    HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = OpusDivider)
+}
+
+@Composable
+private fun PlayerQuickAction(icon: Int, title: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
+    val ink = if (enabled) OpusForeground else OpusSecondaryForeground.copy(alpha = 0.65f)
+    Column(
+        modifier = modifier.fillMaxHeight().heightIn(min = 78.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(OpusPanel)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        SheetIcon(icon, tint = ink, size = 23.dp)
+        Text(title, color = ink, fontSize = 12.sp, lineHeight = 14.sp, textAlign = TextAlign.Center)
+    }
+}
+
+
 private val SectionGap = 16.dp
 
 @Composable
@@ -532,34 +586,38 @@ internal fun MenuRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val contentAlpha = if (enabled) 1f else 0.35f
-    val rowBg = resolvedSheetRowSurface()
-    val rowCorner = resolvedSheetRowCorner()
+    val grouped = LocalPlayerMenuGroup.current
+    val ink = if (enabled) OpusForeground else OpusSecondaryForeground.copy(alpha = 0.65f)
+    val rowSurface = if (grouped) Modifier else Modifier
+        .clip(RoundedCornerShape(resolvedSheetRowCorner()))
+        .background(resolvedSheetRowSurface())
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(rowCorner))
-            .background(rowBg)
+            .then(rowSurface)
+            .heightIn(min = 48.dp)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 14.dp)
+            .padding(horizontal = 14.dp, vertical = if (grouped) 8.dp else 14.dp)
     ) {
-        SheetIcon(icon, tint = Color.White.copy(alpha = contentAlpha))
+        if (leading != null) CompositionLocalProvider(LocalContentColor provides ink, content = leading)
+        else SheetIcon(icon, tint = ink)
         Spacer(modifier = Modifier.width(14.dp))
         Text(
             text = title,
-            color = Color.White.copy(alpha = contentAlpha),
+            color = ink,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
-            maxLines = 1,
+            maxLines = if (grouped) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,
         )
         trailing?.invoke()
@@ -629,7 +687,7 @@ private fun SleepTimerRow(onClick: () -> Unit) {
             if (label != null) {
                 Text(
                     text = label,
-                    color = Color(0xFF9A9A9A),
+                    color = OpusSecondaryForeground,
                     fontSize = 12.sp,
                 )
             }
@@ -652,6 +710,22 @@ internal fun formatRemaining(millis: Long): String {
 @Composable
 private fun DeviceVolumeRow() {
     val context = LocalContext.current
+    val service = LocalPlayerConnection.current?.service
+    val outputs = service?.audioOutputs
+    val devices by remember(outputs) {
+        outputs?.devices ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList())
+    }.collectAsState()
+    val cast = service?.castConnectionHandler
+    val isCasting by remember(cast) {
+        cast?.isCasting ?: kotlinx.coroutines.flow.MutableStateFlow(false)
+    }.collectAsState()
+    val castName by remember(cast) {
+        cast?.castDeviceName ?: kotlinx.coroutines.flow.MutableStateFlow(null)
+    }.collectAsState()
+    val outputName = castName?.takeIf { isCasting && it.isNotBlank() }
+        ?: devices.firstOrNull { it.isActive }?.name?.takeIf { it.isNotBlank() }
+        ?: android.os.Build.MODEL
+        ?: stringResource(R.string.ps_device_this_device)
     val audioManager = remember {
         context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
     }
@@ -667,16 +741,14 @@ private fun DeviceVolumeRow() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MenuRowSurface)
-            .padding(horizontal = 14.dp, vertical = 14.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SheetIcon(R.drawable.podium_volume_up)
             Spacer(modifier = Modifier.width(14.dp))
             Text(
-                text = android.os.Build.MODEL ?: stringResource(R.string.ps_device_this_device),
-                color = Color.White,
+                text = outputName,
+                color = OpusForeground,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -684,7 +756,7 @@ private fun DeviceVolumeRow() {
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(3.dp))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -693,7 +765,7 @@ private fun DeviceVolumeRow() {
             Icon(
                 painter = painterResource(R.drawable.podium_volume_down),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = OpusSecondaryForeground,
                 modifier = Modifier.size(16.dp),
             )
             LineSlider(
@@ -707,11 +779,13 @@ private fun DeviceVolumeRow() {
                     )
                 },
                 modifier = Modifier.weight(1f),
+                trackHeight = 4.dp,
+                thumbVisible = true,
             )
             Icon(
                 painter = painterResource(R.drawable.podium_volume_up),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = OpusSecondaryForeground,
                 modifier = Modifier.size(16.dp),
             )
         }

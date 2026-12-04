@@ -7,6 +7,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPage
+import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -181,7 +185,7 @@ import com.mochyy.mochymusic.core.updater.DiscordUrl
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
 import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
 import com.mochyy.mochymusic.ui.screens.update.UpdateHeadline
 import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
@@ -238,11 +242,15 @@ private object MochyGreeting {
 private enum class HeaderStage { Collapsed, Pulling, Expanding, Expanded, Scanning, Invalid, Story }
 
 private val PageCard: Color
-        @Composable get() = opusColor(Color(0xFF0F0F0F), Color(0xFFF1F4F8))
+        @Composable get() = opusColor(Color(0xFF0F0F0F), Color(0xFFF8F8F9))
 
 @Composable
 fun ProfileScreen(navController: NavController) {
-    val pageBackground = OpusBackground
+    val pageBackground = OpusPage
+    val headerBackground = opusColor(Color(0xFF0A0A0B), Color(0xFFF1F1F3))
+    val expandedBackground = opusColor(StoryDark, Color(0xFFE7E8ED))
+    val headerDotColor = opusColor(HeaderDots, Color(0xFF9EA1AB).copy(alpha = 0.17f))
+    val expandedDots = opusColor(StoryDots, Color(0xFF9EA1AB).copy(alpha = 0.20f))
     val context = LocalContext.current
     val database = LocalDatabase.current
     val density = LocalDensity.current
@@ -464,11 +472,11 @@ fun ProfileScreen(navController: NavController) {
     val bottomBarInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     // the Mochy page, and over it the profile page when the card has been tapped
-    Box(modifier = Modifier.fillMaxSize().background(OpusBackground)) {
+    Box(modifier = Modifier.fillMaxSize().background(pageBackground)) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(OpusBackground)
+                .background(pageBackground)
                 .onGloballyPositioned { rootOnScreen = it.positionOnScreen() }
                 .pointerInput(Unit) {
                     // a new touch is "in the header" only if the header itself says so (it sees it next)
@@ -489,11 +497,11 @@ fun ProfileScreen(navController: NavController) {
             val landscapeTop = topPx + with(density) { LandscapeCardTop.toPx() }
             val landscapeBottom = viewportH - with(density) { (bottomBarInset + LandscapeHintRoom).toPx() }
             val cardW = if (landscape) {
-                minOf(paneW - 2 * inset, (landscapeBottom - landscapeTop).coerceAtLeast(1f) * IdCardAspect)
+                minOf(paneW - 2 * inset, (landscapeBottom - landscapeTop).coerceAtLeast(1f) * OpusCredentialAspect)
             } else {
                 minOf(constraints.maxWidth - 2 * inset, maxCardW)
             }
-            val cardH = cardW / IdCardAspect
+            val cardH = cardW / OpusCredentialAspect
             val collapsedH = if (landscape) viewportH else collapsedHeaderPx(topPx, cardH, density.density)
             val cardTopCollapsed = if (landscape) {
                 landscapeTop + ((landscapeBottom - landscapeTop - cardH) / 2f).coerceAtLeast(0f)
@@ -591,9 +599,9 @@ fun ProfileScreen(navController: NavController) {
                                 }
                             }
                             .then(if (landscape) Modifier.clipEndRounded(cornerPx) else Modifier.clipBottomRounded { cornerPx * (1f - expand) })
-                            .drawBehind { drawRect(lerp(HeaderGrey, StoryDark, expand)) }
+                            .drawBehind { drawRect(lerp(headerBackground, expandedBackground, expand)) }
                             .giantText(giant, time, measurer, centerY = { windowHeight / 2f - rootOnScreen.y })
-                            .recapDots(color = { lerp(HeaderDots, StoryDots, expand) }),
+                            .recapDots(color = { lerp(headerDotColor, expandedDots, expand) }),
                     ) {
                         // greeting (in the header; its scrolled-away twin lives in the top bar); on its side it heads the cards at the right
                         if (!landscape) Text(
@@ -602,12 +610,23 @@ fun ProfileScreen(navController: NavController) {
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
-                                .padding(start = HomeContentInset, end = HomeContentInset, top = statusBarTop + 80.dp)
+                                .padding(start = HomeContentInset, end = HomeContentInset, top = statusBarTop + 61.dp)
                                 .graphicsLayer {
                                     alpha = ((1f - expand * 3f) * (1f - collapseProgress * 1.6f)).coerceIn(0f, 1f) * contentIn.value
                                     translationY = (1f - contentIn.value) * 24.dp.toPx()
                                 },
                         )
+
+                        if (!landscape) {
+                            Box(
+                                Modifier.padding(start = HomeContentInset, top = statusBarTop + 97.dp)
+                                    .width(26.dp).height(2.dp)
+                                    .graphicsLayer {
+                                        alpha = ((1f - expand * 3f) * (1f - collapseProgress * 1.6f)).coerceIn(0f, 1f) * contentIn.value
+                                    }
+                                    .background(Color(0xFF00A9E2)),
+                            )
+                        }
 
                         // the card: tilts with the finger, drifts a little on its own, flips to the barcode
                         val showBack by remember { derivedStateOf { flip.value >= 0.5f } }
@@ -632,7 +651,7 @@ fun ProfileScreen(navController: NavController) {
                                             .padding(horizontal = HomeContentInset)
                                     }
                                 )
-                                .aspectRatio(IdCardAspect)
+                                .aspectRatio(OpusCredentialAspect)
                                 .offset { androidx.compose.ui.unit.IntOffset(0, lerpF(cardTopCollapsed, cardTopExpanded, expand).roundToInt()) }
                                 .onPlaced { profile.cardSlot = it }
                                 .onGloballyPositioned { coords ->
@@ -700,6 +719,7 @@ fun ProfileScreen(navController: NavController) {
                                     cardNumber = cardNumber,
                                     joinedText = joinedText,
                                     showIdCardOf = true,
+                                    opusCredential = true,
                                     anchors = profile.card,
                                     partsAlpha = { if (profile.coversCard) 0f else 1f },
                                     marqueeRunning = { !profile.holdsPage && !profileSheet.isOpen && !obscured.value },
@@ -830,7 +850,7 @@ fun ProfileScreen(navController: NavController) {
                                 modifier = Modifier.graphicsLayer { alpha = 1f - collapseProgress },
                             )
                         }
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(12.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
                         Spacer(Modifier.height(16.dp))
                         val openDevSpace: (Int) -> Unit = { personIndex ->
@@ -849,12 +869,17 @@ fun ProfileScreen(navController: NavController) {
                                 }
                             },
                         )
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(9.dp))
                         DeveloperCard(onClick = { navController.navigate("developer_space") })
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(8.dp))
                         DiscordCard(onClick = { context.openDevUrl(DiscordUrl) })
-                        Spacer(Modifier.height(28.dp))
-                        Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp), modifier = Modifier.padding(start = 2.dp, bottom = 10.dp))
+                        Spacer(Modifier.height(13.dp))
+                        Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp))
+                            Spacer(Modifier.width(12.dp))
+                            Box(Modifier.weight(1f).height(1.dp).background(OpusDivider))
+                            Box(Modifier.width(24.dp).height(2.dp).background(Color(0xFF00A9E2)))
+                        }
                         OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
                         Spacer(Modifier.height(180.dp))
                     }
@@ -960,7 +985,7 @@ fun ProfileScreen(navController: NavController) {
     }
 }
 
-private const val CardTopDp = 130f
+private const val CardTopDp = 106f
 
 // on its side: the card's pane takes this share of the width, the card starts under the logo and keeps room under it for the hint
 private const val LandscapePaneShare = 0.46f
@@ -1003,13 +1028,13 @@ private data class OverhangRoundedShape(val radius: Float, val overhangStart: Bo
 }
 
 /** The logo's top below the status bar: Settings and Library centre a 32dp mark in a 62dp block 18dp down. */
-private val TopBarLogoTop = 32.dp
+private val TopBarLogoTop = 22.dp
 
 /** Inner padding every card on this page shares. */
-private val CardPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp)
+private val CardPadding = PaddingValues(horizontal = 17.dp, vertical = 13.dp)
 
 /** The collapsed header: inset, logo, greeting, the card, and room for the pull hint. */
-private fun collapsedHeaderPx(top: Float, cardH: Float, density: Float): Float = top + CardTopDp * density + cardH + 49f * density
+private fun collapsedHeaderPx(top: Float, cardH: Float, density: Float): Float = top + CardTopDp * density + cardH + 40f * density
 
 /** Clips to the bounds with only the bottom corners rounded, by a radius that can change every frame. */
 private fun Modifier.clipBottomRounded(radius: () -> Float): Modifier = graphicsLayer {
@@ -1040,8 +1065,9 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(17.dp))
             .background(PageCard)
+            .border(1.dp, OpusDivider, RoundedCornerShape(17.dp))
             .clickable(onClick = onViewStats)
             .padding(CardPadding),
     ) {
@@ -1081,7 +1107,7 @@ private fun TimeValue(value: String, unit: String, k: Float) {
     Row(verticalAlignment = Alignment.Bottom) {
         OdometerNumber(
             value = value,
-            fontSize = figureSp(44f * k),
+            fontSize = figureSp(37f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
             color = OpusForeground,
@@ -1107,8 +1133,9 @@ private fun VersionCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(17.dp))
                 .background(PageCard)
+            .border(1.dp, OpusDivider, RoundedCornerShape(17.dp))
                 .clickable(onClick = onCardClick)
                 .padding(CardPadding),
         ) {
@@ -1117,14 +1144,20 @@ private fun VersionCard(
                 Text(
                     // "7.1.1 build#1093" -> "7.1.1"
                     BuildConfig.VERSION_NAME.substringBefore(' '),
-                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = OpusForeground),
+                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(37f * k), letterSpacing = (-2).sp, color = OpusForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (updateHeadline != null) {
-                    Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF88FF76)), maxLines = 2)
+                    Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = opusColor(Color(0xFF88FF76), Color(0xFF2B6521))), maxLines = 2)
                 }
             }
+            Icon(
+                painter = painterResource(R.drawable.opus_isotipo),
+                contentDescription = null,
+                tint = OpusForeground.copy(alpha = 0.2f),
+                modifier = Modifier.size(55.dp),
+            )
             if (updateHeadline == null || OpusPresentationVisibility.ProfileUpdateButton) {
                 Spacer(Modifier.width(10.dp))
                 VersionCapsule(update = updateHeadline != null, onAbout = onPillClick)
@@ -1215,10 +1248,11 @@ private fun DeveloperCard(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(17.dp))
             .background(PageCard)
+            .border(1.dp, OpusDivider, RoundedCornerShape(17.dp))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 5.dp),
     ) {
         // room for every face at rest, 40% of a face apart; pressed they spill to the right
         Box(Modifier.size(width = face + face * 0.4f * (DevPeople.size - 1), height = face)) {
@@ -1240,6 +1274,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+        ProfileRowChevron()
     }
 }
 
@@ -1250,10 +1285,11 @@ private fun DiscordCard(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(17.dp))
             .background(PageCard)
+            .border(1.dp, OpusDivider, RoundedCornerShape(17.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 5.dp),
     ) {
         Image(
             painter = rememberResourcePainter(R.drawable.mochy_discord),
@@ -1267,11 +1303,12 @@ private fun DiscordCard(onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Text(
             stringResource(R.string.profile_join_discord),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color.White),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = OpusForeground),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+        ProfileRowChevron()
     }
 }
 
@@ -1282,9 +1319,10 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(17.dp))
             .background(PageCard)
+            .border(1.dp, OpusDivider, RoundedCornerShape(17.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
@@ -1297,6 +1335,22 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
         ) {
             Icon(painterResource(R.drawable.podium_settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
         }
-        Text(stringResource(R.string.profile_open_settings), style = PageTitle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+        Text(
+            stringResource(R.string.profile_open_settings),
+            style = PageTitle.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+            modifier = Modifier.weight(1f),
+        )
+        ProfileRowChevron()
     }
+}
+
+
+@Composable
+private fun ProfileRowChevron() {
+    Icon(
+        painter = painterResource(R.drawable.podium_chevron_right),
+        contentDescription = null,
+        tint = OpusSecondaryForeground,
+        modifier = Modifier.size(14.dp),
+    )
 }

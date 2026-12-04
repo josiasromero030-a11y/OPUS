@@ -366,15 +366,17 @@ fun PlaylistDetailScaffold(
     val pageSurface = MaterialTheme.colorScheme.background
     val sampledThemeColor by rememberCoverThemeColor(if (cover != null) null else coverUrl)
     val themeColor = if (cover != null) coverThemeColor else sampledThemeColor
-    val background = animateColorAsState(
-        targetValue = if (darkTheme) {
-            themeColor ?: if (opusCollection) Color(0xFF27262A) else pageSurface
-        } else {
-            themeColor?.let { lightArtworkTint(it, pageSurface) } ?: pageSurface
-        },
-        animationSpec = tween(600),
-        label = "playlistTheme",
-    )
+    val background = androidx.compose.runtime.key(darkTheme) {
+        animateColorAsState(
+            targetValue = if (darkTheme) {
+                themeColor ?: if (opusCollection) Color(0xFF27262A) else pageSurface
+            } else {
+                themeColor?.let { lightArtworkTint(it, pageSurface) } ?: pageSurface
+            },
+            animationSpec = tween(600),
+            label = "playlistTheme",
+        )
+    }
 
     // the bottom nav scrim picks this up, so the whole screen reads as one colour. a page that
     // sinks to black hands it black, or the nav would sit in a band of the theme colour

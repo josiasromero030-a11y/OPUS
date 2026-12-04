@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.media.AudioManager
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -306,7 +309,7 @@ private fun AudioOutputs.Kind.icon(): ImageVector =
 private fun SectionLabel(text: String) {
     Text(
         text = text,
-        color = Color(0xFF8A8A8A),
+        color = OpusSecondaryForeground,
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(bottom = 10.dp),
@@ -329,11 +332,11 @@ private fun VolumeCard(
                 .padding(horizontal = 14.dp, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SheetIcon(icon, tint = Color.White)
+            SheetIcon(icon, tint = OpusForeground)
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = title,
-                color = Color.White,
+                color = OpusForeground,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -348,7 +351,7 @@ private fun VolumeCard(
             Icon(
                 painter = painterResource(R.drawable.podium_volume_down),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = opusColor(Color.White.copy(alpha = 0.7f), OpusSecondaryForeground),
                 modifier = Modifier.size(16.dp),
             )
             LineSlider(
@@ -359,7 +362,7 @@ private fun VolumeCard(
             Icon(
                 painter = painterResource(R.drawable.podium_volume_up),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = opusColor(Color.White.copy(alpha = 0.7f), OpusSecondaryForeground),
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -382,19 +385,19 @@ private fun DeviceRow(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(if (selected || playing) Color.White.copy(alpha = 0.10f) else MenuRowSurface)
+                .background(if (selected || playing) OpusForeground.copy(alpha = 0.10f) else MenuRowSurface)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
                     onClick = onClick,
                 ).padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Icon(imageVector = icon, contentDescription = null, tint = OpusForeground, modifier = Modifier.size(22.dp))
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
-                color = Color.White,
+                color = OpusForeground,
                 fontSize = 14.sp,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -405,7 +408,7 @@ private fun DeviceRow(
                 // a dac's line (kind, rates, bit depth, passthrough) runs long: it wraps instead of losing its end
                 Text(
                     text = detail,
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                 )
@@ -418,7 +421,7 @@ private fun DeviceRow(
                     .size(22.dp)
                     .graphicsLayer { alpha = checkAlpha }
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(OpusForeground),
         ) {
             Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.Black, modifier = Modifier.size(15.dp))
         }

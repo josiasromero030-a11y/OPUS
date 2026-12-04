@@ -62,11 +62,13 @@ internal fun opusTrackGradient(artwork: String?): Brush {
     val dark = LocalOpusDarkTheme.current
     val base = opusColor(Color(0xFF141315), Color(0xFFF8FAFE))
     val tint = if (dark) artworkTone else artworkTone?.let { lightArtworkTint(it, base) }
-    val tone by animateColorAsState(
-        targetValue = tint ?: opusColor(Color(0xFF282729), base),
-        animationSpec = tween(520),
-        label = "trackBackdrop",
-    )
+    val tone by androidx.compose.runtime.key(dark) {
+        animateColorAsState(
+            targetValue = tint ?: opusColor(Color(0xFF282729), base),
+            animationSpec = tween(520),
+            label = "trackBackdrop",
+        )
+    }
     return remember(tone, base) {
         Brush.verticalGradient(
             0f to tone,

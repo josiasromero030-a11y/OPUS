@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -135,15 +136,16 @@ fun LibraryProgressCard(
 /** A white bar on a dim track, drawn from [fraction] in the draw phase so it moves without recomposing. */
 @Composable
 internal fun ProgressBar(fraction: State<Float>, modifier: Modifier = Modifier, height: Dp = 10.dp) {
+    val ink = OpusForeground
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(percent = 50))
-            .background(Color.White.copy(alpha = 0.16f))
+            .background(OpusForeground.copy(alpha = 0.16f))
             .drawBehind {
                 drawRoundRect(
-                    color = Color.White,
+                    color = ink,
                     size = Size(size.width * fraction.value.coerceIn(0.02f, 1f), size.height),
                     cornerRadius = CornerRadius(size.height / 2f),
                 )

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_settings_audio_group">Playback and audio</string>
+    <string name="opus_settings_app_group">Application</string>
+    <string name="opus_settings_connections_group">Connections and modules</string>
+    <string name="opus_audio_lab">Audio Lab</string>
+    <string name="opus_audio_output_heading">Playback and output</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_settings_audio_group">Reproducción y audio</string>
+    <string name="opus_settings_app_group">Aplicación</string>
+    <string name="opus_settings_connections_group">Conexiones y módulos</string>
+    <string name="opus_audio_lab">Audio Lab</string>
+    <string name="opus_audio_output_heading">Reproducción y salida</string>
+    <string name="video_mode">Video completo</string>
+    <string name="video_mode_speed">Velocidad de reproducción y tempo</string>
+    <string name="menu_change_output">Cambiar salida de audio</string>
+    <string name="menu_add_to_liked">Añadir a favoritos</string>
+    <string name="menu_remove_from_liked">Quitar de favoritos</string>
+    <string name="menu_edit_player">Editar reproductor</string>
+    <string name="menu_keep_screen_on">Mantener pantalla encendida</string>
+</resources>

@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +41,7 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            color = Color.White,
+            color = OpusForeground,
             modifier = Modifier.padding(bottom = 10.dp, start = 4.dp),
         )
     }
@@ -70,7 +73,7 @@ internal fun ValueTitle(title: String, value: String) {
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,
-            color = Color.White.copy(alpha = 0.70f),
+            color = opusColor(Color.White.copy(alpha = 0.70f), OpusSecondaryForeground),
         )
     }
 }
@@ -129,7 +132,7 @@ private fun NextArrow() {
     Icon(
         painter = painterResource(R.drawable.podium_chevron_right),
         contentDescription = null,
-        tint = Color.White.copy(alpha = 0.5f),
+        tint = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
         modifier = Modifier.size(20.dp),
     )
 }

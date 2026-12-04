@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -97,50 +102,63 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 private val RoleCardShape = RoundedCornerShape(20.dp)
-private val RoleCardBorder = Color.White.copy(alpha = 0.05f)
+private val RoleCardBorder: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.05f), OpusDivider)
 private val DropdownShape = RoundedCornerShape(10.dp)
-private val DropdownFill = Color(0xFF232327)
-private val DropdownBorder = Color.White.copy(alpha = 0.07f)
+private val DropdownFill: Color
+    @Composable get() = opusColor(Color(0xFF232327), OpusPanel)
+private val DropdownBorder: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.07f), OpusDivider)
 private val StyleChipShape = RoundedCornerShape(8.dp)
-private val StyleChipActiveFill = Color(0xFFE6E6E8)
-private val StyleChipActiveInk = Color(0xFF0B0B0C)
-private val StyleChipIdleFill = Color(0xFF232327)
-private val StyleChipIdleInk = Color.White.copy(alpha = 0.72f)
-private val ResetCircleActive = Color(0xFFD9D9D9)
-private val ResetCircleIdle = Color.White.copy(alpha = 0.16f)
+private val StyleChipActiveFill: Color
+    @Composable get() = opusColor(Color(0xFFE6E6E8), Color(0xFFDDE8FF))
+private val StyleChipActiveInk: Color
+    @Composable get() = opusColor(Color(0xFF0B0B0C), Color(0xFF102C83))
+private val StyleChipIdleFill: Color
+    @Composable get() = opusColor(Color(0xFF232327), OpusPanel)
+private val StyleChipIdleInk: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.72f), OpusSecondaryForeground)
+private val ResetCircleActive: Color
+    @Composable get() = opusColor(Color(0xFFD9D9D9), Color(0xFFDDE8FF))
+private val ResetCircleIdle: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.16f), OpusDivider)
 private val PlaceholderCoverFill = Color(0xFFD9D9D9)
 
-private val PreviewHeadingBase = TextStyle(
-    fontWeight = FontWeight.Bold,
-    fontSize = 32.sp,
-    lineHeight = 36.sp,
-    letterSpacing = (-0.04).em,
-    color = Color.White,
-)
+private val PreviewHeadingBase: TextStyle
+    @Composable get() = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.04).em,
+        color = OpusForeground,
+    )
 
-private val PreviewSubheadingBase = TextStyle(
-    fontWeight = FontWeight.Bold,
-    fontSize = 19.sp,
-    lineHeight = 23.sp,
-    letterSpacing = (-0.03).em,
-    color = Color.White.copy(alpha = 0.78f),
-)
+private val PreviewSubheadingBase: TextStyle
+    @Composable get() = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 19.sp,
+        lineHeight = 23.sp,
+        letterSpacing = (-0.03).em,
+        color = opusColor(Color.White.copy(alpha = 0.78f), OpusSecondaryForeground),
+    )
 
-private val PreviewTrackTitleBase = TextStyle(
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 13.sp,
-    lineHeight = 16.sp,
-    letterSpacing = (-0.02).em,
-    color = Color.White,
-)
+private val PreviewTrackTitleBase: TextStyle
+    @Composable get() = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 16.sp,
+        letterSpacing = (-0.02).em,
+        color = OpusForeground,
+    )
 
-private val PreviewTrackArtistBase = TextStyle(
-    fontWeight = FontWeight.Medium,
-    fontSize = 11.sp,
-    lineHeight = 14.sp,
-    letterSpacing = (-0.01).em,
-    color = Color.White.copy(alpha = 0.56f),
-)
+private val PreviewTrackArtistBase: TextStyle
+    @Composable get() = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = (-0.01).em,
+        color = opusColor(Color.White.copy(alpha = 0.56f), OpusSecondaryForeground),
+    )
 
 @Immutable
 private data class PreviewTrack(
@@ -393,12 +411,13 @@ private fun RoleCustomizerCard(
         FontRole.SUBHEADING -> 17.sp
         FontRole.GLOBAL -> 13.sp
     }
-    val titleBase = remember(titleSize) {
+    val titleInk = OpusForeground
+    val titleBase = remember(titleSize, titleInk) {
         TextStyle(
             fontWeight = FontWeight.Bold,
             fontSize = titleSize,
             letterSpacing = (-0.03).em,
-            color = Color.White,
+            color = titleInk,
         )
     }
     val caps = resolved.capabilities
@@ -474,7 +493,7 @@ private fun RoleCustomizerCard(
                     fontFamily = resolved.family,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
-                    color = Color.White,
+                    color = OpusForeground,
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -484,7 +503,7 @@ private fun RoleCustomizerCard(
             Icon(
                 painter = painterResource(R.drawable.expand_more),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.65f),
+                tint = opusColor(Color.White.copy(alpha = 0.65f), OpusSecondaryForeground),
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -663,7 +682,7 @@ private fun RoleFontPickerContent(
                     Icon(
                         imageVector = Icons.Outlined.UploadFile,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = OpusForeground,
                         modifier = Modifier.size(20.dp),
                     )
                 },
@@ -746,7 +765,7 @@ private fun FontOptionPickerRow(
         ) {
             Text(
                 text = "Aa",
-                style = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White),
+                style = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = OpusForeground),
                 maxLines = 1,
             )
         }
@@ -754,14 +773,14 @@ private fun FontOptionPickerRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
-                style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White),
+                style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = OpusForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 style = CaptionStyle.copy(fontSize = 12.sp),
-                color = Color.White.copy(alpha = 0.55f),
+                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -777,7 +796,7 @@ private fun FontOptionPickerRow(
                 Icon(
                     painter = painterResource(R.drawable.delete),
                     contentDescription = stringResource(R.string.customise_font_remove),
-                    tint = Color.White.copy(alpha = 0.65f),
+                    tint = opusColor(Color.White.copy(alpha = 0.65f), OpusSecondaryForeground),
                     modifier = Modifier.size(18.dp),
                 )
             }

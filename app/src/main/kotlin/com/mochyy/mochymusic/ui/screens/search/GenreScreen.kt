@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPage
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -294,6 +297,8 @@ private fun GenreHeader(
     progressProvider: () -> Float,
 ) {
     val pageColor = SearchColors.page(pureBlack)
+    val genreGradientTop = opusColor(Color(0xFF3A3A44), OpusPanel)
+    val genreGradientMiddle = opusColor(Color(0xFF1A1A1F), OpusPage)
     val density = LocalDensity.current
     val parallaxPx = with(density) { 90.dp.toPx() }
 
@@ -332,7 +337,7 @@ private fun GenreHeader(
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color(0xFF3A3A44), Color(0xFF1A1A1F), pageColor),
+                                listOf(genreGradientTop, genreGradientMiddle, pageColor),
                             ),
                         ),
             )
@@ -567,7 +572,7 @@ private fun GenreCommunityCard(
                 .width(268.dp)
                 .height(320.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xFF151519))
+                .background(opusColor(Color(0xFF151519), OpusPanel))
                 .searchCardBorder(20.dp)
                 .clickable(onClick = onClick),
     ) {

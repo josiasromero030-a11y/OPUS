@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -77,8 +80,10 @@ import kotlinx.coroutines.launch
 internal const val FontHighlightKey = "Font"
 
 private const val SpecimenStepMs = 1800L
-private val ChevronFill = Color.White.copy(alpha = 0.08f)
-private val SecondaryInk = Color.White.copy(alpha = 0.55f)
+private val ChevronFill: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.08f), OpusForeground.copy(alpha = 0.07f))
+private val SecondaryInk: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground)
 
 private data class SpecimenLook(
     val family: FontFamily,
@@ -205,7 +210,7 @@ internal fun FontSection(state: FontSectionState) {
             Text(
                 text = stringResource(R.string.customise_font_open_customizer),
                 style = CardLabelStyle.copy(fontSize = 16.sp, lineHeight = 20.sp),
-                color = Color.White,
+                color = OpusForeground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -229,7 +234,7 @@ internal fun FontSection(state: FontSectionState) {
             Icon(
                 painter = painterResource(R.drawable.podium_chevron_right),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.8f),
+                tint = OpusForeground.copy(alpha = 0.8f),
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -286,7 +291,7 @@ private fun AnimatedFontSpecimen(customFamily: FontFamily?) {
                     fontSize = 52.sp,
                     lineHeight = 56.sp,
                     letterSpacing = (-0.04).em,
-                    color = Color.White,
+                    color = OpusForeground,
                 ),
                 maxLines = 1,
                 softWrap = false,
