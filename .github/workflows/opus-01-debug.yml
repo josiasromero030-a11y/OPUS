@@ -65,7 +65,21 @@ jobs:
               }
           }
           GRADLE
-          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary
+          build_log="$RUNNER_TEMP/opus-gradle-build.log"
+          set +e
+          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary > "$build_log" 2>&1
+          build_status=$?
+          set -e
+          echo "Gradle exit status: $build_status"
+          if [[ "$build_status" -ne 0 ]]; then
+            echo "::group::Gradle error summary"
+            grep -aE '(^e: |^error:|^FAILURE:|^\* What went wrong:|^Execution failed for task|^Caused by:|^> Task .* FAILED|^BUILD FAILED)' "$build_log" | cut -c1-2000 | tail -n 120 || true
+            echo "::endgroup::"
+          fi
+          echo "::group::Gradle final output"
+          tail -c 240000 "$build_log" | tail -n 200 | cut -c1-2000
+          echo "::endgroup::"
+          exit "$build_status"
       - name: Verify APK structure and signature
         shell: bash
         run: |
