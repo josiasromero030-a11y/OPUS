@@ -65,30 +65,17 @@ jobs:
               }
           }
           GRADLE
-          build_log="$RUNNER_TEMP/opus-gradle-build.log"
-          set +e
-          # Keep the Actions log bounded while preserving Gradle's original exit status.
           gradle_log="$RUNNER_TEMP/opus-gradle-build.log"
-          if ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary > "$gradle_log" 2>&1; then
-            tail -c 100000 "$gradle_log"
-          else
-            build_status=$?
-            echo "::group::Gradle error diagnostics"
-            grep -E '(^e: |error:|^FAILURE:|^\* What went wrong:|^Execution failed for task|^Caused by:)' "$gradle_log" | tail -c 100000 || true
-            echo "::endgroup::"
-            tail -c 150000 "$gradle_log"
-            exit "$build_status"
-          fi > "$build_log" 2>&1
-          build_status=$?
-          set -e
+          build_status=0
+          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary > "$gradle_log" 2>&1 || build_status=$?
           echo "Gradle exit status: $build_status"
           if [[ "$build_status" -ne 0 ]]; then
-            echo "::group::Gradle error summary"
-            grep -aE '(^e: |^error:|^FAILURE:|^\* What went wrong:|^Execution failed for task|^Caused by:|^> Task .* FAILED|^BUILD FAILED)' "$build_log" | cut -c1-2000 | tail -n 120 || true
+            echo "::group::Gradle error diagnostics (bounded)"
+            LC_ALL=C grep -aE '(^e: |error:|^FAILURE:|^\* What went wrong:|^Execution failed for task|^Caused by:|^> Task .* FAILED|^BUILD FAILED)' "$gradle_log" | cut -b1-1200 | tail -n 100 || true
             echo "::endgroup::"
           fi
-          echo "::group::Gradle final output"
-          tail -c 240000 "$build_log" | tail -n 200 | cut -c1-2000
+          echo "::group::Gradle final output (bounded)"
+          tail -c 32000 "$gradle_log" | tail -n 80 | cut -b1-1200
           echo "::endgroup::"
           exit "$build_status"
       - name: Verify APK structure and signature

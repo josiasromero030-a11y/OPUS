@@ -51,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -98,7 +99,14 @@ internal fun TvPlayerHost(
     player: PlayerConnection,
     navController: NavController,
 ) {
-    BottomSheetPlayer(state = state, navController = navController, pureBlack = true)
+    val menuReveal = remember { mutableFloatStateOf(0f) }
+    BottomSheetPlayer(
+        state = state,
+        navController = navController,
+        pureBlack = true,
+        playerPureBlack = true,
+        menuReveal = menuReveal,
+    )
     if (state.isExpandedOrExpanding) {
         TvRemoteLayer(
             player = player,

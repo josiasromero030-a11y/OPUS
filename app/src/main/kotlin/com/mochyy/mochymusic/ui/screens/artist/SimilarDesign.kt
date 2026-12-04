@@ -494,13 +494,14 @@ internal fun StartOfTheLine(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ReceiptLine() {
+    val lineColor = opusColor(Color.White.copy(alpha = 0.24f), OpusDivider)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
             .drawBehind {
                 drawLine(
-                    color = opusColor(Color.White.copy(alpha = 0.24f), OpusDivider),
+                    color = lineColor,
                     start = Offset(0f, size.height / 2f),
                     end = Offset(size.width, size.height / 2f),
                     strokeWidth = 0.75.dp.toPx(),
