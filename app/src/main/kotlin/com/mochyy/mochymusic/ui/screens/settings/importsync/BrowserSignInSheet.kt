@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import androidx.compose.ui.graphics.Color
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.opusColor
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -26,7 +28,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.BrowserSheetBar
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
 
 // the browser sheet's own grey, the same as the library import's browser
-internal val SignInSheetSurface = Color(0xFF1C1C1C)
 
 // what a sign-in sheet's page gets: where to report the address it's on, a way to close the sheet, and the size to fill
 typealias SignInPage = @Composable (onUrlChange: (String) -> Unit, close: () -> Unit, modifier: Modifier) -> Unit
@@ -40,7 +41,11 @@ fun PopupSheetState.showBrowserSignInSheet(
     page: SignInPage,
 ): PopupSheetHandle {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, surface = SignInSheetSurface, onClosed = onClosed) {
+    sheet = showWithHandle(
+        fullBleed = true,
+        onClosed = onClosed,
+        themedSurface = { opusColor(Color(0xFF1C1C1C), OpusPanel) },
+    ) {
         BrowserSignInContent(title(), icon, startUrl, close = { sheet?.dismiss() }, page)
     }
     return sheet

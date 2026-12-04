@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.component.HighlightColor
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.PillEdgeInset
 import com.mochyy.mochymusic.ui.component.PillGap
 import com.mochyy.mochymusic.ui.component.SlabInset
@@ -157,6 +158,11 @@ fun SwipePreview(action: SongSwipeAction, toRight: Boolean, modifier: Modifier =
 /** a stand-in song row: cover, two lines of text and the round button at the end, on its slab */
 @Composable
 private fun SampleRow(modifier: Modifier = Modifier, wash: DrawScope.() -> Unit) {
+    val slab = opusColor(HighlightColor, Color(0xFFC8C8C8))
+    val cover = opusColor(Color.White.copy(alpha = 0.14f), Color(0xFF6B6B6B))
+    val title = opusColor(Color.White.copy(alpha = 0.22f), Color(0xFF575757))
+    val artist = opusColor(Color.White.copy(alpha = 0.13f), Color(0xFF6B6B6B))
+    val menu = opusColor(Color.White.copy(alpha = 0.5f), Color(0xFF575757))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -164,7 +170,7 @@ private fun SampleRow(modifier: Modifier = Modifier, wash: DrawScope.() -> Unit)
             .drawBehind {
                 val inset = SlabInset.toPx()
                 drawRoundRect(
-                    color = HighlightColor,
+                    color = slab,
                     topLeft = Offset(inset, 0f),
                     size = Size(size.width - inset * 2f, size.height),
                     cornerRadius = CornerRadius(size.height / 2f),
@@ -173,13 +179,13 @@ private fun SampleRow(modifier: Modifier = Modifier, wash: DrawScope.() -> Unit)
             }
             .padding(horizontal = SlabInset + 10.dp),
     ) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha = 0.14f)))
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)).background(cover))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Box(Modifier.fillMaxWidth(0.55f).height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)))
-            Box(Modifier.fillMaxWidth(0.32f).height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.13f)))
+            Box(Modifier.fillMaxWidth(0.55f).height(8.dp).clip(CircleShape).background(title))
+            Box(Modifier.fillMaxWidth(0.32f).height(8.dp).clip(CircleShape).background(artist))
         }
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.size(26.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.5f)))
+        Box(Modifier.size(26.dp).clip(CircleShape).background(menu))
     }
 }

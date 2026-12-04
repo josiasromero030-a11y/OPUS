@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
@@ -68,10 +69,15 @@ internal fun PlaylistSideBySide(
     onMoreClick: (() -> Unit)?,
     topBarOverride: (@Composable () -> Unit)?,
     modeBar: PlaylistModeBar?,
+    title: String?,
+    shareText: String?,
+    coverFillsViewport: Boolean,
     modifier: Modifier,
     overlay: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
+    val surface = androidx.compose.material3.MaterialTheme.colorScheme.background
+    val albumHeaderInset = if (title != null && topBarOverride == null) collectionTopBarHeight() else 0.dp
     val glassState = remember { GlassState() }
     val scope = rememberCoroutineScope()
     val direction = LocalLayoutDirection.current
@@ -83,12 +89,16 @@ internal fun PlaylistSideBySide(
     val overrideBarHeightPx = remember { mutableIntStateOf(0) }
     val overrideBarHeight = with(density) { overrideBarHeightPx.intValue.toDp() }
 
-    CompositionLocalProvider(LocalPlaylistSideBySide provides true) {
+    CompositionLocalProvider(
+        LocalPlaylistSideBySide provides true,
+        LocalAlbumArtwork provides (title != null),
+    ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .containerTransformTarget(sharedElementKey)
-                .drawBehind { drawRect(background.value) }
+                .then(if (title != null) Modifier.collectionArtworkBackdrop(background, surface)
+                    else Modifier.drawBehind { drawRect(background.value) })
                 .then(modifier),
         ) {
             val coverWidth = (maxWidth * SideCoverShare).coerceIn(SideCoverMin, SideCoverMax)
@@ -97,18 +107,24 @@ internal fun PlaylistSideBySide(
                     .fillMaxSize()
                     .glassRoot(glassState, isActive = { modeBar != null }),
             ) {
-                Box(modifier = Modifier.width(coverWidth).fillMaxHeight()) {
-                    SideCover(coverUrl = coverUrl, cover = cover, background = background)
+                if (coverFillsViewport && cover != null) {
+                    cover(Modifier.matchParentSize())
+                } else {
+                    Box(modifier = Modifier.width(coverWidth).fillMaxHeight().padding(top = albumHeaderInset)) {
+                        SideCover(coverUrl = coverUrl, cover = cover, background = background)
+                    }
                 }
                 LazyColumn(
                     state = lazyListState,
                     contentPadding = PaddingValues(
-                        start = coverWidth,
-                        top = contentPadding.calculateTopPadding() + statusTop + SideListTop + if (topBarOverride != null) overrideBarHeight else 0.dp,
+                        start = if (coverFillsViewport) 0.dp else coverWidth,
+                        top = contentPadding.calculateTopPadding() + if (coverFillsViewport) 0.dp
+                            else (statusTop + SideListTop - albumHeaderInset).coerceAtLeast(0.dp) +
+                                if (topBarOverride != null) overrideBarHeight else 0.dp,
                         end = contentPadding.calculateEndPadding(direction) + sides.calculateEndPadding(direction),
                         bottom = contentPadding.calculateBottomPadding().coerceAtLeast(bottomInset),
                     ),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds(),
                     content = content,
                 )
             }
@@ -134,6 +150,8 @@ internal fun PlaylistSideBySide(
                     onMoreClick = onMoreClick,
                     onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
                     mode = modeBar,
+                    title = title,
+                    shareText = shareText,
                 )
             }
 

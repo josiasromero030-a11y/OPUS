@@ -219,32 +219,6 @@ val GlassChromeColor = Color(0xFF131313)
 const val GlassChromeBlurRadius = 48f
 
 /** how strongly a coloured page's accent washes over the chrome glass, over its usual dark tint */
-private const val ChromeAccentWash = 0.55f
-
-/**
- * the open page's accent (a coloured playlist or artist) as a wash for the nav pill and the mini
- * player. it eases in and out by itself, and it's only read while drawing: a page change repaints
- * the chrome, never recomposes it
- */
-@Composable
-fun rememberChromeAccentWash(): () -> Color {
-    val accent = com.mochyy.mochymusic.LocalDetailAccentColor.current
-    val wash = remember { androidx.compose.animation.Animatable(Color.Transparent) }
-    LaunchedEffect(accent) {
-        // fading out keeps the page's hue instead of greying through transparent black
-        var hue = Color.Black
-        androidx.compose.runtime.snapshotFlow { accent.value }.collect { color ->
-            if (color != null) hue = color
-            if (wash.value.alpha == 0f) wash.snapTo(hue.copy(alpha = 0f))
-            wash.animateTo(
-                hue.copy(alpha = if (color != null) ChromeAccentWash else 0f),
-                androidx.compose.animation.core.tween(500),
-            )
-        }
-    }
-    return remember(wash) { { wash.value } }
-}
-
 /**
  * How far below full resolution a glass surface draws what's under it before blurring.
  *
@@ -362,6 +336,7 @@ internal fun DownscaledBlur(
     growAcross: Boolean = false,
     growRamp: Float = 1f,
     coarseSampling: Boolean = false,
+    neutralBackdrop: Boolean = false,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
     if (growDown != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -421,6 +396,8 @@ internal fun DownscaledBlur(
                                 cache.mask = mask
                             }
                             cache.effect
+                        } else if (neutralBackdrop) {
+                            BlurEffectCache.getNeutral(r, mode)
                         } else {
                             BlurEffectCache.get(r, mode)
                         }
@@ -483,6 +460,7 @@ fun GlassPillBackground(
     fallbackMaskMode: Int = 0,
     fallbackMaskParam: Float = 0.72f,
     coarseSampling: Boolean = false,
+    neutralBackdrop: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var position by remember { mutableStateOf(Offset.Zero) }
@@ -505,6 +483,7 @@ fun GlassPillBackground(
             tint = tint,
             foundationColor = foundationColor,
             accentWash = accentWash,
+            neutralBackdrop = neutralBackdrop,
             progressive = progressive,
             progressiveRamp = progressiveRamp,
             maskMode = fallbackMaskMode,
@@ -521,6 +500,7 @@ fun GlassPillBackground(
         growDown = progressive?.let { it == BlurDirection.TopToBottom },
         growRamp = progressiveRamp,
         coarseSampling = coarseSampling,
+        neutralBackdrop = neutralBackdrop,
         modifier = modifier
             .then(if (shape != null) Modifier.clip(shape) else Modifier)
             .then(
@@ -537,7 +517,7 @@ fun GlassPillBackground(
         if (foundationColor != null) {
             drawRect(color = foundationColor, size = fullSize)
         }
-        if (!disableBlur) {
+        if (!disableBlur && (!neutralBackdrop || radius() > 0.5f)) {
             val node = state.renderNode
             if (node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && glassNodeHasContent(node)) {
                 val relX = position.x - state.rootPosition.x

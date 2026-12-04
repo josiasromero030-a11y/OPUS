@@ -210,7 +210,7 @@ fun CachePlaylistScreen(
     ) {
         if (sortedSongs.isEmpty()) {
             item(key = "empty_placeholder") {
-                EmptyPlaceholder(icon = R.drawable.podium_note, text = stringResource(R.string.playlist_is_empty))
+                EmptyPlaceholder(icon = R.drawable.podium_note, text = stringResource(R.string.playlist_is_empty), playlist = true)
             }
         } else if (filteredSongs.isEmpty()) {
             item(key = "no_results") { GeneratedNoResults(query.text) }

@@ -305,15 +305,17 @@ fun AutoPlaylistScreen(
     // the Local and Cached pages' liked songs wear the same cover as Liked songs, the one their cards show
     val hasLikedCover = isLiked || viewModel.playlist == "local_liked" || viewModel.playlist == "cached_liked"
     val likedCoverColors = if (hasLikedCover) rememberLikedCoverColors() else null
+    val emptyLiked = hasLikedCover && songs?.isEmpty() == true
 
     PlaylistDetailScaffold(
         sharedElementKey = "playlist-${viewModel.playlist}",
         coverUrl = coverUrl,
         // Liked songs has a cover of its own, the one its cards show, instead of its first song's
         cover = if (hasLikedCover) {
-            { modifier -> LikedCover(modifier, heartSize = 0.3f, heartAlignment = BiasAlignment(0f, -0.28f)) }
+            { modifier -> LikedCover(modifier, heartSize = 0.3f, heartAlignment = BiasAlignment(0f, -0.28f), fadeToPage = emptyLiked) }
         } else null,
         coverThemeColor = likedCoverColors?.let(LikedCoverColors::theme),
+        coverFillsViewport = emptyLiked,
         lazyListState = state,
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
@@ -428,6 +430,9 @@ fun AutoPlaylistScreen(
                 EmptyPlaceholder(
                     icon = R.drawable.podium_note,
                     text = stringResource(R.string.playlist_is_empty),
+                    modifier = if (emptyLiked) Modifier.fillParentMaxHeight() else Modifier,
+                    playlist = true,
+                    showHeart = emptyLiked,
                 )
             }
             return@PlaylistDetailScaffold
@@ -629,7 +634,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
         Text(
             text = source?.label?.replaceFirstChar { it.uppercase() } ?: "Mochy",
             style = PlaylistStatsStyle,
-            color = Color.White.copy(alpha = 0.62f),
+            color = com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground,
             maxLines = 1,
         )
         Spacer(Modifier.width(10.dp))
@@ -637,7 +642,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
             modifier = Modifier
                 .weight(1f)
                 .height(1.dp)
-                .background(Color.White.copy(alpha = 0.08f)),
+                .background(com.mochyy.mochymusic.ui.theme.OpusDivider),
         )
     }
 }

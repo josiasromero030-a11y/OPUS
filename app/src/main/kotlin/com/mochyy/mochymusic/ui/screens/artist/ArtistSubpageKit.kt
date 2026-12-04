@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -232,7 +234,7 @@ internal fun SubpageSquareCell(
             Text(
                 text = subtitle,
                 style = TrackSubtitleStyle,
-                color = OpusForeground.copy(alpha = 0.55f),
+                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -305,7 +307,7 @@ internal fun SubpageVideoCell(
             Text(
                 text = subtitle,
                 style = TrackSubtitleStyle,
-                color = OpusForeground.copy(alpha = 0.55f),
+                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

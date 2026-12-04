@@ -6,6 +6,11 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.lightArtworkTint
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -43,9 +48,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -79,7 +82,6 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
-import com.mochyy.mochymusic.LocalDetailAccentColor
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
@@ -164,14 +166,13 @@ internal fun SimilarPage(
     val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
     val themeColor by rememberCoverThemeColor(bandImageUrl)
-    val background = animateColorAsState(
-        targetValue = themeColor ?: MaterialTheme.colorScheme.background,
+    val surface = MaterialTheme.colorScheme.background
+    val darkTheme = LocalOpusDarkTheme.current
+    val background = androidx.compose.runtime.key(darkTheme) { animateColorAsState(
+        targetValue = themeColor?.let { if (darkTheme) it else lightArtworkTint(it, surface) } ?: surface,
         animationSpec = tween(600),
         label = "similarTheme",
-    )
-    val accent = LocalDetailAccentColor.current
-    SideEffect { accent.value = themeColor }
-    DisposableEffect(Unit) { onDispose { accent.value = null } }
+    ) }
 
     val bandHeight = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
     val bandHeightPx = with(LocalDensity.current) { bandHeight.toPx() }
@@ -367,7 +368,7 @@ internal fun SimilarPage(
                             Text(
                                 text = stringResource(R.string.supplemental_nothing_here),
                                 style = TrackSubtitleStyle.copy(fontSize = 13.sp),
-                                color = Color.White.copy(alpha = 0.6f),
+                                color = OpusSecondaryForeground,
                                 modifier = Modifier.padding(horizontal = PlaylistInset, vertical = 28.dp),
                             )
                         }
@@ -480,7 +481,7 @@ internal fun StartOfTheLine(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.supplemental_start_of_line),
             style = ReceiptCenterStyle,
-            color = Color.White.copy(alpha = 0.78f),
+            color = opusColor(Color.White.copy(alpha = 0.78f), OpusSecondaryForeground),
             maxLines = 1,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -499,7 +500,7 @@ private fun ReceiptLine() {
             .height(1.dp)
             .drawBehind {
                 drawLine(
-                    color = Color.White.copy(alpha = 0.24f),
+                    color = opusColor(Color.White.copy(alpha = 0.24f), OpusDivider),
                     start = Offset(0f, size.height / 2f),
                     end = Offset(size.width, size.height / 2f),
                     strokeWidth = 0.75.dp.toPx(),

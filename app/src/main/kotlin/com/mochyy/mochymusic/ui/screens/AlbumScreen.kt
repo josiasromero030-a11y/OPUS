@@ -212,6 +212,7 @@ fun AlbumScreen(
         sharedElementKey = "album-${viewModel.albumId}",
         coverUrl = album?.album?.thumbnailUrl,
         collectionTitle = album?.album?.title.orEmpty(),
+        isAlbum = true,
         shareText = album?.album?.playlistId?.let { "https://music.youtube.com/playlist?list=$it" },
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },

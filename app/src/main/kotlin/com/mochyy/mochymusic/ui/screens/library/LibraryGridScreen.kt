@@ -8,6 +8,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -195,7 +197,7 @@ private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifi
             Text(
                 text = entry.subtitle,
                 style = TrackSubtitleStyle,
-                color = OpusForeground.copy(alpha = 0.5f),
+                color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

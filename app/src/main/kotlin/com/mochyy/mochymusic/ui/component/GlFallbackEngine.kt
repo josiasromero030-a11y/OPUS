@@ -138,7 +138,7 @@ internal object GlFallbackEngine {
     private var oesBlitUsesVbo = false
     private var oesQuadBuf: FloatBuffer? = null
     private var oesLocMatrix = -1
-    private var oesLocWash = -1
+    private var oesLocNeutral = -1
     private var oesLocTex = -1
     private var oesLocPos = -1
 
@@ -249,14 +249,14 @@ internal object GlFallbackEngine {
         return built
     }
 
-    /** blits a SurfaceTexture external oes image into a 2d fbo texture, applying optional accent wash before blur */
+    /** blits a SurfaceTexture external oes image into a 2d fbo texture, optionally sampling only the backdrop luminance */
     internal fun blitOesToFbo(
         oesTexId: Int,
         stMatrix: FloatArray,
         targetFbo: Int,
         width: Int,
         height: Int,
-        washArgb: Int,
+        neutralBackdrop: Boolean,
     ) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, targetFbo)
         GLES30.glViewport(0, 0, width, height)
@@ -266,7 +266,7 @@ internal object GlFallbackEngine {
         GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oesTexId)
         GLES30.glUniform1i(oesLocTex, 0)
         GLES30.glUniformMatrix4fv(oesLocMatrix, 1, false, stMatrix, 0)
-        setColorVec4(oesLocWash, washArgb)
+        GLES30.glUniform1f(oesLocNeutral, if (neutralBackdrop) 1f else 0f)
         if (oesBlitUsesVbo) {
             val buf = oesQuadBuf ?: return
             GLES30.glBindVertexArray(0)
@@ -491,7 +491,7 @@ internal object GlFallbackEngine {
             oesBlitProgram = oes3.id
             oesBlitUsesVbo = false
             oesLocMatrix = GLES30.glGetUniformLocation(oes3.id, "uStMatrix")
-            oesLocWash = GLES30.glGetUniformLocation(oes3.id, "uWash")
+            oesLocNeutral = GLES30.glGetUniformLocation(oes3.id, "uNeutral")
             oesLocTex = GLES30.glGetUniformLocation(oes3.id, "uTex")
         } else {
             val oes1 = buildProgram(OesFallbackVert100, OesBlitFrag100)
@@ -499,7 +499,7 @@ internal object GlFallbackEngine {
             oesBlitProgram = oes1.id
             oesBlitUsesVbo = true
             oesLocMatrix = GLES20.glGetUniformLocation(oes1.id, "uStMatrix")
-            oesLocWash = GLES20.glGetUniformLocation(oes1.id, "uWash")
+            oesLocNeutral = GLES20.glGetUniformLocation(oes1.id, "uNeutral")
             oesLocTex = GLES20.glGetUniformLocation(oes1.id, "uTex")
             oesLocPos = GLES20.glGetAttribLocation(oes1.id, "aPos")
             oesQuadBuf = ByteBuffer.allocateDirect(8 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
@@ -600,15 +600,13 @@ precision highp float;
 in vec2 vUv;
 uniform samplerExternalOES uTex;
 uniform mat4 uStMatrix;
-uniform vec4 uWash;
+uniform float uNeutral;
 out vec4 outColor;
 void main() {
     vec2 uv = (uStMatrix * vec4(vUv, 0.0, 1.0)).xy;
     vec4 c = texture(uTex, uv);
-    if (uWash.a > 0.001) {
-        vec4 w = vec4(uWash.rgb * uWash.a, uWash.a);
-        c = w + c * (1.0 - w.a);
-    }
+    float luminance = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+    c.rgb = mix(c.rgb, vec3(luminance), uNeutral);
     outColor = c;
 }
 """
@@ -626,14 +624,12 @@ precision highp float;
 varying vec2 vUv;
 uniform samplerExternalOES uTex;
 uniform mat4 uStMatrix;
-uniform vec4 uWash;
+uniform float uNeutral;
 void main() {
     vec2 uv = (uStMatrix * vec4(vUv, 0.0, 1.0)).xy;
     vec4 c = texture2D(uTex, uv);
-    if (uWash.a > 0.001) {
-        vec4 w = vec4(uWash.rgb * uWash.a, uWash.a);
-        c = w + c * (1.0 - w.a);
-    }
+    float luminance = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+    c.rgb = mix(c.rgb, vec3(luminance), uNeutral);
     gl_FragColor = c;
 }
 """

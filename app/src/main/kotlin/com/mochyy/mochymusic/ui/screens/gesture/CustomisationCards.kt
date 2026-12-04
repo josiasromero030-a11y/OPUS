@@ -2,7 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -33,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -232,8 +235,8 @@ internal fun CustomiseSliderCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(startLabel, style = SmallLabelStyle, color = OpusForeground.copy(alpha = 0.5f))
-            Text(endLabel, style = SmallLabelStyle, color = OpusForeground.copy(alpha = 0.5f))
+            Text(startLabel, style = SmallLabelStyle, color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground))
+            Text(endLabel, style = SmallLabelStyle, color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground))
         }
     }
 }
@@ -246,6 +249,7 @@ private val SliderTitleStyle: TextStyle get() = SliderTitleStyleCache.current()
 // the big cover corner tucked into the card's top right, with the white arc hugging its bend
 @Composable
 private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
+    val outline = opusColor(Color.White, OpusSecondaryForeground)
     Canvas(modifier = modifier) {
         val r = radiusPx.coerceIn(0f, MaxCoverRadius).dp.toPx()
         val left = size.width - SwatchWidth.toPx()
@@ -274,7 +278,7 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
             )
             lineTo(x + arcR + tail, y)
         }
-        drawPath(path = path, color = Color.White, style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path = path, color = outline, style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 
@@ -283,6 +287,11 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
 private fun BareSlider(fraction: Float, onFractionChange: (Float) -> Unit, enabled: Boolean) {
     var widthPx by remember { mutableFloatStateOf(1f) }
     val shown = fraction.coerceIn(0f, 1f)
+    val track = opusColor(Color.White.copy(alpha = 0.2f), Color(0xFF777777))
+    val progress = opusColor(
+        Color.White,
+        if (enabled) MaterialTheme.colorScheme.primary else OpusSecondaryForeground,
+    )
     val currentShown by androidx.compose.runtime.rememberUpdatedState(shown)
     val currentOnChange by androidx.compose.runtime.rememberUpdatedState(onFractionChange)
 
@@ -314,8 +323,8 @@ private fun BareSlider(fraction: Float, onFractionChange: (Float) -> Unit, enabl
         val stroke = 3.dp.toPx()
         val start = stroke / 2f
         val end = size.width - stroke / 2f
-        drawLine(Color.White.copy(alpha = 0.2f), Offset(start, y), Offset(end, y), stroke, StrokeCap.Round)
-        drawLine(Color.White, Offset(start, y), Offset(start + (end - start) * shown, y), stroke, StrokeCap.Round)
+        drawLine(track, Offset(start, y), Offset(end, y), stroke, StrokeCap.Round)
+        drawLine(progress, Offset(start, y), Offset(start + (end - start) * shown, y), stroke, StrokeCap.Round)
     }
 }
 
@@ -373,6 +382,7 @@ fun PlayerStyleCard(
             title = selected.displayName,
             highlighted = false,
             onClick = onOpenEditor,
+            playerPreview = true,
         ) { PlayerStylePreview(style = selected) }
         StyleCaption(stringResource(R.string.customise_player_caption))
     }
@@ -383,7 +393,7 @@ private fun StyleCaption(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = CaptionStyle,
-        color = OpusForeground.copy(alpha = 0.45f),
+        color = opusColor(Color.White.copy(alpha = 0.45f), OpusSecondaryForeground),
         modifier = modifier.padding(top = 10.dp),
     )
 }
@@ -394,6 +404,7 @@ private fun StyleCard(
     title: String,
     highlighted: Boolean,
     onClick: () -> Unit,
+    playerPreview: Boolean = false,
     preview: @Composable BoxScope.() -> Unit,
 ) {
     val ring by animateColorAsState(
@@ -411,7 +422,7 @@ private fun StyleCard(
             .background(LabColors.Card)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
     ) {
-        PreviewFrame(modifier = Modifier.align(Alignment.BottomEnd), content = preview)
+        PreviewFrame(modifier = Modifier.align(Alignment.BottomEnd), playerPreview = playerPreview, content = preview)
         Text(
             text = category,
             style = CardLabelStyle,

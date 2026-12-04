@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -145,7 +146,7 @@ private fun ModuleUpdatesContent(browser: ModuleBrowserViewModel, modules: Modul
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
         Text(
             if (left > 0) pluralStringResource(R.plurals.module_updates_available, left, left) else stringResource(R.string.module_updates_done),
-            color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.6).sp,
+            color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.6).sp,
         )
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.module_updates_body), color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp)
@@ -184,7 +185,7 @@ private fun UpdateSheetRow(update: PendingUpdate, done: Boolean, busy: Boolean, 
         UpdateLogo(update, 42, Modifier)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(update.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(update.name, color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val from = update.from?.takeIf { it.isNotBlank() }
             val to = update.to?.takeIf { it.isNotBlank() }
             val detail = if (from != null && to != null && from != to) {

@@ -2,7 +2,15 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
-import com.mochyy.mochymusic.ui.theme.lightArtworkTint
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithCache
+import com.mochyy.mochymusic.ui.utils.stableStatusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.runtime.snapshotFlow
+import com.mochyy.mochymusic.LocalArtistStatusBackdrop
+import com.mochyy.mochymusic.ui.theme.readableArtworkColor
+import com.mochyy.mochymusic.ui.component.smoothstep
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.ClipData
@@ -47,7 +55,6 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -74,7 +81,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalAppContentObscured
-import com.mochyy.mochymusic.LocalDetailAccentColor
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
@@ -208,13 +214,14 @@ fun ArtistScreen(
     val isLocalArtist = libraryArtist?.artist?.isLocal == true
 
     // the colour comes off the banner: Apple's frame once it's there, the photo until then
-    val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544))
+    val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544), originalTone = true)
     val darkTheme = LocalOpusDarkTheme.current
     val surfaceColor = MaterialTheme.colorScheme.background
+    val foreground = OpusForeground
     val artworkBackground = androidx.compose.runtime.key(darkTheme) {
         animateColorAsState(
-            targetValue = if (darkTheme) themeColor ?: Color(0xFF242428)
-            else themeColor?.let { lightArtworkTint(it, surfaceColor) } ?: surfaceColor,
+            targetValue = themeColor?.let { readableArtworkColor(it, surfaceColor, foreground, ratio = 7f) }
+                ?: if (darkTheme) Color(0xFF242428) else surfaceColor,
             animationSpec = tween(600),
             label = "artistTheme",
         )
@@ -243,14 +250,30 @@ fun ArtistScreen(
             else (lazyListState.firstVisibleItemScrollOffset / bannerHeightPx).coerceIn(0f, 1f)
         }
     }
-    val background = remember(artworkBackground, scrollProgress, surfaceColor) {
+    val hasReleaseCard by androidx.compose.runtime.rememberUpdatedState(
+        release != null || (showArtistDescription && !bio.isNullOrBlank())
+    )
+    val background = remember(artworkBackground, lazyListState, surfaceColor) {
         derivedStateOf {
-            androidx.compose.ui.graphics.lerp(artworkBackground.value, surfaceColor, scrollProgress.value)
+            // The banner's own scroll effect can finish while the colour is still behind the shelves.
+            // When there is a release card, its fade starts where the measured header ended.
+            val first = lazyListState.firstVisibleItemIndex
+            val headerEnd = if (hasReleaseCard) 0.78f else 1f
+            val progress = if (first >= 2 || (first == 1 && !hasReleaseCard)) {
+                1f
+            } else {
+                val height = lazyListState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == first }?.size ?: 0
+                val offset = lazyListState.firstVisibleItemScrollOffset / height.coerceAtLeast(1).toFloat()
+                if (first == 0) headerEnd * offset else headerEnd + (1f - headerEnd) * offset
+            }
+            androidx.compose.ui.graphics.lerp(
+                artworkBackground.value,
+                surfaceColor,
+                smoothstep(0.35f, 1f, progress),
+            )
         }
     }
-    val accent = LocalDetailAccentColor.current
-    SideEffect { accent.value = surfaceColor }
-    DisposableEffect(Unit) { onDispose { accent.value = null } }
+
 
     // the bar frosts once the name has gone under it, with the playlist bar's spring
     val collapsed by remember(scrollProgress) { derivedStateOf { scrollProgress.value > 0.62f } }
@@ -260,6 +283,20 @@ fun ArtistScreen(
             targetValue = if (collapsed) 1f else 0f,
             animationSpec = spring(dampingRatio = if (collapsed) 0.62f else 0.9f, stiffness = 360f),
         )
+    }
+
+    val artistStatusBackdrop = LocalArtistStatusBackdrop.current
+    val hasArtwork = photo != null || appleStill != null
+    val showStatusScrim = !darkTheme && hasArtwork
+    val statusStripHeight = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
+        .asPaddingValues().calculateTopPadding()
+    val currentShowStatusScrim by androidx.compose.runtime.rememberUpdatedState(showStatusScrim)
+    LaunchedEffect(artistStatusBackdrop, scrollProgress) {
+        snapshotFlow { currentShowStatusScrim && scrollProgress.value < 0.45f }
+            .collect { artistStatusBackdrop?.value = it }
+    }
+    DisposableEffect(artistStatusBackdrop) {
+        onDispose { artistStatusBackdrop?.value = false }
     }
 
     // the loop is only built once the page has finished opening, and only runs while the banner
@@ -399,7 +436,7 @@ fun ArtistScreen(
                                 Text(
                                     text = stats,
                                     style = PlaylistStatsStyle,
-                                    color = OpusForeground.copy(alpha = 0.7f),
+                                    color = OpusForeground.copy(alpha = 0.9f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -561,6 +598,23 @@ fun ArtistScreen(
             }
         }
 
+        if (showStatusScrim && statusStripHeight > 0.dp) {
+            // Protect only the system glyphs. The image below the status area keeps its own colours.
+            Box(
+                Modifier.fillMaxWidth().height(statusStripHeight + 12.dp).drawWithCache {
+                    val shade = Color.Black.copy(alpha = 0.62f)
+                    val gradient = Brush.verticalGradient(
+                        0f to shade,
+                        (statusStripHeight.toPx() / size.height) to shade,
+                        1f to Color.Transparent,
+                    )
+                    onDrawBehind {
+                        val opacity = 1f - smoothstep(0.38f, 0.50f, scrollProgress.value)
+                        if (opacity > 0f) drawRect(gradient, alpha = opacity)
+                    }
+                },
+            )
+        }
         ArtistTopBar(
             morph = { morph.value },
             title = name,

@@ -3,6 +3,10 @@
 package com.mochyy.mochymusic.ui.player
 
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusPlayerTheme
+import com.mochyy.mochymusic.ui.theme.ProvideOpusColors
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 
 import androidx.compose.animation.animateColorAsState
@@ -42,12 +46,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -239,13 +243,22 @@ fun BottomSheetPlayer(
     navController: NavController,
     modifier: Modifier = Modifier,
     pureBlack: Boolean,
+    playerPureBlack: Boolean,
+    menuReveal: MutableFloatState,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     // one row of songs for every part of the player (cover, record, title, background), so they
     // all slide together whichever style is showing
     val songCarousel = rememberSongCarousel(playerConnection)
     androidx.compose.runtime.CompositionLocalProvider(LocalSongCarousel provides songCarousel) {
-        PlayerSheet(state = state, navController = navController, modifier = modifier, pureBlack = pureBlack)
+        PlayerSheet(
+            state = state,
+            navController = navController,
+            modifier = modifier,
+            pureBlack = pureBlack,
+            playerPureBlack = playerPureBlack,
+            menuReveal = menuReveal,
+        )
     }
 }
 
@@ -255,11 +268,18 @@ private fun PlayerSheet(
     navController: NavController,
     modifier: Modifier,
     pureBlack: Boolean,
+    playerPureBlack: Boolean,
+    menuReveal: MutableFloatState,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
     val transportState by playerConnection.uiState.transportState.collectAsState()
 
+    androidx.compose.runtime.DisposableEffect(menuReveal) {
+        onDispose { menuReveal.floatValue = 0f }
+    }
+    val appColors = MaterialTheme.colorScheme
+    val appIsDark = LocalOpusDarkTheme.current
     val morphingGlassState = remember { GlassState() }
     // The like animation: hearts fly home to the like button on whichever page is showing.
     val likeBurst = remember { LikeBurstState() }
@@ -343,7 +363,6 @@ private fun PlayerSheet(
     // page, where they have something visible to act on.
     var menuFromLyrics by remember { mutableStateOf(false) }
 
-    val menuReveal = remember { mutableFloatStateOf(0f) }
     val menuRevealShape = remember { AnimatedCornerShape() }
 
     var coverStyle by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
@@ -1050,6 +1069,7 @@ private fun PlayerSheet(
                     maxHeight = screenHeight,
                     collapsedBound = state.collapsedBound,
                     pureBlack = pureBlack,
+                    playerPureBlack = playerPureBlack,
                     glassState = morphingGlassState,
                     lyricsProgressProvider = { lyricsProgress },
                     forceVideoBackground = seeVideo,
@@ -1091,6 +1111,7 @@ private fun PlayerSheet(
                 playerConnection.player.clearMediaItems()
             },
             collapsedContent = {},
+            expandedContentTheme = { content -> OpusPlayerTheme(playerPureBlack, content) },
         ) {
 
             // Alternate styles replace the player outright rather than drawing over it, so none
@@ -1190,7 +1211,9 @@ private fun PlayerSheet(
                     actions = styleActions,
                     onCoveredChange = { styleQueueCovered = it },
                 )
-                com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = styleInteractive)
+                ProvideOpusColors(appColors, appIsDark) {
+                    com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = styleInteractive)
+                }
                 // the ipod, the full video mode and the bedside each have their own close, a bar over them would just be in the way; a module player can take it away too
                 if (!onTv && playerStyle != PlayerStyle.IPOD && playerStyle != PlayerStyle.VIDEO && !playerStyle.isBedside &&
                     !com.mochyy.mochymusic.ui.player.styles.moduleHidesHandle(playerStyle)
@@ -1305,7 +1328,9 @@ private fun PlayerSheet(
                         },
                 )
                 if (playerStyle.hasFullEditor) EditTiles(studioParts)
-                com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = landscapeInteractive)
+                ProvideOpusColors(appColors, appIsDark) {
+                    com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = landscapeInteractive)
+                }
                 // a tv closes its player with the back button, it has no handle to drag
                 if (!onTv) PlayerHandle(
                     state = handleState,

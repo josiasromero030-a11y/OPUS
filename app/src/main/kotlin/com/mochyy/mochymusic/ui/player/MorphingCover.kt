@@ -2,7 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
-import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusPlayerTheme
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -401,6 +401,7 @@ fun MorphingCover(
     maxHeight: Dp,
     collapsedBound: Dp,
     pureBlack: Boolean,
+    playerPureBlack: Boolean,
     glassState: GlassState,
     modifier: Modifier = Modifier,
 
@@ -744,34 +745,36 @@ fun MorphingCover(
         // the moving cover's blurred copy and mirror are drawn behind it zoomed the same, so they meet the sharp one exactly
         val coverMagnify = remember { { animatedPauseScale } }
 
-        SheetBackdrop(
-            progressProvider = progressProvider,
-            endpointsPx = endpointsPx,
-            trackInfo = trackInfo,
-            alternateStyle = alternateStyle,
-            backgroundStyle = backgroundStyle,
-            coverStyle = coverStyle,
-            pureBlack = pureBlack,
-            // The video's backdrop is its reflection under a full-width video, so only the
-            // edge-to-edge cover has one. The squared cover's reflection covered a strip below it,
-            // and the discs play no video at all - both faded the cover's colours out for a bare
-            // grey surface on every song with a video.
-            playVideoBackground = playVideoBackground && !alternateStyle && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE && !mirrorsOff,
-            ambient = if (ambientBackdrop) ambient else null,
-            // the new flagship's cover fades into its moving cover's blurred copy, drawn here with its mirror in one pass
-            uprightCopy = frostedCover && isEdgeToEdge && coverBlur,
-            magnify = coverMagnify,
-            coverRect = { endpointsPx.artRect(progressProvider(), horizontalOffsetProvider(), lyricsProgressProvider()) },
-            videoInfo = videoInfo,
-            videoGlassState = videoGlassState,
-            canvasGlassState = canvasMirror.glass,
-            canvasMirrorAlpha = canvasMirrorAlpha,
-            maxWidth = maxWidth,
-            maxHeight = maxHeight,
-            warpShader = warpShader,
-            warpTimeState = warpTimeState,
-            lyricsProgressProvider = lyricsProgressProvider,
-        )
+        OpusPlayerTheme(playerPureBlack) {
+            SheetBackdrop(
+                progressProvider = progressProvider,
+                endpointsPx = endpointsPx,
+                trackInfo = trackInfo,
+                alternateStyle = alternateStyle,
+                backgroundStyle = backgroundStyle,
+                coverStyle = coverStyle,
+                pureBlack = playerPureBlack,
+                // The video's backdrop is its reflection under a full-width video, so only the
+                // edge-to-edge cover has one. The squared cover's reflection covered a strip below it,
+                // and the discs play no video at all - both faded the cover's colours out for a bare
+                // grey surface on every song with a video.
+                playVideoBackground = playVideoBackground && !alternateStyle && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE && !mirrorsOff,
+                ambient = if (ambientBackdrop) ambient else null,
+                // the new flagship's cover fades into its moving cover's blurred copy, drawn here with its mirror in one pass
+                uprightCopy = frostedCover && isEdgeToEdge && coverBlur,
+                magnify = coverMagnify,
+                coverRect = { endpointsPx.artRect(progressProvider(), horizontalOffsetProvider(), lyricsProgressProvider()) },
+                videoInfo = videoInfo,
+                videoGlassState = videoGlassState,
+                canvasGlassState = canvasMirror.glass,
+                canvasMirrorAlpha = canvasMirrorAlpha,
+                maxWidth = maxWidth,
+                maxHeight = maxHeight,
+                warpShader = warpShader,
+                warpTimeState = warpTimeState,
+                lyricsProgressProvider = lyricsProgressProvider,
+            )
+        }
 
         // kept between frames: a new shape and a new colour filter each frame cost the layer more than they should
         val artShape = remember { AnimatedCornerShape() }
@@ -1506,19 +1509,7 @@ private fun PlayerBackdropCrossfade(
         }
     }
 
-    val lightSurface = MaterialTheme.colorScheme.surface
-    val backdrop = if (LocalOpusDarkTheme.current) modifier else modifier.drawWithCache {
-        val veil = Brush.verticalGradient(
-            0f to lightSurface.copy(alpha = 0.75f),
-            0.62f to lightSurface.copy(alpha = 0.84f),
-            1f to lightSurface.copy(alpha = 0.96f),
-        )
-        onDrawWithContent {
-            drawContent()
-            drawRect(veil)
-        }
-    }
-    Box(modifier = backdrop) {
+    Box(modifier = modifier) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -1889,7 +1880,6 @@ private fun SheetPillGlass(
 ) {
     val glassState = LocalGlassState.current ?: remember { GlassState() }
     // outside the mount check, so the wash keeps its place while the glass comes and goes
-    val accentWash = com.mochyy.mochymusic.ui.component.rememberChromeAccentWash()
     val pillFrame = com.mochyy.mochymusic.ui.component.LocalMiniPillFrame.current
     // at rest in the wide bar the bar's own glass lies under the mini player, so this one only comes in as the player opens
     val merged = pillFrame.merged
@@ -1923,7 +1913,6 @@ private fun SheetPillGlass(
         FrostedChromeGlass(
             state = glassState,
             pureBlack = pureBlack,
-            accentWash = accentWash,
             modifier = Modifier.fillMaxSize(),
             surface = com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer,
         )

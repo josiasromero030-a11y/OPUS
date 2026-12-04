@@ -215,7 +215,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                             text = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
                                             fontFamily = InterFontFamily,
                                             fontSize = 12.sp,
-                                            color = OpusForeground.copy(alpha = 0.55f)
+                                            color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground)
                                         )
                                     }
                                 }

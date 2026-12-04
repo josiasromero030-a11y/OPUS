@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.CompositionLocalProvider
@@ -100,7 +102,7 @@ internal fun BlurPreview() {
             state = glass,
             maxBlurRadius = { 24f },
             foundationColor = FrameFill,
-            tint = Color.Black.copy(alpha = 0.12f),
+            tint = opusColor(Color.Black.copy(alpha = 0.12f), Color.White.copy(alpha = 0.16f)),
             direction = BlurDirection.BottomToTop,
             steps = 3,
             modifier = Modifier.fillMaxWidth().height(40.dp),
@@ -122,7 +124,8 @@ internal fun BlurPreview() {
             GlassPillBackground(
                 state = glass,
                 blurRadius = { GlassChromeBlurRadius },
-                tint = GlassChromeColor.copy(alpha = 0.45f),
+                tint = opusColor(GlassChromeColor.copy(alpha = 0.45f), Color.White.copy(alpha = 0.68f)),
+                neutralBackdrop = true,
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.fillMaxSize(),
             )
@@ -132,8 +135,12 @@ internal fun BlurPreview() {
 
 @Composable
 private fun BlurPreviewPage() {
+    val frame = FrameFill
+    val bone = Bone
+    val ink = Ink.copy(alpha = 0.6f)
+    val muted = BoneDim
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(FrameFill)
+        drawRect(frame)
         val side = 9.dp.toPx()
         drawRoundRect(
             brush = PreviewArt,
@@ -143,20 +150,19 @@ private fun BlurPreviewPage() {
         )
         var y = 78.dp.toPx()
         repeat(4) { row ->
+            val topLeft = Offset(side, y)
+            val tileSize = Size(14.dp.toPx(), 14.dp.toPx())
+            val corner = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
+            if (row == 3) drawRoundRect(PreviewTile, topLeft, tileSize, corner)
+            else drawRoundRect(bone, topLeft, tileSize, corner)
             drawRoundRect(
-                brush = if (row == 3) PreviewTile else Brush.linearGradient(listOf(Bone, Bone)),
-                topLeft = Offset(side, y),
-                size = androidx.compose.ui.geometry.Size(14.dp.toPx(), 14.dp.toPx()),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
-            )
-            drawRoundRect(
-                color = Ink.copy(alpha = 0.6f),
+                color = ink,
                 topLeft = Offset(side + 19.dp.toPx(), y + 2.dp.toPx()),
                 size = androidx.compose.ui.geometry.Size(38.dp.toPx(), 4.dp.toPx()),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()),
             )
             drawRoundRect(
-                color = BoneDim,
+                color = muted,
                 topLeft = Offset(side + 19.dp.toPx(), y + 8.dp.toPx()),
                 size = androidx.compose.ui.geometry.Size(24.dp.toPx(), 3.dp.toPx()),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5f.dp.toPx()),
@@ -172,6 +178,7 @@ internal fun ElementBlurPreview() {
     val onScreen = rememberOnScreen()
     val held = rememberPicturesHeld(onScreen)
     val focus = remember { Animatable(0f) }
+    val dot = OpusForeground
     LaunchedEffect(held) {
         while (true) {
             snapshotFlow { held.value }.first { !it }
@@ -195,7 +202,7 @@ internal fun ElementBlurPreview() {
                     // reads the element blur switch while drawing, so flipping it shows straight away
                     renderEffect = BlurEffectCache.element((1f - f) * 10.dp.toPx(), Shader.TileMode.CLAMP)
                 }
-                .drawBehind { drawCircle(Color.White, radius = PreviewDot.toPx() / 2f) },
+                .drawBehind { drawCircle(dot, radius = PreviewDot.toPx() / 2f) },
         )
     }
 }
@@ -234,7 +241,7 @@ internal fun AnimationPreview() {
                     IntOffset((10.dp.toPx() + travel.value * span).roundToInt(), (-14).dp.roundToPx())
                 }
                 .size(PreviewDot)
-                .background(Color.White, CircleShape),
+                .background(OpusForeground, CircleShape),
         )
     }
 }
@@ -268,6 +275,7 @@ private fun previewLine(start: Long, end: Long, text: String): LyricsEntry {
 internal fun LyricsStylePreview(style: LyricsMotionStyle) {
     val onScreen = rememberOnScreen()
     val held = rememberPicturesHeld(onScreen)
+    val foreground = OpusForeground
     val seconds = rememberLabTime(held)
     val position = remember { { (seconds.value * 1000f).toLong() % LyricsLoopMs } }
     val current by remember {
@@ -296,7 +304,7 @@ internal fun LyricsStylePreview(style: LyricsMotionStyle) {
                     translationY = 16.dp.toPx() - scroll * LyricsPreviewScale
                 },
         ) {
-            CompositionLocalProvider(LocalContentColor provides Color.White) {
+            CompositionLocalProvider(LocalContentColor provides foreground) {
                 Column(verticalArrangement = Arrangement.Top) {
                     PreviewLyrics.forEachIndexed { index, (entry, alignment) ->
                         val distance = index - current
@@ -311,7 +319,7 @@ internal fun LyricsStylePreview(style: LyricsMotionStyle) {
                             state = state,
                             blurStage = if (AppMotion.elementBlur) abs(distance).coerceAtMost(2) else 0,
                             positionProvider = position,
-                            accentColor = Color.White,
+                            accentColor = foreground,
                             onClick = {},
                             waveEnabled = style.shaded,
                             highBloom = highBloom,
@@ -412,6 +420,6 @@ internal fun NavBarPreview(shown: Boolean) {
 }
 
 // the player's screen in the bottom bar preview, shaded under where the phone's top edge would be
-private val NavPreviewScreen = Brush.verticalGradient(0f to FrameFill, 0.13f to Color(0xFF545456))
+private val NavPreviewScreen = Brush.verticalGradient(0f to Color(0xFF2B2B2D), 0.13f to Color(0xFF545456))
 private val NavPreviewLip = Color(0xFF414143)
 private val NavPreviewIcon = Color(0xFFD9D9D9)

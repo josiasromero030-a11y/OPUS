@@ -75,7 +75,6 @@ private class BackdropGlHolder {
     var reqOutW = 0
     var reqOutH = 0
     var reqBlurPx = 0f
-    var reqWashArgb = 0
     var reqGlsl: String? = null
     var reqSampler: String? = null
     var reqHasNewInput = false
@@ -127,7 +126,6 @@ internal fun FallbackModuleChromeGlass(
     glass: ActiveGlass,
     transpiled: TranspiledAgsl,
     pureBlack: Boolean,
-    accentWash: (() -> Color)?,
     surface: ChromeSurface,
     onFailed: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -138,7 +136,8 @@ internal fun FallbackModuleChromeGlass(
     val low = LocalBlurQuality.current == BlurQuality.LOW
     val blurPx = with(density) { glass.blurDp.dp.toPx() } * (if (low) 0.7f else 1f)
     val marginPx = ceil(with(density) { glass.marginDp.dp.toPx() } + blurPx * 1.5f + 2f).toInt()
-    val chrome = (if (pureBlack) Color.Black else GlassChromeColor).toArgb()
+    val foundation = chromeBaseColor(pureBlack)
+    val chrome = foundation.toArgb()
     val renderScale = if (low) 0.5f else 0.75f
     val obscured = LocalAppContentObscured.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -223,6 +222,7 @@ internal fun FallbackModuleChromeGlass(
             .onGloballyPositioned { position = it.positionInWindow() },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            drawRect(foundation)
             // read here so new gpu frames only redraw this canvas and never recompose the bar
             outputTick.intValue
             val bmp = holder.bitmap
@@ -239,8 +239,6 @@ internal fun FallbackModuleChromeGlass(
 
             val relX = position.x - state.rootPosition.x
             val relY = position.y - state.rootPosition.y
-            val wash = accentWash?.invoke()
-            val washArgb = if (wash != null && wash.alpha > 0f) wash.copy(alpha = wash.alpha * 0.6f).toArgb() else 0
             val lit = if (glass.drawsPill) pill?.invoke(size) else null
             val pillRect = lit?.rect
             val pillShown = lit?.shown ?: 0f
@@ -249,7 +247,7 @@ internal fun FallbackModuleChromeGlass(
             val backdropChanged = holder.lastDrawGen != state.drawGeneration ||
                 holder.lastRelX != relX || holder.lastRelY != relY ||
                 holder.lastBarW != size.width || holder.lastBarH != size.height ||
-                holder.lastMargin != marginPx || holder.lastWashArgb != washArgb ||
+                holder.lastMargin != marginPx ||
                 holder.lastBlurPx != blurPx || holder.lastLow != low ||
                 holder.bitmap == null
             val shaderChanged = holder.lastShaderKey !== glass ||
@@ -268,7 +266,7 @@ internal fun FallbackModuleChromeGlass(
             holder.lastDrawGen = state.drawGeneration
             holder.lastRelX = relX; holder.lastRelY = relY
             holder.lastBarW = size.width; holder.lastBarH = size.height
-            holder.lastMargin = marginPx; holder.lastWashArgb = washArgb
+            holder.lastMargin = marginPx
             holder.lastBlurPx = blurPx; holder.lastLow = low
             holder.lastShaderKey = glass
             holder.lastChrome = chrome; holder.lastAccent = accent
@@ -289,7 +287,6 @@ internal fun FallbackModuleChromeGlass(
                 holder.reqOutW = outW
                 holder.reqOutH = outH
                 holder.reqBlurPx = blurPx * actualScale
-                holder.reqWashArgb = washArgb
                 holder.reqGlsl = transpiled.glsl
                 holder.reqSampler = samplerName
                 val u = holder.reqUniforms
@@ -341,11 +338,11 @@ private fun runGlassPass(
     if (holder.released) return
     val u = holder.glUniforms
     val capW: Int; val capH: Int; val outW: Int; val outH: Int
-    val blurPx: Float; val washArgb: Int; val hasNewInput: Boolean
+    val blurPx: Float; val hasNewInput: Boolean
     synchronized(holder.lock) {
         capW = holder.reqCapW; capH = holder.reqCapH
         outW = holder.reqOutW; outH = holder.reqOutH
-        blurPx = holder.reqBlurPx; washArgb = holder.reqWashArgb
+        blurPx = holder.reqBlurPx
         hasNewInput = holder.reqHasNewInput
         holder.reqHasNewInput = false
         u.copyFrom(holder.reqUniforms)
@@ -365,7 +362,7 @@ private fun runGlassPass(
         holder.pendingInput.set(false)
         if (updated) {
             holder.kawase.ensureSize(capW, capH)
-            GlFallbackEngine.blitOesToFbo(holder.input.texId, holder.input.stMatrix, holder.kawase.fbo[0], capW, capH, washArgb)
+            GlFallbackEngine.blitOesToFbo(holder.input.texId, holder.input.stMatrix, holder.kawase.fbo[0], capW, capH, neutralBackdrop = true)
             holder.lastBlurredTex = GlFallbackEngine.runKawaseBlur(holder.kawase, blurPx)
         }
     }
@@ -402,6 +399,7 @@ internal fun FallbackGlassBlur(
     accentWash: (() -> Color)?,
     progressive: BlurDirection?,
     progressiveRamp: Float,
+    neutralBackdrop: Boolean,
     maskMode: Int,
     maskParam: Float,
     modifier: Modifier = Modifier,
@@ -430,10 +428,10 @@ internal fun FallbackGlassBlur(
         }
     }
 
-    val dispatchGl = remember(holder) {
+    val dispatchGl = remember(holder, neutralBackdrop) {
         {
             if (holder.glPending.compareAndSet(false, true)) {
-                GlFallbackEngine.post { runBlurOnlyPass(holder, outputTick) }
+                GlFallbackEngine.post { runBlurOnlyPass(holder, outputTick, neutralBackdrop) }
             }
         }
     }
@@ -565,7 +563,11 @@ internal fun FallbackGlassBlur(
     }
 }
 
-private fun runBlurOnlyPass(holder: BackdropGlHolder, outputTick: androidx.compose.runtime.MutableIntState) {
+private fun runBlurOnlyPass(
+    holder: BackdropGlHolder,
+    outputTick: androidx.compose.runtime.MutableIntState,
+    neutralBackdrop: Boolean,
+) {
     holder.glPending.set(false)
     if (holder.released) return
     val comp = holder.glComposite
@@ -585,7 +587,7 @@ private fun runBlurOnlyPass(holder: BackdropGlHolder, outputTick: androidx.compo
         holder.pendingInput.set(false)
         if (updated) {
             holder.kawase.ensureSize(capW, capH)
-            GlFallbackEngine.blitOesToFbo(holder.input.texId, holder.input.stMatrix, holder.kawase.fbo[0], capW, capH, 0)
+            GlFallbackEngine.blitOesToFbo(holder.input.texId, holder.input.stMatrix, holder.kawase.fbo[0], capW, capH, neutralBackdrop)
             holder.lastBlurredTex = GlFallbackEngine.runKawaseBlur(holder.kawase, blurPx)
         }
     }
@@ -732,18 +734,17 @@ internal fun FallbackGlShaderBox(
 internal fun StaticFallbackChromeGlass(
     fallback: SkinGlassFallback,
     pureBlack: Boolean,
-    accentWash: (() -> Color)?,
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    val base = fallback.tint?.onChrome(accent, emptyMap()) ?: (if (pureBlack) Color.Black else GlassChromeColor).copy(alpha = 0.84f)
+    val foundation = chromeBaseColor(pureBlack)
+    val tint = fallback.tint?.onChrome(accent, emptyMap())
     val rim = fallback.rim?.onChrome(accent, emptyMap()) ?: Color.White.copy(alpha = 0.22f)
     val sheen = fallback.sheen
     Spacer(
         modifier = modifier.drawBehind {
-            drawRect(base)
-            val wash = accentWash?.invoke()
-            if (wash != null && wash.alpha > 0f) drawRect(wash.copy(alpha = wash.alpha * 0.55f))
+            drawRect(foundation)
+            if (tint != null) drawRect(tint)
             if (sheen > 0.001f) {
                 drawRect(
                     Brush.verticalGradient(

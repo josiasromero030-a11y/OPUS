@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
@@ -215,13 +218,13 @@ internal fun ModulePageSheetContent(
             Text(
                 page.title.ifBlank { entry.module.info.name },
                 fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp,
-                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = onDismiss),
+                modifier = Modifier.size(32.dp).clip(CircleShape).background(opusColor(Color.White.copy(alpha = 0.1f), OpusPanel)).clickable(onClick = onDismiss),
             ) {
-                Icon(painterResource(R.drawable.podium_close), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.podium_close), null, tint = OpusForeground, modifier = Modifier.size(16.dp))
             }
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {

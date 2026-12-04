@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -215,7 +217,7 @@ fun ModuleBrowserScreen(
                     item(key = "sign-out", contentType = "footer") {
                         Text(
                             stringResource(R.string.module_browser_sign_out),
-                            color = Color.White.copy(alpha = 0.45f),
+                            color = opusColor(Color.White.copy(alpha = 0.45f), OpusSecondaryForeground),
                             fontFamily = InterFontFamily,
                             fontSize = 13.sp,
                             textAlign = TextAlign.Center,
@@ -322,6 +324,10 @@ private fun TopPicks(chart: List<FeedModule>, state: LazyListState, cardWidth: D
 @Composable
 private fun TopPicksGlow(banner: String?, list: LazyListState) {
     val context = LocalContext.current
+    val surface = OpusBackground
+    val glowShade = remember(surface) {
+        Brush.verticalGradient(0f to surface.copy(alpha = 0.7f), 0.5f to surface.copy(alpha = 0.86f), 1f to surface)
+    }
     Crossfade(
         targetState = banner,
         animationSpec = tween(700),
@@ -352,14 +358,11 @@ private fun TopPicksGlow(banner: String?, list: LazyListState) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().drawWithContent {
                 drawContent()
-                drawRect(GlowShade)
+                drawRect(glowShade)
             },
         )
     }
 }
-
-// darkens the glow most of the way, then fades it into the page's black
-private val GlowShade = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.7f), 0.5f to Color.Black.copy(alpha = 0.86f), 1f to Color.Black)
 
 // everything that isn't the store itself: signed out, not in the server, a fork, offline and the rest, each with what to do next
 @Composable

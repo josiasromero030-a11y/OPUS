@@ -4,6 +4,11 @@ package com.mochyy.mochymusic.ui.component
 
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.foundation.border
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
@@ -192,7 +197,7 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .background(Color(0xFF2C2C2E))
+                    .background(opusColor(Color(0xFF2C2C2E), OpusPanel))
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
@@ -285,7 +290,7 @@ fun SubSettingsScaffold(
                         shape = RoundedCornerShape(lerpDp(26.dp, BackButtonSize / 2, collapse.value))
                         clip = true
                     }
-                    .background(Color(0xFF2C2C2E))
+                    .background(opusColor(Color(0xFF2C2C2E), OpusPanel))
             ) {
                 if (!iconTappable && !searchOverlayVisible) {
                     Box(
@@ -352,12 +357,16 @@ fun SubSettingsSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(26.dp)
+    val focusOutline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-            .background(Color(0xFF1C1C1E))
+            .clip(shape)
+            .background(opusColor(Color(0xFF1C1C1E), OpusPanel))
+            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -376,14 +385,14 @@ fun SubSettingsSearchBar(
                     fontWeight = FontWeight.Normal
                 ),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(OpusForeground),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
                 decorationBox = { innerTextField ->
                     if (query.isEmpty()) {
                         Text(
                             text = stringResource(R.string.settings_search_placeholder),
                             fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
                             fontSize = 16.sp,
-                            color = OpusForeground.copy(alpha = 0.5f)
+                            color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground)
                         )
                     }
                     innerTextField()

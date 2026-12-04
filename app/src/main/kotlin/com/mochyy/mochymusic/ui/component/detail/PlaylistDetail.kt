@@ -2,7 +2,16 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.lightArtworkTint
+import com.mochyy.mochymusic.ui.theme.readableArtworkColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.draw.clipToBounds
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -67,9 +76,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -120,7 +127,6 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import com.mochyy.mochymusic.LocalDatabase
-import com.mochyy.mochymusic.LocalDetailAccentColor
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.PlaylistStyle
 import com.mochyy.mochymusic.constants.PlaylistStyleKey
@@ -156,7 +162,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
-import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 // geometry and type from the Figma playlist frames (16:1162 open, 16:1354 scrolled). internal so
@@ -164,7 +169,8 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 internal val PlaylistInset = 22.dp
 internal val PlaylistTracking = (-0.06).em
 internal val PillContent = Color(0xFF2F2F2F)
-internal val PillFill = Color.White.copy(alpha = 0.64f)
+internal val PillFill: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.64f), OpusPanel)
 internal val TrackShape = RoundedCornerShape(9.dp)
 
 // a pressed track lights a pill from one side of the screen to the other, like the swipe slab
@@ -305,7 +311,9 @@ fun PlaylistDetailScaffold(
     cover: (@Composable (Modifier) -> Unit)? = null,
     /** the theme colour for a drawn [cover], which has no picture to sample one from */
     coverThemeColor: Color? = null,
+    coverFillsViewport: Boolean = false,
     collectionTitle: String? = null,
+    isAlbum: Boolean = false,
     shareText: String? = null,
     content: LazyListScope.() -> Unit,
 ) {
@@ -364,25 +372,21 @@ fun PlaylistDetailScaffold(
 
     val darkTheme = LocalOpusDarkTheme.current
     val pageSurface = MaterialTheme.colorScheme.background
-    val sampledThemeColor by rememberCoverThemeColor(if (cover != null) null else coverUrl)
+    val foreground = OpusForeground
+    val sampledThemeColor by rememberCoverThemeColor(if (cover != null) null else coverUrl, originalTone = isAlbum)
     val themeColor = if (cover != null) coverThemeColor else sampledThemeColor
     val background = androidx.compose.runtime.key(darkTheme) {
         animateColorAsState(
-            targetValue = if (darkTheme) {
-                themeColor ?: if (opusCollection) Color(0xFF27262A) else pageSurface
-            } else {
-                themeColor?.let { lightArtworkTint(it, pageSurface) } ?: pageSurface
+            targetValue = when {
+                isAlbum -> themeColor?.let { readableArtworkColor(it, pageSurface, foreground, ratio = 6f) }
+                    ?: pageSurface
+                darkTheme -> themeColor ?: if (opusCollection) Color(0xFF27262A) else pageSurface
+                else -> themeColor?.let { lightArtworkTint(it, pageSurface) } ?: pageSurface
             },
             animationSpec = tween(600),
             label = "playlistTheme",
         )
     }
-
-    // the bottom nav scrim picks this up, so the whole screen reads as one colour. a page that
-    // sinks to black hands it black, or the nav would sit in a band of the theme colour
-    val accent = LocalDetailAccentColor.current
-    SideEffect { accent.value = if (!darkTheme || effectiveRoundCapsule) pageSurface else themeColor }
-    DisposableEffect(Unit) { onDispose { accent.value = null } }
 
     val coverHeight = playlistCoverHeight()
     val classicHeaderHeight = playlistClassicHeaderHeight()
@@ -392,7 +396,8 @@ fun PlaylistDetailScaffold(
         !effectiveShowCover -> playlistCompactHeaderHeight()
         else -> coverHeight
     }
-    val collapseHeightPx = with(LocalDensity.current) { effectiveHeaderHeight.toPx() }
+    val albumHeaderInset = if (isAlbum && !searchBarUp) collectionTopBarHeight() else 0.dp
+    val collapseHeightPx = with(LocalDensity.current) { (effectiveHeaderHeight - albumHeaderInset).toPx().coerceAtLeast(1f) }
     val scrollProgress = remember(lazyListState, collapseHeightPx) {
         derivedStateOf {
             if (lazyListState.firstVisibleItemIndex > 0) {
@@ -433,6 +438,9 @@ fun PlaylistDetailScaffold(
             onMoreClick = onMoreClick,
             topBarOverride = topBarOverride,
             modeBar = modeBar,
+            title = collectionTitle.takeIf { isAlbum },
+            shareText = shareText.takeIf { isAlbum },
+            coverFillsViewport = coverFillsViewport,
             modifier = modifier,
             overlay = overlay,
             content = content,
@@ -444,13 +452,21 @@ fun PlaylistDetailScaffold(
     CompositionLocalProvider(
         LocalPlaylistFramedCover provides framedCover,
         LocalOpusCollection provides opusCollection,
+        LocalAlbumArtwork provides isAlbum,
+        LocalPlaylistHeaderInset provides albumHeaderInset,
     ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             .containerTransformTarget(sharedElementKey)
             .then(
-                if (opusCollection || !darkTheme) {
+                if (coverFillsViewport) {
+                    Modifier.background(surfaceColor)
+                } else if (isAlbum) {
+                    Modifier.collectionArtworkBackdrop(background, surfaceColor)
+                } else if (!darkTheme && effectiveShowCover) {
+                    Modifier.background(surfaceColor)
+                } else if (opusCollection || !darkTheme) {
                     Modifier.drawBehind {
                         drawRect(surfaceColor)
                         drawRect(
@@ -489,13 +505,16 @@ fun PlaylistDetailScaffold(
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { pillNeedsGlass.value })
         ) {
-            if (effectiveShowCover) {
+            if (coverFillsViewport && cover != null) {
+                cover(Modifier.matchParentSize())
+            } else if (effectiveShowCover) {
                 PlaylistCoverBackdrop(
                     coverUrl = coverUrl,
                     cover = cover,
                     coverHeight = coverHeight,
                     scrollProgress = { maxOf(scrollProgress.value, searchSoftness) },
                     background = background,
+                    bottomColor = surfaceColor.takeUnless { darkTheme },
                 )
             } else if (classicBackdrop) {
                 PlaylistClassicBackdrop(
@@ -510,7 +529,7 @@ fun PlaylistDetailScaffold(
             LazyColumn(
                 state = lazyListState,
                 contentPadding = listPadding,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds(),
                 content = content,
             )
         }
@@ -545,6 +564,25 @@ fun PlaylistDetailScaffold(
     }
 }
 
+internal val LocalAlbumArtwork = staticCompositionLocalOf { false }
+private val LocalPlaylistHeaderInset = staticCompositionLocalOf { 0.dp }
+
+@Composable
+internal fun collectionTopBarHeight(): Dp =
+    WindowInsets.stableStatusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding() + 53.dp
+
+internal fun Modifier.collectionArtworkBackdrop(artwork: State<Color>, surface: Color): Modifier = drawWithCache {
+    val top = artwork.value
+    val gradient = Brush.verticalGradient(
+        0f to top,
+        0.26f to top,
+        0.52f to androidx.compose.ui.graphics.lerp(top, surface, 0.18f),
+        0.78f to androidx.compose.ui.graphics.lerp(top, surface, 0.83f),
+        1f to surface,
+    )
+    onDrawBehind { drawRect(gradient) }
+}
+
 // the backdrop is pinned behind the list, so it has to travel most of the way up on its own
 private const val CoverFollow = 0.8f
 // how far "scrolled" the cover looks behind the song search: soft and a little up, still there like the design
@@ -558,6 +596,7 @@ private fun PlaylistCoverBackdrop(
     coverHeight: Dp,
     scrollProgress: () -> Float,
     background: State<Color>,
+    bottomColor: Color?,
 ) {
     val context = LocalContext.current
     // the card already holds the 544px copy in memory, so that shows instantly while the sharp one loads
@@ -636,7 +675,7 @@ private fun PlaylistCoverBackdrop(
                     val bottom = Brush.verticalGradient(
                         0.56f to Color.Transparent,
                         0.84f to bg.copy(alpha = 0.78f),
-                        1f to bg,
+                        1f to (bottomColor ?: bg),
                     )
                     onDrawBehind {
                         drawRect(top, size = Size(size.width, size.height * 0.24f))
@@ -744,13 +783,17 @@ internal fun PlaylistTopBar(
     shareText: String? = null,
 ) {
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
-    val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
+    val safeInsets = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
+    val safePadding = safeInsets.asPaddingValues()
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val statusBarTop = safePadding.calculateTopPadding()
+    val safeSide = maxOf(safePadding.calculateLeftPadding(direction), safePadding.calculateRightPadding(direction))
     val barModifier = Modifier
         .fillMaxWidth()
-        .stableStatusBarsPadding()
+        .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top))
         .padding(top = 6.dp)
         .height(47.dp)
-        .padding(horizontal = 12.dp)
+        .padding(horizontal = 12.dp + safeSide)
 
     Box(modifier = Modifier.fillMaxWidth()) {
         if (showChrome) {
@@ -829,21 +872,20 @@ private fun PlaylistNormalBarRow(
     shareText: String?,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier,
-    ) {
-        BackPill(
-            morph = morph,
-            glassState = glassState,
-            coverUrl = coverUrl,
-            cover = cover,
-            tint = background,
-            onBackClick = onBackClick,
-            onBackLongClick = onBackLongClick,
-            onMiniCoverClick = onMiniCoverClick,
-            round = roundCapsule,
-        )
+    Box(modifier = modifier) {
+        Box(Modifier.align(Alignment.CenterStart)) {
+            BackPill(
+                morph = morph,
+                glassState = glassState,
+                coverUrl = coverUrl,
+                cover = cover,
+                tint = background,
+                onBackClick = onBackClick,
+                onBackLongClick = onBackLongClick,
+                onMiniCoverClick = onMiniCoverClick,
+                round = roundCapsule,
+            )
+        }
         if (title != null) {
             Text(
                 text = title,
@@ -851,49 +893,58 @@ private fun PlaylistNormalBarRow(
                 style = TrackTitleStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 110.dp),
             )
-        } else {
-            Spacer(Modifier.weight(1f))
         }
-        if (!shareText.isNullOrBlank()) {
-            androidx.compose.material3.IconButton(onClick = {
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, shareText)
-                }
-                context.startActivity(Intent.createChooser(intent, null))
-            }) {
-                Icon(
-                    painter = painterResource(R.drawable.podium_share),
-                    contentDescription = stringResource(R.string.share),
-                    tint = Color.White,
-                    modifier = Modifier
-                        .background(Color.White.copy(alpha = 0.16f), CircleShape)
-                        .padding(7.dp)
-                        .size(18.dp),
-                )
-            }
-        }
-        if (onMoreClick != null) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .drawBehind {
-                        val m = morph().coerceIn(0f, 1f)
-                        drawCircle(Color.Black.copy(alpha = 0.28f * (1f - m)))
-                        drawCircle(Color.White.copy(alpha = 0.18f * m))
+        val isDark = LocalOpusDarkTheme.current
+        val actionFill = OpusPanel
+        val shareFill = opusColor(Color.White.copy(alpha = 0.16f), OpusPanel)
+        val actionTint = OpusForeground
+        Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+            if (!shareText.isNullOrBlank()) {
+                androidx.compose.material3.IconButton(onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, shareText)
                     }
-                    .clickable(onClick = onMoreClick)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.podium_more),
-                    contentDescription = stringResource(R.string.options),
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp),
-                )
+                    context.startActivity(Intent.createChooser(intent, null))
+                }) {
+                    Icon(
+                        painter = painterResource(R.drawable.podium_share),
+                        contentDescription = stringResource(R.string.share),
+                        tint = actionTint,
+                        modifier = Modifier
+                            .background(shareFill, CircleShape)
+                            .padding(7.dp)
+                            .size(18.dp),
+                    )
+                }
+            }
+            if (onMoreClick != null) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .drawBehind {
+                            if (isDark) {
+                                val m = morph().coerceIn(0f, 1f)
+                                drawCircle(Color.Black.copy(alpha = 0.28f * (1f - m)))
+                                drawCircle(Color.White.copy(alpha = 0.18f * m))
+                            } else {
+                                drawCircle(actionFill)
+                            }
+                        }
+                        .clickable(onClick = onMoreClick)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.podium_more),
+                        contentDescription = stringResource(R.string.options),
+                        tint = actionTint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
     }
@@ -916,6 +967,9 @@ private fun BackPill(
     onMiniCoverClick: () -> Unit,
     round: Boolean = false,
 ) {
+    val lightActions = !LocalOpusDarkTheme.current
+    val actionFill = OpusPanel
+    val actionTint = OpusForeground
     val density = LocalDensity.current
     // the round one is a true capsule, ends fully rounded like the Library's search field
     val pillShape = if (round) RoundedCornerShape(50) else RoundedCornerShape(17.dp)
@@ -954,14 +1008,14 @@ private fun BackPill(
                 .clip(CircleShape)
                 .drawBehind {
                     val m = morph().coerceIn(0f, 1f)
-                    drawCircle(Color.Black.copy(alpha = 0.28f + 0.17f * m))
+                    drawCircle(if (lightActions) actionFill else Color.Black.copy(alpha = 0.28f + 0.17f * m))
                 }
                 .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)
         ) {
             Icon(
                 painter = painterResource(R.drawable.podium_chevron_left),
                 contentDescription = stringResource(R.string.back_button_desc),
-                tint = Color.White,
+                tint = actionTint,
                 modifier = Modifier
                     .size(16.dp)
                     .offset(x = 2.dp),
@@ -1105,7 +1159,8 @@ fun PlaylistHeader(
                 Text(
                     text = stats,
                     style = PlaylistStatsStyle,
-                    color = OpusForeground.copy(alpha = 0.62f),
+                    color = if (LocalAlbumArtwork.current) OpusForeground.copy(alpha = 0.9f)
+                    else opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1175,7 +1230,7 @@ fun PlaylistHeader(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(top = playlistCompactHeaderTop())
+                .padding(top = (playlistCompactHeaderTop() - LocalPlaylistHeaderInset.current).coerceAtLeast(0.dp))
         ) {
             body()
         }
@@ -1222,10 +1277,12 @@ internal val PlaylistCompactTitleStyle: TextStyle get() = PlaylistCompactTitleSt
 internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
     var expanded by remember(text) { mutableStateOf(false) }
     var overflows by remember(text) { mutableStateOf(false) }
+    val foreground = if (LocalAlbumArtwork.current) OpusForeground.copy(alpha = 0.9f)
+    else opusColor(Color.White.copy(alpha = 0.74f), OpusSecondaryForeground)
     Text(
         text = text,
         style = PlaylistStatsStyle.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
-        color = OpusForeground.copy(alpha = 0.74f),
+        color = foreground,
         maxLines = if (expanded) Int.MAX_VALUE else 2,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },

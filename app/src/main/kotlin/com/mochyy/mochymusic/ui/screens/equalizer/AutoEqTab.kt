@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedVisibility
@@ -134,7 +137,7 @@ fun AutoEqTab(viewModel: AudioLabViewModel, eq: EqSettings) {
     }
 
     AnimatedVisibility(error != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-        Text(error.orEmpty(), fontFamily = InterFontFamily, fontSize = 13.sp, color = Color(0xFFFF8A80),
+        Text(error.orEmpty(), fontFamily = InterFontFamily, fontSize = 13.sp, color = opusColor(Color(0xFFFF8A80), MaterialTheme.colorScheme.error),
             modifier = Modifier.padding(top = 10.dp, start = 6.dp))
     }
 
@@ -399,18 +402,22 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
 
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(24.dp)
+    val outline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(shape)
             .background(LabColors.Row)
+            .then(if (focused) Modifier.border(1.dp, outline, shape) else Modifier)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
-                Text(stringResource(R.string.eqx_search_hint), fontFamily = InterFontFamily, fontSize = 15.sp, color = LabColors.Faint)
+                Text(stringResource(R.string.eqx_search_hint), fontFamily = InterFontFamily, fontSize = 15.sp, color = opusColor(LabColors.Faint, OpusSecondaryForeground))
             }
             BasicTextField(
                 value = query,
@@ -418,7 +425,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                 singleLine = true,
                 textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = OpusForeground),
                 cursorBrush = SolidColor(OpusForeground),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
             )
         }
         if (query.isNotEmpty()) {

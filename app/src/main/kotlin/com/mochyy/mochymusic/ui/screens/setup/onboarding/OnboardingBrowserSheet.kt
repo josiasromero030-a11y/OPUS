@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
@@ -75,6 +79,9 @@ internal fun OnboardingBrowserSheet(
     var url by remember { mutableStateOf("https://") }
     var dragPx by remember { mutableStateOf(0f) }
     var sheetHeightPx by remember { mutableStateOf(1f) }
+    val surface = opusColor(Color(0xFF1C1C1C), OpusPanel)
+    val barTop = opusColor(Color(0xFF4A4A4A), Color(0xFFF4F4F4))
+    val barBottom = opusColor(Color(0xFF3A3A3A), OpusPanel)
     val arrowAfterPx = with(LocalDensity.current) { 8.dp.toPx() }
     // the bar folds into an arrow while it's pulled down and while the sheet slides away, like every other sheet's
     val bend = rememberSheetGrabberBend { dragPx > arrowAfterPx || (presence.isRunning && presence.targetValue == 0f) }
@@ -88,7 +95,7 @@ internal fun OnboardingBrowserSheet(
                 translationY = (1f - presence.value) * size.height + dragPx
             }
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(Color(0xFF1C1C1C)),
+            .background(surface),
     ) {
         // the page starts right under the bar's solid part; the bar's fade then lies over the page
         content({ url = it }, { }, Modifier.fillMaxSize().padding(top = BarSolidHeight).navigationBarsPadding())
@@ -99,9 +106,9 @@ internal fun OnboardingBrowserSheet(
                 .height(BarSolidHeight + BarFadeHeight)
                 .background(
                     Brush.verticalGradient(
-                        0f to Color(0xFF4A4A4A),
-                        BarSolidHeight / (BarSolidHeight + BarFadeHeight) to Color(0xFF3A3A3A),
-                        1f to Color(0x003A3A3A),
+                        0f to barTop,
+                        BarSolidHeight / (BarSolidHeight + BarFadeHeight) to barBottom,
+                        1f to barBottom.copy(alpha = 0f),
                     )
                 )
                 .pointerInput(Unit) {
@@ -122,7 +129,7 @@ internal fun OnboardingBrowserSheet(
                 },
         ) {
             Box(Modifier.fillMaxWidth().height(14.dp), contentAlignment = Alignment.TopCenter) {
-                SheetGrabber(bend = { bend.value }, modifier = Modifier.offset(y = 5.dp), color = Color.White.copy(alpha = 0.9f))
+                SheetGrabber(bend = { bend.value }, modifier = Modifier.offset(y = 5.dp), color = OpusForeground.copy(alpha = 0.9f))
             }
             BrowserSheetBar(
                 icon = { ProviderSquircle(service, size = 38.dp) },
@@ -152,7 +159,7 @@ internal fun BrowserSheetBar(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                color = Color.White,
+                color = OpusForeground,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -160,7 +167,7 @@ internal fun BrowserSheetBar(
             )
             Text(
                 url.removePrefix("https://").removePrefix("www.").substringBefore('?').ifEmpty { "https://" },
-                color = Color.White.copy(alpha = 0.6f),
+                color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -172,11 +179,11 @@ internal fun BrowserSheetBar(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.28f))
+                .background(opusColor(Color.Black.copy(alpha = 0.28f), Color(0xFFD6D6D6)))
                 .clickable(onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.podium_close), contentDescription = stringResource(R.string.onb_close), tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.podium_close), contentDescription = stringResource(R.string.onb_close), tint = OpusForeground, modifier = Modifier.size(20.dp))
         }
     }
 }

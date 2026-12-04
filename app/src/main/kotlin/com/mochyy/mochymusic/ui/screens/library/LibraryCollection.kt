@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -433,7 +435,7 @@ internal fun CollectionTile(
             Text(
                 text = it,
                 style = TextStyle(fontSize = 11.sp),
-                color = OpusForeground.copy(alpha = 0.55f),
+                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

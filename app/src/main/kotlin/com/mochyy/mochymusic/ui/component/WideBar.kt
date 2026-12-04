@@ -162,7 +162,6 @@ fun WideBarBackground(
     modifier: Modifier = Modifier,
 ) {
     val glassState = LocalGlassState.current ?: remember { GlassState() }
-    val accentWash = rememberChromeAccentWash()
     // a look's glass that draws its own edge leaves mochy's hairline and shadow out
     val moduleGlass = rememberChromeModuleGlass()
     val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
@@ -187,7 +186,6 @@ fun WideBarBackground(
             FrostedChromeGlass(
                 state = glassState,
                 pureBlack = pureBlack,
-                accentWash = accentWash,
                 modifier = Modifier.fillMaxSize(),
                 surface = ChromeSurface.WideBar,
             )

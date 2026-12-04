@@ -82,6 +82,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -657,7 +658,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
-                val detailAccentColor = remember { mutableStateOf<Color?>(null) }
+                val artistStatusBackdrop = remember { mutableStateOf(false) }
                 val focusManager = LocalFocusManager.current
                 val density = LocalDensity.current
                 val cutoutInsets = WindowInsets.displayCutout
@@ -699,11 +700,6 @@ class MainActivity : ComponentActivity() {
                     // an anime icon's splash shows the icon itself, so the intro bounces out of it; every other launch starts from the bare mark
                     val icon = com.mochyy.mochymusic.utils.AppIcons.launchedFrom(intent)?.takeIf(com.mochyy.mochymusic.utils.AppIcons::splashShows)
                     LaunchIntroState(plays, icon)
-                }
-                LaunchedEffect(useDarkTheme, launchIntro) {
-                    androidx.compose.runtime.snapshotFlow { launchIntro.done }.collect { introDone ->
-                        setSystemBarAppearance(useDarkTheme || !introDone)
-                    }
                 }
 
                 val topLevelScreens = remember {
@@ -785,6 +781,25 @@ class MainActivity : ComponentActivity() {
                     expandedBound = maxHeight,
                 )
 
+                val playerMenuReveal = remember { mutableFloatStateOf(0f) }
+                val playerCoversSystemBars = remember(playerBottomSheetState) {
+                    derivedStateOf { playerBottomSheetState.progress > StatusBarLeavesAt }
+                }
+                val playerMenuCoversNavigation = remember {
+                    derivedStateOf { playerMenuReveal.floatValue > 0.3f }
+                }
+                LaunchedEffect(useDarkTheme, launchIntro, playerCoversSystemBars) {
+                    androidx.compose.runtime.snapshotFlow {
+                        val darkChrome = useDarkTheme || !launchIntro.done
+                        val playerOpen = playerCoversSystemBars.value
+                        val darkStatus = darkChrome || playerOpen ||
+                            (currentRoute == "artist/{artistId}" && artistStatusBackdrop.value)
+                        val darkNavigation = darkChrome || (playerOpen && !playerMenuCoversNavigation.value)
+                        darkStatus to darkNavigation
+                    }.collect { (darkStatus, darkNavigation) ->
+                        setSystemBarAppearance(darkStatus, darkNavigation)
+                    }
+                }
                 PlayerSystemBarsSync(playerBottomSheetState)
 
                 val sharedBarRow = wideBar != null
@@ -950,7 +965,7 @@ class MainActivity : ComponentActivity() {
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
                     LocalHideAppChrome provides hideAppChrome,
-                    LocalDetailAccentColor provides detailAccentColor,
+                    LocalArtistStatusBackdrop provides artistStatusBackdrop,
                     LocalArtworkColor provides themeColor,
                     LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,
                     LocalDownloadUtil provides downloadUtil,
@@ -1089,13 +1104,7 @@ class MainActivity : ComponentActivity() {
 
                                 if (currentRoute != "wrapped" && currentRoute != "update") {
 
-                                    val detailAccent = LocalDetailAccentColor.current.value
-                                    val navScrimTint by androidx.compose.animation.animateColorAsState(
-                                        targetValue = detailAccent ?: Color.Black,
-                                        animationSpec = tween(500),
-                                        label = "navScrimTint"
-                                    )
-
+                                    val navScrimTint = MaterialTheme.colorScheme.background
                                     Box {
 
                                         if (!hideAppChrome.value) {
@@ -1105,7 +1114,6 @@ class MainActivity : ComponentActivity() {
                                                 .launchRise(order = 3)
                                                 .fillMaxWidth()
                                                 .height(bottomInset + navPadding + 40.dp)
-                                                // the tint fades over 500 ms, read it while drawing so the bar doesn't recompose
                                                 .drawBehind {
                                                     val tint = navScrimTint
                                                     drawRect(
@@ -1160,6 +1168,8 @@ class MainActivity : ComponentActivity() {
                                                 state = playerBottomSheetState,
                                                 navController = navController,
                                                 pureBlack = pureBlack,
+                                                playerPureBlack = pureBlackEnabled,
+                                                menuReveal = playerMenuReveal,
                                                 modifier = Modifier.launchRise(order = 3),
                                             )
                                         }
@@ -1690,16 +1700,16 @@ class MainActivity : ComponentActivity() {
     }
 
     @SuppressLint("ObsoleteSdkInt")
-    private fun setSystemBarAppearance(isDark: Boolean) {
+    private fun setSystemBarAppearance(darkStatus: Boolean, darkNavigation: Boolean) {
         WindowCompat.getInsetsController(window, window.decorView.rootView).apply {
-            isAppearanceLightStatusBars = !isDark
-            isAppearanceLightNavigationBars = !isDark
+            isAppearanceLightStatusBars = !darkStatus
+            isAppearanceLightNavigationBars = !darkNavigation
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            window.statusBarColor = (if (isDark) Color.Transparent else Color.Black.copy(alpha = 0.2f)).toArgb()
+            window.statusBarColor = (if (darkStatus) Color.Transparent else Color.Black.copy(alpha = 0.2f)).toArgb()
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            window.navigationBarColor = (if (isDark) Color.Transparent else Color(0xFF0B0F1A)).toArgb()
+            window.navigationBarColor = (if (darkNavigation) Color.Transparent else Color(0xFF0B0F1A)).toArgb()
         }
     }
 }
@@ -1775,9 +1785,7 @@ val LocalIsPlayerExpanded = compositionLocalOf { false }
  */
 val LocalArtworkColor = androidx.compose.runtime.compositionLocalOf { DefaultThemeColor }
 
-val LocalDetailAccentColor = staticCompositionLocalOf<androidx.compose.runtime.MutableState<Color?>> {
-    androidx.compose.runtime.mutableStateOf(null)
-}
+val LocalArtistStatusBackdrop = staticCompositionLocalOf<androidx.compose.runtime.MutableState<Boolean>?> { null }
 
 /**
  * How the navigation bar hidden under the open player comes back. The transient mode (a swipe

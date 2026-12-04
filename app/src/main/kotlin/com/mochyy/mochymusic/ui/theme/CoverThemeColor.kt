@@ -10,6 +10,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.ColorUtils
 import androidx.palette.graphics.Palette
@@ -23,7 +24,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * a screen's theme colour taken from its cover: the colour most of the cover's *bottom* is made of,
- * pushed dark. sampling the bottom (not the whole image) is what lets the cover fade into the
+ * sampled without a theme tint. sampling the bottom is what lets the cover fade into the
  * background without a visible seam.
  */
 object CoverThemeColor {
@@ -47,9 +48,7 @@ object CoverThemeColor {
                         .setRegion(0, (bitmap.height * 0.62f).toInt(), bitmap.width, bitmap.height)
                         .maximumColorCount(12)
                         .generate()
-                    val dominant = palette.swatches.maxByOrNull { it.population }?.rgb
-                        ?: return@withContext null
-                    darken(dominant)
+                    palette.swatches.maxByOrNull { it.population }?.rgb
                 } ?: return@withContext null
                 cache.put(url, argb)
                 Color(argb)
@@ -73,7 +72,7 @@ object CoverThemeColor {
 
 /** null until the cover has been sampled (instantly, if it was seen before) */
 @Composable
-fun rememberCoverThemeColor(url: String?): State<Color?> {
+fun rememberCoverThemeColor(url: String?, originalTone: Boolean = false): State<Color?> {
     val context = LocalContext.current
     val state = remember(url) { mutableStateOf(CoverThemeColor.cached(url)) }
     LaunchedEffect(url) {
@@ -81,5 +80,9 @@ fun rememberCoverThemeColor(url: String?): State<Color?> {
             state.value = CoverThemeColor.extract(context, url)
         }
     }
-    return state
+    return remember(state, originalTone) {
+        androidx.compose.runtime.derivedStateOf {
+            state.value?.let { if (originalTone) it else Color(CoverThemeColor.darken(it.toArgb())) }
+        }
+    }
 }

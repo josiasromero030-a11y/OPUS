@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.compose.material3.MaterialTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,14 +52,22 @@ import com.mochyy.mochymusic.modules.browser.FeedPerson
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
-internal val BrowserCard = Color(0xFF292929)
-internal val BrowserChipOn = Color(0xFF525252)
-internal val BrowserSoft = Color.White.copy(alpha = 0.55f)
-private val BrowserRaised = Color(0xFF3E3E3E)
-private val BrowserBone = Color(0xFF4A4A4A)
-private val BrowserPill = Color(0xFF5C5C5C)
-private val BrowserPillQuiet = Color(0xFF3A3A3A)
-private val BrowserOnline = Color(0xFF7CFF5A)
+internal val BrowserCard: Color
+    @Composable get() = opusColor(Color(0xFF292929), OpusPanel)
+internal val BrowserChipOn: Color
+    @Composable get() = opusColor(Color(0xFF525252), MaterialTheme.colorScheme.primary)
+internal val BrowserSoft: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground)
+private val BrowserRaised: Color
+    @Composable get() = opusColor(Color(0xFF3E3E3E), OpusPanel)
+private val BrowserBone: Color
+    @Composable get() = opusColor(Color(0xFF4A4A4A), Color(0xFFC9C9C9))
+private val BrowserPill: Color
+    @Composable get() = opusColor(Color(0xFF5C5C5C), Color(0xFFD5D5D5))
+private val BrowserPillQuiet: Color
+    @Composable get() = opusColor(Color(0xFF3A3A3A), Color(0xFFDEDEDE))
+private val BrowserOnline: Color
+    @Composable get() = opusColor(Color(0xFF7CFF5A), Color(0xFF257815))
 
 // every card in the store shares one small corner, and a module's page grows out of it with the same one
 internal val CardRadius = 16.dp
@@ -67,7 +80,6 @@ private const val ListBannerRatio = 2f
 
 // the banner's foot turns into the card's grey over this short stretch instead of a long tinted melt
 private val BannerCut = 30.dp
-private val BannerCutBrush = Brush.verticalGradient(0f to Color.Transparent, 0.4f to BrowserCard.copy(alpha = 0.55f), 1f to BrowserCard)
 
 /** the key a module's card and its store page share, so the page grows out of whichever card was tapped */
 internal fun moduleTransitionKey(postId: String) = "module-$postId"
@@ -87,10 +99,10 @@ internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
             AsyncImage(model = person.avatar, contentDescription = description, modifier = Modifier.size(30.dp).clip(CircleShape))
         } else {
             Box(Modifier.size(30.dp).clip(CircleShape).background(BrowserBone), contentAlignment = Alignment.Center) {
-                Text(person.name.take(1).uppercase(), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(person.name.take(1).uppercase(), color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
-        Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(20.dp).background(Color.White.copy(alpha = 0.35f)))
+        Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(20.dp).background(opusColor(Color.White.copy(alpha = 0.35f), Color(0xFFAEAEAE))))
         Box(Modifier.padding(end = 4.dp).size(12.dp).clip(CircleShape).background(if (person.member) BrowserOnline else BrowserSoft))
     }
 }
@@ -99,7 +111,7 @@ internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
 internal fun BrowserSectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        color = Color.White,
+        color = OpusForeground,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Black,
         fontSize = 30.sp,
@@ -164,9 +176,13 @@ internal fun BrowserModuleCard(
 // the banner, its foot turned to the card's grey by one gradient drawn over it, no extra layer
 @Composable
 private fun BannerArt(picture: String?, ratio: Float) {
+    val card = BrowserCard
+    val cut = remember(card) {
+        Brush.verticalGradient(0f to card.copy(alpha = 0f), 0.4f to card.copy(alpha = 0.55f), 1f to card)
+    }
     Box(Modifier.fillMaxWidth().aspectRatio(ratio)) {
         AsyncImage(model = storeArtModel(picture), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BannerCut).background(BannerCutBrush))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BannerCut).background(cut))
     }
 }
 
@@ -178,7 +194,7 @@ private fun ModuleRow(module: FeedModule, action: BrowserAction, fetching: Boole
         ModuleLogo(module.moduleId ?: module.id, module.name, size = 49, art = module.icon, corner = 0.23f, fromStore = true)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(module.name, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(module.name, color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             module.author?.let {
                 Text(stringResource(R.string.module_browser_by, it), color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -209,9 +225,9 @@ private fun CardPill(action: BrowserAction, fetching: Boolean, getLabel: Boolean
     }
     // an update stands out in white; added and locked step back
     val (fill, ink) = when (action) {
-        BrowserAction.Update -> Color.White to Color.Black
+        BrowserAction.Update -> opusColor(Color.White, MaterialTheme.colorScheme.primary) to opusColor(Color.Black, Color.White)
         BrowserAction.Added, BrowserAction.Locked -> BrowserPillQuiet to BrowserSoft
-        else -> BrowserPill to Color.White.copy(alpha = 0.85f)
+        else -> BrowserPill to opusColor(Color.White.copy(alpha = 0.85f), OpusForeground)
     }
     Box(
         Modifier
@@ -245,11 +261,11 @@ internal fun UpdatesRow(pending: List<PendingUpdate>, onClick: () -> Unit, modif
             .padding(start = 23.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.sync), null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(painterResource(R.drawable.sync), null, tint = OpusForeground, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(18.dp))
         Text(
             pluralStringResource(R.plurals.module_updates_available, pending.size, pending.size),
-            color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp,
+            color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.6).sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(10.dp))
@@ -298,7 +314,7 @@ internal fun BrowserNote(
 ) {
     Column(modifier.fillMaxWidth().padding(top = 26.dp).clip(CardShape).background(BrowserCard).padding(20.dp)) {
         title?.let {
-            Text(it, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(it, color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Spacer(Modifier.height(8.dp))
         }
         Text(body, color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
@@ -324,19 +340,21 @@ internal fun ActionPill(action: BrowserAction, fetching: Boolean, getLabel: Bool
         BrowserAction.Open -> R.string.module_browser_open
         BrowserAction.View -> R.string.module_browser_view
     }
+    val brightFill = opusColor(Color.White, MaterialTheme.colorScheme.primary)
+    val ink = if (action.isBright) opusColor(Color.Black, Color.White)
+        else opusColor(Color.White.copy(alpha = 0.8f), OpusForeground)
     Box(
         modifier = Modifier
             .height(40.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(if (action.isBright) Color.White else BrowserPill)
+            .background(if (action.isBright) brightFill else BrowserPill)
             .clickable(enabled = !fetching && action != BrowserAction.Added, onClick = onClick)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
         if (fetching) {
-            CircularProgressIndicator(color = Color.Black, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            CircularProgressIndicator(color = ink, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
         } else {
-            val ink = if (action.isBright) Color.Black else Color.White.copy(alpha = 0.8f)
             Text(stringResource(label), color = ink, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
     }

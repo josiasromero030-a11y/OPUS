@@ -255,7 +255,6 @@ fun AppNavigationBar(
         return
     }
     val glassState = LocalGlassState.current ?: remember { GlassState() }
-    val accentWash = rememberChromeAccentWash()
     val selectedIndex = navigationItems.indexOfFirst { it.route == selectedTabRoute }
     val tabCount = navigationItems.size
     val pill = rememberNavPill(selectedIndex)
@@ -286,7 +285,6 @@ fun AppNavigationBar(
             FrostedChromeGlass(
                 state = glassState,
                 pureBlack = pureBlack,
-                accentWash = accentWash,
                 modifier = Modifier.fillMaxSize(),
                 pill = glassPill,
             )

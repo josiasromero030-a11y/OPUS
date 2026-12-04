@@ -305,6 +305,7 @@ internal fun TopBarSection(modifier: Modifier = Modifier) {
             title = stringResource(R.string.customise_top_bar),
             checked = shown,
             onCheckedChange = onShown,
+            playerPreview = true,
             preview = { StatusBarPreview(shown) },
         ) {
             Text(
@@ -325,6 +326,7 @@ internal fun BottomBarSection(modifier: Modifier = Modifier) {
         checked = shown,
         onCheckedChange = onShown,
         floatingPreview = true,
+        playerPreview = true,
         preview = { NavBarPreview(shown) },
         modifier = modifier,
     ) {
@@ -346,6 +348,7 @@ private fun EffectCard(
     value: String? = null,
     previewWidth: androidx.compose.ui.unit.Dp = PreviewWidth,
     floatingPreview: Boolean = false,
+    playerPreview: Boolean = false,
     canReset: Boolean = false,
     onReset: (() -> Unit)? = null,
     preview: @Composable BoxScope.() -> Unit,
@@ -363,6 +366,7 @@ private fun EffectCard(
             width = previewWidth,
             top = 58.dp,
             floating = floatingPreview,
+            playerPreview = playerPreview,
             content = preview,
         )
         CardTitle(title = title, canReset = canReset, onReset = onReset)

@@ -109,8 +109,8 @@ internal fun ModuleNavBar(
     val factor = bar.size.factor(LocalConfiguration.current.screenWidthDp.toFloat(), active.values)
     val height = min(bar.height * factor, MaxBarHeight)
     val shape = bar.corner?.let { RoundedCornerShape(it * factor) } ?: NavBarShape
+    val fallbackChrome = chromeBaseColor(pureBlack)
     val glassState = LocalGlassState.current ?: remember { GlassState() }
-    val accentWash = rememberChromeAccentWash()
     val accent = MaterialTheme.colorScheme.primary
     val pill = rememberNavPill(selectedIndex)
     val density = LocalDensity.current
@@ -146,7 +146,8 @@ internal fun ModuleNavBar(
                     if (bar.outline) drawChromeOutline(Offset.Zero, size, cornerRadius = bar.corner?.toPx()?.times(factor) ?: (size.height / 2f))
                 },
         ) {
-            if (bar.glass) FrostedChromeGlass(state = glassState, pureBlack = pureBlack, accentWash = accentWash, modifier = Modifier.fillMaxSize(), pill = glassPill, fallbackBlur = true)
+            if (bar.glass) FrostedChromeGlass(state = glassState, pureBlack = pureBlack, modifier = Modifier.fillMaxSize(), pill = glassPill, fallbackBlur = true)
+            else Box(Modifier.fillMaxSize().background(fallbackChrome))
             if (bar.fill.isNotEmpty()) Box(Modifier.fillMaxSize().background(barBrush(bar, accent, active.values)))
             if (active.program != null) {
                 BarShader(active, pill, slots.size, accent, pureBlack, obscured)

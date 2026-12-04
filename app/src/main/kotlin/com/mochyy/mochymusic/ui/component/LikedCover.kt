@@ -151,7 +151,12 @@ fun LikedCover(
     modifier: Modifier = Modifier,
     heartSize: Float = 0.4f,
     heartAlignment: Alignment = Alignment.Center,
+    fadeToPage: Boolean = false,
 ) {
+    val page = com.mochyy.mochymusic.ui.theme.OpusBackground
+    val topVeil = com.mochyy.mochymusic.ui.theme.opusColor(
+        Color.Black.copy(alpha = 0.65f), Color.White.copy(alpha = 0.56f),
+    )
     val colors = rememberLikedCoverColors()
     val c0 by animateColorAsState(colors[0], tween(600), label = "likedCover0")
     val c1 by animateColorAsState(colors[1], tween(600), label = "likedCover1")
@@ -162,12 +167,24 @@ fun LikedCover(
         contentAlignment = heartAlignment,
         modifier = modifier.drawWithCache {
             val paints = LikedCoverPaints(listOf(c0, c1, c2, c3), size.width, size.height)
+            val fade = if (fadeToPage) {
+                val headingEnd = (138.dp.toPx() / size.height).coerceIn(0.16f, 0.36f)
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to topVeil,
+                    headingEnd to topVeil,
+                    0.43f to page.copy(alpha = 0.16f),
+                    0.65f to page.copy(alpha = 0.72f),
+                    0.87f to page.copy(alpha = 0.97f),
+                    1f to page,
+                )
+            } else null
             onDrawBehind {
                 drawIntoCanvas { canvas -> paints.draw(canvas.nativeCanvas, size.width, size.height) }
+                if (fade != null) drawRect(fade)
             }
         },
     ) {
-        Icon(
+        if (!fadeToPage) Icon(
             painter = painterResource(R.drawable.podium_favorite),
             contentDescription = null,
             tint = Color.White,

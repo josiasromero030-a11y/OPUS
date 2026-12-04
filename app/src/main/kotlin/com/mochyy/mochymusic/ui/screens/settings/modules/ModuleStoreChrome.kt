@@ -2,6 +2,13 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -211,11 +218,12 @@ private fun Modifier.searchPlacement(list: LazyListState, stick: State<Float>, s
 // the blur and dark fade behind the bar and the stuck chips, there once the list moves; the list is only captured while it shows
 @Composable
 private fun StoreBlur(glass: GlassState, veil: State<Float>, height: Dp) {
+    val surface = OpusBackground
     Box(Modifier.fillMaxWidth().height(height).graphicsLayer { alpha = veil.value }) {
         // the top darkens so the status bar and buttons stay readable over a bright banner
         Box(
             Modifier.fillMaxSize().drawWithCache {
-                val scrim = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.85f), 0.45f to Color.Black.copy(alpha = 0.35f), 1f to Color.Transparent)
+                val scrim = Brush.verticalGradient(0f to surface.copy(alpha = 0.85f), 0.45f to surface.copy(alpha = 0.35f), 1f to Color.Transparent)
                 onDrawBehind { drawRect(scrim) }
             },
         )
@@ -228,7 +236,7 @@ private fun BarButton(icon: Int, description: String, onClick: () -> Unit, modif
         modifier = modifier.size(StoreButton).clip(CircleShape).background(BrowserCard).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), description, tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(painterResource(icon), description, tint = OpusForeground, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -265,36 +273,42 @@ private fun StoreChip(label: String, on: Boolean, onClick: () -> Unit) {
 private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit, onOpen: () -> Unit, onClose: () -> Unit, shown: State<Float>, modifier: Modifier) {
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val fieldColor = opusColor(BrowserCard, OpusPanel)
+    val foreground = OpusForeground
+    val placeholder = opusColor(BrowserSoft, OpusSecondaryForeground)
+    val outline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
+    val shape = RoundedCornerShape(StoreButton / 2)
     LaunchedEffect(open) {
         if (open) focus.requestFocus() else focusManager.clearFocus()
     }
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(StoreButton / 2))
-            .background(BrowserCard)
+            .clip(shape)
+            .background(fieldColor)
+            .then(if (open) Modifier.border(1.dp, outline, shape) else Modifier)
             .clickable(enabled = !open, onClick = onOpen)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.podium_search), stringResource(R.string.module_browser_search), tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(painterResource(R.drawable.podium_search), stringResource(R.string.module_browser_search), tint = foreground, modifier = Modifier.size(24.dp))
         if (open) {
             Box(Modifier.weight(1f).padding(start = 10.dp).graphicsLayer { alpha = shown.value }, contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
-                    Text(stringResource(R.string.module_browser_search), color = BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1)
+                    Text(stringResource(R.string.module_browser_search), color = placeholder, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1)
                 }
                 BasicTextField(
                     value = query,
                     onValueChange = onQuery,
                     singleLine = true,
-                    cursorBrush = SolidColor(Color.White),
+                    cursorBrush = SolidColor(foreground),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    textStyle = TextStyle(color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
+                    textStyle = TextStyle(color = foreground, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
             }
             Spacer(Modifier.width(6.dp))
             Icon(
-                painterResource(R.drawable.podium_close), stringResource(R.string.module_store_close_search), tint = Color.White,
+                painterResource(R.drawable.podium_close), stringResource(R.string.module_store_close_search), tint = foreground,
                 modifier = Modifier.size(22.dp).graphicsLayer { alpha = shown.value }.clip(CircleShape).clickable(onClick = onClose),
             )
         }

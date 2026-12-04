@@ -7,8 +7,6 @@
 package com.mochyy.mochymusic.ui.screens.artist
 
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
-import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.graphics.Shader
 import androidx.compose.animation.AnimatedVisibility
@@ -280,29 +278,28 @@ private fun BoxScope.BannerBlurBand(
 @Composable
 private fun BoxScope.BannerScrims(background: State<Color>) {
     val darkTheme = LocalOpusDarkTheme.current
-    val topTone = opusColor(Color.Black, OpusBackground)
     Box(
         modifier = Modifier
             .matchParentSize()
             .drawWithCache {
                 val h = size.height
-                val top = Brush.verticalGradient(
-                    0f to topTone.copy(alpha = if (darkTheme) 0.5f else 0.84f),
+                val top = if (darkTheme) Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.5f),
                     1f to Color.Transparent,
                     endY = h * 0.3f,
-                )
+                ) else null
                 val bg = background.value
                 val baseFade = Brush.verticalGradient(
                     0f to Color.Transparent,
-                    0.5f to bg.copy(alpha = if (darkTheme) 0.55f else 0.78f),
-                    0.82f to bg.copy(alpha = 0.92f),
+                    0.28f to bg.copy(alpha = if (darkTheme) 0.46f else 0.76f),
+                    0.58f to bg.copy(alpha = 0.94f),
                     1f to bg,
                     startY = h * 0.42f,
                     endY = h,
                 )
                 onDrawBehind {
                     if (darkTheme) drawRect(Color.Black.copy(alpha = 0.14f))
-                    drawRect(top, size = Size(size.width, h * 0.3f))
+                    if (top != null) drawRect(top, size = Size(size.width, h * 0.3f))
                     drawRect(
                         brush = baseFade,
                         topLeft = Offset(0f, h * 0.42f),

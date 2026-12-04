@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -57,7 +58,7 @@ enum class LibraryTab(val labelRes: Int, val shelf: LibraryShelfKind? = null) {
 }
 
 private val ChipTrack: Color
-        @Composable get() = opusColor(Color(0xFF161618), Color(0xFFF0F3F7))
+        @Composable get() = opusColor(Color(0xFF161618), OpusPanel)
 private val Chip: Color
         @Composable get() = opusColor(Color(0xFF232326), Color(0xFFE7ECF4))
 
@@ -176,7 +177,7 @@ fun LibraryManagePill(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .clip(RoundedCornerShape(percent = 50))
-                .background(Color(0xFF2E2E31))
+                .background(opusColor(Color(0xFF2E2E31), OpusPanel))
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = 30.dp)
                 .padding(horizontal = 18.dp, vertical = 6.dp),

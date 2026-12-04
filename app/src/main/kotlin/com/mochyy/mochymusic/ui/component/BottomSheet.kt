@@ -31,9 +31,7 @@ import kotlin.math.roundToInt
 import kotlin.math.abs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -201,6 +199,7 @@ fun BottomSheet(
     // false while what's on the open sheet handles every swipe itself; the sheet then leaves them all alone
     dragsWhenOpen: () -> Boolean = { true },
     sharedContent: @Composable (BoxScope.() -> Unit)? = null,
+    expandedContentTheme: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
     content: @Composable BoxScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -286,7 +285,7 @@ fun BottomSheet(
                             .graphicsLayer {
                                 alpha = ((state.progress - 0.15f) * 4).coerceIn(0f, 1f)
                             },
-                        content = content
+                        content = { expandedContentTheme { content() } }
                     )
                 }
 
@@ -732,7 +731,7 @@ fun BottomSheet(
                                     alpha = ((state.progress.coerceIn(0f, 1f) - 0.25f) / 0.60f).coerceIn(0f, 1f)
                                 }
                         ) {
-                            content()
+                            expandedContentTheme { content() }
                         }
                     }
                 }

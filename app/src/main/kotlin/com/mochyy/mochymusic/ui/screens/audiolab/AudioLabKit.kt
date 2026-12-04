@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.compose.foundation.selection.selectableGroup
 import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -99,13 +100,13 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 object LabColors {
     val Card: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1E), Color(0xFFF0F3F7))
+        @Composable get() = opusColor(Color(0xFF1C1C1E), OpusPanel)
     val Stage: Color
-        @Composable get() = opusColor(Color(0xFF0E0E10), Color(0xFFF8FAFD))
+        @Composable get() = opusColor(Color(0xFF0E0E10), Color(0xFFF5F5F5))
     val StageLine: Color
         @Composable get() = opusColor(Color(0xFF2E2E32), Color(0xFFC4CDDB))
     val Row: Color
-        @Composable get() = opusColor(Color(0xFF26262A), Color(0xFFE7ECF4))
+        @Composable get() = opusColor(Color(0xFF26262A), Color(0xFFDCDCDC))
     val RowSelected: Color
         @Composable get() = opusColor(Color(0xFF34343A), Color(0xFFDFE9FF))
     val Chip: Color

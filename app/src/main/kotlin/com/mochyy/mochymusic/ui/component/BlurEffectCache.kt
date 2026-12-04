@@ -1,6 +1,9 @@
 package com.mochyy.mochymusic.ui.component
 
 import android.graphics.Shader
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import androidx.annotation.RequiresApi
 import android.os.Build
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
@@ -24,6 +27,21 @@ import kotlin.math.roundToInt
 object BlurEffectCache {
     private val composeCache = ConcurrentHashMap<Int, RenderEffect>()
     private val nativeCache = ConcurrentHashMap<Int, android.graphics.RenderEffect>()
+
+    private val neutralCache = ConcurrentHashMap<Int, RenderEffect>()
+    private val neutralFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    internal fun getNeutral(radius: Float, tileMode: Shader.TileMode): RenderEffect? {
+        val blur = getNative(radius, tileMode) ?: return null
+        val key = (quantize(effectiveRadius(radius)) * 2f).roundToInt() * 8 + tileMode.ordinal
+        return neutralCache.getOrPut(key) { neutralize(blur).asComposeRenderEffect() }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    internal fun neutralize(input: android.graphics.RenderEffect? = null): android.graphics.RenderEffect =
+        if (input == null) android.graphics.RenderEffect.createColorFilterEffect(neutralFilter)
+        else android.graphics.RenderEffect.createColorFilterEffect(neutralFilter, input)
 
     /**
      * Retrieves or creates a cached Compose RenderEffect.
@@ -120,5 +138,6 @@ object BlurEffectCache {
     fun clear() {
         composeCache.clear()
         nativeCache.clear()
+        neutralCache.clear()
     }
 }

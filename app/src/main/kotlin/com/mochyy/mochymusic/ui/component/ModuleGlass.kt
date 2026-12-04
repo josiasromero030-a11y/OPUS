@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.ui.draw.drawBehind
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
@@ -15,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -52,7 +52,6 @@ internal fun ModuleChromeGlass(
     state: GlassState,
     glass: ActiveGlass,
     pureBlack: Boolean,
-    accentWash: (() -> Color)?,
     surface: ChromeSurface,
     modifier: Modifier = Modifier,
     pill: ((Size) -> ChromePill?)? = null,
@@ -64,12 +63,14 @@ internal fun ModuleChromeGlass(
     val blurPx = with(density) { glass.blurDp.dp.toPx() } * (if (low) 0.7f else 1f)
     // the shader may read this far past the bar, and the blur needs room past that so the edge isn't made up
     val margin = ceil(with(density) { glass.marginDp.dp.toPx() } + blurPx * 2f + 2f).toInt()
-    val chrome = (if (pureBlack) Color.Black else GlassChromeColor).toArgb()
+    val foundation = chromeBaseColor(pureBlack)
+    val chrome = foundation.toArgb()
     var position by remember { mutableStateOf(Offset.Zero) }
     val cache = remember { GlassEffectCache() }
 
     Box(
         modifier = modifier
+            .drawBehind { drawRect(foundation) }
             .bleed { margin }
             .onGloballyPositioned { position = it.positionInWindow() },
     ) {
@@ -104,9 +105,6 @@ internal fun ModuleChromeGlass(
             translate(left = -(position.x - state.rootPosition.x), top = -(position.y - state.rootPosition.y)) {
                 drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
             }
-            // a coloured page's wash goes in under the shader, so the glass bends it like everything else
-            val wash = accentWash?.invoke()
-            if (wash != null && wash.alpha > 0f) drawRect(wash.copy(alpha = wash.alpha * 0.6f))
         }
     }
 }
@@ -143,11 +141,10 @@ private fun glassEffect(
     glass.uniforms.forEach { (name, value) -> set { shader.setAgslUniform(name, value) } }
     val lens = agslRenderEffect(shader, "content")
     // the blur goes first, then the shader works on the blurred picture
-    val effect = if (blur > 0.5f) {
-        android.graphics.RenderEffect.createChainEffect(
-            lens,
-            android.graphics.RenderEffect.createBlurEffect(blur, blur, android.graphics.Shader.TileMode.DECAL),
-        )
-    } else lens
-    return effect.asComposeRenderEffect()
+    val blurredBackdrop = if (blur > 0.5f) {
+        android.graphics.RenderEffect.createBlurEffect(blur, blur, android.graphics.Shader.TileMode.DECAL)
+    } else null
+    return android.graphics.RenderEffect
+        .createChainEffect(lens, BlurEffectCache.neutralize(blurredBackdrop))
+        .asComposeRenderEffect()
 }

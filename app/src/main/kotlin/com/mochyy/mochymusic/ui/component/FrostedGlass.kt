@@ -86,7 +86,6 @@ private val FrostGrainBrush: ShaderBrush by lazy {
 fun FrostedChromeGlass(
     state: GlassState,
     pureBlack: Boolean,
-    accentWash: (() -> Color)?,
     modifier: Modifier = Modifier,
     // which bar this is, so a look's glass shader can draw each one its own way
     surface: ChromeSurface = ChromeSurface.NavBar,
@@ -98,7 +97,7 @@ fun FrostedChromeGlass(
     val moduleGlass = rememberChromeModuleGlass()
     if (moduleGlass != null) {
         if (moduleGlass.isNative && moduleGlass.shader != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ModuleChromeGlass(state, moduleGlass, pureBlack, accentWash, surface, modifier, pill)
+            ModuleChromeGlass(state, moduleGlass, pureBlack, surface, modifier, pill)
             return
         }
         val transpiled = moduleGlass.shader as? TranspiledAgsl
@@ -110,7 +109,6 @@ fun FrostedChromeGlass(
                     glass = moduleGlass,
                     transpiled = transpiled,
                     pureBlack = pureBlack,
-                    accentWash = accentWash,
                     surface = surface,
                     onFailed = { glFailed = true },
                     modifier = modifier,
@@ -120,12 +118,12 @@ fun FrostedChromeGlass(
             }
         }
         moduleGlass.fallback?.let { staticFallback ->
-            StaticFallbackChromeGlass(staticFallback, pureBlack, accentWash, modifier)
+            StaticFallbackChromeGlass(staticFallback, pureBlack, modifier)
             return
         }
     }
     val darkTheme = LocalOpusDarkTheme.current
-    val color = if (pureBlack) Color.Black else opusColor(GlassChromeColor, Color(0xFFF4F7FC))
+    val color = chromeBaseColor(pureBlack)
     // the grain only matters on the finer, high quality glass
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
@@ -147,7 +145,7 @@ fun FrostedChromeGlass(
             blurRadius = { GlassChromeBlurRadius },
             tint = color.copy(alpha = if (darkTheme) FrostTintAlpha else 0.89f),
             foundationColor = color,
-            accentWash = accentWash,
+            neutralBackdrop = true,
             // Only reaches the margin's outer edge now, too far out to show.
             tileMode = android.graphics.Shader.TileMode.CLAMP,
             bleed = true,
@@ -157,6 +155,10 @@ fun FrostedChromeGlass(
         )
     }
 }
+
+@Composable
+internal fun chromeBaseColor(pureBlack: Boolean): Color =
+    if (pureBlack) Color.Black else opusColor(GlassChromeColor, Color(0xFFF3F3F3))
 
 /** the look's glass while the bars draw it, so a bar can leave out the hairline, shadow or pill the glass draws itself; null while they keep mochy's frost */
 @Composable

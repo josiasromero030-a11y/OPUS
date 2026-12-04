@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -827,7 +829,7 @@ private fun ColumnScope.LicenseTextSheetContent(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.2).sp,
-                    color = OpusForeground.copy(alpha = 0.55f),
+                    color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -889,7 +891,7 @@ private fun SectionHeader(title: String) {
         fontSize = 15.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.3).sp,
-        color = OpusForeground.copy(alpha = 0.55f),
+        color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
     )
 }
 
@@ -1073,7 +1075,7 @@ private fun LicenseCard(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.2).sp,
-                color = OpusForeground.copy(alpha = 0.55f),
+                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
             )
             Spacer(Modifier.height(2.dp))
             Text(
@@ -1088,7 +1090,7 @@ private fun LicenseCard(
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = (-0.2).sp,
-                color = OpusForeground.copy(alpha = 0.55f),
+                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
             )
         }
         Spacer(Modifier.width(12.dp))

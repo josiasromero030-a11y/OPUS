@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.palette.graphics.Palette
@@ -27,6 +28,7 @@ val DefaultThemeColor = Color(0xFF8E8E8E)
 
 internal val LocalOpusDarkTheme = compositionLocalOf { true }
 
+private val OpusLightPanel = Color(0xFFE8E8E8)
 private val OpusInk = Color(0xFF0B0F1A)
 private val OpusBlue = Color(0xFF2563FF)
 private val OpusActionBlue = Color(0xFF1C4DCE)
@@ -66,15 +68,15 @@ internal val LightOpusScheme = lightColorScheme(
     onBackground = OpusInk,
     surface = Color.White,
     onSurface = OpusInk,
-    surfaceVariant = Color(0xFFEDF1F6),
+    surfaceVariant = OpusLightPanel,
     onSurfaceVariant = Color(0xFF475366),
-    surfaceDim = Color(0xFFDBE0E8),
+    surfaceDim = Color(0xFFD8D8D8),
     surfaceBright = Color.White,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF6F8FB),
-    surfaceContainer = Color(0xFFEFF2F7),
-    surfaceContainerHigh = Color(0xFFE7ECF3),
-    surfaceContainerHighest = Color(0xFFDFE5EF),
+    surfaceContainerLow = Color(0xFFF1F1F1),
+    surfaceContainer = OpusLightPanel,
+    surfaceContainerHigh = Color(0xFFE2E2E2),
+    surfaceContainerHighest = Color(0xFFD8D8D8),
     outline = Color(0xFF68758A),
     outlineVariant = Color(0xFFCDD5E1),
     inverseSurface = Color(0xFF252A35),
@@ -102,17 +104,52 @@ internal val OpusSecondaryForeground: Color
     @Composable @ReadOnlyComposable get() = opusColor(Color(0xFFAAAAAE), MaterialTheme.colorScheme.onSurfaceVariant)
 
 internal val OpusPage: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color.Black, Color(0xFFF6F6F7))
+    @Composable @ReadOnlyComposable get() = OpusBackground
 
 internal val OpusPanel: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF1B1B1D), Color(0xFFEDEDEF))
+    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF1B1B1D), OpusLightPanel)
 
 internal val OpusDivider: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF37373B), Color(0xFFD5D6DA))
+    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF37373B), Color(0xFFCDCDCD))
 
 /** Keep the artwork hue while leaving room for dark text and controls over light surfaces. */
 internal fun lightArtworkTint(artwork: Color, surface: Color): Color =
     artwork.copy(alpha = 0.18f).compositeOver(surface)
+
+/** Give a dynamic backdrop as much artwork colour as its foreground contrast allows. */
+internal fun readableArtworkColor(artwork: Color, surface: Color, foreground: Color, ratio: Float = 4.5f): Color {
+    val foregroundLuminance = foreground.luminance() + 0.05f
+    fun contrast(color: Color): Float {
+        val luminance = color.luminance() + 0.05f
+        return maxOf(luminance, foregroundLuminance) / minOf(luminance, foregroundLuminance)
+    }
+    if (contrast(artwork) >= ratio) return artwork
+    var safe = 0f
+    var unsafe = 1f
+    repeat(9) {
+        val weight = (safe + unsafe) / 2f
+        if (contrast(lerp(surface, artwork, weight)) >= ratio) safe = weight else unsafe = weight
+    }
+    return lerp(surface, artwork, safe)
+}
+
+/** The expanded player uses the established dark presentation while its surroundings keep the app theme. */
+@Composable
+internal fun OpusPlayerTheme(pureBlack: Boolean = false, content: @Composable () -> Unit) {
+    val scheme = remember(pureBlack) { DarkOpusScheme.pureBlack(pureBlack) }
+    ProvideOpusColors(scheme, darkTheme = true, content = content)
+}
+
+@Composable
+internal fun ProvideOpusColors(scheme: ColorScheme, darkTheme: Boolean, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = scheme) {
+        CompositionLocalProvider(
+            LocalOpusDarkTheme provides darkTheme,
+            LocalContentColor provides scheme.onSurface,
+            content = content,
+        )
+    }
+}
 
 @Composable
 fun MochyTheme(

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,17 +34,38 @@ import com.mochyy.mochymusic.constants.HomeStyle
 import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.constants.PlaylistStyle
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPlayerTheme
+import com.mochyy.mochymusic.ui.theme.opusColor
 
 internal val PreviewWidth = 133.dp
 
 private val FrameShape = RoundedCornerShape(topStart = 15.dp, topEnd = 15.dp)
-internal val FrameFill = Color(0xFF2B2B2D)
-internal val ArtFill = Brush.verticalGradient(listOf(Color(0xFF636365), Color(0xFF3F3F41)))
-private val SoftArtFill = Brush.verticalGradient(listOf(Color(0xFF545456), FrameFill))
-private val ArtLight = Color(0xFF7C7C7E)
-internal val Ink = Color.White.copy(alpha = 0.92f)
-internal val Bone = Color.White.copy(alpha = 0.2f)
-internal val BoneDim = Color.White.copy(alpha = 0.1f)
+internal val FrameFill: Color
+    @Composable get() = opusColor(Color(0xFF2B2B2D), Color(0xFFCCCCCC))
+
+internal val ArtFill: Brush
+    @Composable get() {
+        val start = opusColor(Color(0xFF636365), Color(0xFFE0E0E0))
+        val end = opusColor(Color(0xFF3F3F41), Color(0xFFBCBCBC))
+        return remember(start, end) { Brush.verticalGradient(listOf(start, end)) }
+    }
+
+private val SoftArtFill: Brush
+    @Composable get() {
+        val start = opusColor(Color(0xFF545456), Color(0xFFE1E1E1))
+        val end = FrameFill
+        return remember(start, end) { Brush.verticalGradient(listOf(start, end)) }
+    }
+
+private val ArtLight: Color
+    @Composable get() = opusColor(Color(0xFF7C7C7E), Color(0xFF929292))
+internal val Ink: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.92f), OpusForeground)
+internal val Bone: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.2f), Color(0xFF757575))
+internal val BoneDim: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.1f), Color(0xFF929292))
 private val Pill = RoundedCornerShape(50)
 
 // the little phone screen peeking up from a style card's bottom right, sinking into the card at its foot
@@ -54,34 +76,35 @@ internal fun PreviewFrame(
     top: Dp = 23.dp,
     // the whole screen, lifted off the card's foot, for a preview whose point sits at its bottom edge
     floating: Boolean = false,
+    playerPreview: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .padding(top = top, end = 18.dp, bottom = if (floating) 18.dp else 0.dp)
-            .width(width)
-            .fillMaxHeight()
-            .clip(if (floating) FloatingFrameShape else FrameShape)
-            .background(FrameFill)
-            .then(if (floating) Modifier else SinkingFoot),
-        content = content,
-    )
+    val foot = if (floating) Modifier else sinkingFoot(LabColors.Card)
+    val frame: @Composable () -> Unit = {
+        Box(
+            modifier = modifier
+                .padding(top = top, end = 18.dp, bottom = if (floating) 18.dp else 0.dp)
+                .width(width)
+                .fillMaxHeight()
+                .clip(if (floating) FloatingFrameShape else FrameShape)
+                .background(FrameFill)
+                .then(foot),
+            content = content,
+        )
+    }
+    if (playerPreview) OpusPlayerTheme(content = frame) else frame()
 }
 
 private val FloatingFrameShape = RoundedCornerShape(15.dp)
 
-private val SinkingFoot: Modifier
-    @Composable get() {
-        val footColor = LabColors.Card
-        return Modifier.drawWithCache {
-            val top = size.height * 0.72f
-            val foot = Brush.verticalGradient(0f to Color.Transparent, 1f to footColor, startY = top, endY = size.height)
-            onDrawWithContent {
-                drawContent()
-                drawRect(foot, topLeft = Offset(0f, top))
-            }
-        }
+private fun sinkingFoot(footColor: Color): Modifier = Modifier.drawWithCache {
+    val top = size.height * 0.72f
+    val foot = Brush.verticalGradient(0f to Color.Transparent, 1f to footColor, startY = top, endY = size.height)
+    onDrawWithContent {
+        drawContent()
+        drawRect(foot, topLeft = Offset(0f, top), size = androidx.compose.ui.geometry.Size(size.width, size.height - top))
     }
+}
 
 @Composable
 internal fun PlaylistStylePreview(style: PlaylistStyle, coverRadius: Dp) {
@@ -317,8 +340,8 @@ private fun Shelf(shape: RoundedCornerShape, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun Bar(width: Dp, height: Dp, color: Color = Ink) {
-    Box(Modifier.size(width, height).background(color, Pill))
+internal fun Bar(width: Dp, height: Dp, color: Color = Color.Unspecified) {
+    Box(Modifier.size(width, height).background(if (color == Color.Unspecified) Ink else color, Pill))
 }
 
 // the real cover rounding shrunk to the preview's size, so the slider above shows up here too

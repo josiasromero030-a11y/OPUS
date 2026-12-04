@@ -4,10 +4,11 @@ package com.mochyy.mochymusic.ui.screens.search
 
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -100,13 +101,13 @@ val SearchTopClearance = 18.dp
 
 object SearchColors {
     val Field: Color
-        @Composable get() = opusColor(Color(0xFF141416), Color(0xFFEDF1F6))
+        @Composable get() = opusColor(Color(0xFF141416), OpusPanel)
     val FieldFocused: Color
-        @Composable get() = opusColor(Color(0xFF1E1E21), Color(0xFFE3EAF4))
+        @Composable get() = opusColor(Color(0xFF1E1E21), Color(0xFFF1F1F1))
     val Tile: Color
-        @Composable get() = opusColor(Color(0xFF121214), Color(0xFFF3F5F8))
+        @Composable get() = opusColor(Color(0xFF121214), OpusPanel)
     val TileHigh: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1F), Color(0xFFE9EEF5))
+        @Composable get() = opusColor(Color(0xFF1C1C1F), Color(0xFFDDDDDD))
     val Divider: Color
         @Composable get() = opusColor(Color(0xFF232326), Color(0xFFD8DFEA))
     val Primary: Color
@@ -453,6 +454,8 @@ fun SearchField(
 ) {
     val playerSheet = LocalPlayerBottomSheetState.current
     val focusManager = LocalFocusManager.current
+    val shape = RoundedCornerShape(50)
+    val outline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
     var fieldHasFocus by remember { mutableStateOf(false) }
 
     // The search page stays composed beneath the player. Once the player starts opening, a
@@ -469,8 +472,9 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .height(SearchFieldHeight)
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(if (focused) SearchColors.FieldFocused else SearchColors.Field)
+            .then(if (enabled && (focused || fieldHasFocus)) Modifier.border(1.dp, outline, shape) else Modifier)
             .then(
                 if (readOnlyClick != null) {
                     Modifier.clickable(

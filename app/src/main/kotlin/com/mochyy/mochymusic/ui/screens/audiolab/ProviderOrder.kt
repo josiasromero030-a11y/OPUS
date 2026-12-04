@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -75,12 +78,17 @@ fun ProviderOrder(
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val currentItems by rememberUpdatedState(items)
     val currentOnReorder by rememberUpdatedState(onReorder)
+    val surface = opusColor(Color(0xFF1A1A1C), OpusPanel)
+    val itemSurface = opusColor(Color(0xFF111113), Color(0xFFF5F5F5))
+    val draggedSurface = opusColor(Color(0xFF242428), Color(0xFFDCDCDC))
+    val arrow = opusColor(Color.White.copy(alpha = 0.3f), LabColors.Secondary)
+    val handle = OpusForeground
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(surface)
             .padding(12.dp),
     ) {
         Box(Modifier.fillMaxWidth().height(rowHeight * items.size + ArrowGap * (items.size - 1).coerceAtLeast(0))) {
@@ -93,7 +101,7 @@ fun ProviderOrder(
                         .size(width = 24.dp, height = ArrowGap),
                 ) {
                     // the mock's chevron: this one hands on to the next
-                    val c = Color.White.copy(alpha = 0.3f)
+                    val c = arrow
                     val stroke = 2.dp.toPx()
                     val cx = size.width / 2
                     val cy = size.height / 2
@@ -130,7 +138,7 @@ fun ProviderOrder(
                             .fillMaxWidth()
                             .height(rowHeight)
                             .clip(RoundedCornerShape(22.dp))
-                            .background(if (isDragged) Color(0xFF242428) else Color(0xFF111113))
+                            .background(if (isDragged) draggedSurface else itemSurface)
                             .clickable { onTap(id) }
                             .padding(start = 16.dp, end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -140,7 +148,7 @@ fun ProviderOrder(
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f).graphicsLayer { alpha = if (on) 1f else 0.5f }) {
-                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White, maxLines = 1)
+                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = OpusForeground, maxLines = 1)
                             status(id)?.let {
                                 Text(it, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, maxLines = 1)
                             }
@@ -184,7 +192,7 @@ fun ProviderOrder(
                         ) {
                             val w = 26.dp.toPx()
                             val x0 = (size.width - w) / 2
-                            val c = Color.White
+                            val c = handle
                             drawLine(c, Offset(x0, size.height / 2 - 4.dp.toPx()), Offset(x0 + w, size.height / 2 - 4.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
                             drawLine(c, Offset(x0, size.height / 2 + 4.dp.toPx()), Offset(x0 + w, size.height / 2 + 4.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
                         }

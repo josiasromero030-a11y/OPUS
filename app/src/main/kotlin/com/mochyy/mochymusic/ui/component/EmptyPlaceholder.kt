@@ -5,6 +5,18 @@ package com.mochyy.mochymusic.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Icon
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.utils.stableStatusBars
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -24,12 +36,18 @@ fun EmptyPlaceholder(
     @DrawableRes icon: Int,
     text: String,
     modifier: Modifier = Modifier,
+    playlist: Boolean = false,
+    showHeart: Boolean = false,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier =
-        modifier
+        modifier = modifier
             .fillMaxSize()
+            .then(
+                if (playlist) Modifier.windowInsetsPadding(
+                    WindowInsets.stableStatusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top)
+                ) else Modifier
+            )
             .padding(12.dp),
     ) {
         Image(
@@ -45,5 +63,18 @@ fun EmptyPlaceholder(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
         )
+        if (showHeart) {
+            BoxWithConstraints(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.podium_favorite),
+                    contentDescription = null,
+                    tint = OpusForeground,
+                    modifier = Modifier.size(minOf(maxWidth * 0.38f, maxHeight, 144.dp)),
+                )
+            }
+        }
     }
 }

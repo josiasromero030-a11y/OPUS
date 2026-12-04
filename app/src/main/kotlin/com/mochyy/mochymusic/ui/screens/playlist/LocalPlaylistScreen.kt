@@ -680,6 +680,7 @@ fun LocalPlaylistScreen(
                 EmptyPlaceholder(
                     icon = R.drawable.podium_note,
                     text = stringResource(R.string.playlist_is_empty),
+                    playlist = true,
                     modifier = Modifier.animateItem()
                 )
             }

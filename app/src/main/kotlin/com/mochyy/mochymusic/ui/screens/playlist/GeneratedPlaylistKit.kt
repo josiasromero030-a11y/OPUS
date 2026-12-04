@@ -8,6 +8,11 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -163,7 +168,8 @@ fun GeneratedSearchCapsule(
             .padding(horizontal = PlaylistInset - 10.dp)
             .height(SearchFieldHeight)
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = if (focused) 0.16f else 0.1f))
+            .background(opusColor(Color.White.copy(alpha = if (focused) 0.16f else 0.1f),
+                if (focused) MaterialTheme.colorScheme.surfaceContainerHighest else OpusPanel))
             .padding(horizontal = 16.dp),
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -171,7 +177,7 @@ fun GeneratedSearchCapsule(
                 Text(
                     text = placeholder,
                     style = TextStyle(fontSize = 15.sp),
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -180,8 +186,8 @@ fun GeneratedSearchCapsule(
                 value = query,
                 onValueChange = onQueryChange,
                 singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
-                cursorBrush = SolidColor(Color.White),
+                textStyle = TextStyle(color = OpusForeground, fontSize = 15.sp),
+                cursorBrush = SolidColor(OpusForeground),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                 modifier = Modifier
@@ -197,7 +203,7 @@ fun GeneratedSearchCapsule(
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.16f))
+                    .background(opusColor(Color.White.copy(alpha = 0.16f), MaterialTheme.colorScheme.surfaceContainerHighest))
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus) {
                         onQueryChange(TextFieldValue())
                     },
@@ -205,7 +211,7 @@ fun GeneratedSearchCapsule(
                 Icon(
                     painter = painterResource(R.drawable.podium_close),
                     contentDescription = stringResource(R.string.clear),
-                    tint = Color.White,
+                    tint = OpusForeground,
                     modifier = Modifier.size(14.dp),
                 )
             }
@@ -219,7 +225,7 @@ fun GeneratedGroupHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = SectionTitleStyle,
-        color = Color.White,
+        color = OpusForeground,
         maxLines = 1,
         modifier = modifier.padding(start = PlaylistInset, end = PlaylistInset, top = 22.dp, bottom = 6.dp),
     )
@@ -231,7 +237,7 @@ fun GeneratedNoResults(query: String, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(R.string.platform_generated_empty, query),
         style = PlaylistStatsStyle.copy(fontSize = 13.sp),
-        color = Color.White.copy(alpha = 0.6f),
+        color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
         modifier = modifier.padding(horizontal = PlaylistInset, vertical = 24.dp),
     )
 }

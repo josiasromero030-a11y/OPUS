@@ -42,14 +42,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.RemoteFocus
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.foundation.border
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
 import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 
 private val BarHeight = 44.dp
 private val BarFill = Color(0xFF3A3D42).copy(alpha = 0.78f)
 
 private val FieldTextCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.2).sp, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.2).sp),
 )
 private val FieldText: TextStyle get() = FieldTextCache.current()
 
@@ -64,6 +73,12 @@ fun PlaylistSearchBar(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
+    var focused by remember { mutableStateOf(false) }
+    val fill = opusColor(BarFill, OpusPanel)
+    val foreground = OpusForeground
+    val placeholderColor = opusColor(Color.White, OpusSecondaryForeground)
+    val focusColor = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
+    val fieldShape = RoundedCornerShape(50)
     // the keyboard comes up with the bar, so typing can start straight away
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     Row(
@@ -78,14 +93,16 @@ fun PlaylistSearchBar(
             modifier = Modifier
                 .weight(1f)
                 .height(BarHeight)
-                .clip(RoundedCornerShape(50))
-                .background(BarFill)
+                .clip(fieldShape)
+                .background(fill)
+                .then(if (focused) Modifier.border(1.dp, focusColor, fieldShape) else Modifier)
                 .padding(horizontal = 18.dp),
         ) {
             if (query.text.isEmpty()) {
                 Text(
                     text = placeholder,
                     style = FieldText,
+                    color = placeholderColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -94,13 +111,14 @@ fun PlaylistSearchBar(
                 value = query,
                 onValueChange = onQueryChange,
                 singleLine = true,
-                textStyle = FieldText.copy(fontWeight = FontWeight.SemiBold),
-                cursorBrush = SolidColor(Color.White),
+                textStyle = FieldText.copy(fontWeight = FontWeight.SemiBold, color = foreground),
+                cursorBrush = SolidColor(foreground),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { focused = it.isFocused },
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -109,7 +127,7 @@ fun PlaylistSearchBar(
             modifier = Modifier
                 .size(BarHeight)
                 .clip(CircleShape)
-                .background(BarFill)
+                .background(fill)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
@@ -119,7 +137,7 @@ fun PlaylistSearchBar(
             Icon(
                 painter = painterResource(R.drawable.podium_close),
                 contentDescription = stringResource(R.string.close_search),
-                tint = Color.White,
+                tint = foreground,
                 modifier = Modifier.size(20.dp),
             )
         }
