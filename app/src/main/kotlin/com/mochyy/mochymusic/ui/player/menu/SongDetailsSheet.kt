@@ -108,7 +108,7 @@ fun SongDetailsSheet(
                         val artistId = artist.id!!
                         val avatar by rememberArtistAvatar(artistId)
                         DetailRow(
-                            title = stringResource(R.string.ps_details_view, artist.name),
+                            title = stringResource(R.string.opus_go_artist_profile, artist.name),
                             onClick = { onOpenArtist(artistId) },
                         ) {
                             DetailImage(
@@ -119,12 +119,13 @@ fun SongDetailsSheet(
                         }
                     }
                     song.album?.let { album ->
+                        val albumCover by rememberDetailsAlbumCover(album.id, song.thumbnailUrl)
                         DetailRow(
-                            title = stringResource(R.string.ps_details_view, album.title),
+                            title = stringResource(R.string.opus_view_album),
                             onClick = { onOpenAlbum(album.id) },
                         ) {
                             DetailImage(
-                                url = song.thumbnailUrl?.resize(120, 120),
+                                url = albumCover?.resize(120, 120),
                                 shape = RoundedCornerShape(7.dp),
                                 placeholder = R.drawable.podium_album,
                             )
@@ -209,7 +210,7 @@ internal fun SongHeader(song: MediaMetadata) {
             if (artists.isNotBlank()) {
                 Text(
                     text = artists,
-                    color = Color(0xFFB3B3B3),
+                    color = com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground,
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                     maxLines = 2,
@@ -344,6 +345,26 @@ private fun rememberArtistAvatar(artistId: String): State<String?> {
         if (url != null) {
             ArtistAvatars[artistId] = url
             value = url
+        }
+    }
+}
+
+
+/** Prefer the album's artwork, even when the track is a video or has its own thumbnail. */
+@Composable
+private fun rememberDetailsAlbumCover(albumId: String, fallback: String?): State<String?> {
+    val database = LocalDatabase.current
+    return produceState(initialValue = fallback, albumId, fallback) {
+        val stored = withContext(Dispatchers.IO) {
+            runCatching { database.album(albumId).first()?.thumbnailUrl }.getOrNull()
+        }
+        if (!stored.isNullOrBlank()) {
+            value = stored
+        } else {
+            val remote = withContext(Dispatchers.IO) {
+                YouTube.album(albumId).getOrNull()?.album?.thumbnail
+            }
+            value = remote?.takeIf { it.isNotBlank() } ?: fallback
         }
     }
 }

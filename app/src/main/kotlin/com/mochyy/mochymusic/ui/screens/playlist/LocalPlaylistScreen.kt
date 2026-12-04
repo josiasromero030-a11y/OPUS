@@ -435,7 +435,7 @@ fun LocalPlaylistScreen(
     }
 
     val coverUrl = remember(playlist, songs) {
-        playlist?.thumbnails?.firstOrNull()
+        playlist?.thumbnails?.firstOrNull { it.isNotBlank() }
             ?: songs.firstOrNull { !it.song.song.thumbnailUrl.isNullOrEmpty() }?.song?.song?.thumbnailUrl
     }
     val featuredArtists = rememberFeaturedArtists(songs, { songs.flatMap { it.song.artists } }, id = { it.id }, name = { it.name })

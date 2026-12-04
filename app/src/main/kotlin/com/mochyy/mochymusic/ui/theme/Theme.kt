@@ -137,8 +137,9 @@ internal fun readableArtworkColor(artwork: Color, surface: Color, foreground: Co
 internal fun podiumInspiredArtworkTone(artwork: Color, surface: Color, foreground: Color, dark: Boolean): Color {
     val hsl = FloatArray(3)
     androidx.core.graphics.ColorUtils.colorToHSL(artwork.toArgb(), hsl)
-    val saturation = hsl[1] * (if (dark) 0.77f else 0.59f)
-    val lightness = if (dark) 0.28f else 0.735f
+    val saturation = (hsl[1] * (if (dark) 0.94f else 0.83f)).coerceIn(0f, 1f)
+    val lightness = if (dark) (0.16f + hsl[2] * 0.25f).coerceIn(0.16f, 0.38f)
+        else (0.67f + hsl[2] * 0.22f).coerceIn(0.67f, 0.89f)
     val tone = Color(androidx.core.graphics.ColorUtils.HSLToColor(floatArrayOf(hsl[0], saturation, lightness)))
     return readableArtworkColor(tone, surface, foreground)
 }

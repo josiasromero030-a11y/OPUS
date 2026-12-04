@@ -103,3 +103,61 @@ fun rememberCoverThemeColor(url: String?, originalTone: Boolean = false, sample:
         }
     }
 }
+
+
+/** Several independently sampled tones, rather than tinting the whole page with one swatch. */
+private val AmbientPaletteCache = LruCache<String, List<Color>>(96)
+
+@Composable
+internal fun rememberArtworkAmbientColors(url: String?, surface: Color, foreground: Color, dark: Boolean): State<List<Color>> {
+    val context = LocalContext.current
+    val raw = androidx.compose.runtime.produceState(initialValue = emptyList<Color>(), url) {
+        value = emptyList()
+        val key = url?.takeIf { it.isNotBlank() } ?: return@produceState
+        AmbientPaletteCache.get(key)?.let { value = it; return@produceState }
+        try {
+            val colors = withContext(Dispatchers.IO) {
+                val request = ImageRequest.Builder(context).data(key).size(128, 128).allowHardware(false).build()
+                val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext emptyList<Color>()
+                withContext(Dispatchers.Default) {
+                    val w = bitmap.width
+                    val h = bitmap.height
+                    val all = Palette.from(bitmap).maximumColorCount(24).generate().swatches
+                    val regions = listOf(
+                        intArrayOf(0, 0, w, h),
+                        intArrayOf(0, 0, (w / 2).coerceAtLeast(1), h),
+                        intArrayOf(w / 2, 0, w, h),
+                        intArrayOf(0, h / 2, w, h),
+                    )
+                    val candidates = regions.mapNotNull { r ->
+                        Palette.from(bitmap).setRegion(r[0], r[1], r[2], r[3]).maximumColorCount(16)
+                            .generate().swatches.maxByOrNull { it.population * (0.8f + it.hsl[1]) }
+                    } + all.sortedByDescending { it.population * (0.8f + it.hsl[1]) }
+                    val chosen = mutableListOf<Color>()
+                    for (swatch in candidates) {
+                        val color = Color(swatch.rgb)
+                        if (chosen.none {
+                            val dr = it.red - color.red
+                            val dg = it.green - color.green
+                            val db = it.blue - color.blue
+                            dr * dr + dg * dg + db * db < 0.035f
+                        }) chosen.add(color)
+                        if (chosen.size == 5) break
+                    }
+                    chosen.toList()
+                }
+            }
+            if (colors.isNotEmpty()) AmbientPaletteCache.put(key, colors)
+            value = colors
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            value = emptyList()
+        }
+    }
+    return remember(raw, surface, foreground, dark) {
+        androidx.compose.runtime.derivedStateOf {
+            raw.value.map { podiumInspiredArtworkTone(it, surface, foreground, dark) }
+        }
+    }
+}

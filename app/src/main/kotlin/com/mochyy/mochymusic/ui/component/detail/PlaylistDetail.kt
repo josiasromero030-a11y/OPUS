@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.component.detail
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
 import com.mochyy.mochymusic.ui.theme.CoverColorSample
+import com.mochyy.mochymusic.ui.theme.rememberArtworkAmbientColors
 import com.mochyy.mochymusic.LocalPlayerConnection
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -269,6 +270,7 @@ fun <A> rememberFeaturedArtists(key: Any?, artists: () -> List<A>, id: (A) -> St
 
 // passes the scaffold's cover composable down to PlaylistHeader when classic or minimal style draws a framed cover
 private val LocalOpusCollection = staticCompositionLocalOf { false }
+private val LocalCollectionCoverVisible = staticCompositionLocalOf { false }
 
 internal val LocalPlaylistFramedCover = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
 
@@ -352,7 +354,10 @@ fun PlaylistDetailScaffold(
     // the tapped card's cover comes first: the screen grows out of that image, so it has to be
     // there from the first frame, and keeping it means the cover never swaps mid-way
     val handedCover = remember(sharedElementKey) { containerTransformCover(sharedElementKey) }
-    val coverUrl = handedCover ?: coverUrl
+    val resolvedCover = coverUrl?.takeIf { it.isNotBlank() } ?: handedCover?.takeIf { it.isNotBlank() }
+    var lastCover by remember(sharedElementKey) { mutableStateOf(resolvedCover) }
+    androidx.compose.runtime.SideEffect { if (resolvedCover != null) lastCover = resolvedCover }
+    val coverUrl = resolvedCover ?: lastCover
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
     val opusCollection = showCover && !roundCapsule && collectionTitle != null && playlistStyle == PlaylistStyle.FLOW
     val effectiveShowCover = showCover && !opusCollection && (roundCapsule || playlistStyle == PlaylistStyle.FLOW)
@@ -378,6 +383,7 @@ fun PlaylistDetailScaffold(
     val foreground = OpusForeground
     val sampledThemeColor by rememberCoverThemeColor(if (cover != null) null else coverUrl, originalTone = true, sample = CoverColorSample.COLLECTION)
     val themeColor = if (cover != null) coverThemeColor else sampledThemeColor
+    val ambientColors = rememberArtworkAmbientColors(coverUrl, pageSurface, foreground, darkTheme)
     val background = androidx.compose.runtime.key(darkTheme) {
         animateColorAsState(
             targetValue = themeColor?.let { podiumInspiredArtworkTone(it, pageSurface, foreground, darkTheme) }
@@ -391,7 +397,7 @@ fun PlaylistDetailScaffold(
     val classicHeaderHeight = playlistClassicHeaderHeight()
     val effectiveHeaderHeight = when {
         headerHeight != null -> headerHeight
-        classicBackdrop || opusCollection -> classicHeaderHeight
+        classicBackdrop || opusCollection || (showCover && collectionTitle != null && playlistStyle == PlaylistStyle.MINIMAL) -> classicHeaderHeight
         !effectiveShowCover -> playlistCompactHeaderHeight()
         else -> coverHeight
     }
@@ -456,6 +462,7 @@ fun PlaylistDetailScaffold(
     CompositionLocalProvider(
         LocalPlaylistFramedCover provides framedCover,
         LocalOpusCollection provides opusCollection,
+        LocalCollectionCoverVisible provides (showCover && collectionTitle != null && !roundCapsule),
         LocalAlbumArtwork provides isAlbum,
         LocalPlaylistHeaderInset provides albumHeaderInset,
         LocalAlbumTitlePosition provides { bottom -> titleBottomPx = bottom },
@@ -467,36 +474,8 @@ fun PlaylistDetailScaffold(
             .then(
                 if (coverFillsViewport) {
                     Modifier.background(surfaceColor)
-                } else if (isAlbum) {
-                    Modifier.collectionArtworkBackdrop(background, surfaceColor)
-                } else if (!darkTheme && effectiveShowCover) {
-                    Modifier.background(surfaceColor)
-                } else if (opusCollection || !darkTheme) {
-                    Modifier.drawBehind {
-                        drawRect(surfaceColor)
-                        drawRect(
-                            Brush.verticalGradient(
-                                0f to background.value,
-                                0.28f to background.value.copy(alpha = 0.78f),
-                                0.5f to background.value.copy(alpha = 0.38f),
-                                0.73f to Color.Transparent,
-                            )
-                        )
-                    }
-                } else if (effectiveRoundCapsule) {
-                    // pinned to the screen, not the list: the colour holds at the top and settles
-                    // into black over the lower half, wherever the rows have scrolled to
-                    Modifier.drawBehind {
-                        drawRect(surfaceColor)
-                        drawRect(
-                            Brush.verticalGradient(
-                                0f to background.value,
-                                0.34f to background.value.copy(alpha = 0.86f),
-                                0.78f to background.value.copy(alpha = 0.18f),
-                                1f to Color.Transparent,
-                            )
-                        )
-                    }
+                } else if (collectionTitle != null || coverUrl != null) {
+                    Modifier.ambientArtworkBackdrop(background, ambientColors, surfaceColor)
                 } else {
                     Modifier.drawBehind { drawRect(background.value) }
                 }
@@ -1118,7 +1097,8 @@ fun PlaylistHeader(
     val sideBySide = LocalPlaylistSideBySide.current
     val useMinimal = compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL)
     val opusCollection = LocalOpusCollection.current && !sideBySide && !compact
-    val useClassic = !sideBySide && !compact && (opusCollection || playlistStyle == PlaylistStyle.CLASSIC)
+    val useClassic = !sideBySide && !compact && (opusCollection || playlistStyle == PlaylistStyle.CLASSIC ||
+        (LocalCollectionCoverVisible.current && playlistStyle == PlaylistStyle.MINIMAL))
 
     val body: @Composable () -> Unit = {
         Column(
@@ -1889,4 +1869,46 @@ fun rememberArtistThumbnail(artistId: String?, artistName: String): State<String
         }
     }
     return state
+}
+
+
+/** A restrained ambient field with independent artwork-derived regions and a soft lower fade. */
+internal fun Modifier.ambientArtworkBackdrop(
+    base: State<Color>,
+    palette: State<List<Color>>,
+    surface: Color,
+    fadeToSurface: Boolean = true,
+    strength: () -> Float = { 1f },
+): Modifier = drawWithCache {
+    val root = base.value
+    val colors = palette.value
+    val a = colors.getOrElse(0) { root }
+    val b = colors.getOrElse(1) { a }
+    val c = colors.getOrElse(2) { b }
+    val d = colors.getOrElse(3) { c }
+    val e = colors.getOrElse(4) { d }
+    val vertical = Brush.verticalGradient(
+        0f to root, 0.23f to a, 0.50f to b, 0.72f to c,
+        0.87f to d, 1f to (if (fadeToSurface) surface else e),
+    )
+    val radius = maxOf(size.width, size.height) * 0.82f
+    val left = Brush.radialGradient(
+        colors = listOf(d.copy(alpha = 0.70f), Color.Transparent),
+        center = Offset(size.width * 0.10f, size.height * 0.36f),
+        radius = radius.coerceAtLeast(1f),
+    )
+    val right = Brush.radialGradient(
+        colors = listOf(e.copy(alpha = 0.60f), Color.Transparent),
+        center = Offset(size.width * 0.95f, size.height * 0.57f),
+        radius = radius.coerceAtLeast(1f),
+    )
+    onDrawBehind {
+        drawRect(root)
+        val amount = strength().coerceIn(0f, 1f)
+        if (amount > 0f) {
+            drawRect(vertical, alpha = amount)
+            drawRect(left, alpha = amount)
+            drawRect(right, alpha = amount)
+        }
+    }
 }

@@ -69,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import com.mochyy.mochymusic.ui.component.detail.ambientArtworkBackdrop
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -204,22 +205,21 @@ fun ArtistScreen(
     val showArtistDescription by rememberPreference(key = ShowArtistDescriptionKey, defaultValue = true)
     val showSubscriberCount by rememberPreference(key = ShowArtistSubscriberCountKey, defaultValue = true)
     val showMonthlyListeners by rememberPreference(key = ShowMonthlyListenersKey, defaultValue = true)
-    val showBackgroundVideo by rememberPreference(key = ShowArtistBackgroundVideoKey, defaultValue = true)
     val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
     val signedIn = rememberYouTubeSignedIn()
 
     val name = header?.name ?: page?.artist?.title ?: libraryArtist?.artist?.name.orEmpty()
-    val photo = page?.artist?.thumbnail ?: libraryArtist?.artist?.thumbnailUrl
-    val appleStill = apple?.previewFrameUrl?.let { appleArtworkUrl(it, 1200, 1200) }
+    val photo = header?.avatarUrl?.takeIf { it.isNotBlank() } ?: page?.artist?.thumbnail?.takeIf { it.isNotBlank() } ?: libraryArtist?.artist?.thumbnailUrl
     val shelves = remember(page) { page?.let { ArtistShelves(it.sections) } }
     val bio = page?.description?.takeIf { it.isNotBlank() } ?: apple?.bio?.takeIf { it.isNotBlank() }
     val isLocalArtist = libraryArtist?.artist?.isLocal == true
 
-    // the colour comes off the banner: Apple's frame once it's there, the photo until then
-    val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544), originalTone = true, sample = CoverColorSample.ARTIST)
+    // The banner and its ambient palette use the artist's own profile photograph.
+    val themeColor by rememberCoverThemeColor(photo?.resize(544, 544), originalTone = true, sample = CoverColorSample.ARTIST)
     val darkTheme = LocalOpusDarkTheme.current
     val surfaceColor = MaterialTheme.colorScheme.background
     val foreground = OpusForeground
+    val ambientColors = com.mochyy.mochymusic.ui.theme.rememberArtworkAmbientColors(photo?.resize(544, 544), surfaceColor, foreground, darkTheme)
     val artworkBackground = androidx.compose.runtime.key(darkTheme) {
         animateColorAsState(
             targetValue = themeColor?.let { podiumInspiredArtworkTone(it, surfaceColor, foreground, darkTheme) }
@@ -288,7 +288,7 @@ fun ArtistScreen(
     }
 
     val artistStatusBackdrop = LocalArtistStatusBackdrop.current
-    val hasArtwork = photo != null || appleStill != null
+    val hasArtwork = !photo.isNullOrBlank()
     val showStatusScrim = !darkTheme && hasArtwork
     val statusStripHeight = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
         .asPaddingValues().calculateTopPadding()
@@ -301,27 +301,7 @@ fun ArtistScreen(
         onDispose { artistStatusBackdrop?.value = false }
     }
 
-    // the loop is only built once the page has finished opening, and only runs while the banner
-    // is at rest and on screen: it repaints the banner and both blur bands every frame it plays
-    var opened by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(420)
-        opened = true
-    }
-    val atRest by remember { derivedStateOf { scrollProgress.value < 0.02f } }
-    val obscured = LocalAppContentObscured.current
     val edgeBlur = rememberCoverBlurAvailable()
-
-    // with no apple still and no video playing over it, the banner is the very photo the circle shows, so the circle would only repeat it
-    val bannerLook by viewModel.bannerLook.collectAsState()
-    val avatarRepeatsBanner = bannerLook?.let { look -> !look.hasStill && (!look.hasMotion || !showBackgroundVideo) } == true
-    // a page opened again already knows, so the circle starts gone instead of fading out
-    val avatarAlpha = animateFloatAsState(
-        targetValue = if (avatarRepeatsBanner) 0f else 1f,
-        animationSpec = tween(300),
-        label = "artistAvatar",
-    )
-    val avatarGone by remember { derivedStateOf { avatarAlpha.value <= 0f } }
 
     val liked = libraryArtist?.artist?.bookmarkedAt != null
 
@@ -384,7 +364,8 @@ fun ArtistScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .drawBehind { drawRect(background.value) }
+            .ambientArtworkBackdrop(background, ambientColors, surfaceColor, fadeToSurface = false,
+                strength = { 1f - scrollProgress.value * 0.85f })
     ) {
         Box(
             modifier = Modifier
@@ -392,9 +373,9 @@ fun ArtistScreen(
         ) {
             ArtistBanner(
                 photoUrl = photo?.resize(1200, 1200),
-                stillUrl = appleStill,
-                motionUrl = header?.motionUrl?.takeIf { opened && showBackgroundVideo },
-                playMotion = { opened && atRest && !obscured.value },
+                stillUrl = null,
+                motionUrl = null,
+                playMotion = { false },
                 edgeBlur = edgeBlur,
                 height = bannerHeight,
                 scrollProgress = { scrollProgress.value },
@@ -421,12 +402,6 @@ fun ArtistScreen(
                                 .padding(top = if (landscape) 0.dp else bannerHeight * 0.55f)
                                 .padding(start = PlaylistInset - 3.dp, end = PlaylistInset)
                         ) {
-                            if (!avatarGone) {
-                                ArtistAvatar(
-                                    url = header?.avatarUrl ?: photo?.resize(544, 544),
-                                    modifier = Modifier.graphicsLayer { alpha = avatarAlpha.value },
-                                )
-                            }
                             Spacer(Modifier.height(14.dp))
                             ArtistName(name = name, logoUrl = header?.logoUrl, logoAspect = header?.logoAspect)
                             val stats = artistStats(

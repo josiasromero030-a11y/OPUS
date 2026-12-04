@@ -207,7 +207,8 @@ fun AlbumScreen(
 
     PlaylistDetailScaffold(
         sharedElementKey = "album-${viewModel.albumId}",
-        coverUrl = album?.album?.thumbnailUrl,
+        coverUrl = album?.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
+            ?: album?.songs?.firstOrNull { !it.song.thumbnailUrl.isNullOrBlank() }?.song?.thumbnailUrl,
         collectionTitle = album?.album?.title.orEmpty(),
         isAlbum = true,
         shareText = album?.album?.playlistId?.let { "https://music.youtube.com/playlist?list=$it" },
