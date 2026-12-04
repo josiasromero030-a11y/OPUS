@@ -133,6 +133,16 @@ internal fun readableArtworkColor(artwork: Color, surface: Color, foreground: Co
     return lerp(surface, artwork, safe)
 }
 
+/** Artwork hue stays intact; light/dark tonal values are calibrated against the Podium reference. */
+internal fun podiumInspiredArtworkTone(artwork: Color, surface: Color, foreground: Color, dark: Boolean): Color {
+    val hsl = FloatArray(3)
+    androidx.core.graphics.ColorUtils.colorToHSL(artwork.toArgb(), hsl)
+    val saturation = hsl[1] * (if (dark) 0.77f else 0.59f)
+    val lightness = if (dark) 0.28f else 0.735f
+    val tone = Color(androidx.core.graphics.ColorUtils.HSLToColor(floatArrayOf(hsl[0], saturation, lightness)))
+    return readableArtworkColor(tone, surface, foreground)
+}
+
 /** The expanded player uses the established dark presentation while its surroundings keep the app theme. */
 @Composable
 internal fun OpusPlayerTheme(pureBlack: Boolean = false, content: @Composable () -> Unit) {

@@ -122,10 +122,9 @@ fun TopPlaylistScreen(
     var showRemoveDownloadDialog by remember { mutableStateOf(false) }
     val isThisQueue = queueTitle == name
 
-    fun play(startIndex: Int = 0, shuffled: Boolean = false) {
+    fun play(startIndex: Int = 0, shuffled: Boolean? = null) {
         if (all.isEmpty()) return
-        val list = if (shuffled) all.shuffled() else all
-        playerConnection.playQueue(ListQueue(title = name, items = list.map { it.toMediaItem() }, startIndex = startIndex))
+        playerConnection.playQueue(ListQueue(title = name, items = all.map { it.toMediaItem() }, startIndex = if (shuffled == true) all.indices.randomOrNull() ?: 0 else startIndex, initialShuffle = shuffled))
     }
 
     if (showRemoveDownloadDialog) {
@@ -160,14 +159,14 @@ fun TopPlaylistScreen(
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
             .union(WindowInsets.ime).asPaddingValues(),
         isPlaying = isThisQueue && isPlaying,
-        onPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else play() },
-        onShuffleClick = { play(shuffled = true) },
+        onPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else play(shuffled = playerConnection.shuffleModeEnabled.value) },
+        onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },
         query = query,
         onQueryChange = { query = it },
         searchPlaceholder = "Search your top songs",
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
-        creator = "mochy",
+        creator = "Opus",
         onMoreClick = {
             menuState.show {
                 TopPlaylistMenu(

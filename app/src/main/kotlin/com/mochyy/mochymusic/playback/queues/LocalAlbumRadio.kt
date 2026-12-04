@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 class LocalAlbumRadio(
     private val albumWithSongs: AlbumWithSongs,
     private val startIndex: Int = 0,
+    override val initialShuffle: Boolean? = null,
 ) : Queue {
     override val preloadItem: MediaMetadata? = null
     override val continuesAsRadio = true

@@ -2424,7 +2424,10 @@ class MusicService :
         // on by default, like spotify: a new playlist keeps shuffling until shuffle is turned off,
         // except when explicitly playing a Mix It playlist sequentially so authored track pairs stay adjacent
         val persistShuffleAcrossQueues = dataStore.get(PersistentShuffleAcrossQueuesKey, true)
-        if (!persistShuffleAcrossQueues || listQueue?.disableShuffle == true) {
+        val requestedShuffle = queue.initialShuffle
+        if (requestedShuffle != null) {
+            player.shuffleModeEnabled = requestedShuffle
+        } else if (!persistShuffleAcrossQueues || listQueue?.disableShuffle == true) {
             player.shuffleModeEnabled = false
         }
 
@@ -5083,7 +5086,7 @@ class MusicService :
     override fun onBind(intent: Intent?) = super.onBind(intent) ?: binder
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (dataStore.get(StopPlaybackOnTaskRemovedKey, false)) {
+        if (dataStore.get(StopPlaybackOnTaskRemovedKey, true)) {
             player.stop()
             stopSelf()
         }

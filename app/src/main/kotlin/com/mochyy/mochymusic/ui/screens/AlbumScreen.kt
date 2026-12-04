@@ -196,15 +196,12 @@ fun AlbumScreen(
     val otherVersionsTitle = stringResource(R.string.album_other_versions)
     val releasesForYouTitle = stringResource(R.string.album_releases_for_you)
 
-    fun play(startIndex: Int = 0, shuffled: Boolean = false) {
+    fun play(startIndex: Int = 0, shuffled: Boolean? = null) {
         val current = album ?: return
         playerConnection.service.getAutomix(playlistId)
+        val firstIndex = if (shuffled == true) current.songs.indices.randomOrNull() ?: 0 else startIndex
         playerConnection.playQueue(
-            if (shuffled) {
-                LocalAlbumRadio(current.copy(songs = current.songs.shuffled()))
-            } else {
-                LocalAlbumRadio(current, startIndex = startIndex)
-            }
+            LocalAlbumRadio(current, startIndex = firstIndex, initialShuffle = shuffled)
         )
     }
 
@@ -297,10 +294,10 @@ fun AlbumScreen(
                     when {
                         isThisAlbum && isPlaying -> playerConnection.player.pause()
                         isThisAlbum -> playerConnection.player.play()
-                        else -> play()
+                        else -> play(shuffled = playerConnection.shuffleModeEnabled.value)
                     }
                 },
-                onShuffleClick = { play(shuffled = true) },
+                onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },
                 isSaved = album.album.bookmarkedAt != null,
                 onSaveClick = { database.query { update(album.album.toggleLike()) } },
                 onCreatorClick = { creator -> creator.artistId?.let { navController.navigate("artist/$it") } },

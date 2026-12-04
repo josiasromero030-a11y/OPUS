@@ -1,11 +1,11 @@
-name: OPUS 01 - APK de prueba
+name: OPUS 02 - APK de prueba
 on:
   push:
-    branches: [feat/opus-01-visual]
+    branches: [feat/opus-02-visual]
 permissions:
   contents: read
 concurrency:
-  group: opus-01-visual
+  group: opus-02-visual
   cancel-in-progress: false
 jobs:
   build:
@@ -22,6 +22,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-disabled: true
+      - name: Audit remaining upstream brand references
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess, re
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          matches = []
+          raw_files = 0
+          for path in filter(None, paths):
+              try:
+                  with open(path, "rb") as file:
+                      raw = file.read()
+                  if b"\0" in raw:
+                      continue
+                  content = raw.decode("utf-8")
+              except (OSError, UnicodeError):
+                  continue
+              if not re.search("mochy", content, re.I):
+                  continue
+              raw_files += 1
+              if "/res/values" in path and path.endswith(".xml"):
+                  keys = []
+                  for name, value in re.findall(r'<string\b[^>]*\bname="([^"]+)"[^>]*>(.*?)</string>', content, re.S):
+                      value = re.sub(r'(?:[a-zA-Z][a-zA-Z0-9+.-]*://|www\.)[^\s<>"]+', '', value)
+                      if re.search("mochy", value, re.I):
+                          keys.append(name)
+                  if keys:
+                      matches.append((path, keys))
+          print(f"Tracked text files with original brand references: {raw_files}")
+          print(f"Resource files with remaining brand values: {len(matches)}")
+          print(f"Remaining resource values: {sum(len(keys) for _, keys in matches)}")
+          for path, keys in matches[:80]:
+              print(path + ": " + ", ".join(keys)[:500])
+          PY
       - name: Prepare Android SDK and test signing
         shell: bash
         run: |
@@ -91,13 +125,13 @@ jobs:
           grep -q "^package: " "$RUNNER_TEMP/opus-badging.txt"
           "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/opus-signature.txt"
           mkdir -p artifact
-          cp "$apk" artifact/Opus-01-universal-foss-debug.apk
+          cp "$apk" artifact/Opus-02-universal-foss-debug.apk
           cp "$RUNNER_TEMP/opus-badging.txt" "$RUNNER_TEMP/opus-signature.txt" artifact/
-          (cd artifact && sha256sum Opus-01-universal-foss-debug.apk > SHA256SUMS)
+          (cd artifact && sha256sum Opus-02-universal-foss-debug.apk > SHA256SUMS)
           printf 'Source: %s\nBased on Mochy Music by realidkroo, GPL-3.0. https://github.com/realidkroo/Mochy-Music\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: Opus-01-debug
+          name: Opus-02-debug
           path: artifact/
           if-no-files-found: error
           retention-days: 14

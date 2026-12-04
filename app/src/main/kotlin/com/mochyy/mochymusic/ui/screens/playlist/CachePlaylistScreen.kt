@@ -135,10 +135,9 @@ fun CachePlaylistScreen(
     val downloadState = rememberSongsDownloadState(remember(sortedSongs) { sortedSongs.map { it.song.id } })
     val isThisQueue = queueTitle == title
 
-    fun play(startIndex: Int = 0, shuffled: Boolean = false) {
+    fun play(startIndex: Int = 0, shuffled: Boolean? = null) {
         if (sortedSongs.isEmpty()) return
-        val list = if (shuffled) sortedSongs.shuffled() else sortedSongs
-        playerConnection.playQueue(ListQueue(title = title, items = list.map { it.toMediaItem() }, startIndex = startIndex))
+        playerConnection.playQueue(ListQueue(title = title, items = sortedSongs.map { it.toMediaItem() }, startIndex = if (shuffled == true) sortedSongs.indices.randomOrNull() ?: 0 else startIndex, initialShuffle = shuffled))
     }
 
     GeneratedPlaylistPage(
@@ -149,14 +148,14 @@ fun CachePlaylistScreen(
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
             .union(WindowInsets.ime).asPaddingValues(),
         isPlaying = isThisQueue && isPlaying,
-        onPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else play() },
-        onShuffleClick = { play(shuffled = true) },
+        onPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else play(shuffled = playerConnection.shuffleModeEnabled.value) },
+        onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },
         query = query,
         onQueryChange = { query = it },
         searchPlaceholder = "Search cached songs",
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
-        creator = "mochy",
+        creator = "Opus",
         onMoreClick = {
             menuState.show {
                 CachePlaylistMenu(

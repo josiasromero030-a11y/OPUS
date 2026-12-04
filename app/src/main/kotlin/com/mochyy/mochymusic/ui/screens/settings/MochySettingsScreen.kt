@@ -10,8 +10,6 @@ import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -80,7 +78,7 @@ internal val BubbleColor: Color
 private val SelectedBubbleColor: Color
         @Composable get() = opusColor(Color(0xFF3A3A3E), Color(0xFFDFE9FF))
 
-// the header holds the mochy mark with the big "Settings" under it, taller than search's title-only header
+// the header holds the Opus mark with the big "Settings" under it, taller than search's title-only header
 private val SettingsTitleBlockHeight = 74.dp
 private val SettingsMarkSize = 27.dp
 internal val IconBgColor: Color
@@ -233,15 +231,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .graphicsLayer { alpha = contentAlpha }
                 ) {
                     RecommendedCard(recommendations = recommendations, open = open)
-
-                    // a build without the module feed (most forks) has no store to open
-                    if (ModuleFeed.FeedUrl.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(14.dp))
-                        ModuleStoreCard(
-                            onClick = { navController.navigate(ModuleBrowserRoute) },
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                        )
-                    }
 
                     Spacer(Modifier.height(14.dp))
                     Column(

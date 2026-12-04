@@ -461,16 +461,17 @@ fun LocalPlaylistScreen(
     fun play(
         items: List<com.mochyy.mochymusic.db.entities.PlaylistSong>,
         startIndex: Int = 0,
-        shuffled: Boolean = false,
+        shuffled: Boolean? = null,
     ) {
         val current = playlist ?: return
         playerConnection.playQueue(
             ListQueue(
                 title = current.playlist.name,
                 items = items.map { it.song.toMediaItem() },
-                startIndex = startIndex,
-                playlistId = if (shuffled) null else current.id,
-                disableShuffle = !shuffled && current.playlist.mixItEnabled,
+                startIndex = if (shuffled == true) items.indices.randomOrNull() ?: 0 else startIndex,
+                playlistId = if (shuffled == true && current.playlist.mixItEnabled) null else current.id,
+                disableShuffle = shuffled != true && current.playlist.mixItEnabled,
+                initialShuffle = shuffled,
             )
         )
         database.query { insert(PlaylistEvent(playlistId = current.id, timestamp = LocalDateTime.now())) }
@@ -701,13 +702,13 @@ fun LocalPlaylistScreen(
                         ),
                         isPlaying = isThisQueue && isPlaying,
                         onPlayClick = {
-                            if (isThisQueue && (!mixItEnabled || queueMatchesPlaylistOrder(playerConnection, songs))) {
+                            if (isThisQueue && (playerConnection.shuffleModeEnabled.value || !mixItEnabled || queueMatchesPlaylistOrder(playerConnection, songs))) {
                                 playerConnection.togglePlayPause()
                             } else {
-                                play(songs)
+                                play(songs, shuffled = playerConnection.shuffleModeEnabled.value)
                             }
                         },
-                        onShuffleClick = { play(songs.shuffled(), shuffled = true) },
+                        onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },
                         isSaved = if (savedRemote) currentPlaylist.playlist.bookmarkedAt != null else null,
                         onSaveClick = {
                             database.query { update(currentPlaylist.playlist.toggleLike()) }

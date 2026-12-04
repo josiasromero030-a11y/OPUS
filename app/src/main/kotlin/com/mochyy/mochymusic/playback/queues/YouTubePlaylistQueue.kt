@@ -18,6 +18,7 @@ class YouTubePlaylistQueue(
     private val initialContinuation: String? = null,
     private val startIndex: Int = 0,
     override val preloadItem: MediaMetadata? = null,
+    override val initialShuffle: Boolean? = null,
 ) : Queue {
     private var continuation: String? = initialContinuation
     private var failedPageLoads = 0

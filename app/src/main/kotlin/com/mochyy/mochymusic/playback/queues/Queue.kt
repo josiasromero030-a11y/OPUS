@@ -9,6 +9,9 @@ import com.mochyy.mochymusic.models.MediaMetadata
 interface Queue {
     val preloadItem: MediaMetadata?
 
+    /** Explicit collection play selection, independent of the keep-shuffle-between-queues preference. */
+    val initialShuffle: Boolean? get() = null
+
     // the song this queue starts on, when that's known before it's read, so a pick can fetch it while the old song still plays
     val firstSongId: String? get() = preloadItem?.id
 

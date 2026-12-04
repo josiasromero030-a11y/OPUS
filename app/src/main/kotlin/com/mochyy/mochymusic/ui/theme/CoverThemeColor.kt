@@ -27,13 +27,17 @@ import kotlinx.coroutines.withContext
  * sampled without a theme tint. sampling the bottom is what lets the cover fade into the
  * background without a visible seam.
  */
+enum class CoverColorSample { BOTTOM, COLLECTION, ARTIST }
+
 object CoverThemeColor {
     private val cache = LruCache<String, Int>(96)
 
-    fun cached(url: String?): Color? = url?.let { cache.get(it) }?.let { Color(it) }
+    private fun cacheKey(url: String, sample: CoverColorSample) = "${sample.name}:$url"
 
-    suspend fun extract(context: Context, url: String): Color? {
-        cached(url)?.let { return it }
+    fun cached(url: String?, sample: CoverColorSample = CoverColorSample.BOTTOM): Color? = url?.let { cache.get(cacheKey(it, sample)) }?.let { Color(it) }
+
+    suspend fun extract(context: Context, url: String, sample: CoverColorSample = CoverColorSample.BOTTOM): Color? {
+        cached(url, sample)?.let { return it }
         return try {
             withContext(Dispatchers.IO) {
                 val request = ImageRequest.Builder(context)
@@ -44,13 +48,26 @@ object CoverThemeColor {
                     .build()
                 val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
                 val argb = withContext(Dispatchers.Default) {
-                    val palette = Palette.from(bitmap)
-                        .setRegion(0, (bitmap.height * 0.62f).toInt(), bitmap.width, bitmap.height)
-                        .maximumColorCount(12)
-                        .generate()
-                    palette.swatches.maxByOrNull { it.population }?.rgb
+                    fun swatches(left: Int, top: Int, right: Int, bottom: Int) =
+                        Palette.from(bitmap).setRegion(left, top, right, bottom)
+                            .maximumColorCount(16).generate().swatches
+                    val w = bitmap.width
+                    val h = bitmap.height
+                    val candidates = when (sample) {
+                        CoverColorSample.BOTTOM -> swatches(0, (h * 0.62f).toInt(), w, h)
+                        CoverColorSample.COLLECTION -> swatches(0, 0, w, h)
+                        CoverColorSample.ARTIST -> {
+                            val edge = (w * 0.24f).toInt().coerceAtLeast(1)
+                            val height = (h * 0.75f).toInt().coerceAtLeast(1)
+                            swatches(0, 0, edge, height) + swatches(w - edge, 0, w, height)
+                        }
+                    }
+                    candidates.maxByOrNull {
+                        if (sample == CoverColorSample.BOTTOM) it.population.toFloat()
+                        else it.population * (0.85f + it.hsl[1] * 0.65f)
+                    }?.rgb
                 } ?: return@withContext null
-                cache.put(url, argb)
+                cache.put(cacheKey(url, sample), argb)
                 Color(argb)
             }
         } catch (e: CancellationException) {
@@ -72,12 +89,12 @@ object CoverThemeColor {
 
 /** null until the cover has been sampled (instantly, if it was seen before) */
 @Composable
-fun rememberCoverThemeColor(url: String?, originalTone: Boolean = false): State<Color?> {
+fun rememberCoverThemeColor(url: String?, originalTone: Boolean = false, sample: CoverColorSample = CoverColorSample.BOTTOM): State<Color?> {
     val context = LocalContext.current
-    val state = remember(url) { mutableStateOf(CoverThemeColor.cached(url)) }
-    LaunchedEffect(url) {
+    val state = remember(url, sample) { mutableStateOf(CoverThemeColor.cached(url, sample)) }
+    LaunchedEffect(url, sample) {
         if (url != null && state.value == null) {
-            state.value = CoverThemeColor.extract(context, url)
+            state.value = CoverThemeColor.extract(context, url, sample)
         }
     }
     return remember(state, originalTone) {

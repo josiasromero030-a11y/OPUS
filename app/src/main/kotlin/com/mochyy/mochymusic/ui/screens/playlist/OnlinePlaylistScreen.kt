@@ -286,21 +286,14 @@ fun OnlinePlaylistScreen(
                                     playlistId = currentPlaylist.id,
                                     playlistTitle = currentPlaylist.title,
                                     initialSongs = songs,
-                                    initialContinuation = viewModel.continuation
+                                    initialContinuation = viewModel.continuation,
+                                    startIndex = if (playerConnection.shuffleModeEnabled.value) songs.indices.randomOrNull() ?: 0 else 0,
+                                    initialShuffle = playerConnection.shuffleModeEnabled.value,
                                 )
                             )
                         }
                     },
-                    onShuffleClick = {
-                        playerConnection.playQueue(
-                            YouTubePlaylistQueue(
-                                playlistId = currentPlaylist.id,
-                                playlistTitle = currentPlaylist.title,
-                                initialSongs = songs.shuffled(),
-                                initialContinuation = viewModel.continuation
-                            )
-                        )
-                    },
+                    onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },
                     isSaved = if (isEditableRemote) null else dbPlaylist?.playlist?.bookmarkedAt != null,
                     onSaveClick = {
                         database.toggleSavedPlaylist(currentPlaylist, dbPlaylist, songs, coroutineScope)

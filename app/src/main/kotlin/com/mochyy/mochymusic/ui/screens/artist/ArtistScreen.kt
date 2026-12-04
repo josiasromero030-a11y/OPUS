@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.runtime.snapshotFlow
 import com.mochyy.mochymusic.LocalArtistStatusBackdrop
-import com.mochyy.mochymusic.ui.theme.readableArtworkColor
+import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
+import com.mochyy.mochymusic.ui.theme.CoverColorSample
 import com.mochyy.mochymusic.ui.component.smoothstep
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -215,13 +216,13 @@ fun ArtistScreen(
     val isLocalArtist = libraryArtist?.artist?.isLocal == true
 
     // the colour comes off the banner: Apple's frame once it's there, the photo until then
-    val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544), originalTone = true)
+    val themeColor by rememberCoverThemeColor(appleStill ?: photo?.resize(544, 544), originalTone = true, sample = CoverColorSample.ARTIST)
     val darkTheme = LocalOpusDarkTheme.current
     val surfaceColor = MaterialTheme.colorScheme.background
     val foreground = OpusForeground
     val artworkBackground = androidx.compose.runtime.key(darkTheme) {
         animateColorAsState(
-            targetValue = themeColor?.let { readableArtworkColor(it, surfaceColor, foreground, ratio = 7f) }
+            targetValue = themeColor?.let { podiumInspiredArtworkTone(it, surfaceColor, foreground, darkTheme) }
                 ?: if (darkTheme) Color(0xFF242428) else surfaceColor,
             animationSpec = tween(600),
             label = "artistTheme",
@@ -270,7 +271,7 @@ fun ArtistScreen(
             androidx.compose.ui.graphics.lerp(
                 artworkBackground.value,
                 surfaceColor,
-                smoothstep(0.35f, 1f, progress),
+                smoothstep(0.65f, 1f, progress),
             )
         }
     }

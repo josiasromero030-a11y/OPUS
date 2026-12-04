@@ -372,12 +372,6 @@ private fun LazyListScope.libraryAllTab(
         }
     }
 
-    // A completely empty library gets one honest message instead of four zero-count cards.
-    if (songs.isEmpty() && albums == 0 && artists == 0 && playlists == 0 && pinnedItems.isEmpty()) {
-        item(key = "empty") { LibraryEmptyState(text = stringResource(R.string.library_empty_import)) }
-        return
-    }
-
     // Pinned disappears entirely when nothing is pinned rather than showing an empty 3x3 of
     // placeholders, which on a fresh install would be the first thing on the screen.
     if (pinnedItems.isNotEmpty()) {

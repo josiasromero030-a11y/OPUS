@@ -1522,10 +1522,9 @@ object Icon {
     fun Explicit() {
         Icon(
             painter = painterResource(R.drawable.explicit),
-            contentDescription = null,
-            modifier = Modifier
-                .size(18.dp)
-                .padding(end = 2.dp)
+            contentDescription = stringResource(R.string.album_explicit_tag),
+            tint = LocalContentColor.current.copy(alpha = 0.65f),
+            modifier = Modifier.padding(start = 3.dp, end = 2.dp).size(13.dp)
         )
     }
 }
