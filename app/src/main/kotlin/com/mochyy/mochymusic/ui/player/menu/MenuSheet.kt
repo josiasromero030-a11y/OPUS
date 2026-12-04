@@ -98,7 +98,7 @@ internal fun resolvedSheetRowCorner(): androidx.compose.ui.unit.Dp =
 
 internal val MenuEasing = CubicBezierEasing(0.57f, 0.53f, 0f, 1f)
 
-internal const val MenuAnimMillis = 440
+internal const val MenuAnimMillis = 340
 
 private const val LockedDragResistance = 0.18f
 

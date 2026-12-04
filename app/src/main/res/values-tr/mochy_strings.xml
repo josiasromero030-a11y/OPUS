@@ -1100,9 +1100,9 @@
     <string name="transition_manual_length">Uzunluk</string>
     <string name="transition_seconds">%1$ds</string>
     <string name="transition_crossmix">CrossMix</string>
-    <string name="transition_transport_heading">Duraklatma, çalma, ileri ve geri geçişler</string>
+    <string name="transition_transport_heading">Parça geçişleri</string>
     <string name="transition_fade_title">Soldurmayı etkinleştir</string>
-    <string name="transition_fade_desc">Duraklattığında, atladığında veya başka bir şarkı seçtiğinde müziği yumuşatır, çaldığında geri getirir</string>
+    <string name="transition_fade_desc">Şarkı değiştirirken ses azalır, ardından yeni parçanın sesi artar</string>
     <string name="settings_persistent_shuffle">Karıştırmayı açık tut</string>
     <string name="settings_persistent_shuffle_desc">Kapatana kadar başka bir çalma listesi veya albüm çaldığında karıştırma açık kalır</string>
     <string name="auto_download_new_songs">Yeni şarkıları indir</string>

@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -26,6 +29,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.sp
+import com.mochyy.mochymusic.ui.player.customize.CoverArtBox
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -106,6 +113,7 @@ internal fun OpusPlayerAction(
     modifier: Modifier = Modifier,
     active: Boolean = false,
     filled: Boolean = true,
+    iconSize: Dp = 19.dp,
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
@@ -114,8 +122,8 @@ internal fun OpusPlayerAction(
             tint = if (active) OpusSelectionBlue else Color.White,
             modifier = Modifier
                 .background(if (filled) Color.White.copy(alpha = 0.15f) else Color.Transparent, CircleShape)
-                .padding(8.dp)
-                .size(19.dp),
+                .padding(if (filled) 8.dp else 0.dp)
+                .size(iconSize),
         )
     }
 }
@@ -165,8 +173,24 @@ internal fun OpusLyricsHeader(
     }
 }
 
+/** Geometry from PODIUM ModernPlayer, shared by the morphing art and the controls below it. */
+internal fun opusPortraitCover(
+    width: Dp, height: Dp, statusTop: Dp, footer: Dp, fontScale: Float,
+): CoverArtBox {
+    val header = statusTop + 48.dp
+    val playerHeight = (height - header - footer - 48.dp).coerceAtLeast(0.dp)
+    val reserve = (215 + 60 * fontScale.coerceAtLeast(1f)).dp
+    val idealArt = (width - 48.dp).coerceIn(1.dp, 360.dp)
+    val compactSpace = ((playerHeight - 440.dp) * 0.2f).coerceIn(8.dp, 68.dp)
+    val referenceSpace = height * (265f / 1536f) - header
+    val spareSpace = (playerHeight - reserve - idealArt).coerceAtLeast(8.dp)
+    val topSpace = maxOf(compactSpace, referenceSpace.coerceAtMost(spareSpace))
+    val art = minOf(idealArt, playerHeight - reserve - topSpace).coerceAtLeast(1.dp)
+    return CoverArtBox((width - art) / 2, header + topSpace, art, art)
+}
+
 @Composable
-internal fun OpusNowPlayingChrome(onBack: () -> Unit, showPosition: Boolean, positionTop: Dp) {
+internal fun OpusNowPlayingChrome(onBack: () -> Unit) {
     val connection = LocalPlayerConnection.current ?: return
     val queue by connection.queueSnapshot.collectAsState()
     val nowPlaying = stringResource(R.string.opus_now_playing)
@@ -175,42 +199,68 @@ internal fun OpusNowPlayingChrome(onBack: () -> Unit, showPosition: Boolean, pos
         subtitle = queue.title.takeUnless { it == nowPlaying }.orEmpty(),
         onBack = onBack,
     )
-    if (showPosition) {
-        val metadata by connection.mediaMetadata.collectAsState()
-        val position = if (queue.currentIndex in queue.items.indices) {
-            stringResource(R.string.opus_queue_position, queue.currentIndex + 1, queue.items.size)
-        } else null
-        val origin = metadata?.let {
-            stringResource(if (it.localUri != null) R.string.opus_source_local else R.string.opus_source_online)
+}
+
+@Composable
+internal fun OpusPlaybackInfo(modifier: Modifier = Modifier) {
+    val connection = LocalPlayerConnection.current ?: return
+    val queue by connection.queueSnapshot.collectAsState()
+    val metadata by connection.mediaMetadata.collectAsState()
+    val position = if (queue.currentIndex in queue.items.indices) {
+        stringResource(R.string.opus_queue_position, queue.currentIndex + 1, queue.items.size)
+    } else null
+    val origin = metadata?.let {
+        val local = it.localUri != null
+        (if (local) R.drawable.podium_note else R.drawable.podium_radio) to
+            stringResource(if (local) R.string.opus_source_local else R.string.opus_source_online)
+    }
+    val audioLab = connection.service.audioLab
+    val eq by audioLab.eq.collectAsState()
+    val presets by audioLab.presets.collectAsState()
+    val songPreset by audioLab.songPreset.collectAsState()
+    val passStatus by connection.service.audioPass.status.collectAsState()
+    val presetName = songPreset?.name ?: eq.presetId?.let { id ->
+        EqPresets.BuiltIn.firstOrNull { it.id == id }?.let { builtInPresetName(it) }
+            ?: presets.firstOrNull { it.id == id }?.name
+    }
+    val eqStatus = when {
+        passStatus is AudioPass.Status.Playing -> stringResource(R.string.opus_eq_bypassed)
+        !connection.service.equalizerService.isEnabled() -> stringResource(R.string.opus_eq_off)
+        presetName != null -> stringResource(R.string.opus_eq_with_preset, presetName)
+        else -> stringResource(R.string.opus_eq_on)
+    }
+    val parts = listOfNotNull(position?.let { R.drawable.podium_queue to it }, origin, R.drawable.podium_equalizer to eqStatus)
+    val ink = Color.White.copy(alpha = 0.8f)
+    Layout(
+        modifier = modifier.background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 9.dp, vertical = 5.dp),
+        content = {
+            parts.forEachIndexed { index, (icon, label) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (index > 0) {
+                        Spacer(Modifier.padding(horizontal = 6.dp).width(1.dp).height(12.dp).background(ink.copy(alpha = 0.28f)))
+                    }
+                    Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(label, fontSize = 12.sp, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        },
+    ) { groups, constraints ->
+        val widths = groups.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val fits = widths.sum() <= constraints.maxWidth
+        var remaining = constraints.maxWidth
+        val placeables = groups.mapIndexed { index, group ->
+            val limit = if (fits) widths[index] else remaining / (groups.size - index)
+            group.measure(Constraints(maxWidth = limit, maxHeight = constraints.maxHeight)).also { remaining -= it.width }
         }
-        val audioLab = connection.service.audioLab
-        val eq by audioLab.eq.collectAsState()
-        val presets by audioLab.presets.collectAsState()
-        val songPreset by audioLab.songPreset.collectAsState()
-        val passStatus by connection.service.audioPass.status.collectAsState()
-        val presetName = songPreset?.name ?: eq.presetId?.let { id ->
-            EqPresets.BuiltIn.firstOrNull { it.id == id }?.let { builtInPresetName(it) }
-                ?: presets.firstOrNull { it.id == id }?.name
-        }
-        val eqStatus = when {
-            passStatus is AudioPass.Status.Playing -> stringResource(R.string.opus_eq_bypassed)
-            !connection.service.equalizerService.isEnabled() -> stringResource(R.string.opus_eq_off)
-            presetName != null -> stringResource(R.string.opus_eq_with_preset, presetName)
-            else -> stringResource(R.string.opus_eq_on)
-        }
-        val details = listOfNotNull(position, origin, eqStatus).joinToString("  |  ")
-        if (details.isEmpty()) return
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(top = positionTop),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Text(
-                text = details,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.9f),
-                modifier = Modifier.background(Color.White.copy(alpha = 0.13f), CircleShape)
-                    .padding(horizontal = 12.dp, vertical = 3.dp),
-            )
+        val height = placeables.maxOf { it.height }
+        layout(placeables.sumOf { it.width }, height) {
+            var x = 0
+            for (element in placeables) {
+                element.placeRelative(x, (height - element.height) / 2)
+                x += element.width
+            }
         }
     }
 }

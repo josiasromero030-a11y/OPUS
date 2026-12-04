@@ -180,8 +180,7 @@ internal fun ArtistBanner(
     ScrollAwayCover(
         progress = scrollProgress,
         follow = -0.8f,
-        // the loop is still once the page moves, so the soft copy blurs a still frame
-        softFrom = 0.02f,
+        softenOnScroll = false,
         modifier = Modifier
             .fillMaxWidth()
             .height(height),
@@ -234,7 +233,6 @@ internal fun ArtistBanner(
                 }
             }
             if (edgeBlur) {
-                BannerBlurBand(mediaLayer, atTop = true, heightFraction = 0.4f, radius = 22f)
                 BannerBlurBand(mediaLayer, atTop = false, heightFraction = 0.55f, radius = 30f)
             }
             BannerScrims(background)
@@ -287,19 +285,20 @@ private fun BoxScope.BannerScrims(background: State<Color>) {
                     1f to Color.Transparent,
                     endY = h * 0.3f,
                 )
+                val bg = background.value
+                val baseFade = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.5f to bg.copy(alpha = 0.55f),
+                    0.82f to bg.copy(alpha = 0.92f),
+                    1f to bg,
+                    startY = h * 0.42f,
+                    endY = h,
+                )
                 onDrawBehind {
-                    val bg = background.value
                     drawRect(Color.Black.copy(alpha = 0.14f))
                     drawRect(top, size = Size(size.width, h * 0.3f))
                     drawRect(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            0.5f to bg.copy(alpha = 0.55f),
-                            0.82f to bg.copy(alpha = 0.92f),
-                            1f to bg,
-                            startY = h * 0.42f,
-                            endY = h,
-                        ),
+                        brush = baseFade,
                         topLeft = Offset(0f, h * 0.42f),
                         size = Size(size.width, h * 0.58f),
                     )

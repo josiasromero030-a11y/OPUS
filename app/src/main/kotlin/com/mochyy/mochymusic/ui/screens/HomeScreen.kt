@@ -86,6 +86,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.TransformOrigin
@@ -1335,9 +1336,13 @@ fun HomeScreen(
                 )
             }
 
+            val headerInset = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            var measuredHeader by remember { mutableStateOf(0.dp) }
+            val bannerTop = maxOf(headerInset + 74.dp, measuredHeader) + 6.dp
+
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             ) {
                 CompositionLocalProvider(
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
@@ -1359,7 +1364,7 @@ fun HomeScreen(
                                     .padding(
                                         start = HomeContentInset,
                                         end = HomeContentInset,
-                                        top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 62.dp,
+                                        top = bannerTop,
                                         bottom = 14.dp,
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1805,6 +1810,7 @@ fun HomeScreen(
 
             Box(
                 modifier = Modifier.fillMaxWidth()
+                    .onSizeChanged { measuredHeader = with(density) { it.height.toDp() } }
             ) {
 
                 Box(Modifier.matchParentSize().background(Color.Black))
@@ -1844,7 +1850,7 @@ fun HomeScreen(
                                     scaleX = scale
                                     scaleY = scale
                                     transformOrigin = TransformOrigin(0f, 0.5f)
-                                    renderEffect = BlurEffectCache.element(topBarProgress * 15f)
+
                                 }
                         )
 
@@ -1860,7 +1866,7 @@ fun HomeScreen(
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 alpha = topBarProgress
-                                renderEffect = BlurEffectCache.element((1f - topBarProgress) * 15f)
+
                             }
                         )
                     }

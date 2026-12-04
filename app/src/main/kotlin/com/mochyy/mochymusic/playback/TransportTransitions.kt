@@ -23,7 +23,7 @@ import kotlin.math.min
 
 // a skip shouldn't keep you waiting on the old song, so its fade out is short whatever the length is set to
 private const val SkipOutMaxMs = 1_500f
-// the effects' last repeats are faded by volume over the end of a pause or skip, so nothing rings into the stop
+// the effects' last repeats are faded by volume over the end of a skip, so nothing rings into the stop
 private const val TailFadeFrom = 0.8f
 // a song restarts instead of going back once it's this far in, like the previous button always did
 private const val RestartAfterMs = 3_000L
@@ -41,7 +41,7 @@ private const val PickHoldLevel = 0.35f
 // the shortest the old song's last stretch down can be once the picked one is ready
 private const val PickOutMinMs = 200f
 
-// fades and crossmix effects for pause, play and skips, so stopping or switching songs eases out instead of cutting
+// Fades and crossmix effects for changing tracks. Playback intent commands act immediately.
 @UnstableApi
 class TransportTransitions(
     // the service rebuilds its scope after a stop, so it's looked up each time
@@ -75,7 +75,7 @@ class TransportTransitions(
     private val _playIntent = MutableStateFlow<Boolean?>(null)
     val playIntent: StateFlow<Boolean?> = _playIntent.asStateFlow()
 
-    private enum class Phase { Idle, Pausing, Skipping, Resuming }
+    private enum class Phase { Idle, Skipping, Resuming }
 
     private var phase = Phase.Idle
     private var job: Job? = null
@@ -91,80 +91,19 @@ class TransportTransitions(
 
     fun togglePlayPause() {
         val player = host.player
-        val playing = if (phase == Phase.Pausing) false else player.playWhenReady && player.playbackState != Player.STATE_ENDED
-        if (playing) pause() else play()
+        if (player.playWhenReady && player.playbackState != Player.STATE_ENDED) pause() else play()
     }
 
     fun pause() {
-        val player = host.player
-        if (phase == Phase.Pausing) {
-            // a second press means now
-            finishPause(player, rewindTo = null)
-            return
-        }
-        if (!player.playWhenReady) {
-            stopFade()
-            return
-        }
-        if (!shouldFade(player)) {
-            stopFade()
-            player.pause()
-            return
-        }
-        // a service scope that's already been cancelled would never run the fade, so the pause happens at once
-        if (!scope.isActive) {
-            stopFade()
-            player.pause()
-            return
-        }
-        val from = currentLevel()
-        stopFade(keepVolume = true)
-        val anchor = player.currentPosition
-        val songId = player.currentMediaItem?.mediaId
-        val processor = armOut(player, lengthMs)
-        phase = Phase.Pausing
-        _playIntent.value = false
-        job = scope.launch {
-            val done = runFade(player, lengthMs) { p ->
-                if (player.currentMediaItem?.mediaId != songId) return@runFade false
-                heard = from * (1f - smoothstep(p))
-                level = if (processor != null) from * tailFade(p) else heard
-                true
-            }
-            // another song picked mid-fade wins over the pause
-            if (!done) {
-                stopFade()
-                return@launch
-            }
-            settleTails(processor)
-            finishPause(player, rewindTo = anchor)
-        }
+        host.player.pause()
+        cancel()
     }
 
     fun play() {
         val player = host.player
-        val resumingFrom = if (phase == Phase.Pausing) currentLevel() else 0f
-        if (phase != Phase.Pausing && player.playWhenReady && player.playbackState != Player.STATE_ENDED) {
-            stopFade()
-            return
-        }
-        if (!shouldFade(player)) {
-            stopFade()
-            startPlayer(player)
-            return
-        }
-        stopFade(keepVolume = true)
-        // a change of mind mid-pause comes back up from where the fade had got to, over what's left of it
-        val length = if (resumingFrom > 0f) max(lengthMs * (1f - resumingFrom), 200f) else lengthMs
-        level = resumingFrom
-        heard = resumingFrom
-        applyLevel(player)
-        // the effect starts where the song will really play from, so a finished queue is rewound first
-        readyToPlay(player)
-        // coming back mid-pause is a plain swell: an entrance effect would start from silence and dip
-        if (resumingFrom == 0f) armIn(player, length)
-        player.playWhenReady = true
-        fadeIn(player, length, resumingFrom)
+        if (player.playWhenReady && player.playbackState != Player.STATE_ENDED) return
+        cancel()
+        startPlayer(player)
     }
 
     fun skipNext() = skip(previous = false)
@@ -189,7 +128,7 @@ class TransportTransitions(
         val player = host.player
         val target = index()
         if (target == C.INDEX_UNSET || target >= player.mediaItemCount) return
-        if (player.playWhenReady && phase != Phase.Pausing && host.blendJump(target)) {
+        if (player.playWhenReady && host.blendJump(target)) {
             stopFade(keepVolume = true)
             return
         }
@@ -201,7 +140,7 @@ class TransportTransitions(
         val player = host.player
         val target = index()
         if (target == C.INDEX_UNSET || target >= player.mediaItemCount) return
-        if (player.playWhenReady && phase != Phase.Pausing && host.blendJump(target)) {
+        if (player.playWhenReady && host.blendJump(target)) {
             stopFade(keepVolume = true)
             return
         }
@@ -212,7 +151,7 @@ class TransportTransitions(
     /** a new queue picked from a list while a song plays: [blend] tries the crossfade first, otherwise [ready] reads the queue and fetches the start of its first song ([song], when that's known up front) while the old one dips, and [start] loads it */
     fun startQueue(song: String?, ready: suspend () -> Unit, blend: () -> Boolean, start: () -> Unit) {
         val player = host.player
-        if (player.playWhenReady && phase != Phase.Pausing && blend()) {
+        if (player.playWhenReady && blend()) {
             stopFade(keepVolume = true)
             return
         }
@@ -222,7 +161,7 @@ class TransportTransitions(
     private fun skip(previous: Boolean) {
         val player = host.player
         // the two songs cross over on two players; the crossfade drives both volumes from here, so this fade lets go without touching them
-        if (player.playWhenReady && phase != Phase.Pausing && host.blendSkip(previous)) {
+        if (player.playWhenReady && host.blendSkip(previous)) {
             stopFade(keepVolume = true)
             return
         }
@@ -375,22 +314,6 @@ class TransportTransitions(
             phase = Phase.Idle
             _playIntent.value = null
         }
-    }
-
-    private fun finishPause(player: ExoPlayer, rewindTo: Long?) {
-        job?.cancel()
-        job = null
-        level = 0f
-        applyLevel(player)
-        player.pause()
-        disarm()
-        // the effect let the song run on under it; play picks up where pause was pressed
-        if (rewindTo != null && rewindTo >= 0) player.seekTo(rewindTo)
-        level = 1f
-        heard = 1f
-        applyLevel(player)
-        phase = Phase.Idle
-        _playIntent.value = null
     }
 
     // echo and reverb tails ring past the end of the move, so the renderer fades its whole mix out before the stop

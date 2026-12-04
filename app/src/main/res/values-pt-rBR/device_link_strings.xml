@@ -90,7 +90,7 @@
     <string name="link_transition_manual">Transição manual</string>
     <string name="link_transition_crossmix">Crossmix</string>
     <string name="link_setting_crossfade_length">Duração da transição</string>
-    <string name="link_setting_transport_fade">Efeito ao reproduzir, pausar e avançar</string>
+    <string name="link_setting_transport_fade">Transição gradual entre faixas</string>
     <string name="link_setting_skip_silence">Pular silêncios</string>
     <string name="link_setting_normalize">Uniformizar volume das músicas</string>
     <string name="link_setting_autoplay">Continuar reproduzindo músicas semelhantes</string>

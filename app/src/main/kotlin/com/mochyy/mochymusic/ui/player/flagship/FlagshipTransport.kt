@@ -95,6 +95,7 @@ fun FlagshipTransportRow(
     onQueue: () -> Unit = {},
     // tighter sizing for compact landscape columns so buttons never collide
     compact: Boolean = false,
+    podiumIcons: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val transportState by playerConnection.uiState.transportState.collectAsState()
@@ -116,6 +117,42 @@ fun FlagshipTransportRow(
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // scale down cleanly on narrow landscape columns so adjacent buttons never overlap
+        if (podiumIcons) {
+            val touch = minOf(48.dp, (maxWidth - 48.dp).coerceAtLeast(0.dp) / 5)
+            val shuffleLabel = stringResource(R.string.shuffle)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                ShuffleGlyph(
+                    selected = transportState.shuffleModeEnabled,
+                    modifier = Modifier.size(touch)
+                        .clickable { playerConnection.player.shuffleModeEnabled = !transportState.shuffleModeEnabled }
+                        .semantics { contentDescription = shuffleLabel; role = Role.Button },
+                )
+                SkipButton(
+                    shapes, unit = 1.dp, backwards = true, enabled = transportState.canSkipPrevious,
+                    onClick = playerConnection::seekToPrevious,
+                    onHoldStart = { holdSpeed.start(HoldSlowFactor) }, onHoldEnd = holdSpeed::end,
+                    holdLabel = "0.5×", holdPulseMs = 900L,
+                    description = stringResource(R.string.flagship_previous), touch = touch, podiumIcons = true,
+                )
+                PlayButton(
+                    shapes, unit = 1.dp, playing = transportState.isPlaying, ended = ended,
+                    circle = false, onClick = onPlayPause, touch = touch, podiumIcons = true,
+                )
+                SkipButton(
+                    shapes, unit = 1.dp, backwards = false, enabled = transportState.canSkipNext,
+                    onClick = playerConnection::seekToNext,
+                    onHoldStart = { holdSpeed.start(HoldFastFactor) }, onHoldEnd = holdSpeed::end,
+                    holdLabel = "2×", holdPulseMs = 420L,
+                    description = stringResource(R.string.flagship_next), touch = touch, podiumIcons = true,
+                )
+                RepeatButton(
+                    repeatMode = transportState.repeatMode, iconSize = DpSize(25.dp, 25.dp),
+                    onClick = playerConnection.player::toggleRepeatMode,
+                    description = stringResource(R.string.flagship_repeat), touch = touch,
+                )
+            }
+            return@BoxWithConstraints
+        }
         val unit = (maxWidth / DesignWidth).coerceIn(if (compact) 0.14.dp else 0.18.dp, 0.42.dp)
         val threeTouch = minOf(if (compact) 50.dp else ButtonTouch, maxWidth * 0.27f).coerceAtLeast(36.dp)
         val fiveSkipTouch = minOf(if (compact) 42.dp else TenSkipTouch, maxWidth * 0.145f).coerceAtLeast(32.dp)
@@ -273,10 +310,11 @@ private fun PlayButton(
     onClick: () -> Unit,
     circleSize: Dp = 0.dp,
     touch: Dp = ButtonTouch,
+    podiumIcons: Boolean = false,
 ) {
     val source = remember { MutableInteractionSource() }
     val press = pressScale(source)
-    val glyph = rememberPlayGlyph(playing)
+    val glyph = if (podiumIcons) null else rememberPlayGlyph(playing)
     val description = stringResource(if (playing) R.string.flagship_pause else R.string.flagship_play)
     val glyphColor = if (circle) Color.Black else Color.White
     Box(
@@ -303,7 +341,7 @@ private fun PlayButton(
                         // the white circle squashes and bounces along with its glyph
                         Modifier
                             .graphicsLayer {
-                                val s = glyph.squash.value
+                                val s = glyph?.squash?.value ?: 1f
                                 scaleX = 0.85f + 0.15f * s
                                 scaleY = 0.85f + 0.15f * s
                             }
@@ -319,11 +357,13 @@ private fun PlayButton(
                     colorFilter = ColorFilter.tint(glyphColor),
                     modifier = Modifier.size(shapes.playSize.height.let { unit * it * 0.9f }),
                 )
+            } else if (podiumIcons) {
+                OpusTransportGlyph(playing)
             } else {
                 Spacer(
                     modifier = Modifier
                         .fillMaxSize()
-                        .drawBehind { drawPlayGlyph(shapes, glyph, unit.toPx(), glyphColor) },
+                        .drawBehind { drawPlayGlyph(shapes, checkNotNull(glyph), unit.toPx(), glyphColor) },
                 )
             }
         }
@@ -344,6 +384,7 @@ private fun SkipButton(
     description: String,
     // narrower in the ten second row, where a wide one would reach into the ring beside it
     touch: Dp = ButtonTouch,
+    podiumIcons: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val cycle = remember { SkipCycleState() }
@@ -353,7 +394,7 @@ private fun SkipButton(
     // the triangles keep running while it's held, so the button itself shows it's going faster or slower
     LaunchedEffect(holding) {
         while (holding) {
-            launch { cycle.step() }
+            if (!podiumIcons) launch { cycle.step() }
             kotlinx.coroutines.delay(holdPulseMs)
         }
     }
@@ -375,7 +416,7 @@ private fun SkipButton(
             .tapOrHold(
                 enabled = enabled,
                 onTap = {
-                    scope.launch { cycle.step() }
+                    if (!podiumIcons) scope.launch { cycle.step() }
                     onClick()
                 },
                 onHoldStart = {
@@ -393,11 +434,16 @@ private fun SkipButton(
                 role = Role.Button
             },
     ) {
-        Spacer(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawBehind { drawSkipGlyph(shapes, cycle.phase(), unit.toPx(), Color.White, backwards) },
-        )
+        if (podiumIcons) {
+            Image(
+                painter = painterResource(if (backwards) R.drawable.podium_previous else R.drawable.podium_next),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(Color.White),
+                modifier = Modifier.size(34.dp),
+            )
+        } else {
+            Spacer(Modifier.fillMaxSize().drawBehind { drawSkipGlyph(shapes, cycle.phase(), unit.toPx(), Color.White, backwards) })
+        }
         if (badge > 0.01f) {
             Text(
                 text = holdLabel,
@@ -732,6 +778,23 @@ private fun ShuffleGlyph(selected: Boolean, modifier: Modifier = Modifier) {
             contentDescription = stringResource(R.string.shuffle),
             tint = if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else Color.White,
             modifier = Modifier.size(21.dp),
+        )
+    }
+}
+
+
+@Composable
+private fun OpusTransportGlyph(playing: Boolean) {
+    androidx.compose.animation.Crossfade(
+        targetState = playing,
+        animationSpec = androidx.compose.animation.core.tween(140),
+        label = "opusTransportGlyph",
+    ) { pausedIcon ->
+        Image(
+            painter = painterResource(if (pausedIcon) R.drawable.podium_pause else R.drawable.podium_play),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(Color.White),
+            modifier = Modifier.size(40.dp),
         )
     }
 }

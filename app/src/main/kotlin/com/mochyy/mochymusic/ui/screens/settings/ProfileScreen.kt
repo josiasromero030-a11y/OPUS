@@ -141,13 +141,9 @@ import com.mochyy.mochymusic.constants.ProfileCardNumberKey
 import com.mochyy.mochymusic.constants.ProfileJoinedEpochDayKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.constants.UsernameKey
-import com.mochyy.mochymusic.ui.component.BlurDirection
-import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeContentInset
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.OdometerNumber
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
-import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.screens.profile.ProfileMorphHost
 import com.mochyy.mochymusic.ui.screens.profile.rememberProfileMorphState
 import com.mochyy.mochymusic.ui.screens.profiles.CardLook
@@ -460,7 +456,6 @@ fun ProfileScreen(navController: NavController) {
     }
 
     val scrollState = rememberScrollState()
-    val glassState = remember { GlassState() }
     val bottomBarInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     // the Mochy page, and over it the profile page when the card has been tapped
@@ -535,8 +530,7 @@ fun ProfileScreen(navController: NavController) {
             // ---- the scrolling page ---------------------------------------------------------------
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .glassRoot(glassState, isActive = { collapseProgress > 0f && stage == HeaderStage.Collapsed }),
+                    .fillMaxSize(),
             ) {
                 ProfilePageLayout(
                     landscape = landscape,
@@ -758,7 +752,6 @@ fun ProfileScreen(navController: NavController) {
                                         alpha = 1f - w
                                         scaleX = 1f - 0.3f * w
                                         scaleY = 1f - 0.3f * w
-                                        renderEffect = BlurEffectCache.element(w * 14f)
                                     },
                             )
                             if (recapWaiting) {
@@ -771,7 +764,6 @@ fun ProfileScreen(navController: NavController) {
                                         alpha = w
                                         scaleX = 0.85f + 0.15f * w
                                         scaleY = 0.85f + 0.15f * w
-                                        renderEffect = BlurEffectCache.element((1f - w) * 14f)
                                     },
                                 )
                             }
@@ -865,43 +857,20 @@ fun ProfileScreen(navController: NavController) {
                 )
             }
 
-            // ---- the glass top bar, a sibling of the glassRoot box (never inside it) ------------------
-            val showTopBarGlass by remember { derivedStateOf { collapseProgress > 0.005f && stage == HeaderStage.Collapsed } }
-            if (showTopBarGlass) {
+            val showTopBarScrim by remember {
+                derivedStateOf { collapseProgress > 0.005f && stage == HeaderStage.Collapsed }
+            }
+            if (showTopBarScrim) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(statusBarTop + 84.dp)
-                        .align(Alignment.TopCenter),
-                ) {
-                    ProgressiveGlassBackground(
-                        state = glassState,
-                        maxBlurRadius = { 55f * collapseProgress },
-                        foundationColor = Color.Black.copy(alpha = 0.55f),
-                        direction = BlurDirection.BottomToTop,
-                        steps = 3,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { alpha = (collapseProgress * 1.5f).coerceIn(0f, 1f) },
-                    )
-                    val progressiveBar = com.mochyy.mochymusic.ui.component.rememberProgressiveBlur()
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .drawWithCache {
-                                val fade = if (progressiveBar) {
-                                    Brush.verticalGradient(
-                                        listOf(Color.Black, Color.Black.copy(alpha = 0.85f), Color.Transparent),
-                                    )
-                                } else {
-                                    androidx.compose.ui.graphics.SolidColor(Color.Black.copy(alpha = com.mochyy.mochymusic.ui.component.FlatBarScrimAlpha))
-                                }
-                                onDrawBehind {
-                                    drawRect(brush = fade, alpha = collapseProgress)
-                                }
-                            },
-                    )
-                }
+                    Modifier.fillMaxWidth().height(statusBarTop + 84.dp)
+                        .align(Alignment.TopCenter)
+                        .drawWithCache {
+                            val fade = Brush.verticalGradient(
+                                listOf(Color.Black, Color.Black.copy(alpha = 0.85f), Color.Transparent),
+                            )
+                            onDrawBehind { drawRect(fade, alpha = collapseProgress) }
+                        },
+                )
             }
 
             // ---- logo, and the greeting sliding into the bar beside it ----

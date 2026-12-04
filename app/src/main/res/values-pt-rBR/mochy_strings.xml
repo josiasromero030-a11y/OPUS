@@ -1254,9 +1254,9 @@ acesso rápido</string>
     <string name="transition_manual_length">Duração</string>
     <string name="transition_seconds">%1$ds</string>
     <string name="transition_crossmix">CrossMix</string>
-    <string name="transition_transport_heading">Transições ao pausar, reproduzir, avançar e retroceder</string>
+    <string name="transition_transport_heading">Transições entre faixas</string>
     <string name="transition_fade_title">Ativar transição gradual</string>
-    <string name="transition_fade_desc">Reduz o volume suavemente ao pausar, pular ou escolher outra música e aumenta novamente ao reproduzir</string>
+    <string name="transition_fade_desc">Ao pular ou selecionar uma faixa, o volume diminui e volta a subir na faixa seguinte</string>
     <string name="settings_persistent_shuffle">Manter modo aleatório ativado</string>
     <string name="settings_persistent_shuffle_desc">A reprodução aleatória permanece ativada ao iniciar outra playlist ou álbum, até que você a desative</string>
     <string name="auto_download_new_songs">Baixar novas músicas</string>

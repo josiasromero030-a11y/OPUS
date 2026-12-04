@@ -1271,9 +1271,9 @@
     <string name="transition_manual_length">Length</string>
     <string name="transition_seconds">%1$ds</string>
     <string name="transition_crossmix">CrossMix</string>
-    <string name="transition_transport_heading">Pause, play, forward and backward transitions</string>
+    <string name="transition_transport_heading">Track transitions</string>
     <string name="transition_fade_title">Enable fade</string>
-    <string name="transition_fade_desc">Eases the music out when you pause, skip or pick another song, and back in when you play</string>
+    <string name="transition_fade_desc">Fades out when skipping or selecting a track, then fades in the next track</string>
     <string name="settings_persistent_shuffle">Keep shuffle on</string>
     <string name="settings_persistent_shuffle_desc">Shuffle stays on when you play another playlist or album, until you turn it off</string>
     <string name="auto_download_new_songs">Download new songs</string>

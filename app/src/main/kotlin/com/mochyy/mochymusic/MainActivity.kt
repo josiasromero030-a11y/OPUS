@@ -1304,9 +1304,9 @@ class MainActivity : ComponentActivity() {
                                                 val previousRouteIndex = tabOwnership.indexOf(initialState, stack)
 
                                                 if (currentRouteIndex == -1 || currentRouteIndex >= previousRouteIndex)
-                                                    slideInHorizontally { it / 8 } + fadeIn(tween(200))
+                                                    slideInHorizontally(animationSpec = tween(220)) { it / 8 } + fadeIn(tween(220))
                                                 else
-                                                    slideInHorizontally { -it / 8 } + fadeIn(tween(200))
+                                                    slideInHorizontally(animationSpec = tween(220)) { -it / 8 } + fadeIn(tween(220))
                                             }
                                         },
 
@@ -1317,9 +1317,9 @@ class MainActivity : ComponentActivity() {
                                                 val targetRouteIndex = tabOwnership.indexOf(targetState, stack)
 
                                                 if (targetRouteIndex == -1 || targetRouteIndex >= currentRouteIndex)
-                                                    slideOutHorizontally { -it / 8 } + fadeOut(tween(200))
+                                                    slideOutHorizontally(animationSpec = tween(220)) { -it / 8 } + fadeOut(tween(220))
                                                 else
-                                                    slideOutHorizontally { it / 8 } + fadeOut(tween(200))
+                                                    slideOutHorizontally(animationSpec = tween(220)) { it / 8 } + fadeOut(tween(220))
                                             }
                                         },
 
@@ -1330,9 +1330,9 @@ class MainActivity : ComponentActivity() {
                                                 val previousRouteIndex = tabOwnership.indexOf(initialState, stack)
 
                                                 if (previousRouteIndex != -1 && previousRouteIndex < currentRouteIndex)
-                                                    slideInHorizontally { it / 8 } + fadeIn(tween(200))
+                                                    slideInHorizontally(animationSpec = tween(220)) { it / 8 } + fadeIn(tween(220))
                                                 else
-                                                    slideInHorizontally { -it / 8 } + fadeIn(tween(200))
+                                                    slideInHorizontally(animationSpec = tween(220)) { -it / 8 } + fadeIn(tween(220))
                                             }
                                         },
 
@@ -1343,9 +1343,9 @@ class MainActivity : ComponentActivity() {
                                                 val targetRouteIndex = tabOwnership.indexOf(targetState, stack)
 
                                                 if (currentRouteIndex != -1 && currentRouteIndex < targetRouteIndex)
-                                                    slideOutHorizontally { -it / 8 } + fadeOut(tween(200))
+                                                    slideOutHorizontally(animationSpec = tween(220)) { -it / 8 } + fadeOut(tween(220))
                                                 else
-                                                    slideOutHorizontally { it / 8 } + fadeOut(tween(200))
+                                                    slideOutHorizontally(animationSpec = tween(220)) { it / 8 } + fadeOut(tween(220))
                                             }
                                         },
                                         modifier = Modifier.weight(1f)

@@ -361,6 +361,7 @@ internal fun DownscaledBlur(
     // grows across the width instead (growDown true: strongest at the right), full strength ramp of the way along
     growAcross: Boolean = false,
     growRamp: Float = 1f,
+    coarseSampling: Boolean = false,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
     if (growDown != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -371,7 +372,12 @@ internal fun DownscaledBlur(
     val currentOffscreen by rememberUpdatedState(offscreen)
     // A radius that animates only re-lays this out when it crosses into another resolution step.
     val low = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.LOW
-    val downscale by remember(low) { derivedStateOf { glassDownscale(currentRadius(), low) } }
+    val downscale by remember(low, coarseSampling) {
+        derivedStateOf {
+            val px = currentRadius()
+            if (coarseSampling && px >= 32f) 4 else glassDownscale(px, low)
+        }
+    }
     val maskCache = remember { MaskedEffectCache() }
     val full = remember { FullSize() }
 
@@ -476,6 +482,7 @@ fun GlassPillBackground(
     // optional mask kind for the android 10-11 fallback blur (0 none, 1 top fade, 2 bottom fade, 3 radial)
     fallbackMaskMode: Int = 0,
     fallbackMaskParam: Float = 0.72f,
+    coarseSampling: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var position by remember { mutableStateOf(Offset.Zero) }
@@ -513,6 +520,7 @@ fun GlassPillBackground(
         mask = mask,
         growDown = progressive?.let { it == BlurDirection.TopToBottom },
         growRamp = progressiveRamp,
+        coarseSampling = coarseSampling,
         modifier = modifier
             .then(if (shape != null) Modifier.clip(shape) else Modifier)
             .then(

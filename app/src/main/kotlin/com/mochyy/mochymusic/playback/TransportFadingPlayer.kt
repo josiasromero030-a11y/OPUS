@@ -11,7 +11,7 @@ import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.roundToInt
 
-// what the media session drives (notification, lock screen, headset, car): its pause, play and skips get the same fades as the app's buttons
+// The media session uses the same immediate play/pause and track transitions as the app.
 @UnstableApi
 class TransportFadingPlayer(
     val exoPlayer: ExoPlayer,

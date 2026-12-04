@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -125,16 +126,17 @@ fun FrostedChromeGlass(
     // the grain only matters on the finer, high quality glass
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
-        modifier = modifier.drawWithContent {
-            drawContent()
-            drawRect(
-                Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = 0.11f),
-                    0.46f to Color.Transparent,
-                    1f to Color.Black.copy(alpha = 0.24f),
-                )
+        modifier = modifier.drawWithCache {
+            val shine = Brush.verticalGradient(
+                0f to Color.White.copy(alpha = 0.11f),
+                0.46f to Color.Transparent,
+                1f to Color.Black.copy(alpha = 0.24f),
             )
-            if (grain) drawRect(brush = FrostGrainBrush, alpha = FrostGrainAlpha)
+            onDrawWithContent {
+                drawContent()
+                drawRect(shine)
+                if (grain) drawRect(brush = FrostGrainBrush, alpha = FrostGrainAlpha)
+            }
         }
     ) {
         GlassPillBackground(
@@ -146,6 +148,7 @@ fun FrostedChromeGlass(
             // Only reaches the margin's outer edge now, too far out to show.
             tileMode = android.graphics.Shader.TileMode.CLAMP,
             bleed = true,
+            coarseSampling = true,
             fallbackBlur = fallbackBlur,
             modifier = Modifier.fillMaxSize(),
         )

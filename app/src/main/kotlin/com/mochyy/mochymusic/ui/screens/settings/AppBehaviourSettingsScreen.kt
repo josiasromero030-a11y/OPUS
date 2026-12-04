@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.constants.AlbumsFromLikedSongsKey
 import com.mochyy.mochymusic.constants.DataSaverKey
 import com.mochyy.mochymusic.constants.DataSaverMobileOnlyKey
 import com.mochyy.mochymusic.constants.HideSettingsDescriptionsKey
@@ -231,20 +230,10 @@ private fun networkItems(navController: NavController): List<SettingsItem> {
 
 @Composable
 private fun libraryItems(): List<SettingsItem> {
-    val (albumsFromLikes, onAlbumsFromLikesChange) = rememberPreference(AlbumsFromLikedSongsKey, defaultValue = false)
     val (autoMetadata, onAutoMetadataChange) = rememberPreference(LocalSongAutoMetadataKey, defaultValue = true)
     val (pauseSearchHistory, onPauseSearchHistoryChange) = rememberPreference(PauseSearchHistoryKey, defaultValue = false)
     val (reportPlays, onReportPlaysChange) = rememberPreference(YtReportPlaysKey, defaultValue = true)
     return listOf(
-        switchItem(
-            key = "Albums from liked songs",
-            title = stringResource(R.string.settings_albums_from_likes),
-            description = stringResource(R.string.settings_albums_from_likes_desc),
-            detail = stringResource(R.string.settings_albums_from_likes_detail),
-            icon = painterResource(R.drawable.podium_album),
-            checked = albumsFromLikes,
-            onCheckedChange = onAlbumsFromLikesChange,
-        ),
         switchItem(
             key = "Local song auto metadata",
             title = stringResource(R.string.settings_local_auto_metadata),

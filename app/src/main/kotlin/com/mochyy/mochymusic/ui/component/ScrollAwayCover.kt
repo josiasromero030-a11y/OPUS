@@ -62,11 +62,12 @@ fun ScrollAwayCover(
     follow: Float = 0f,
     // holds the blur back until this much progress, for content that is still moving at rest
     softFrom: Float = 0f,
+    softenOnScroll: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val frameBlur = rememberElementBlurAvailable()
+    val frameBlur = softenOnScroll && rememberElementBlurAvailable()
     val highQuality = LocalBlurQuality.current == BlurQuality.HIGH
-    val frame = rememberGraphicsLayer()
+    val frame = if (frameBlur) rememberGraphicsLayer() else null
 
     Box(
         modifier = modifier
@@ -116,7 +117,7 @@ fun ScrollAwayCover(
                     compositingStrategy = if (progress() > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
                 }
                 .then(
-                    if (frameBlur) {
+                    if (frame != null) {
                         Modifier.drawWithContent {
                             frame.record { this@drawWithContent.drawContent() }
                             drawLayer(frame)
@@ -127,7 +128,7 @@ fun ScrollAwayCover(
                 ),
             content = content,
         )
-        if (frameBlur && highQuality) {
+        if (frame != null && highQuality) {
             // high quality: the same recording blurred more as it scrolls; fading a fixed blur over the sharp frame made its text bloom
             DownscaledBlur(
                 radius = { CoverSoftRadius * smoothstep(softFrom, CoverSoftBy, progress()) },
@@ -140,7 +141,7 @@ fun ScrollAwayCover(
             ) {
                 drawLayer(frame)
             }
-        } else if (frameBlur) {
+        } else if (frame != null) {
             // low quality: one fixed blur faded in, cheaper while scrolling but it blooms a little around text
             Box(
                 modifier = Modifier

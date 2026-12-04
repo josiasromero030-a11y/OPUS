@@ -66,18 +66,11 @@ data class SongEntity(
 
     // Pure local state update: callers sync to YouTube through SyncUtils.likeSong so retries,
     // offline queueing, YouTubeLikesMemory and import-exclusion rules stay consistent (no double-firing).
-    fun toggleLike() = copy(
-        liked = !liked,
-        likedDate = if (!liked) LocalDateTime.now() else null,
-        inLibrary = if (!liked) inLibrary ?: LocalDateTime.now() else inLibrary,
-        addedByLike = if (!liked && inLibrary == null) true else addedByLike,
-    )
+    fun toggleLike() = localToggleLike()
 
     // byLike is for the youtube sync, where a liked song lands in the library on its own
     fun toggleLibrary(syncToYouTube: Boolean = true, byLike: Boolean = false) = copy(
-        liked = if (inLibrary == null) liked else false,
         inLibrary = if (inLibrary == null) LocalDateTime.now() else null,
-        likedDate = if (inLibrary == null) likedDate else null,
         addedByLike = inLibrary == null && byLike,
     ).also {
         if (syncToYouTube) {

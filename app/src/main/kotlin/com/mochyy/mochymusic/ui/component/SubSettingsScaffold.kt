@@ -48,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -67,8 +66,6 @@ import coil3.compose.rememberAsyncImagePainter
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.search.rememberScrollCollapseProgress
-import kotlin.math.PI
-import kotlin.math.sin
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
 private val PagePadding = 20.dp
@@ -86,7 +83,6 @@ private val ExpandedHeaderHeight = 118.dp
 
 private const val CollapsedTitleScale = 0.62f
 
-private const val TitleMorphMaxBlurPx = 26f
 
 private val OverlayEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
@@ -105,9 +101,7 @@ fun SubSettingsScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
-    val glassState = remember { GlassState() }
 
-    val headerFoundationColor = Color.Black
 
     // Latch-and-settle collapse, same as Library/Search: once the threshold is crossed the morph
     // always finishes smoothly, even after the user's finger lifts mid-scroll.
@@ -146,7 +140,6 @@ fun SubSettingsScaffold(
             modifier = Modifier
                 .fillMaxSize()
 
-                .glassRoot(glassState, isActive = { !scrollState.isScrollInProgress })
                 .verticalScroll(scrollState)
                 .padding(horizontal = PagePadding)
         ) {
@@ -171,32 +164,16 @@ fun SubSettingsScaffold(
                 .align(Alignment.TopCenter)
                 .graphicsLayer { alpha = collapseProgress }
         ) {
-            ProgressiveGlassBackground(
-                state = glassState,
-                maxBlurRadius = { 40f * collapseProgress },
-                foundationColor = headerFoundationColor.copy(alpha = 0.55f),
-                direction = BlurDirection.BottomToTop,
-                steps = 2,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            val progressive = rememberProgressiveBlur()
             Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .drawWithCache {
-                        val gradient = if (progressive) {
-                            Brush.verticalGradient(
-                                0f to Color.Black.copy(alpha = 0.90f),
-                                0.20f to Color.Black.copy(alpha = 0.50f),
-                                0.45f to Color.Black.copy(alpha = 0.18f),
-                                0.75f to Color.Transparent,
-                            )
-                        } else {
-                            SolidColor(Color.Black.copy(alpha = FlatBarScrimAlpha))
-                        }
-                        onDrawBehind { drawRect(brush = gradient) }
-                    }
+                Modifier.matchParentSize().drawWithCache {
+                    val gradient = Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.90f),
+                        0.20f to Color.Black.copy(alpha = 0.50f),
+                        0.45f to Color.Black.copy(alpha = 0.18f),
+                        0.75f to Color.Transparent,
+                    )
+                    onDrawBehind { drawRect(gradient) }
+                },
             )
         }
 
@@ -259,16 +236,6 @@ fun SubSettingsScaffold(
                         translationX = lerp(0f, CollapsedTitleX.toPx(), p)
                         translationY = lerp(ExpandedTitleTop.toPx(), collapsedTop, p)
 
-                        val blurPx = sin(p.coerceIn(0f, 1f) * PI.toFloat()) * TitleMorphMaxBlurPx
-                        // DECAL is API 31. The argument is read before BlurEffectCache.get can
-                        // return early, so naming it outside this check threw NoSuchFieldError on
-                        // Android 11 and older the first time the header drew: every settings
-                        // page crashed on opening. Below 31 there's no blur either way.
-                        renderEffect = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                            BlurEffectCache.element(blurPx, android.graphics.Shader.TileMode.DECAL)
-                        } else {
-                            null
-                        }
                     },
             ) {
                 Text(

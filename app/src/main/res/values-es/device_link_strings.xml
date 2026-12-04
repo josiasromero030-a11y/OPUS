@@ -86,7 +86,7 @@
     <string name="link_transition_manual">Fundido cruzado</string>
     <string name="link_transition_crossmix">Crossmix</string>
     <string name="link_setting_crossfade_length">Duración de fundido cruzado</string>
-    <string name="link_setting_transport_fade">Fundido en reproducir, pausar y saltar</string>
+    <string name="link_setting_transport_fade">Fundido al cambiar de canción</string>
     <string name="link_setting_skip_silence">Omitir silencios</string>
     <string name="link_setting_normalize">Nivelar volumen de canciones</string>
     <string name="link_setting_autoplay">Seguir reproduciendo canciones similares</string>

@@ -157,6 +157,8 @@ private val QueueButtonColumnHeight = 75.dp + QueueButtonExtraHeight
 
 
 /** A swipe on the strip below the seek bar commits past this travel, or past [PageSwipeFling]. */
+private val OpusPageActions = setOf(PlayerMenuAction.LYRICS, PlayerMenuAction.QUEUE)
+
 private val PageSwipeCommit = 40.dp
 
 /** Fling speed (per second) that commits a swipe on its own. */
@@ -771,6 +773,12 @@ private fun PlayerSheet(
         val screenWidth = maxWidth
         val screenHeight = maxHeight
         val studioStatusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
+        val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val opusFooter = maxOf(navigationInset, (screenHeight * 0.04f).coerceAtMost(24.dp))
+        val opusCover = if (opusPortrait && !studioEngaged && shownCoverStyle == PlayerCoverStyle.SQUARED) {
+            opusPortraitCover(screenWidth, screenHeight, studioStatusTop, opusFooter + if (showVolumeBar) 28.dp else 0.dp, density.fontScale)
+        } else null
+        val opusMetadataGap = ((screenHeight - studioStatusTop - opusFooter - 596.dp) * 0.15f).coerceIn(12.dp, 36.dp)
         androidx.compose.runtime.SideEffect {
             studioParts.width = with(density) { screenWidth.toPx() }
             studioParts.height = with(density) { screenHeight.toPx() }
@@ -796,6 +804,7 @@ private fun PlayerSheet(
         val screenHeightPx = with(density) { screenHeight.toPx() }
         val currentPlayerStyle by androidx.compose.runtime.rememberUpdatedState(playerStyle)
         val currentLandscapeFlagship by androidx.compose.runtime.rememberUpdatedState(landscapeFlagship)
+        val buttonsOnly by androidx.compose.runtime.rememberUpdatedState(opusPortrait)
         val currentCardShown by androidx.compose.runtime.rememberUpdatedState(showDeck)
         val currentCoverStyle by androidx.compose.runtime.rememberUpdatedState(shownCoverStyle)
         val closeStripBottom = with(density) { (statusBarTopInset + PlayerCloseStrip).toPx() }
@@ -834,7 +843,7 @@ private fun PlayerSheet(
                 }
 
                 override fun onStart(start: Offset, drag: Offset): Boolean {
-                    if (!owned()) return false
+                    if (!owned() || buttonsOnly) return false
                     if (start != sumStart) {
                         sumStart = start
                         sum = Offset.Zero
@@ -946,7 +955,7 @@ private fun PlayerSheet(
         // set to one of these in the editor
         val menuExtras = com.mochyy.mochymusic.ui.player.studio.rememberPlayerMenuExtras(
             playerConnection = playerConnection,
-            openLyrics = { if (transition.page != PlayerPage.LYRICS) transition.open(PlayerPage.LYRICS) },
+            openLyrics = { if (!opusPortrait && transition.page != PlayerPage.LYRICS) transition.open(PlayerPage.LYRICS) },
         )
         fun menuActionActive(action: com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction): Boolean = when (action) {
             com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.LIKE -> trackInfo.liked
@@ -1052,6 +1061,7 @@ private fun PlayerSheet(
                     // another style draws the open player itself: none of the flagship runs behind it
                     alternateStyle = !playerStyle.flagshipFamily || landscapeFlagship,
                     miniVideo = playerStyle == PlayerStyle.VIDEO,
+                    coverOverride = opusCover,
                     coverOffsetProvider = layoutTweaks::controlsOffset,
                     onLongPressCover = holdToStudio,
                     studioArtModifier = if (playerStyle.flagshipFamily) {
@@ -1334,7 +1344,7 @@ private fun PlayerSheet(
 
             // The card growing into the page, under it: its glass widens to the full screen while
             // the player behind dims a touch. Only there while a page is growing or shrinking.
-            if (pillMorph) FlagshipPillMorphSurface(transition = transition, morph = morph)
+            if (pillMorph && !opusPortrait) FlagshipPillMorphSurface(transition = transition, morph = morph)
             else ExpandingCardSurface(transition = transition, morph = morph, look = cardLook)
 
             // Unmounted while the player is collapsed - even though the page itself is remembered -
@@ -1444,7 +1454,7 @@ private fun PlayerSheet(
             }
 
             com.mochyy.mochymusic.ui.utils.OwnScope {
-            if ((showDeck || (barLifted && showPlayerBottomCard)) && deckMounted) {
+            if (!opusPortrait && (showDeck || (barLifted && showPlayerBottomCard)) && deckMounted) {
                 PlayerBottomCardStack(
                     glassState = morphingGlassState,
                     progressProvider = progressProvider,
@@ -1481,7 +1491,7 @@ private fun PlayerSheet(
                 val volumeBarModifier = Modifier
                     .align(Alignment.BottomCenter)
                     .widthIn(max = 600.dp)
-                    .padding(bottom = flagshipBarFootprint() - FlagshipBarHeight)
+                    .padding(bottom = if (opusPortrait && !barLifted) opusFooter + 48.dp else flagshipBarFootprint() - FlagshipBarHeight)
                     .padding(horizontal = 26.dp)
                     .studioAnchor(studioAnchors) { it.volumeBar }
                     .studioBarLayer(studioParts) { it.volumeBar }
@@ -1499,6 +1509,7 @@ private fun PlayerSheet(
                     // the page grows out of the button that was tapped, not out of a card that isn't there
                     onPageFrom = { morph.cardRect = it },
                     pages = transition,
+                    showPageButtons = !opusPortrait,
                     modifier = volumeBarModifier,
                 )
             }
@@ -1515,7 +1526,7 @@ private fun PlayerSheet(
             // recomposed the whole player through the bar's hide/show animation at the end of every
             // open and the start of every close, for a value the card layout never uses. (The
             // volume bar reads its size as if it were showing, which stays put through all that.)
-            val showOpusActions = opusPortrait && !showVolumeBar
+            val showOpusActions = opusPortrait
             val opusActionsHeight = if (showOpusActions) 48.dp else 0.dp
             val belowControls = opusActionsHeight + when {
                 showVolumeBar -> flagshipBarFootprint()
@@ -1539,12 +1550,17 @@ private fun PlayerSheet(
                     cardGrowable = showDeck && !isTurntable,
                 )
             }
+            val flowCover = opusCover?.takeIf { sheetShowing }
             Column(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .widthIn(max = 600.dp)
+                    .then(if (flowCover != null) {
+                        Modifier.align(Alignment.TopCenter).padding(top = flowCover.y + flowCover.height + 14.dp)
+                    } else {
+                        Modifier.align(Alignment.BottomCenter)
+                            .padding(bottom = belowControls + transportGap.coerceAtLeast(0.dp))
+                    })
+                    .widthIn(max = if (flowCover != null) 408.dp else 600.dp)
                     .fillMaxWidth()
-                    .padding(bottom = belowControls + transportGap.coerceAtLeast(0.dp))
                     // where the editor's hold put them; only placed, so a drag never recomposes
                     .offset { androidx.compose.ui.unit.IntOffset(0, layoutTweaks.controlsOffset().roundToInt()) }
                     .graphicsLayer {
@@ -1573,7 +1589,10 @@ private fun PlayerSheet(
                     }
             ) {
                 Column(modifier = Modifier.offset(y = -controlsDrawShift)) {
-                    Spacer(modifier = Modifier.height(20.dp))
+                    if (flowCover != null) {
+                        OpusPlaybackInfo(Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp))
+                    }
+                    Spacer(modifier = Modifier.height(if (flowCover != null) opusMetadataGap else 20.dp))
 
                     Box(
                         modifier = Modifier
@@ -1605,7 +1624,7 @@ private fun PlayerSheet(
                                 }
                             } else null,
                             likeBurst = likeBurst,
-                            sideAction = menuLayout.side,
+                            sideAction = if (opusPortrait && menuLayout.side in OpusPageActions) PlayerMenuAction.LIKE else menuLayout.side,
                             sideActive = menuActionActive(menuLayout.side),
                             onSideAction = onMenuAction,
                             // measured only on the plain player: in the editor they're moving with it
@@ -1651,7 +1670,7 @@ private fun PlayerSheet(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(if (flowCover != null) 4.dp else 16.dp))
 
                     // Chevron + like live here while the lyrics are up: the song info row they
                     // normally sit in is faded out, so they stack above the progress bar instead.
@@ -1800,7 +1819,7 @@ private fun PlayerSheet(
                     // seek bar instead of below it.
                     Column(
                         modifier = Modifier
-                            .offset(y = -SeekBarLift)
+                            .offset(y = if (flowCover != null) 0.dp else -SeekBarLift)
                             .onGloballyPositioned { coords ->
                                 // Measured to the TOP of the seek bar: the lyrics list ends there and
                                 // its fade finishes above it. Measured to the bottom, lines kept
@@ -1837,13 +1856,13 @@ private fun PlayerSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(transportSpacer))
+                Spacer(modifier = Modifier.height(if (flowCover != null) 10.dp else transportSpacer))
 
                 val transportModifier = Modifier
                     // the editor moves the seek bar; the buttons follow it halfway, and meet a taller card halfway, so they stay in the middle
                     .offset {
                         val follow = (layoutTweaks.controlsOffset() + layoutTweaks.cardGrowth()) / 2f
-                        androidx.compose.ui.unit.IntOffset(0, (-buttonsLift.toPx() - follow).roundToInt())
+                        androidx.compose.ui.unit.IntOffset(0, if (flowCover != null) 0 else (-buttonsLift.toPx() - follow).roundToInt())
                     }
                     .studioAnchor(studioAnchors) { it.transport }
                     .studioTransportLayer(studioParts)
@@ -1852,7 +1871,10 @@ private fun PlayerSheet(
                     // the queue flag flips as its page opens; read here it recomposes the row alone
                     com.mochyy.mochymusic.ui.utils.OwnScope {
                     FlagshipTransportRow(
-                        layout = transportLayout,
+                        layout = if (opusPortrait && (flowCover != null || transportLayout == FlagshipTransportLayout.QUEUE_REPEAT)) {
+                            FlagshipTransportLayout.SHUFFLE_REPEAT
+                        } else transportLayout,
+                        podiumIcons = flowCover != null,
                         queueOpen = showQueue,
                         onQueue = { if (showQueue) transition.close() else transition.open(PlayerPage.QUEUE) },
                         modifier = transportModifier,
@@ -1895,21 +1917,17 @@ private fun PlayerSheet(
             // a module's own sheet, asked for from the other menu, opens over the flagship too
             com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = { state.isExpanded })
 
-            if (opusPortrait && sheetShowing && !lyricsMounted && !studioEngaged) {
-                OpusNowPlayingChrome(
-                    onBack = { state.collapseSoft() },
-                    showPosition = shownCoverStyle == PlayerCoverStyle.SQUARED,
-                    positionTop = screenHeight * com.mochyy.mochymusic.ui.player.customize.CoverRegionFraction - 12.dp,
-                )
+            if (opusPortrait && sheetShowing && !lyricsMounted && !queuePageMounted && !studioEngaged) {
+                OpusNowPlayingChrome(onBack = { state.collapseSoft() })
                 if (showOpusActions) {
-                    val actionBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    val actionBottom = opusFooter
                     Row(
                         modifier = Modifier.align(Alignment.BottomCenter)
                             .widthIn(max = 600.dp)
                             .fillMaxWidth()
                             .padding(horizontal = PlayerHorizontalPadding)
                             .padding(bottom = actionBottom),
-                        horizontalArrangement = Arrangement.SpaceAround,
+                        horizontalArrangement = Arrangement.SpaceEvenly,
                     ) {
                         for (action in listOf(PlayerMenuAction.LYRICS, PlayerMenuAction.OUTPUT, PlayerMenuAction.QUEUE)) {
                             OpusPlayerAction(
@@ -1917,6 +1935,7 @@ private fun PlayerSheet(
                                 label = stringResource(action.labelRes),
                                 onClick = { onMenuAction(action) },
                                 filled = false,
+                                iconSize = 25.dp,
                             )
                         }
                     }
@@ -1955,7 +1974,7 @@ private fun PlayerSheet(
                 val fullVideo = com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.FULL_VIDEO
                 val withVideo = if (videoShowing && fullVideo !in set) listOf(fullVideo) + set else set
                 // the turntable's rotate button sits last, the way the other styles keep theirs at the end
-                if (isTurntable && styleCanTurn) withVideo + com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.ROTATE else withVideo
+                if (isTurntable && styleCanTurn) withVideo + com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.ROTATE else if (opusPortrait) withVideo.filterNot { it in OpusPageActions } else withVideo
             },
             isActive = ::menuActionActive,
             onAction = onMenuAction,

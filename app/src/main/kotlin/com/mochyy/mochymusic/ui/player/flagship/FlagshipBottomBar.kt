@@ -146,6 +146,7 @@ internal fun FlagshipBottomBar(
     onPageFrom: (Rect) -> Unit = {},
     // the lyrics and queue pages, so the pill can come apart as one grows out of it; the selector's still picture has none
     pages: PlayerPageTransition? = null,
+    showPageButtons: Boolean = true,
 ) {
     if (LocalPlayerConnection.current == null) return
     val visible by remember { derivedStateOf { progressProvider() > 0.98f } }
@@ -153,10 +154,11 @@ internal fun FlagshipBottomBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(FlagshipBarHeight)
+            .height(if (showPageButtons) FlagshipBarHeight else VolumeRowHeight)
             .padding(horizontal = BarInset),
     ) {
         AppleVolume(listening = !preview)
+        if (!showPageButtons) return@Column
         Spacer(Modifier.height(PillGap))
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AlbumSortType
-import com.mochyy.mochymusic.constants.AlbumsFromLikedSongsKey
 import com.mochyy.mochymusic.constants.ArtistSortType
 import com.mochyy.mochymusic.constants.PlaylistSortType
 import com.mochyy.mochymusic.constants.SongSortType
@@ -73,23 +72,20 @@ constructor(
     val songs = database.songs(SongSortType.CREATE_DATE, true)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val artists = database.artists(ArtistSortType.CREATE_DATE, true)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val artists = combine(
+        database.artistsBookmarked(ArtistSortType.CREATE_DATE, true),
+        database.artists(ArtistSortType.CREATE_DATE, true),
+    ) { saved, library ->
+        (saved + library).distinctBy { it.id }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // saved albums first, newest on top, then the ones your added songs come from, liked ones too when the old way is on
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val albums = context.dataStore.data
-        .map { it[AlbumsFromLikedSongsKey] ?: false }
-        .distinctUntilChanged()
-        .flatMapLatest { withLiked ->
-            combine(
-                database.albumsLiked(AlbumSortType.CREATE_DATE, true),
-                database.albumsFromLibrarySongs(withLiked),
-            ) { saved, library ->
-                (saved.sortedByDescending { it.album.bookmarkedAt } + library).distinctBy { it.id }
-            }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    // Keep explicit bookmarks and group the local or explicitly added tracks below them.
+    val albums = combine(
+        database.albumsLiked(AlbumSortType.CREATE_DATE, true),
+        database.albumsFromLibrarySongs(),
+    ) { saved, library ->
+        (saved.sortedByDescending { it.album.bookmarkedAt } + library).distinctBy { it.id }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val playlists = database.playlists(PlaylistSortType.CREATE_DATE, true)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

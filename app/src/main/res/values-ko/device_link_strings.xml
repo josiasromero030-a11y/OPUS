@@ -81,7 +81,7 @@
     <string name="link_transition_manual">크로스페이드</string>
     <string name="link_transition_crossmix">크로스믹스</string>
     <string name="link_setting_crossfade_length">크로스페이드 길이</string>
-    <string name="link_setting_transport_fade">재생, 일시 중지 및 건너뛰기 시 페이드</string>
+    <string name="link_setting_transport_fade">곡 사이 페이드</string>
     <string name="link_setting_skip_silence">무음 건너뛰기</string>
     <string name="link_setting_normalize">곡 간 음량 균일하게</string>
     <string name="link_setting_autoplay">비슷한 곡 계속 재생</string>

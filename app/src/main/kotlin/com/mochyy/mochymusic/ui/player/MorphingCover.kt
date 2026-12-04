@@ -81,6 +81,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -109,9 +110,6 @@ import com.mochyy.mochymusic.ui.component.DownscaledBlur
 import com.mochyy.mochymusic.ui.component.rememberCoverBlurAvailable
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
-import com.mochyy.mochymusic.ui.player.flagship.AnimatedPlayGlyph
-import com.mochyy.mochymusic.ui.player.flagship.AnimatedSkipGlyph
-import com.mochyy.mochymusic.ui.player.flagship.SkipCycleState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.isActive
@@ -135,6 +133,7 @@ import com.mochyy.mochymusic.ui.player.flagship.AmbientColors
 import com.mochyy.mochymusic.ui.player.flagship.BlurredCoverPicture
 import com.mochyy.mochymusic.ui.player.flagship.CoverVeil
 import com.mochyy.mochymusic.ui.player.flagship.FollowPicture
+import com.mochyy.mochymusic.ui.player.customize.CoverArtBox
 import com.mochyy.mochymusic.ui.player.customize.coverArtBox
 import com.mochyy.mochymusic.ui.player.customize.coverArtBoxF
 import com.mochyy.mochymusic.ui.player.customize.usesBoxedStage
@@ -226,10 +225,12 @@ private class MorphEndpointsPx(
     /** how far the controls under the cover were moved, px down; read while laying out */
     val coverOffset: () -> Float,
 ) {
+    private val baseArt = floatArrayOf(fullArtXPx, fullArtYPx, fullArtWidthPx, fullArtHeightPx)
+
     /** the full-size cover's box (x, y, width, height), its region moved with the controls under it */
     fun fullArt(): FloatArray {
         val offset = coverOffset()
-        if (offset == 0f) return floatArrayOf(fullArtXPx, fullArtYPx, fullArtWidthPx, fullArtHeightPx)
+        if (offset == 0f) return baseArt
         val box = coverArtBoxF(boxedStage, fullWidthPx, fullHeightPx, statusTopPx, dpPx, offset)
         return floatArrayOf(box.x, box.y, box.width, box.height)
     }
@@ -438,6 +439,7 @@ fun MorphingCover(
      * How far the controls under the cover were moved, px down (up when negative): its region
      * ends where they start, so the cover zooms with them. Read while laying out only.
      */
+    coverOverride: CoverArtBox? = null,
     coverOffsetProvider: () -> Float = { 0f },
     // told when a youtube video starts or stops showing on the cover, so the chevron can offer the full video mode
     onVideoShowingChange: (Boolean) -> Unit = {},
@@ -509,7 +511,7 @@ fun MorphingCover(
         label = "miniArtWidth"
     )
 
-    val endpoints = remember(maxWidth, maxHeight, statusBarTop, coverStyle, animatedMiniArtWidth, pillFrame) {
+    val endpoints = remember(maxWidth, maxHeight, statusBarTop, coverStyle, animatedMiniArtWidth, pillFrame, coverOverride) {
         val miniHeight = pillFrame.height
         val miniArtWidth = animatedMiniArtWidth
         val miniArtHeight = 48.dp * miniScale
@@ -518,7 +520,7 @@ fun MorphingCover(
         val miniArtX = pillFrame.start + 8.dp
         val miniArtY = (miniHeight - miniArtHeight) / 2
 
-        val miniPlaySize = if (pillFrame.merged) 36.dp * miniScale else 46.dp
+        val miniPlaySize = 36.dp * miniScale
         val miniSkipSize = miniPlaySize
         val miniSkipX = maxWidth - pillFrame.end - 12.dp - miniSkipSize
         val miniSkipY = (miniHeight - miniSkipSize) / 2
@@ -530,7 +532,7 @@ fun MorphingCover(
         val firstButtonX = if (pillFrame.withPrevious) miniPrevX else miniPlayX
         val miniTextWidth = (firstButtonX - 10.dp - miniTextX).coerceAtLeast(0.dp)
 
-        val artBox = coverArtBox(coverStyle, maxWidth, maxHeight, statusBarTop)
+        val artBox = coverOverride ?: coverArtBox(coverStyle, maxWidth, maxHeight, statusBarTop)
 
         MorphEndpoints(
             miniArtWidth = miniArtWidth,
@@ -597,7 +599,7 @@ fun MorphingCover(
                 growLate = coverStyle != PlayerCoverStyle.EDGE_TO_EDGE,
                 statusTopPx = statusBarTop.toPx(),
                 dpPx = density.density,
-                coverOffset = { currentCoverOffset() },
+                coverOffset = { if (coverOverride == null) currentCoverOffset() else 0f },
             )
         }
     }
@@ -1178,7 +1180,8 @@ fun MorphingCover(
             }
         }
 
-        if (moduleMini == null) {
+        val miniControlsVisible by remember { derivedStateOf { progressProvider() < 0.5f } }
+        if (moduleMini == null && miniControlsVisible) {
             MiniSongInfo(
                 carousel = carousel,
                 trackInfo = trackInfo,
@@ -1209,20 +1212,23 @@ fun MorphingCover(
                         alpha = (1f - (p / 0.5f)).coerceIn(0f, 1f)
                     }
             ) {
-                MiniPlayerButton(onClick = { playerConnection?.togglePlayPause() }) {
+                MiniPlayerButton(
+                    label = stringResource(if (isPlaying) R.string.flagship_pause else R.string.flagship_play),
+                    onClick = { playerConnection?.togglePlayPause() },
+                ) {
                     val tint = MaterialTheme.colorScheme.onSurface
                     // replay pops in for a finished song; play and pause swap with the flagship's squash
                     AnimatedContent(
-                        targetState = playbackState == Player.STATE_ENDED,
+                        targetState = when {
+                            playbackState == Player.STATE_ENDED -> R.drawable.replay
+                            isPlaying -> R.drawable.podium_pause
+                            else -> R.drawable.podium_play
+                        },
                         transitionSpec = { MiniIconSwap },
                         contentAlignment = Alignment.Center,
                         label = "miniPlayerIcon",
-                    ) { ended ->
-                        if (ended) {
-                            Icon(painter = painterResource(R.drawable.replay), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-                        } else {
-                            AnimatedPlayGlyph(playing = isPlaying, color = tint, height = MiniPlayHeight)
-                        }
+                    ) { icon ->
+                        Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(MiniTransportIconSize))
                     }
                 }
             }
@@ -1245,11 +1251,9 @@ fun MorphingCover(
                         alpha = (1f - (p / 0.5f)).coerceIn(0f, 1f)
                     }
             ) {
-                val skipScope = rememberCoroutineScope()
-                val skipCycle = remember { SkipCycleState() }
                 MiniPlayerButton(
+                    label = stringResource(R.string.flagship_next),
                     onClick = {
-                        skipScope.launch { skipCycle.step() }
                         playerConnection?.let { connection ->
                             // through the same skip as every other button (its fade, the cast), with the row gliding first so the song change can't make it stutter
                             val row = currentCarousel
@@ -1261,7 +1265,7 @@ fun MorphingCover(
                         }
                     },
                 ) {
-                    AnimatedSkipGlyph(cycle = skipCycle, backwards = false, color = MaterialTheme.colorScheme.onSurface, width = MiniSkipWidth)
+                    Icon(painterResource(R.drawable.podium_next), contentDescription = null, modifier = Modifier.size(MiniTransportIconSize))
                 }
             }
         }
@@ -1272,8 +1276,6 @@ fun MorphingCover(
 @Composable
 private fun MiniPreviousButton(progressProvider: () -> Float, endpointsPx: MorphEndpointsPx, size: Dp) {
     val playerConnection = LocalPlayerConnection.current
-    val scope = rememberCoroutineScope()
-    val cycle = remember { SkipCycleState() }
     Box(
         modifier = Modifier
             .morphLayout(
@@ -1292,12 +1294,10 @@ private fun MiniPreviousButton(progressProvider: () -> Float, endpointsPx: Morph
             }
     ) {
         MiniPlayerButton(
-            onClick = {
-                scope.launch { cycle.step() }
-                playerConnection?.seekToPrevious()
-            },
+            label = stringResource(R.string.flagship_previous),
+            onClick = { playerConnection?.seekToPrevious() },
         ) {
-            AnimatedSkipGlyph(cycle = cycle, backwards = true, color = MaterialTheme.colorScheme.onSurface, width = MiniSkipWidth)
+            Icon(painterResource(R.drawable.podium_previous), contentDescription = null, modifier = Modifier.size(MiniTransportIconSize))
         }
     }
 }
@@ -1314,8 +1314,7 @@ private val MiniButtonHighlight = RoundedHighlight(
 )
 
 // the old icons' size in their 20dp box: the play triangle nearly as tall, the skip pair nearly as wide
-private val MiniPlayHeight = 19.dp
-private val MiniSkipWidth = 19.dp
+private val MiniTransportIconSize = 23.dp
 
 /** Play turning into pause (and back) pops the new icon in from small as the old one shrinks away. */
 private val MiniIconSwap = (fadeIn(tween(160)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.6f)) togetherWith
@@ -1324,6 +1323,7 @@ private val MiniIconSwap = (fadeIn(tween(160)) + scaleIn(tween(220, easing = Fas
 // one of the mini player's buttons: a round highlight comes up under the finger and the button squishes with it
 @Composable
 private fun MiniPlayerButton(
+    label: String,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
@@ -1335,6 +1335,7 @@ private fun MiniPlayerButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = MiniButtonHighlight,
+                onClickLabel = label,
                 onClick = onClick,
             ),
         contentAlignment = Alignment.Center,

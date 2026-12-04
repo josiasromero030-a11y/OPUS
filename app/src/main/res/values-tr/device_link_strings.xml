@@ -81,7 +81,7 @@
     <string name="link_transition_manual">Crossfade</string>
     <string name="link_transition_crossmix">Crossmix</string>
     <string name="link_setting_crossfade_length">Crossfade uzunluğu</string>
-    <string name="link_setting_transport_fade">Çalma, duraklatma ve atlamada solma</string>
+    <string name="link_setting_transport_fade">Parçalar arası geçiş</string>
     <string name="link_setting_skip_silence">Sessizliği atla</string>
     <string name="link_setting_normalize">Şarkı sesini eşitle</string>
     <string name="link_setting_autoplay">Benzer şarkıları çalmaya devam et</string>
