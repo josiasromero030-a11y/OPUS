@@ -719,6 +719,94 @@ private fun PlaylistClassicBackdrop(
     }
 }
 
+@Composable
+internal fun PlaylistTopBar(
+    glassState: GlassState,
+    morph: () -> Float,
+    coverUrl: String?,
+    cover: (@Composable (Modifier) -> Unit)?,
+    background: State<Color>,
+    onBackClick: () -> Unit,
+    onBackLongClick: () -> Unit,
+    onMoreClick: (() -> Unit)?,
+    onMiniCoverClick: () -> Unit,
+    roundCapsule: Boolean = false,
+    mode: PlaylistModeBar? = null,
+    title: String? = null,
+    shareText: String? = null,
+) {
+    val showChrome by remember { derivedStateOf { morph() > 0.01f } }
+    val safeInsets = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
+    val safePadding = safeInsets.asPaddingValues()
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val statusBarTop = safePadding.calculateTopPadding()
+    val safeSide = maxOf(safePadding.calculateLeftPadding(direction), safePadding.calculateRightPadding(direction))
+    val barModifier = Modifier
+        .fillMaxWidth()
+        .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top))
+        .padding(top = 6.dp)
+        .height(47.dp)
+        .padding(horizontal = 12.dp + safeSide)
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        if (showChrome) {
+            // the theme colour underneath keeps the sharp rows from showing through the frost
+            ProgressiveGlassBackground(
+                state = glassState,
+                maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
+                tint = background.value.copy(alpha = 0.4f),
+                foundationColor = background.value,
+                direction = BlurDirection.BottomToTop,
+                steps = 3,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(statusBarTop + 96.dp)
+                    .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+            )
+        }
+
+        // keyed on the kind of mode only: a new count or a new lambda updates the bar in place,
+        // only going in or out of a mode plays the swap
+        AnimatedContent(
+            targetState = mode,
+            contentKey = { it?.javaClass },
+            transitionSpec = {
+                (fadeIn(tween(180, delayMillis = 60)) + slideInVertically(spring(dampingRatio = 0.8f, stiffness = 500f)) { -it / 3 })
+                    .togetherWith(fadeOut(tween(110)) + slideOutVertically(tween(160)) { -it / 4 })
+                    .using(SizeTransform(clip = false))
+            },
+            label = "playlistTopBarMode",
+        ) { shownMode ->
+            if (shownMode != null) {
+                PlaylistModeBarRow(
+                    mode = shownMode,
+                    glassState = glassState,
+                    coverUrl = coverUrl,
+                    cover = cover,
+                    tint = background,
+                    modifier = barModifier,
+                )
+            } else {
+                PlaylistNormalBarRow(
+                    modifier = barModifier,
+                    morph = morph,
+                    glassState = glassState,
+                    coverUrl = coverUrl,
+                    cover = cover,
+                    background = background,
+                    onBackClick = onBackClick,
+                    onBackLongClick = onBackLongClick,
+                    onMoreClick = onMoreClick,
+                    onMiniCoverClick = onMiniCoverClick,
+                    roundCapsule = roundCapsule,
+                    title = title,
+                    shareText = shareText,
+                )
+            }
+        }
+    }
+}
+
 /** back (with the mini cover once collapsed) on the left, the dots on the right */
 @Composable
 private fun PlaylistNormalBarRow(
