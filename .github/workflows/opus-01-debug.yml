@@ -67,7 +67,18 @@ jobs:
           GRADLE
           build_log="$RUNNER_TEMP/opus-gradle-build.log"
           set +e
-          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary > "$build_log" 2>&1
+          # Keep the Actions log bounded while preserving Gradle's original exit status.
+          gradle_log="$RUNNER_TEMP/opus-gradle-build.log"
+          if ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary > "$gradle_log" 2>&1; then
+            tail -c 100000 "$gradle_log"
+          else
+            build_status=$?
+            echo "::group::Gradle error diagnostics"
+            grep -E '(^e: |error:|^FAILURE:|^\* What went wrong:|^Execution failed for task|^Caused by:)' "$gradle_log" | tail -c 100000 || true
+            echo "::endgroup::"
+            tail -c 150000 "$gradle_log"
+            exit "$build_status"
+          fi > "$build_log" 2>&1
           build_status=$?
           set -e
           echo "Gradle exit status: $build_status"
