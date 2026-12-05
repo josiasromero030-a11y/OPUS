@@ -143,12 +143,9 @@ private class BootView(context: Context) : View(context) {
             return
         }
         val now = SystemClock.uptimeMillis()
-        if (clip.started < 0 && !clip.stopped) {
-            clip.started = now
-            clip.chime?.invoke()
-        }
-        if (clip.started < 0) return
-        val elapsed = (now - clip.started).coerceAtMost(BOOT_DURATION.toLong()).toInt()
+        val firstFrame = clip.started < 0
+        if (firstFrame && clip.stopped) return
+        val elapsed = if (firstFrame) 0 else (now - clip.started).coerceAtMost(BOOT_DURATION.toLong()).toInt()
         val time = if (clip.reduced) BOOT_DURATION - 1 else elapsed.coerceAtMost(BOOT_DURATION - 1)
         val scale = min(width.toFloat() / movie.width(), height.toFloat() / movie.height())
         canvas.save()
@@ -157,6 +154,11 @@ private class BootView(context: Context) : View(context) {
         movie.setTime(time.coerceAtMost(movie.duration() - 1))
         movie.draw(canvas, 0f, 0f)
         canvas.restore()
+        if (firstFrame) {
+            // Movie can rasterize lazily here. Start the sound and clock after that first draw.
+            clip.started = SystemClock.uptimeMillis()
+            clip.chime?.invoke()
+        }
 
         if (clip.stopped || clip.complete.isCompleted) return
         val end = if (clip.reduced) 500 else BOOT_DURATION
