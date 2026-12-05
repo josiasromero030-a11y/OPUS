@@ -818,6 +818,7 @@ internal object UiCatalog {
         "Choose a song, then open its lyrics." to "Elige una canción y después abre su letra.",
         "A station plays many songs, so it has no lyrics here. Choose a song to see its words." to "Las emisoras no tienen una letra fija. Elige una canción para ver su letra.",
         "Find lyrics online?" to "¿Buscar la letra en línea?",
+        "OPUS shares the title, artist, album and duration with lyrics providers. Press Center to allow. Press Menu to go back." to "OPUS envía el título, artista, álbum y duración a los proveedores de letras. Pulsa el centro para permitirlo o Menú para volver.",
         "No lyrics found" to "No se encontró la letra",
         "Lyrics for this song aren't available." to "La letra de esta canción no está disponible.",
         "Lyrics unavailable offline" to "La letra no está disponible sin conexión",

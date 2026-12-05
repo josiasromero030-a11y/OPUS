@@ -13,8 +13,9 @@ object LrcParser {
     private val OFFSET = Regex("""^\s*\[offset:\s*([+-]?\d+)\s*]\s*$""", RegexOption.IGNORE_CASE)
     private val WORD_STAMP = Regex("""<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>""")
     private val SPACES = Regex("""\s+""")
-    private val AGENT = Regex("""\{agent:([^}]+)}""", RegexOption.IGNORE_CASE)
-    private val BACKGROUND = Regex("""\{bg}""", RegexOption.IGNORE_CASE)
+    // Android's ICU engine requires escaping both delimiters of a literal brace tag.
+    private val AGENT = Regex("""\{agent:([^}]+)\}""", RegexOption.IGNORE_CASE)
+    private val BACKGROUND = Regex("""\{bg\}""", RegexOption.IGNORE_CASE)
     private fun withoutVoiceTags(text: String) = BACKGROUND.replace(AGENT.replace(text, ""), "")
 
     fun parse(text: String?): List<LyricsLine> {

@@ -326,7 +326,7 @@ fun LyricsScreen(
                 result == null -> Finding(ink, quiet)
                 result == LyricsResult.NeedsConsent -> Message(
                     "Find lyrics online?",
-                    "Podium sends the song title, artist, album and length to ${gateway.attribution.name}. Press Center to allow. Menu goes back.",
+                    "OPUS shares the title, artist, album and duration with lyrics providers. Press Center to allow. Press Menu to go back.",
                     ink,
                     quiet,
                 )
