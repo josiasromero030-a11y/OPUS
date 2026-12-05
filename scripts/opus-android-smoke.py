@@ -12,8 +12,8 @@ ACTIVITY = f"{PACKAGE}/com.mochyy.mochymusic.IconDefault"
 FIXTURE = "/sdcard/Music/opus-qa.mp3"
 
 
-def adb(*args, **kwargs):
-    return subprocess.run(["adb", *args], check=True, capture_output=True, timeout=40, **kwargs).stdout
+def adb(*args, timeout=45, **kwargs):
+    return subprocess.run(["adb", *args], check=True, capture_output=True, timeout=timeout, **kwargs).stdout
 
 
 def seed(path, content):
@@ -29,8 +29,11 @@ def capture(directory, name):
 
 
 def launch(directory, label):
-    save_log(directory, label + "-startup.txt", "shell", "am", "start", "-W", "-a",
-             "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", ACTIVITY)
+    startup = adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c",
+                  "android.intent.category.LAUNCHER", "-n", ACTIVITY, timeout=120)
+    (directory / (label + "-startup.txt")).write_bytes(startup)
+    if b"Status: ok" not in startup:
+        raise RuntimeError(f"No arrancó {label}. Consultar el resultado de am start")
     time.sleep(8)
     save_log(directory, label + "-frames.txt", "shell", "dumpsys", "gfxinfo", PACKAGE, "framestats")
     capture(directory, label)
@@ -58,22 +61,23 @@ def log_errors(directory):
     raw = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
     (directory / "logcat-crash.txt").write_text(raw)
     report = subprocess.run(
-        ["adb", "exec-out", "run-as", PACKAGE, "cat", "files/last_crash.txt"],
+        ["adb", "shell", "-T", "run-as", PACKAGE, "cat", "files/last_crash.txt"],
         capture_output=True, timeout=15,
     )
-    if report.returncode == 0 and report.stdout:
+    has_report = report.returncode == 0 and b"crash report" in report.stdout.split(b"\n", 1)[0].lower()
+    if has_report:
         (directory / "last-crash.txt").write_bytes(report.stdout)
     # OPUS's uncaught handler can exit before Android writes to the crash buffer.
     main = adb("logcat", "-d", "-s", "MochyCrash:E", "AndroidRuntime:E", "OpusVintageLyrics:E")
     (directory / "logcat-opus.txt").write_bytes(main)
-    return bool(report.returncode == 0 and report.stdout or re.search(rf"Process: {re.escape(PACKAGE)}(?:,|\s)", raw))
+    return has_report or bool(re.search(rf"Process: {re.escape(PACKAGE)}(?:,|\s)", raw))
 
 
 def exercise(apk, directory, media):
     directory.mkdir(parents=True, exist_ok=True)
     if PACKAGE.encode() in adb("shell", "pm", "list", "packages", PACKAGE):
         adb("uninstall", PACKAGE)
-    adb("install", "-g", str(apk))
+    adb("install", "-g", str(apk), timeout=180)
     adb("logcat", "-c")
     adb("shell", "run-as", PACKAGE, "mkdir", "-p", "files/datastore", "shared_prefs", "no_backup")
     adb("shell", "run-as", PACKAGE, "touch", "no_backup/setup_wizard_completed")
@@ -136,6 +140,9 @@ def main():
         directory = options.output / label
         try:
             outcomes[label] = exercise(apk, directory, media)
+        except subprocess.CalledProcessError as failure:
+            stderr = failure.stderr.decode(errors="replace") if failure.stderr else ""
+            outcomes[label] = f"{failure}: {stderr.strip()[:500]}"
         except (RuntimeError, ValueError, subprocess.SubprocessError) as failure:
             outcomes[label] = str(failure)
         finally:

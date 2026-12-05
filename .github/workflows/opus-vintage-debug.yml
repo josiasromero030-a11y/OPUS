@@ -60,12 +60,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Hilt's pinned plugin marker is also published on Maven Central.
+          # Resolve the pinned plugin directly if a runner cannot fetch the Portal's marker.
           cat > "$RUNNER_TEMP/opus-plugin-repositories.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
                   mavenCentral()
+                  google()
                   gradlePluginPortal()
+              }
+              settings.pluginManagement.resolutionStrategy.eachPlugin {
+                  if (requested.id.id == 'com.google.dagger.hilt.android') {
+                      useModule("com.google.dagger:hilt-android-gradle-plugin:${requested.version}")
+                  }
               }
           }
           GRADLE
