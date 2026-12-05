@@ -99,16 +99,22 @@ def scroll_to(labels, directory, *, activate=False, swipes=3):
     return False
 
 
-def audit_settings(directory, theme):
-    captures = []
-    group = {"Playback and audio", "Reproducción y audio"}
+SETTINGS_GROUP = {"Playback and audio", "Reproducción y audio"}
+
+
+def open_settings_from_profile(directory):
     open_settings = {"Open settings", "Abrir ajustes", "Abrir configuración"}
     if not click({"Profile", "Perfil"}, directory, attempts=2):
         click({"Settings", "Ajustes", "Configuración"}, directory, attempts=2)
     time.sleep(1)
     if scroll_to(open_settings, directory, activate=True):
         time.sleep(1)
-    if not has_text(group, directory):
+    return has_text(SETTINGS_GROUP, directory)
+
+
+def audit_settings(directory, theme):
+    captures = []
+    if not open_settings_from_profile(directory):
         return captures
     capture(directory, f"modern-{theme}-settings")
     captures.append("settings")
@@ -124,6 +130,10 @@ def audit_settings(directory, theme):
     for name, labels, expected in screens:
         for _ in range(2):
             scroll("up")
+        if not has_text(SETTINGS_GROUP, directory) and not open_settings_from_profile(directory):
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            if not has_text(SETTINGS_GROUP, directory) and not open_settings_from_profile(directory):
+                continue
         if not scroll_to(labels, directory, activate=True):
             continue
         time.sleep(1)
@@ -138,8 +148,6 @@ def audit_settings(directory, theme):
             (directory / f"modern-{theme}-{name}.xml").write_bytes((directory / "last-window.xml").read_bytes())
             captures.append(name)
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        if name == "discord":
-            adb("shell", "input", "keyevent", "KEYCODE_BACK")
     if click({"Search settings", "Buscar ajustes"}, directory, attempts=2):
         adb("shell", "input", "text", "import")
         import_sync = {"Import & sync", "Importar y sincronizar"}
