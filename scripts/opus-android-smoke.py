@@ -97,10 +97,11 @@ def scroll_to(labels, directory, *, activate=False, swipes=3):
 
 def audit_settings(directory, theme):
     captures = []
-    if not click({"Profile", "Perfil"}, directory, attempts=2):
-        return captures
-    if not scroll_to({"Open settings", "Abrir ajustes", "Abrir configuración"}, directory, activate=True):
-        return captures
+    if not click({"Settings", "Ajustes", "Configuración"}, directory, attempts=2):
+        if not click({"Profile", "Perfil"}, directory, attempts=2):
+            return captures
+        if not scroll_to({"Open settings", "Abrir ajustes", "Abrir configuración"}, directory, activate=True):
+            return captures
     if not scroll_to({"Playback and audio", "Reproducción y audio"}, directory, swipes=0):
         return captures
     capture(directory, f"modern-{theme}-settings")
@@ -133,6 +134,18 @@ def audit_settings(directory, theme):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         if name == "discord":
             adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    if click({"Search settings", "Buscar ajustes"}, directory, attempts=2):
+        adb("shell", "input", "text", "import")
+        import_sync = {"Import & sync", "Importar y sincronizar"}
+        import_button = {"Import", "Importar"}
+        provider_heading = {"Sign in and choose", "Iniciar sesión y elegir"}
+        if click(import_sync, directory, attempts=2):
+            opened = click(import_button, directory, attempts=1)
+            if not opened and click(import_sync, directory, attempts=2):
+                opened = click(import_button, directory, attempts=1)
+            if opened and has_text(provider_heading, directory):
+                capture(directory, f"modern-{theme}-providers")
+                captures.append("providers")
     return captures
 
 
@@ -152,7 +165,7 @@ def log_errors(directory):
     return has_report or bool(re.search(rf"Process: {re.escape(PACKAGE)}(?:,|\s)", raw))
 
 
-def exercise(apk, directory, media):
+def prepare_apk(apk, directory, dark_mode):
     directory.mkdir(parents=True, exist_ok=True)
     if PACKAGE.encode() in adb("shell", "pm", "list", "packages", PACKAGE):
         adb("uninstall", PACKAGE)
@@ -163,9 +176,14 @@ def exercise(apk, directory, media):
     seed("shared_prefs/podium_guide.xml", b'<map><int name="version" value="2"/><boolean name="seen" value="true"/></map>')
     seed("shared_prefs/opus_vintage_device.xml",
          b'<map><string name="lyrics_theme">CONTINUOUS_LINE</string><boolean name="nostalgic_now_playing" value="false"/></map>')
-    # AndroidX PreferenceMap, one boolean key. No account or consent is seeded.
-    seed("files/datastore/settings.preferences_pb", b"\x0a\x14\x0a\x0esetupCompleted\x12\x02\x08\x01")
+    # AndroidX PreferenceMap. Only the setup marker and display preference are seeded.
+    setup_completed = b"\x0a\x14\x0a\x0esetupCompleted\x12\x02\x08\x01"
+    value = bytes([0x2A, len(dark_mode)]) + dark_mode
+    theme = b"\x0a\x08darkMode" + bytes([0x12, len(value)]) + value
+    seed("files/datastore/settings.preferences_pb", setup_completed + bytes([0x0A, len(theme)]) + theme)
 
+
+def exercise(directory, media):
     launch(directory, "modern-cold")
     if has_text({"Terms of Use", "Términos de uso"}, directory):
         raise RuntimeError("El arranque alcanzó la pantalla de términos. La prueba no registra consentimientos en nombre del usuario.")
@@ -206,29 +224,10 @@ def exercise(apk, directory, media):
             if b"Find lyrics online?" in xml:
                 raise RuntimeError("Letras abrió sin cierre, pero OPUS no encontró la letra embebida y pidió permiso para buscar en línea")
             raise RuntimeError("La jerarquía no confirmó ninguna de las letras embebidas de la pista")
-        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        if not click({"Menu", "Menú"}, directory, attempts=1):
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
     return "Letras abiertas dos veces"
-
-
-def visual_audit(directory):
-    audit = {}
-    adb("shell", "am", "force-stop", PACKAGE)
-    seed("shared_prefs/opus_interface_mode.xml", b'<map><boolean name="vintage" value="false"/></map>')
-    settings_path = "files/datastore/settings.preferences_pb"
-    for theme, dark_mode in (("light", b"OFF"), ("dark", b"ON")):
-        # Preferences protobuf. Append a string entry while preserving the other preferences.
-        value = bytes([0x2A, len(dark_mode)]) + dark_mode
-        entry = b"\x0a\x08darkMode" + bytes([0x12, len(value)]) + value
-        preferences = adb("exec-out", "run-as", PACKAGE, "cat", settings_path)
-        seed(settings_path, preferences + bytes([0x0A, len(entry)]) + entry)
-        launch(directory, f"modern-audit-{theme}")
-        try:
-            audit[theme] = audit_settings(directory, theme)
-        except (subprocess.SubprocessError, ET.ParseError) as failure:
-            audit[f"{theme}-error"] = str(failure)
-        (directory / "visual-audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n")
-        adb("shell", "am", "force-stop", PACKAGE)
 
 
 def main():
@@ -236,41 +235,46 @@ def main():
     parser.add_argument("apk", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("variant", choices=("base", "candidate"))
+    parser.add_argument("scenario", choices=("lyrics", "light", "dark"))
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
-    media = options.output / "fixture.flac"
-    subprocess.run([
-        "ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=120",
-        "-c:a", "flac", "-metadata", "title=OPUS QA embedded", "-metadata", "artist=OPUS QA",
-        "-metadata", "lyrics=[00:00.00]<00:00.00>Hola <00:00.50>世界\n[00:04.00]Una segunda línea",
-        str(media),
-    ], check=True, timeout=40)
     directory = options.output / options.variant
+    scenario = options.scenario
     outcomes = {}
     try:
-        outcomes["lyrics"] = exercise(options.apk, directory, media)
+        prepare_apk(options.apk, directory, b"OFF" if scenario == "light" else b"ON")
+        if scenario == "lyrics":
+            media = options.output / "fixture.flac"
+            subprocess.run([
+                "ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=120",
+                "-c:a", "flac", "-metadata", "title=OPUS QA embedded", "-metadata", "artist=OPUS QA",
+                "-metadata", "lyrics=[00:00.00]{agent:v1}<00:00.00>Hola <00:00.50>世界\n[00:04.00]Una segunda línea",
+                str(media),
+            ], check=True, timeout=40)
+            outcomes[scenario] = exercise(directory, media)
+            media.unlink()
+        else:
+            launch(directory, f"modern-audit-{scenario}")
+            outcomes[scenario] = audit_settings(directory, scenario)
     except subprocess.CalledProcessError as failure:
         stderr = failure.stderr.decode(errors="replace") if failure.stderr else ""
-        outcomes["lyrics"] = f"{failure}: {stderr.strip()[:500]}"
-    except (ET.ParseError, RuntimeError, ValueError, subprocess.SubprocessError) as failure:
-        outcomes["lyrics"] = str(failure)
+        outcomes[scenario] = f"{failure}: {stderr.strip()[:500]}"
+    except (ET.ParseError, RuntimeError, ValueError, OSError, subprocess.SubprocessError) as failure:
+        outcomes[scenario] = str(failure)
     try:
         if log_errors(directory):
-            outcomes["lyrics"] = "FATAL EXCEPTION"
+            outcomes["app"] = "FATAL EXCEPTION"
     except subprocess.SubprocessError as failure:
         outcomes["diagnostics"] = str(failure)
-    output = options.output / "outcomes.txt"
-    output.write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
-    media.unlink()
-    try:
-        visual_audit(directory)
-        if log_errors(directory):
-            outcomes["visual"] = "FATAL EXCEPTION"
-    except (RuntimeError, subprocess.SubprocessError) as failure:
-        outcomes["visual"] = str(failure)
-    output.write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
+    (options.output / "outcomes.txt").write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
     print(outcomes)
-    if outcomes["lyrics"] != "Letras abiertas dos veces" or "diagnostics" in outcomes or "visual" in outcomes:
+    if scenario == "lyrics":
+        completed = outcomes[scenario] == "Letras abiertas dos veces"
+    else:
+        expected = {"settings", "modules", "discord", "devices", "playback", "network", "customisation", "storage", "providers"}
+        captured = outcomes[scenario]
+        completed = isinstance(captured, list) and expected.issubset(captured)
+    if not completed or "diagnostics" in outcomes or "app" in outcomes:
         raise SystemExit("La validación Android no se completó. Consultar el artefacto de evidencia.")
 
 

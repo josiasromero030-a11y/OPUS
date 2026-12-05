@@ -10,18 +10,17 @@ permissions:
   actions: read
 jobs:
   android-smoke:
-    name: Android (${{ matrix.variant }})
+    name: Android (${{ matrix.scenario }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        variant: [base, candidate]
+        scenario: [lyrics, light, dark]
     env:
-      CANDIDATE_RUN: '47562462162'
-      CANDIDATE_SHA: a78ccfb31b38f803ffd7cf818ddd5b17ffa8e809
-      BASELINE_RUN: '47468093434'
-      VARIANT: ${{ matrix.variant }}
+      CANDIDATE_RUN: '47564434258'
+      CANDIDATE_SHA: 220f7ea5595c22f1b06ea2bd2cb565f152740d1a
+      SCENARIO: ${{ matrix.scenario }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -35,31 +34,28 @@ jobs:
           set -euo pipefail
           git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
           test "$(gh run view "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
-          apk_run="$CANDIDATE_RUN"
-          if [[ "$VARIANT" == base ]]; then apk_run="$BASELINE_RUN"; fi
           for attempt in {1..20}; do
-            artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$apk_run/artifacts" --jq '.artifacts[] | select(.name == "Opus-Vintage-debug" and .expired == false) | .id')"
+            artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN/artifacts" --jq '.artifacts[] | select(.name == "Opus-Vintage-debug" and .expired == false) | .id')"
             if [[ -n "$artifacts" ]]; then break; fi
-            if [[ "$(gh run view "$apk_run" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" == completed ]]; then
+            if [[ "$(gh run view "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" == completed ]]; then
               echo "::error::APK build finished without generating the expected artifact."
               exit 1
             fi
             sleep 15
           done
-          gh run download "$apk_run" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D apk
+          gh run download "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D apk
           (cd apk && sha256sum -c SHA256SUMS)
       - name: Test the APK on Android
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p android-evidence
-          printf 'Variant: %s\nBaseline run: %s\nCandidate run: %s\nCandidate source: %s\n' \
-            "$VARIANT" "$BASELINE_RUN" "$CANDIDATE_RUN" "$CANDIDATE_SHA" > android-evidence/provenance.txt
-          if ! command -v ffmpeg >/dev/null; then
+          printf 'Scenario: %s\nCandidate run: %s\nCandidate source: %s\n' \
+            "$SCENARIO" "$CANDIDATE_RUN" "$CANDIDATE_SHA" > android-evidence/provenance.txt
+          if [[ "$SCENARIO" == lyrics ]] && ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
-          ffmpeg -version | sed -n '1p'
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
@@ -86,11 +82,11 @@ jobs:
           adb shell wm dismiss-keyguard
           adb shell wm size 720x1600
           adb shell wm density 300
-          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence "$VARIANT"
+          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Opus-Android-smoke-${{ matrix.variant }}
+          name: Opus-Android-smoke-${{ matrix.scenario }}
           path: android-evidence/
           if-no-files-found: error
           retention-days: 14
