@@ -10,18 +10,24 @@ permissions:
   actions: read
 jobs:
   android-smoke:
+    name: Android (${{ matrix.variant }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, candidate]
     env:
       CANDIDATE_RUN: '47543587071'
       CANDIDATE_SHA: c9d0f9402f4d7da0ac6644a03b2816934c2c551b
       BASELINE_RUN: '47468093434'
+      VARIANT: ${{ matrix.variant }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Validate and download the existing signed APKs
+      - name: Validate and download the signed APK
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -29,17 +35,17 @@ jobs:
           set -euo pipefail
           git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
           test "$(gh run view "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
-          gh run download "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D baseline
-          gh run download "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D candidate
-          (cd baseline && sha256sum -c SHA256SUMS)
-          (cd candidate && sha256sum -c SHA256SUMS)
-      - name: Boot Android and compare the two APKs
+          apk_run="$CANDIDATE_RUN"
+          if [[ "$VARIANT" == base ]]; then apk_run="$BASELINE_RUN"; fi
+          gh run download "$apk_run" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D apk
+          (cd apk && sha256sum -c SHA256SUMS)
+      - name: Test the APK on Android
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p android-evidence
-          printf 'Baseline run: %s\nCandidate run: %s\nCandidate source: %s\n' \
-            "$BASELINE_RUN" "$CANDIDATE_RUN" "$CANDIDATE_SHA" > android-evidence/provenance.txt
+          printf 'Variant: %s\nBaseline run: %s\nCandidate run: %s\nCandidate source: %s\n' \
+            "$VARIANT" "$BASELINE_RUN" "$CANDIDATE_RUN" "$CANDIDATE_SHA" > android-evidence/provenance.txt
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
@@ -63,7 +69,7 @@ jobs:
           test -s "$ANDROID_AVD_HOME/OpusQa.ini"
           "$emulator" -list-avds | tee android-evidence/available-avds.txt | grep -Fx OpusQa
           "$emulator" -avd OpusQa -no-window -no-audio -no-snapshot -no-boot-anim \
-            -no-metrics -gpu swiftshader_indirect -cores 4 -memory 4096 > android-evidence/emulator.log 2>&1 &
+            -no-metrics -gpu swiftshader -feature -Vulkan -cores 4 -memory 4096 > android-evidence/emulator.log 2>&1 &
           trap 'adb emu kill || true' EXIT
           timeout 180 adb wait-for-device
           timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
@@ -71,12 +77,11 @@ jobs:
           adb shell wm dismiss-keyguard
           adb shell wm size 720x1600
           adb shell wm density 300
-          python3 scripts/opus-android-smoke.py baseline/Opus-Vintage-universal-foss-debug.apk \
-            candidate/Opus-Vintage-universal-foss-debug.apk android-evidence
+          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence "$VARIANT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Opus-Android-smoke
+          name: Opus-Android-smoke-${{ matrix.variant }}
           path: android-evidence/
           if-no-files-found: error
           retention-days: 14

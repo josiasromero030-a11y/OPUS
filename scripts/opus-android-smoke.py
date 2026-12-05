@@ -171,30 +171,12 @@ def exercise(apk, directory, media):
         raise RuntimeError("El arranque alcanzó la pantalla de términos. La prueba no registra consentimientos en nombre del usuario.")
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     launch(directory, "modern-warm")
-    audit = {}
-    try:
-        audit["dark"] = audit_settings(directory, "dark")
-    except (subprocess.SubprocessError, ET.ParseError) as failure:
-        audit["dark-error"] = str(failure)
-
     adb("shell", "mkdir", "-p", "/sdcard/Music")
     adb("push", str(media), FIXTURE)
     save_log(directory, "import-intent.txt", "shell", "am", "start", "-W", "-n", ACTIVITY,
              "-a", "android.intent.action.SEND", "-t", "audio/mpeg",
              "--eu", "android.intent.extra.STREAM", "file://" + FIXTURE)
     time.sleep(4)
-    adb("shell", "am", "force-stop", PACKAGE)
-    # Preferences protobuf: field 1 contains a string key and a Value whose string is field 5.
-    dark_mode_off = b"\x0a\x11\x0a\x08darkMode\x12\x05\x2a\x03OFF"
-    settings_path = "files/datastore/settings.preferences_pb"
-    preferences = adb("exec-out", "run-as", PACKAGE, "cat", settings_path)
-    seed(settings_path, preferences + dark_mode_off)
-    launch(directory, "modern-light")
-    try:
-        audit["light"] = audit_settings(directory, "light")
-    except (subprocess.SubprocessError, ET.ParseError) as failure:
-        audit["light-error"] = str(failure)
-    (directory / "visual-audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n")
     adb("shell", "am", "force-stop", PACKAGE)
     seed("shared_prefs/opus_interface_mode.xml", b'<map><boolean name="vintage" value="true"/></map>')
     launch(directory, "vintage-cold")
@@ -204,6 +186,7 @@ def exercise(apk, directory, media):
             raise RuntimeError(f"No se encontró la acción esperada {labels}")
         time.sleep(1)
     capture(directory, "vintage-now-playing")
+    save_log(directory, "vintage-media-session.txt", "shell", "dumpsys", "media_session")
     for index in range(2):
         if not click({"Lyrics", "Letras"}, directory, attempts=2):
             opened = click({"More", "More options"}, directory, attempts=2)
@@ -225,11 +208,31 @@ def exercise(apk, directory, media):
     return "Letras abiertas dos veces"
 
 
+def visual_audit(directory):
+    audit = {}
+    adb("shell", "am", "force-stop", PACKAGE)
+    seed("shared_prefs/opus_interface_mode.xml", b'<map><boolean name="vintage" value="false"/></map>')
+    settings_path = "files/datastore/settings.preferences_pb"
+    for theme, dark_mode in (("dark", b"ON"), ("light", b"OFF")):
+        # Preferences protobuf. Append a string entry while preserving the other preferences.
+        value = bytes([0x2A, len(dark_mode)]) + dark_mode
+        entry = b"\x0a\x08darkMode" + bytes([0x12, len(value)]) + value
+        preferences = adb("exec-out", "run-as", PACKAGE, "cat", settings_path)
+        seed(settings_path, preferences + bytes([0x0A, len(entry)]) + entry)
+        launch(directory, f"modern-audit-{theme}")
+        try:
+            audit[theme] = audit_settings(directory, theme)
+        except (subprocess.SubprocessError, ET.ParseError) as failure:
+            audit[f"{theme}-error"] = str(failure)
+        (directory / "visual-audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n")
+        adb("shell", "am", "force-stop", PACKAGE)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("baseline", type=Path)
-    parser.add_argument("candidate", type=Path)
+    parser.add_argument("apk", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("variant", choices=("base", "candidate"))
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     media = options.output / "fixture.mp3"
@@ -239,23 +242,32 @@ def main():
         "-metadata", "lyrics=[00:00.00]<00:00.00>Hola <00:00.50>世界\n[00:04.00]Una segunda línea",
         str(media),
     ], check=True, timeout=40)
+    directory = options.output / options.variant
     outcomes = {}
-    for label, apk in (("base", options.baseline), ("candidate", options.candidate)):
-        directory = options.output / label
-        try:
-            outcomes[label] = exercise(apk, directory, media)
-        except subprocess.CalledProcessError as failure:
-            stderr = failure.stderr.decode(errors="replace") if failure.stderr else ""
-            outcomes[label] = f"{failure}: {stderr.strip()[:500]}"
-        except (RuntimeError, ValueError, subprocess.SubprocessError) as failure:
-            outcomes[label] = str(failure)
-        finally:
-            if log_errors(directory):
-                outcomes[label] = "FATAL EXCEPTION"
-    (options.output / "outcomes.txt").write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
-    print(outcomes)
+    try:
+        outcomes["lyrics"] = exercise(options.apk, directory, media)
+    except subprocess.CalledProcessError as failure:
+        stderr = failure.stderr.decode(errors="replace") if failure.stderr else ""
+        outcomes["lyrics"] = f"{failure}: {stderr.strip()[:500]}"
+    except (ET.ParseError, RuntimeError, ValueError, subprocess.SubprocessError) as failure:
+        outcomes["lyrics"] = str(failure)
+    try:
+        if log_errors(directory):
+            outcomes["lyrics"] = "FATAL EXCEPTION"
+    except subprocess.SubprocessError as failure:
+        outcomes["diagnostics"] = str(failure)
+    output = options.output / "outcomes.txt"
+    output.write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
     media.unlink()
-    if outcomes["candidate"] != "Letras abiertas dos veces":
+    try:
+        visual_audit(directory)
+        if log_errors(directory):
+            outcomes["visual"] = "FATAL EXCEPTION"
+    except (RuntimeError, subprocess.SubprocessError) as failure:
+        outcomes["visual"] = str(failure)
+    output.write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
+    print(outcomes)
+    if outcomes["lyrics"] != "Letras abiertas dos veces" or "diagnostics" in outcomes or "visual" in outcomes:
         raise SystemExit("La validación Android no se completó. Consultar el artefacto de evidencia.")
 
 
