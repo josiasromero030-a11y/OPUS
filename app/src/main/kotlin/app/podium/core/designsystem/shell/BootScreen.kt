@@ -66,13 +66,13 @@ fun BootScreen(reveal: BootReveal, onChime: () -> Unit, onFinished: () -> Unit, 
                     reveal.time = STILL_FRAME
                     delay(500)
                 } else {
-                    animate(0f, BOOT_DURATION.toFloat(), tween(BOOT_DURATION, easing = LinearEasing)) { value, _ ->
+                    animate(initialValue = 0f, targetValue = BOOT_DURATION.toFloat(), animationSpec = tween<Float>(BOOT_DURATION, easing = LinearEasing)) { value, _ ->
                         reveal.time = value.coerceAtMost((BOOT_DURATION - 1).toFloat())
                     }
                 }
             }
         }
-        animate(reveal.reveal, 1f, tween(if (reduced) 100 else 150, easing = LinearEasing)) { value, _ ->
+        animate(initialValue = reveal.reveal, targetValue = 1f, animationSpec = tween<Float>(if (reduced) 100 else 150, easing = LinearEasing)) { value, _ ->
             reveal.reveal = value
         }
         finished()
