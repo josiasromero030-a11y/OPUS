@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -79,8 +80,11 @@ def has_text(labels, directory):
 
 
 def scroll(direction="down"):
-    start, end = ("1160", "480") if direction == "down" else ("480", "1160")
-    adb("shell", "input", "swipe", "350", start, "350", end, "420")
+    height = int(os.environ.get("OPUS_QA_HEIGHT", "1600"))
+    x = str(round(height * 0.22))
+    lower, upper = str(round(height * 0.725)), str(round(height * 0.30))
+    start, end = (lower, upper) if direction == "down" else (upper, lower)
+    adb("shell", "input", "swipe", x, start, x, end, "420")
 
 
 def scroll_to(labels, directory, *, activate=False, swipes=3):

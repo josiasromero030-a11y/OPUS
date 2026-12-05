@@ -73,15 +73,26 @@ jobs:
           printf 'no\n' | "$avdmanager" create avd -n OpusQa -k "$image" --path "$ANDROID_AVD_HOME/OpusQa.avd"
           test -s "$ANDROID_AVD_HOME/OpusQa.ini"
           "$emulator" -list-avds | tee android-evidence/available-avds.txt | grep -Fx OpusQa
+          renderer=swiftshader
+          width=720
+          height=1600
+          density=300
+          if [[ "$SCENARIO" != lyrics ]]; then
+            renderer=swangle
+            width=540
+            height=1200
+            density=225
+          fi
+          export OPUS_QA_HEIGHT="$height"
           "$emulator" -avd OpusQa -no-window -no-audio -no-snapshot -no-boot-anim \
-            -no-metrics -gpu swiftshader -feature -Vulkan -cores 4 -memory 4096 > android-evidence/emulator.log 2>&1 &
+            -no-metrics -gpu "$renderer" -feature -Vulkan -cores 4 -memory 4096 > android-evidence/emulator.log 2>&1 &
           trap 'adb emu kill || true' EXIT
           timeout 180 adb wait-for-device
           timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
-          adb shell wm size 720x1600
-          adb shell wm density 300
+          adb shell wm size "${width}x${height}"
+          adb shell wm density "$density"
           python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO"
       - uses: actions/upload-artifact@v4
         if: always()
