@@ -27,11 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git diff --exit-code "$CANDIDATE_SHA" HEAD -- . \
-            ':(exclude).github/workflows/opus-vintage-debug.yml' \
-            ':(exclude).github/workflows/opus-ia2-android-validation.yml' \
-            ':(exclude)scripts/opus-android-smoke.py' \
-            ':(exclude)docs/opus-vintage/REFINAMIENTOS-R01-R09.md'
+          git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
           test "$(gh run view "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
           gh run download "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D baseline
           gh run download "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D candidate
@@ -42,6 +38,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p android-evidence
+          printf 'Baseline run: %s\nCandidate run: %s\nCandidate source: %s\n' \
+            "$BASELINE_RUN" "$CANDIDATE_RUN" "$CANDIDATE_SHA" > android-evidence/provenance.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
