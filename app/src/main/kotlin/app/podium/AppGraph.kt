@@ -145,8 +145,9 @@ internal class AppGraph(
         override suspend fun lyrics(request: LyricsRequest): LyricsResult {
             val id = TrackId(request.key)
             val metadata = catalog.metadata(id) ?: connection.mediaMetadata.value?.takeIf { it.id == id.providerKey }
-                ?: database.getSongById(id.providerKey)?.toMediaMetadata() ?: return LyricsResult.NotFound
-            val saved = database.lyrics(metadata.id).first()
+                ?: withContext(Dispatchers.IO) { database.getSongById(id.providerKey)?.toMediaMetadata() }
+                ?: return LyricsResult.NotFound
+            val saved = withContext(Dispatchers.IO) { database.lyrics(metadata.id).first() }
             val embedded = metadata.localUri?.let { uri ->
                 withContext(Dispatchers.IO) { com.mochyy.mochymusic.lyrics.readEmbeddedLyrics(context, Uri.parse(uri)) }
             }

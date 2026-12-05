@@ -457,7 +457,9 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
-        introRequested = savedInstanceState == null && intent?.action == Intent.ACTION_MAIN
+        val launchingVintage = getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE)
+            .getBoolean("vintage", false)
+        introRequested = savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && !launchingVintage
         if (introRequested) LaunchGate.begin() else LaunchGate.skip()
         // kept in step with the icon in use, in case it was switched some way other than customisation
         com.mochyy.mochymusic.utils.AppIcons.syncSplash(this)
@@ -665,6 +667,8 @@ class MainActivity : ComponentActivity() {
                 val setVintageMode: (Boolean) -> Unit = { enabled ->
                     vintageOpen = enabled
                     modePrefs.edit().putBoolean("vintage", enabled).apply()
+                    // Android 13+ persists this theme for the next system starting window.
+                    com.mochyy.mochymusic.utils.AppIcons.syncSplash(this@MainActivity)
                 }
                 val openVintage: () -> Unit = { setVintageMode(true) }
                 val artistStatusBackdrop = remember { mutableStateOf(false) }

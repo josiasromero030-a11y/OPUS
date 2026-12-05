@@ -75,6 +75,7 @@ import app.podium.player.api.AudioPulse
 import app.podium.player.api.PlayIntent
 import app.podium.player.api.PlaybackController
 import app.podium.player.api.PlaybackStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -85,6 +86,20 @@ interface LyricsGateway {
 
     /** The listener agreed to send song details to the lyrics service (D-11). */
     fun allow()
+}
+
+/** A database/provider failure must not cancel the UI's parent coroutine. */
+internal suspend fun loadLyricsSafely(
+    gateway: LyricsGateway,
+    request: LyricsRequest,
+    onFailure: (Exception) -> Unit = {},
+): LyricsResult = try {
+    gateway.lyrics(request)
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (failure: Exception) {
+    onFailure(failure)
+    LyricsResult.Failed
 }
 
 /**
@@ -128,7 +143,11 @@ fun LyricsScreen(
     var result by remember(request) { mutableStateOf<LyricsResult?>(null) }
     LaunchedEffect(request, reload) {
         result = null
-        result = request?.let { gateway.lyrics(it) }
+        result = request?.let {
+            loadLyricsSafely(gateway, it) { failure ->
+                android.util.Log.e("OpusVintageLyrics", "Unable to load lyrics", failure)
+            }
+        }
     }
     // The lyrics service asked Podium to wait (D-84): it asks again by itself once the wait is over.
     LaunchedEffect(result) {
@@ -397,6 +416,8 @@ private fun Lyric(text: String, color: Color, quiet: Color, shown: Int, swell: (
                 liveRegion = LiveRegionMode.Polite
             },
     ) {
+        // Navigation transitions can briefly measure an empty/unbounded display.
+        if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight || maxWidth <= 0.dp || maxHeight <= 0.dp) return@BoxWithConstraints
         // Generous margins: the words never touch the edge of the display.
         val marginX = maxWidth * 0.09f
         val marginY = maxHeight * 0.12f

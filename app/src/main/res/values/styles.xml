@@ -6,6 +6,12 @@
         <item name="postSplashScreenTheme">@style/Theme.mochy</item>
     </style>
 
+    <!-- Vintage owns its boot animation. A non-null transparent drawable prevents the system from substituting the launcher mark. -->
+    <style name="Theme.App.Starting.Vintage" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="windowSplashScreenBackground">@android:color/black</item>
+    </style>
+
     <!-- the anime icons' splash, only told apart on android 12+ (values-v31) -->
     <style name="Theme.App.Starting.Icon" parent="Theme.App.Starting" />
 

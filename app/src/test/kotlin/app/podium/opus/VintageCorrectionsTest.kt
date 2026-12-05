@@ -2,12 +2,40 @@ package app.podium.opus
 
 import app.podium.VintageSessionGate
 import app.podium.core.lyrics.LrcParser
+import app.podium.core.lyrics.LyricsAttribution
+import app.podium.core.lyrics.LyricsRequest
+import app.podium.core.lyrics.LyricsResult
+import app.podium.feature.nowplaying.LyricsGateway
+import app.podium.feature.nowplaying.loadLyricsSafely
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import app.podium.feature.nowplaying.SpectrumLevels
 import app.podium.player.api.AudioPulse
 import org.junit.Assert.*
 import org.junit.Test
 
 class VintageCorrectionsTest {
+    @Test fun lyricProviderFailureDoesNotEscape() = runBlocking {
+        val gateway = object : LyricsGateway {
+            override val attribution = LyricsAttribution("Test", "")
+            override fun allow() = Unit
+            override suspend fun lyrics(request: LyricsRequest): LyricsResult = error("Provider unavailable")
+        }
+        assertEquals(LyricsResult.Failed, loadLyricsSafely(gateway, LyricsRequest("test|song", "Song", "Artist")))
+    }
+
+    @Test fun lyricCancellationIsNotSwallowed() = runBlocking {
+        val gateway = object : LyricsGateway {
+            override val attribution = LyricsAttribution("Test", "")
+            override fun allow() = Unit
+            override suspend fun lyrics(request: LyricsRequest): LyricsResult = throw CancellationException("Screen closed")
+        }
+        try {
+            loadLyricsSafely(gateway, LyricsRequest("test|song", "Song", "Artist"))
+            fail("Cancellation must propagate")
+        } catch (_: CancellationException) { }
+    }
+
     @Test fun bootIsClaimedOnlyOncePerSession() {
         val session = VintageSessionGate()
         assertTrue(session.claimBoot())
