@@ -240,5 +240,5 @@ das letras</string>
     <string name="customise_lyrics_preview_translation">si je suis une pierre</string>
     <string name="settings_floating_lyrics">Letras flutuantes</string>
     <string name="settings_floating_lyrics_desc">Manter a linha que está sendo cantada em uma pequena bolha sobre outros aplicativos</string>
-    <string name="settings_floating_lyrics_detail">Toque na capa para reproduzir ou pausar, ou mantenha-a pressionada para abrir o Mochy. Arraste-a; ela se ajustará à borda mais próxima. Solte sobre Fechar para ocultá-la até voltar ao OPUS ou sobre Não mostrar novamente para desativá-la.</string>
+    <string name="settings_floating_lyrics_detail">Toque na capa para reproduzir ou pausar, ou mantenha-a pressionada para abrir o OPUS. Arraste-a; ela se ajustará à borda mais próxima. Solte sobre Fechar para ocultá-la até voltar ao OPUS ou sobre Não mostrar novamente para desativá-la.</string>
 </resources>

@@ -52,7 +52,7 @@
     <string name="devices_wrong_code">El código no coincide. Revisa la otra pantalla e inténtalo de nuevo.</string>
     <string name="devices_pair_full">Uno de los dispositivos alcanzó el límite de 10. Desvincula uno primero.</string>
     <string name="devices_pair_failed">No se pudo acceder. Asegúrate de estar en la misma red Wi-Fi.</string>
-    <string name="devices_pair_outdated">Ese dispositivo ejecuta una versión anterior de Mochy. Actualízalo.</string>
+    <string name="devices_pair_outdated">Ese dispositivo ejecuta una versión anterior de OPUS. Actualízalo.</string>
 
     <string name="remote_controlling">Controlando %1$s</string>
     <string name="remote_stop">Detener control</string>

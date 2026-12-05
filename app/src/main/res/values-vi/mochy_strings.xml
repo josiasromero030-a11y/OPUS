@@ -328,7 +328,7 @@
     <string name="scrobble_all_sent">Đã gửi hết</string>
     <string name="scrobble_send_later">Chưa gửi được. OPUS sẽ thử lại mỗi khi bạn có mạng.</string>
     <string name="scrobble_signed_in">Đã đăng nhập vào %1$s với tên %2$s. Từ giờ các bài hát bạn nghe sẽ được scrobble.</string>
-    <string name="scrobble_signed_out">%1$s đã đăng xuất Mochy. Hãy đăng nhập lại trong Cài đặt → Tích hợp để tiếp tục scrobble.</string>
+    <string name="scrobble_signed_out">%1$s đã đăng xuất OPUS. Hãy đăng nhập lại trong Cài đặt → Tích hợp để tiếp tục scrobble.</string>
     <string name="scrobble_sign_in_body">Dùng tên người dùng và mật khẩu %1$s của bạn. OPUS chỉ giữ khóa đăng nhập mà %1$s gửi về, không bao giờ lưu mật khẩu của bạn.</string>
     <string name="scrobble_username_hint">Tên người dùng %1$s của bạn</string>
     <string name="scrobble_password_hint">Mật khẩu %1$s của bạn</string>

@@ -32,7 +32,7 @@
     <string name="modules_link_checking">Comprobando…</string>
     <string name="modules_link_not_a_link">Eso no parece un enlace válido. Debería comenzar con https://</string>
     <string name="modules_link_unreachable">No se pudo acceder al enlace. Revisa tu conexión e inténtalo de nuevo.</string>
-    <string name="modules_link_not_a_module">El enlace respondió, pero no es un módulo compatible con Mochy.</string>
+    <string name="modules_link_not_a_module">El enlace respondió, pero no es un módulo compatible con OPUS.</string>
     <string name="modules_link_website">Es un sitio web, no un módulo.</string>
     <string name="modules_add_from_file">Añadir desde un archivo</string>
     <string name="modules_add_from_file_body">Un módulo que alguien te envió como .zip.</string>
@@ -215,7 +215,7 @@
     <string name="module_store_next">Siguiente</string>
     <string name="module_store_read_first">Lee hasta el final para continuar</string>
     <string name="module_store_fork_title">Estás usando un fork</string>
-    <string name="module_store_fork_body">Esta versión de Mochy no es una compilación oficial.</string>
+    <string name="module_store_fork_body">La Tienda de Módulos solo acepta compilaciones oficiales de Mochy. OPUS es una aplicación derivada.</string>
     <string name="module_store_fork_users_title">Lo que esto significa para ti</string>
     <string name="module_store_fork_users">No puedes abrir la Tienda de Módulos en esta versión. Todo lo demás funciona normalmente.</string>
     <string name="module_store_fork_devs_title">¿Creando tu propia versión de Mochy?</string>

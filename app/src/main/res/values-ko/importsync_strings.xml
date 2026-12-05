@@ -47,7 +47,7 @@
     <string name="yt_sync_now_desc_history">보관함, 재생목록 및 기록</string>
     <string name="yt_sync_now_desc_no_history">보관함 및 재생목록</string>
     <string name="yt_sync_pull_history_now_title">지금 YouTube 기록 가져오기</string>
-    <string name="yt_sync_pull_history_now_desc">Mochy에 없는 재생 내역만 추가합니다</string>
+    <string name="yt_sync_pull_history_now_desc">OPUS에 없는 재생 내역만 추가합니다</string>
     <string name="yt_sync_upload_playlists_title">기기 재생목록을 YouTube에 복사</string>
     <string name="yt_sync_upload_playlists_desc">기기 재생목록을 YouTube에 복사합니다</string>
     <string name="yt_sync_upload_playlists_detail">여기에만 있는 모든 재생목록의 복사본을 YouTube에 만듭니다</string>
@@ -56,10 +56,10 @@
     <string name="yt_sync_dialog_sign_out_body">보관함에 있는 항목은 유지됩니다. 다시 로그인할 때까지 동기화가 중지됩니다.</string>
     <string name="yt_sync_dialog_upload_title">기기 재생목록을 YouTube에 복사할까요?</string>
     <string name="yt_sync_dialog_upload_create">만들기</string>
-    <string name="yt_sync_dialog_upload_body">Mochy에만 있는 각 재생목록을 YouTube 계정에 비공개로 복사합니다. 이후 변경 사항은 양쪽에 적용됩니다.</string>
+    <string name="yt_sync_dialog_upload_body">OPUS에만 있는 각 재생목록을 YouTube 계정에 비공개로 복사합니다. 이후 변경 사항은 양쪽에 적용됩니다.</string>
     <string name="yt_sync_cancel">취소</string>
     <string name="yt_login_title">YouTube에 로그인</string>
-    <string name="yt_login_subtitle">Google의 공식 로그인 페이지입니다. Mochy에는 비밀번호가 공개되지 않습니다.</string>
+    <string name="yt_login_subtitle">Google의 공식 로그인 페이지입니다. OPUS에는 비밀번호가 공개되지 않습니다.</string>
     <string name="yt_login_signed_in_as">%1$s 계정으로 로그인됨</string>
     <string name="yt_login_signed_in_general">YouTube에 로그인됨</string>
     <string name="yt_login_failed">로그인을 완료할 수 없습니다. 다시 시도하세요.</string>
@@ -95,8 +95,8 @@
     <string name="account_resync_looking">%1$s에서 새 곡을 찾는 중…</string>
     <string name="account_resync_missing"> %1$s 항목을 찾을 수 없습니다.</string>
     <string name="account_import_signin_title">%1$s에 로그인</string>
-    <string name="account_import_resync_subtitle">%1$s의 공식 페이지입니다. Mochy는 다시 동기화할 재생목록만 읽습니다</string>
-    <string name="account_import_signin_subtitle">%1$s의 공식 페이지입니다. Mochy는 재생목록만 읽습니다</string>
+    <string name="account_import_resync_subtitle">%1$s의 공식 페이지입니다. OPUS는 다시 동기화할 재생목록만 읽습니다</string>
+    <string name="account_import_signin_subtitle">%1$s의 공식 페이지입니다. OPUS는 재생목록만 읽습니다</string>
     <string name="account_import_ytm_needs_signin">YouTube Music 가져오기는 앱의 YouTube 계정을 사용합니다. 로그인한 후 재생목록을 선택하세요.</string>
     <string name="account_import_reading_count">(%2$d개 중 %1$d개)</string>
     <string name="account_import_stop">중지</string>

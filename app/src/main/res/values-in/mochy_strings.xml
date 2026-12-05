@@ -340,7 +340,7 @@
     <string name="scrobble_all_sent">Semua sudah terkirim</string>
     <string name="scrobble_send_later">Belum bisa dikirim. OPUS terus mencoba setiap kamu online.</string>
     <string name="scrobble_signed_in">Masuk ke %1$s sebagai %2$s. Lagu yang kamu putar di-scrobble mulai sekarang.</string>
-    <string name="scrobble_signed_out">%1$s mengeluarkan Mochy. Masuk lagi di Pengaturan → Integrasi agar tetap scrobble.</string>
+    <string name="scrobble_signed_out">%1$s mengeluarkan OPUS. Masuk lagi di Pengaturan → Integrasi agar tetap scrobble.</string>
     <string name="scrobble_sign_in_body">Pakai nama pengguna dan kata sandi %1$s-mu. OPUS hanya menyimpan kunci masuk dari %1$s, tidak pernah kata sandimu.</string>
     <string name="scrobble_username_hint">Nama pengguna %1$s-mu</string>
     <string name="scrobble_password_hint">Kata sandi %1$s-mu</string>
@@ -456,7 +456,7 @@
     <string name="import_error_title">Error Impor</string>
     <string name="error_title">Error</string>
     <string name="error_eq_apply_failed">Gagal menerapkan profil ekualiser: %1$s</string>
-    <string name="mochy_equalizer">mochyEqualizer</string>
+    <string name="mochy_equalizer">OpusEqualizer</string>
     <string name="mochy_equalizer_desc">Pengaturan dan efek audio tingkat profesional</string>
     <string name="eq_simple">Sederhana</string>
     <string name="eq_advanced">Lanjutan</string>
@@ -464,7 +464,7 @@
     <string name="eq_label_mid">Mid</string>
     <string name="eq_label_treble">Treble</string>
     <string name="eq_preset_flat">Datar</string>
-    <string name="eq_preset_mochy_signature">mochy Signature</string>
+    <string name="eq_preset_mochy_signature">OPUS Signature</string>
     <string name="eq_preset_acoustic">Akustik</string>
     <string name="eq_preset_spatial">Panggung 3D</string>
     <string name="eq_preset_bass_boost">Penguat bass</string>
@@ -481,9 +481,9 @@
     <string name="eq_preset_dirac_music">Dirac Music</string>
     <string name="eq_preset_dirac_movie">Dirac Movie</string>
     <string name="eq_preset_dirac_game">Dirac Game</string>
-    <string name="eq_enable_title">mochyEqualizer</string>
+    <string name="eq_enable_title">OpusEqualizer</string>
     <string name="eq_enable_summary">Aktifkan atau nonaktifkan pemrosesan audio profesional</string>
-    <string name="eq_label_mochy">mochy Signature</string>
+    <string name="eq_label_mochy">OPUS Signature</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
     <string name="eq_label_dirac">Dirac Audio</string>
     <string name="eq_reset">Atur ulang</string>

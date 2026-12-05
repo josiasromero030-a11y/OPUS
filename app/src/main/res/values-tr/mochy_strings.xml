@@ -462,7 +462,7 @@
     <string name="import_error_title">İçe Aktarma Hatası</string>
     <string name="error_title">Hata</string>
     <string name="error_eq_apply_failed">Ekolayzır profilini kaydederken sorun oluştu: %1$s</string>
-    <string name="mochy_equalizer">mochyEqualizer</string>
+    <string name="mochy_equalizer">OpusEqualizer</string>
     <string name="mochy_equalizer_desc">Profesyonel seviye akustik ayar ve efektler</string>
     <string name="eq_simple">Basit</string>
     <string name="eq_advanced">Gelişmiş</string>
@@ -470,7 +470,7 @@
     <string name="eq_label_mid">Orta</string>
     <string name="eq_label_treble">Tiz</string>
     <string name="eq_preset_flat">Düz</string>
-    <string name="eq_preset_mochy_signature">mochy İmzası</string>
+    <string name="eq_preset_mochy_signature">OPUS İmzası</string>
     <string name="eq_preset_acoustic">Akustik</string>
     <string name="eq_preset_spatial">3D Sahne</string>
     <string name="eq_preset_bass_boost">Bas Yükseltici</string>
@@ -487,9 +487,9 @@
     <string name="eq_preset_dirac_music">Dirac Müzik</string>
     <string name="eq_preset_dirac_movie">Dirac Film</string>
     <string name="eq_preset_dirac_game">Dirac Oyun</string>
-    <string name="eq_enable_title">mochyEqualizer</string>
+    <string name="eq_enable_title">OpusEqualizer</string>
     <string name="eq_enable_summary">Profesyonel ses işlemeyi aç veya kapat</string>
-    <string name="eq_label_mochy">mochy İmzası</string>
+    <string name="eq_label_mochy">OPUS İmzası</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
     <string name="eq_label_dirac">Dirac Audio</string>
     <string name="eq_reset">Sıfırla</string>

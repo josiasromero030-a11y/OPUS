@@ -65,7 +65,7 @@
     <string name="module_server_built_in">Built in</string>
     <string name="module_server_remove">Remove %1$s</string>
     <string name="module_server_add">Add a server</string>
-    <string name="module_server_add_body">Paste a Monochrome site, or its server\'s own link. Mochy checks that it can search there before adding it.</string>
+    <string name="module_server_add_body">Paste a Monochrome site, or its server\'s own link. OPUS checks that it can search there before adding it.</string>
     <string name="module_server_add_button">Find and add</string>
     <string name="module_server_finding">Looking for its server…</string>
     <string name="module_server_not_found">Couldn\'t find a Monochrome server there. Try the site\'s main page, or the server\'s own link.</string>
@@ -139,8 +139,8 @@
     <string name="module_items_nothing">There\'s nothing in there %1$s can use.</string>
     <string name="module_items_broken">What\'s in there is broken, so it can\'t run. Ask whoever made it for a fixed copy.</string>
     <string name="module_items_too_big">That\'s too big for %1$s to take.</string>
-    <string name="modules_file_not_signed">This module runs its own code, so it has to be signed with the same key as your OPUS, and this copy isn\'t. Get the one made for your build of Mochy.</string>
-    <string name="modules_code_broken">This module\'s code didn\'t start. It may be made for a different version of Mochy.</string>
+    <string name="modules_file_not_signed">This module runs its own code, so it has to be signed with the same key as your OPUS, and this copy isn\'t. Get the one made for your build of OPUS.</string>
+    <string name="modules_code_broken">This module\'s code didn\'t start. It may be made for a different version of OPUS.</string>
     <string name="modules_github_no_release">That GitHub project hasn\'t published a release yet. Ask whoever made it to publish one with the module\'s .zip attached.</string>
     <string name="modules_github_no_module">The newest release has no module in it. OPUS looks for a .zip with \"mochyymodule\" in its name, like glass.mochyymodule.zip.</string>
     <string name="skin_customise_row">Customise %1$s</string>
@@ -231,7 +231,7 @@
     <string name="module_store_next">Next</string>
     <string name="module_store_read_first">Read to the end to continue</string>
     <string name="module_store_fork_title">You\'re using a fork</string>
-    <string name="module_store_fork_body">This copy of Mochy isn\'t an official build, so the Module Store turned it away.</string>
+    <string name="module_store_fork_body">The Module Store only accepts official builds of Mochy. OPUS is a fork.</string>
     <string name="module_store_fork_users_title">What this means for you</string>
     <string name="module_store_fork_users">You can\'t open the Module Store in this copy. Everything else works, including modules you add yourself. To use the store, get Mochy from its official releases.</string>
     <string name="module_store_fork_devs_title">Building your own Mochy?</string>
@@ -292,7 +292,7 @@
     <!-- script and code module security warning sheets -->
     <string name="module_script_warn_title">Heads up: third-party script</string>
     <string name="module_script_warn_code_title">Heads up: code module</string>
-    <string name="module_script_warn_body">Scripts run third-party code made by other people, not Mochy. Make sure you trust where this came from before adding it.</string>
+    <string name="module_script_warn_body">Scripts run third-party code made by other people, not OPUS. Make sure you trust where this came from before adding it.</string>
     <string name="module_script_warn_code_body">This module carries its own executable code (like a JS script runner). Only install it if you trust where it came from.</string>
     <string name="module_script_sandbox_title">What OPUS locks down</string>
     <string name="module_script_sandbox_body">Your YouTube login, WebDAV and cloud backup passwords, Discord session, API keys, local network, and private app files are sealed off. Anything trying to extract them gets blocked.</string>

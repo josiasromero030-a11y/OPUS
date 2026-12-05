@@ -25,7 +25,7 @@
     <string name="storage_cache_off">Desativado</string>
     <string name="storage_cache_mb">%1$d MB</string>
     <string name="storage_cache_gb">%1$d GB</string>
-    <string name="storage_cache_applies_later">O novo limite será aplicado na próxima vez que você abrir o Mochy.</string>
+    <string name="storage_cache_applies_later">O novo limite será aplicado na próxima vez que você abrir o OPUS.</string>
     <string name="storage_remove_downloads">Remover todos os downloads</string>
     <string name="storage_remove_downloads_title">Remover todos os downloads?</string>
     <string name="storage_remove_downloads_message">Todas as músicas baixadas serão excluídas deste celular. Elas continuarão na sua biblioteca e serão transmitidas novamente quando você as reproduzir, portanto será necessária uma conexão.</string>
@@ -50,7 +50,7 @@
     <string name="storage_place_note_cache">O cache começará do zero no novo local. O OPUS será reiniciado uma vez para concluir.</string>
     <string name="storage_place_card_note">Em um cartão de memória, o OPUS salva em sua própria pasta, que o Android apaga se o OPUS for desinstalado.</string>
     <string name="storage_place_choose_folder">Escolher uma pasta</string>
-    <string name="storage_place_folder_note">O Mochy salvará os arquivos em uma pasta Mochy dentro da pasta escolhida, sem alterar os outros arquivos.</string>
+    <string name="storage_place_folder_note">O OPUS salvará os arquivos em uma pasta Mochy dentro da pasta escolhida, sem alterar os outros arquivos.</string>
     <string name="storage_place_access_needed">Para salvar em %1$s, o OPUS precisa de acesso a todos os arquivos. O Android solicitará isso nas Configurações.</string>
     <string name="storage_place_allow_access">Permitir acesso</string>
     <string name="storage_place_no_access">O OPUS não recebeu acesso e não pode salvar nesse local. Permita o acesso ou escolha outra pasta.</string>

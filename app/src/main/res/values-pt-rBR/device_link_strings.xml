@@ -54,7 +54,7 @@
     <string name="devices_wrong_code">Esse código não corresponde. Confira a outra tela e tente novamente.</string>
     <string name="devices_pair_full">Um dos dispositivos já atingiu o limite de 10 conexões. Desconecte um primeiro.</string>
     <string name="devices_pair_failed">Não foi possível conectar. Confira se ambos estão na mesma rede Wi-Fi.</string>
-    <string name="devices_pair_outdated">Esse dispositivo está usando uma versão antiga do Mochy. Atualize-o e tente o código novamente</string>
+    <string name="devices_pair_outdated">Esse dispositivo está usando uma versão antiga do OPUS. Atualize-o e tente o código novamente</string>
 
     <!-- remote control mode -->
     <string name="remote_controlling">Controlando %1$s</string>

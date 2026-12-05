@@ -26,7 +26,7 @@
     <string name="storage_cache_off">Off</string>
     <string name="storage_cache_mb">%1$d MB</string>
     <string name="storage_cache_gb">%1$d GB</string>
-    <string name="storage_cache_applies_later">The new limit starts next time you open Mochy.</string>
+    <string name="storage_cache_applies_later">The new limit starts next time you open OPUS.</string>
     <string name="storage_remove_downloads">Remove all downloads</string>
     <string name="storage_remove_downloads_title">Remove all downloads?</string>
     <string name="storage_remove_downloads_message">Every downloaded song is deleted from this phone. They stay in your library and stream again when you play them, so they\'ll need a connection.</string>
@@ -56,7 +56,7 @@
     <string name="storage_place_note_cache">The cache starts fresh in the new place. OPUS restarts once to finish.</string>
     <string name="storage_place_card_note">On a memory card, OPUS saves into its own folder, which Android clears if OPUS is uninstalled.</string>
     <string name="storage_place_choose_folder">Choose a folder</string>
-    <string name="storage_place_folder_note">Mochy saves into a Mochy folder inside the one you pick, so nothing else in there is touched.</string>
+    <string name="storage_place_folder_note">OPUS saves into a Mochy folder inside the one you pick, so nothing else in there is touched.</string>
     <string name="storage_place_access_needed">To save in %1$s, OPUS needs All files access. Android asks for it in Settings.</string>
     <string name="storage_place_allow_access">Allow access</string>
     <string name="storage_place_no_access">OPUS didn\'t get access, so it can\'t save there. Allow it, or pick another folder.</string>

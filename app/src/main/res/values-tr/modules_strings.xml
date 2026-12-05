@@ -63,7 +63,7 @@
     <string name="module_server_built_in">Yerleşik</string>
     <string name="module_server_remove">%1$s kaldır</string>
     <string name="module_server_add">Sunucu ekle</string>
-    <string name="module_server_add_body">Bir Monochrome sitesini veya doğrudan sunucusunun bağlantısını yapıştır. Mochy eklemeden önce orada arama yapabildiğini denetler.</string>
+    <string name="module_server_add_body">Bir Monochrome sitesini veya doğrudan sunucusunun bağlantısını yapıştır. OPUS eklemeden önce orada arama yapabildiğini denetler.</string>
     <string name="module_server_add_button">Bul ve ekle</string>
     <string name="module_server_finding">Sunucusu aranıyor…</string>
     <string name="module_server_not_found">Orada bir Monochrome sunucusu bulunamadı. Sitenin ana sayfasını veya sunucunun kendi bağlantısını dene.</string>

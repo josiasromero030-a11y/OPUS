@@ -398,7 +398,7 @@ Caso não tenha problemas, recomendamos manter esta opção desativada.</string>
     <string name="scrobble_all_sent">Tudo enviado</string>
     <string name="scrobble_send_later">Ainda não foi possível enviar. O OPUS continuará tentando sempre que você estiver on-line.</string>
     <string name="scrobble_signed_in">Conectado ao %1$s como %2$s. A partir de agora, as músicas que você reproduzir serão registradas.</string>
-    <string name="scrobble_signed_out">O %1$s desconectou o Mochy. Entre novamente em Configurações → Integrações para continuar registrando suas reproduções.</string>
+    <string name="scrobble_signed_out">O %1$s desconectou o OPUS. Entre novamente em Configurações → Integrações para continuar registrando suas reproduções.</string>
     <string name="scrobble_sign_in_body">Use seu nome de usuário e senha do %1$s. O OPUS armazena apenas a chave de acesso que o %1$s retorna, nunca sua senha.</string>
     <string name="scrobble_username_hint">Seu nome de usuário do %1$s</string>
     <string name="scrobble_password_hint">Sua senha do %1$s</string>
@@ -528,7 +528,7 @@ do ano</string>
     <string name="error_eq_apply_failed">Falha ao aplicar o perfil do equalizador: %1$s</string>
 
     <!-- mochyEqualizer Strings -->
-    <string name="mochy_equalizer">mochyEqualizer</string>
+    <string name="mochy_equalizer">OpusEqualizer</string>
     <string name="mochy_equalizer_desc">Ajuste acústico e efeitos em nível profissional</string>
     <string name="eq_simple">Simples</string>
     <string name="eq_advanced">Avançado</string>
@@ -536,7 +536,7 @@ do ano</string>
     <string name="eq_label_mid">Médios</string>
     <string name="eq_label_treble">Agudos</string>
     <string name="eq_preset_flat">Plano</string>
-    <string name="eq_preset_mochy_signature">Assinatura Mochy</string>
+    <string name="eq_preset_mochy_signature">Assinatura OPUS</string>
     <string name="eq_preset_acoustic">Acústico</string>
     <string name="eq_preset_spatial">Palco 3D</string>
     <string name="eq_preset_bass_boost">Reforço de graves</string>
@@ -553,9 +553,9 @@ do ano</string>
     <string name="eq_preset_dirac_music">Dirac Music</string>
     <string name="eq_preset_dirac_movie">Dirac Movie</string>
     <string name="eq_preset_dirac_game">Dirac Game</string>
-    <string name="eq_enable_title">mochyEqualizer</string>
+    <string name="eq_enable_title">OpusEqualizer</string>
     <string name="eq_enable_summary">Ativar/desativar processamento de áudio profissional</string>
-    <string name="eq_label_mochy">Assinatura Mochy</string>
+    <string name="eq_label_mochy">Assinatura OPUS</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
     <string name="eq_label_dirac">Dirac Audio</string>
     <string name="eq_reset">Redefinir</string>
@@ -946,7 +946,7 @@ acesso rápido</string>
 
     <string name="perm_required">Obrigatória</string>
     <string name="perm_permissions">Permissões</string>
-    <string name="perm_intro_text">Estas permissões são necessárias para o funcionamento correto do Mochy. Conceda-as para continuar.</string>
+    <string name="perm_intro_text">Estas permissões são necessárias para o funcionamento correto do OPUS. Conceda-as para continuar.</string>
 
     <string name="perm_notif_title">Notificações</string>
     <string name="perm_notif_desc">Saiba imediatamente quando uma música estiver tocando e controle a reprodução pela barra de notificações.</string>

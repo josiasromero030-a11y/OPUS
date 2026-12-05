@@ -61,7 +61,7 @@
     <string name="module_server_built_in">Tích hợp sẵn</string>
     <string name="module_server_remove">Xóa %1$s</string>
     <string name="module_server_add">Thêm máy chủ</string>
-    <string name="module_server_add_body">Dán một trang Monochrome, hoặc liên kết riêng của máy chủ. Mochy sẽ kiểm tra xem có tìm kiếm được ở đó không rồi mới thêm.</string>
+    <string name="module_server_add_body">Dán một trang Monochrome, hoặc liên kết riêng của máy chủ. OPUS sẽ kiểm tra xem có tìm kiếm được ở đó không rồi mới thêm.</string>
     <string name="module_server_add_button">Tìm và thêm</string>
     <string name="module_server_finding">Đang tìm máy chủ của nó…</string>
     <string name="module_server_not_found">Không tìm thấy máy chủ Monochrome ở đó. Hãy thử trang chính của trang web, hoặc liên kết riêng của máy chủ.</string>
@@ -82,8 +82,8 @@
     <string name="module_info_built_in">Tích hợp sẵn trong OPUS</string>
     <string name="module_shader_problem">Shader trình phát của nó không tải được, nên trình phát dùng bản dự phòng: %1$s</string>
     <string name="module_shader_needs_13">Shader trình phát của nó cần Android 13, nên điện thoại này dùng bản dự phòng.</string>
-    <string name="module_glass_problem">Hiệu ứng kính của nó không tải được, nên các thanh giữ hiệu ứng mờ của Mochy: %1$s</string>
-    <string name="module_glass_needs_13">Hiệu ứng kính của nó cần Android 13 trở lên, nên điện thoại này giữ hiệu ứng mờ của Mochy.</string>
+    <string name="module_glass_problem">Hiệu ứng kính của nó không tải được, nên các thanh giữ hiệu ứng mờ của OPUS: %1$s</string>
+    <string name="module_glass_needs_13">Hiệu ứng kính của nó cần Android 13 trở lên, nên điện thoại này giữ hiệu ứng mờ của OPUS.</string>
     <string name="module_data_saver_on">Trình tiết kiệm dữ liệu đang bật</string>
     <string name="module_data_saver_capped">Khi trình tiết kiệm dữ liệu hoạt động, bài hát từ module này phát ở %1$s để dùng ít dữ liệu hơn.</string>
     <string name="module_data_saver_no_cap">Module này không có luồng nhẹ hơn, nên vẫn phát như bình thường. Hãy tắt nó khi dùng dữ liệu di động để tiết kiệm hơn.</string>

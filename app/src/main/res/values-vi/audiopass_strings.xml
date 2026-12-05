@@ -56,7 +56,7 @@
     <string name="audiopass_mode_exclusive_usb">USB độc quyền</string>
     <string name="audiopass_mode_exclusive_usb_desc">DAC chỉ mở riêng cho OPUS ở đúng tần số của bài hát. Không phải điện thoại nào cũng cho phép.</string>
     <string name="audiopass_mode_exclusive_dac">DAC tích hợp</string>
-    <string name="audiopass_mode_exclusive_dac_desc">Dành cho máy nghe nhạc có DAC riêng: giắc cắm tai nghe chỉ mở riêng cho Mochy.</string>
+    <string name="audiopass_mode_exclusive_dac_desc">Dành cho máy nghe nhạc có DAC riêng: giắc cắm tai nghe chỉ mở riêng cho OPUS.</string>
     <string name="audiopass_mode_needs">Cần Android %1$s</string>
     <string name="audiopass_blockers_title">Bit-perfect sẽ đợi cho đến khi những mục này được tắt</string>
     <string name="audiopass_blockers_clear_title">Không có gì cản trở</string>
