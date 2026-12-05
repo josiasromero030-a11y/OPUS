@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Run identical launcher and embedded-lyrics checks against signed debug APKs on a CI emulator."""
 import argparse
+import base64
 import json
 import re
+import shlex
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -18,7 +20,11 @@ def adb(*args, timeout=45, **kwargs):
 
 
 def seed(path, content):
-    adb("exec-in", "run-as", PACKAGE, "sh", "-c", f"'cat > {path}'", input=content)
+    encoded = base64.b64encode(content).decode("ascii")
+    command = shlex.quote(f"printf %s {encoded} | base64 -d > {shlex.quote(path)}")
+    adb("shell", "run-as", PACKAGE, "sh", "-c", command)
+    if adb("exec-out", "run-as", PACKAGE, "cat", path) != content:
+        raise RuntimeError(f"La preferencia de prueba {path} no se guardó completa")
 
 
 def save_log(directory, name, *args):
@@ -67,6 +73,69 @@ def click(labels, directory, *, long_press=False, attempts=4):
     return False
 
 
+def has_text(labels, directory):
+    return any(not labels.isdisjoint([node.get("text"), node.get("content-desc")])
+               for node in window(directory).iter("node"))
+
+
+def scroll(direction="down"):
+    start, end = ("1160", "480") if direction == "down" else ("480", "1160")
+    adb("shell", "input", "swipe", "350", start, "350", end, "420")
+
+
+def scroll_to(labels, directory, *, activate=False, swipes=3):
+    for index in range(swipes + 1):
+        if activate:
+            if click(labels, directory, attempts=1):
+                return True
+        elif has_text(labels, directory):
+            return True
+        if index < swipes:
+            scroll()
+    return False
+
+
+def audit_settings(directory, theme):
+    captures = []
+    if not click({"Profile", "Perfil"}, directory, attempts=2):
+        return captures
+    if not scroll_to({"Open settings", "Abrir ajustes", "Abrir configuración"}, directory, activate=True):
+        return captures
+    if not scroll_to({"Playback and audio", "Reproducción y audio"}, directory, swipes=0):
+        return captures
+    capture(directory, f"modern-{theme}-settings")
+    captures.append("settings")
+    screens = (
+        ("playback", {"Playback", "Reproducción"}, {"When a song won't play", "Cuando una canción no se reproduce"}),
+        ("network", {"App behaviour", "Comportamiento de la app"}, {"Network & data", "Red y datos"}),
+        ("customisation", {"Customisation", "Personalización"}, {"Customisation", "Personalización", "Customize", "Personalizar"}),
+        ("storage", {"Storage", "Almacenamiento"}, {"Storage", "Almacenamiento"}),
+        ("devices", {"Device integration", "Integración de dispositivos"}, {"Add device", "Añadir dispositivo", "Agregar dispositivo"}),
+        ("modules", {"Modules", "Módulos"}, {"Add module", "Add a module", "Añadir módulo", "Modules", "Módulos"}),
+        ("discord", {"Integrations", "Integraciones"}, {"Discord", "Discord Integration", "Integración de Discord"}),
+    )
+    for name, labels, expected in screens:
+        for _ in range(2):
+            scroll("up")
+        if not scroll_to(labels, directory, activate=True):
+            continue
+        time.sleep(1)
+        if name == "discord":
+            if not scroll_to(expected, directory, activate=True):
+                adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                continue
+            time.sleep(1)
+            expected = {"Discord"}
+        if scroll_to(expected, directory):
+            capture(directory, f"modern-{theme}-{name}")
+            (directory / f"modern-{theme}-{name}.xml").write_bytes((directory / "last-window.xml").read_bytes())
+            captures.append(name)
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        if name == "discord":
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    return captures
+
+
 def log_errors(directory):
     raw = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
     (directory / "logcat-crash.txt").write_text(raw)
@@ -98,8 +167,15 @@ def exercise(apk, directory, media):
     seed("files/datastore/settings.preferences_pb", b"\x0a\x14\x0a\x0esetupCompleted\x12\x02\x08\x01")
 
     launch(directory, "modern-cold")
+    if has_text({"Terms of Use", "Términos de uso"}, directory):
+        raise RuntimeError("El arranque alcanzó la pantalla de términos. La prueba no registra consentimientos en nombre del usuario.")
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     launch(directory, "modern-warm")
+    audit = {}
+    try:
+        audit["dark"] = audit_settings(directory, "dark")
+    except (subprocess.SubprocessError, ET.ParseError) as failure:
+        audit["dark-error"] = str(failure)
 
     adb("shell", "mkdir", "-p", "/sdcard/Music")
     adb("push", str(media), FIXTURE)
@@ -110,19 +186,24 @@ def exercise(apk, directory, media):
     adb("shell", "am", "force-stop", PACKAGE)
     # Preferences protobuf: field 1 contains a string key and a Value whose string is field 5.
     dark_mode_off = b"\x0a\x11\x0a\x08darkMode\x12\x05\x2a\x03OFF"
-    seed("files/datastore/settings.preferences_pb", b"\x0a\x14\x0a\x0esetupCompleted\x12\x02\x08\x01" + dark_mode_off)
+    settings_path = "files/datastore/settings.preferences_pb"
+    preferences = adb("exec-out", "run-as", PACKAGE, "cat", settings_path)
+    seed(settings_path, preferences + dark_mode_off)
     launch(directory, "modern-light")
-    if click({"Settings", "Configuración", "Ajustes"}, directory, attempts=2):
-        time.sleep(2)
-        capture(directory, "modern-settings-light")
+    try:
+        audit["light"] = audit_settings(directory, "light")
+    except (subprocess.SubprocessError, ET.ParseError) as failure:
+        audit["light-error"] = str(failure)
+    (directory / "visual-audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n")
     adb("shell", "am", "force-stop", PACKAGE)
     seed("shared_prefs/opus_interface_mode.xml", b'<map><boolean name="vintage" value="true"/></map>')
     launch(directory, "vintage-cold")
 
     for labels in ({"Local Music"}, {"Songs"}, {"OPUS QA embedded"}):
-        if not click(labels, directory):
+        if not scroll_to(labels, directory, activate=True):
             raise RuntimeError(f"No se encontró la acción esperada {labels}")
         time.sleep(1)
+    capture(directory, "vintage-now-playing")
     for index in range(2):
         if not click({"Lyrics", "Letras"}, directory, attempts=2):
             opened = click({"More", "More options"}, directory, attempts=2)
