@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,6 +29,7 @@ import androidx.compose.material.icons.rounded.TabletAndroid
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -78,8 +83,10 @@ fun rememberDevicesLink(): DevicesLink {
     }
 }
 
-internal val Muted = Color.White.copy(alpha = 0.6f)
-internal val Faint = Color.White.copy(alpha = 0.1f)
+internal val Muted: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground)
+internal val Faint: Color
+    @Composable get() = OpusForeground.copy(alpha = 0.1f)
 internal val LiveGreen = Color(0xFF5BD68A)
 internal val CardShape = RoundedCornerShape(22.dp)
 
@@ -113,7 +120,7 @@ internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
         fontSize = 30.sp,
         lineHeight = 32.sp,
         letterSpacing = (-0.03).em,
-        color = Color.White,
+        color = OpusForeground,
         modifier = modifier.padding(start = 2.dp, top = 4.dp),
     )
 }
@@ -141,15 +148,15 @@ internal fun PillButton(text: String, modifier: Modifier = Modifier, bright: Boo
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         color = when {
-            bright -> Color.Black
-            enabled -> Color.White
-            else -> Color.White.copy(alpha = 0.35f)
+            bright -> opusColor(Color.Black, Color.White)
+            enabled -> OpusForeground
+            else -> OpusForeground.copy(alpha = 0.45f)
         },
         maxLines = 1,
         modifier = modifier
             .pressBounce(interaction, pressedScale = 0.95f)
             .clip(CircleShape)
-            .background(if (bright) Color.White else Color.White.copy(alpha = 0.12f))
+            .background(if (bright) opusColor(Color.White, MaterialTheme.colorScheme.primary) else opusColor(Color.White.copy(alpha = 0.12f), OpusPanel))
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
     )
@@ -164,11 +171,11 @@ internal fun SheetButton(text: String, modifier: Modifier = Modifier, bright: Bo
             .pressBounce(interaction, pressedScale = 0.97f)
             .height(50.dp)
             .clip(CircleShape)
-            .background(if (bright) Color.White else Color.White.copy(alpha = 0.26f))
+            .background(if (bright) opusColor(Color.White, MaterialTheme.colorScheme.primary) else opusColor(Color.White.copy(alpha = 0.26f), OpusPanel))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, color = if (bright) Color.Black else Color.White)
+        Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, color = if (bright) opusColor(Color.Black, Color.White) else OpusForeground)
     }
 }
 
@@ -191,7 +198,7 @@ internal fun ToggleRow(
     ) {
         if (icon != null) {
             Box(Modifier.size(30.dp).clip(CircleShape).background(Faint), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = Color.White.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.size(16.dp))
+                Icon(icon, contentDescription = null, tint = OpusForeground.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
         }
@@ -201,10 +208,10 @@ internal fun ToggleRow(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
-                color = Color.White.copy(alpha = if (enabled) 1f else 0.4f),
+                color = OpusForeground.copy(alpha = if (enabled) 1f else 0.4f),
             )
             if (detail != null) {
-                Text(detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = Muted.copy(alpha = if (enabled) 0.6f else 0.3f))
+                Text(detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = if (enabled) Muted else Muted.copy(alpha = 0.55f))
             }
         }
         Spacer(Modifier.width(10.dp))
@@ -234,9 +241,9 @@ internal fun ActionRow(text: String, danger: Boolean = false, enabled: Boolean =
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         color = when {
-            !enabled -> Color.White.copy(alpha = 0.35f)
-            danger -> Color(0xFFFF8A80)
-            else -> Color.White
+            !enabled -> OpusForeground.copy(alpha = 0.35f)
+            danger -> opusColor(Color(0xFFFF8A80), MaterialTheme.colorScheme.error)
+            else -> OpusForeground
         },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

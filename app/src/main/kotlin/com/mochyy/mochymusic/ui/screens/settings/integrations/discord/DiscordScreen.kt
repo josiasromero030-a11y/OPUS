@@ -218,7 +218,11 @@ private fun AccountButton(
     ) {
         Text(
             text = text,
-            color = if (action != null) Color.White else DiscordColors.Secondary,
+            color = when {
+                inviting -> Color.White
+                action != null -> DiscordColors.Primary
+                else -> DiscordColors.Secondary
+            },
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
         )
@@ -300,7 +304,7 @@ private fun CustomizeSection(
         )
     }
     Spacer(gap)
-    DiscordTextCard(stringResource(R.string.discord_activity_name_title), settings.name, { text -> edit { copy(name = text) } }, hint = "Mochy")
+    DiscordTextCard(stringResource(R.string.discord_activity_name_title), settings.name, { text -> edit { copy(name = text) } }, hint = "OPUS")
 
     DiscordSectionTitle(stringResource(R.string.discord_section_strings))
     DiscordNoticeCard(stringResource(R.string.discord_empty_to_hide))

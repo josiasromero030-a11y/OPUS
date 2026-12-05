@@ -166,7 +166,7 @@ internal fun OrbStage(
                     .drawWithContent {
                         drawContent()
                         val t = amount.floatValue
-                        if (reduced || t <= 0f) return@drawWithContent
+                        if (reduced || t <= 0f || size.width <= 0f || size.height <= 0f) return@drawWithContent
                         // Seen through the hollow: a round window, its edge softly feathered into the dark,
                         // closing in from beyond the corners to a circle well inside the page's width.
                         val corner = hypot(size.width / 2f, size.height / 2f) / (1f - WINDOW_FEATHER) * 1.02f

@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.playback.audio
 
+import app.podium.player.service.VintageSpectrumListeners
+import app.podium.player.service.VintageSpectrumTap
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -26,6 +28,8 @@ import kotlin.math.sqrt
  */
 @UnstableApi
 class AudioSpectrum {
+
+    internal val vintage = VintageSpectrumTap()
 
     @Volatile private var lastAskedNs = 0L
 
@@ -76,7 +80,10 @@ class AudioSpectrum {
         encoding = format.pcmEncoding
     }
 
-    fun onStreamOffset(offsetUs: Long) { streamOffsetUs = offsetUs }
+    fun onStreamOffset(offsetUs: Long) {
+        if (offsetUs != streamOffsetUs) vintage.clear()
+        streamOffsetUs = offsetUs
+    }
 
     /** a seek or a new stream: what came before no longer lines up */
     fun flush() {
@@ -85,7 +92,9 @@ class AudioSpectrum {
 
     /** a new buffer for the sink, [presentationTimeUs] its first sample's time; it isn't moved */
     fun onBuffer(buffer: ByteBuffer, presentationTimeUs: Long) {
-        if (System.nanoTime() - lastAskedNs > ListenWindowNs) {
+        val vintageListening = VintageSpectrumListeners.active
+        val modernListening = System.nanoTime() - lastAskedNs <= ListenWindowNs
+        if (!modernListening && !vintageListening) {
             filled = 0
             pendingStartUs = Long.MIN_VALUE
             return
@@ -99,29 +108,33 @@ class AudioSpectrum {
             else -> return
         }
         if (rate <= 0 || ch <= 0) return
-        if (bandsFor != rate) placeBands(rate)
-
         val startUs = presentationTimeUs - streamOffsetUs
         val frameCount = buffer.remaining() / (bytes * ch)
+        val base = buffer.position()
+        if (vintageListening) {
+            vintage.offer(startUs, rate, ch, frameCount) { index ->
+                decodedSample(buffer, base + index * bytes)
+            }
+        }
+        if (!modernListening) {
+            filled = 0
+            pendingStartUs = Long.MIN_VALUE
+            return
+        }
+        if (bandsFor != rate) placeBands(rate)
         // a jump from where the last buffer left off (a gap, a stream change): start the window over
         val expected = if (pendingStartUs == Long.MIN_VALUE) Long.MIN_VALUE else pendingStartUs + filled * 1_000_000L / rate
         if (expected == Long.MIN_VALUE || kotlin.math.abs(startUs - expected) > 80_000L) {
             filled = 0
             pendingStartUs = startUs
         }
-        val base = buffer.position()
         val frameBytes = bytes * ch
         for (f in 0 until frameCount) {
             var sum = 0f
             val at = base + f * frameBytes
             for (c in 0 until ch) {
                 val i = at + c * bytes
-                sum += when (encoding) {
-                    C.ENCODING_PCM_16BIT -> buffer.getShort(i) / 32768f
-                    C.ENCODING_PCM_FLOAT -> buffer.getFloat(i)
-                    C.ENCODING_PCM_32BIT -> buffer.getInt(i) / 2147483648f
-                    else -> ((buffer.get(i).toInt() and 0xFF) or ((buffer.get(i + 1).toInt() and 0xFF) shl 8) or (buffer.get(i + 2).toInt() shl 16)) / 8388608f
-                }
+                sum += decodedSample(buffer, i)
             }
             pending[filled++] = sum / ch
             if (filled == FftSize) {
@@ -132,6 +145,14 @@ class AudioSpectrum {
                 pendingStartUs += Hop * 1_000_000L / rate
             }
         }
+    }
+
+    private fun decodedSample(buffer: ByteBuffer, i: Int): Float = when (encoding) {
+        C.ENCODING_PCM_16BIT -> buffer.getShort(i) / 32768f
+        C.ENCODING_PCM_FLOAT -> buffer.getFloat(i)
+        C.ENCODING_PCM_32BIT -> buffer.getInt(i) / 2147483648f
+        else -> ((buffer.get(i).toInt() and 0xFF) or ((buffer.get(i + 1).toInt() and 0xFF) shl 8) or
+            (buffer.get(i + 2).toInt() shl 16)) / 8388608f
     }
 
     /**
@@ -174,6 +195,7 @@ class AudioSpectrum {
     }
 
     private fun clear() {
+        vintage.clear()
         java.util.Arrays.fill(times, Long.MIN_VALUE)
         head = 0
         filled = 0

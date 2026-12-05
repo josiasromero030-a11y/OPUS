@@ -632,7 +632,7 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
          // The playing cover, read through the app's artwork loader (provided just above; read before
          // it, every cover came back empty and the artwork atmosphere never showed). Glass's
          // atmosphere and Carbon's palette and field (D-101) all come from it.
-         val nowPlayingArtState = rememberArtworkState(snapshot.item?.artworkUri, 96.dp)
+         val nowPlayingArtState = rememberArtworkState(snapshot.item?.artworkUri?.takeIf { power == Power.ON }, 96.dp)
          // Carbon's and Glass's colours from the cover (D-101, D-103); the matte instrument takes none.
          val lit = !colors.isIndustrial
          val cover = rememberCoverAnalysis(
@@ -772,18 +772,20 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                                         // While it boots the menu takes no input (the boot does) and stays hidden
                                         // until the dive, then comes forward out of the distance, into focus.
                                         CompositionLocalProvider(LocalInputRouter provides if (booting) idleRouter else router) {
-                                            Box(
-                                                Modifier
-                                                    .fillMaxSize()
-                                                    .graphicsLayer {
-                                                        if (!booting) return@graphicsLayer
-                                                        alpha = boot.reveal
+                                            if (!booting || boot.menuReady) {
+                                                Box(
+                                                    Modifier.fillMaxSize().graphicsLayer {
+                                                        alpha = if (booting) boot.reveal else 1f
                                                     },
-                                            ) {
-                                                ScreenOs(graph, snapshot, backStack, navigator, overlay, cover?.field, onSourceAction)
+                                                ) {
+                                                    ScreenOs(graph, snapshot, backStack, navigator, overlay, cover?.field, onSourceAction)
+                                                }
                                             }
                                         }
-                                        if (booting) BootScreen(boot, onChime = graph::onBootChime, onFinished = graph::onBootFinished)
+                                        if (booting) BootScreen(
+                                            boot, prepareChime = graph::prepareBootChime,
+                                            onChime = graph::onBootChime, onFinished = graph::onBootFinished,
+                                        )
                                     }
                                 }
                             }

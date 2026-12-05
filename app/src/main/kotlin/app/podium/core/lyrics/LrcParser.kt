@@ -10,7 +10,6 @@ package app.podium.core.lyrics
 object LrcParser {
 
     private val STAMP = Regex("""\[(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?(?:[.:](\d{1,3}))?]""")
-    private val LEADING_STAMPS = Regex("""^\s*((?:\[\d{1,3}:\d{1,2}(?::\d{1,2})?(?:[.:]\d{1,3})?]\s*)+)(.*)$""")
     private val OFFSET = Regex("""^\s*\[offset:\s*([+-]?\d+)\s*]\s*$""", RegexOption.IGNORE_CASE)
     private val WORD_STAMP = Regex("""<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>""")
     private val SPACES = Regex("""\s+""")
@@ -25,16 +24,22 @@ object LrcParser {
         for (raw in text.lineSequence()) {
             val offset = OFFSET.matchEntire(raw)
             if (offset != null) {
-                offsetMs = offset.groupValues[1].toLongOrNull() ?: 0L
+                offsetMs = offset.groupValues[1].toLongOrNull()?.coerceIn(-Int.MAX_VALUE.toLong(), Int.MAX_VALUE.toLong()) ?: 0L
                 continue
             }
-            val match = LEADING_STAMPS.matchEntire(raw) ?: continue
-            val body = match.groupValues[2]
+            val starts = ArrayList<Long>()
+            var bodyStart = raw.indexOfFirst { !it.isWhitespace() }
+            while (bodyStart >= 0 && bodyStart < raw.length && raw[bodyStart] == '[') {
+                val stamp = STAMP.matchAt(raw, bodyStart) ?: break
+                millis(stamp)?.let(starts::add)
+                bodyStart = stamp.range.last + 1
+                while (bodyStart < raw.length && raw[bodyStart].isWhitespace()) bodyStart++
+            }
+            val first = starts.minOrNull() ?: continue
+            val body = raw.substring(bodyStart)
             val agent = AGENT.find(body)?.groupValues?.get(1)
             val isBackground = BACKGROUND.containsMatchIn(body)
             val (text, timed) = words(withoutVoiceTags(body))
-            val starts = STAMP.findAll(match.groupValues[1]).mapNotNull { millis(it) }.toList()
-            val first = starts.minOrNull() ?: continue
             for (start in starts) {
                 // A repeated line (several stamps) repeats its words' timing from each start.
                 val shift = start - first

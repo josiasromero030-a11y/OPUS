@@ -38,7 +38,7 @@ enum class PresenceImage(val label: String, val forLargeImage: Boolean) {
     ARTWORK("Music artwork", true),
     ARTIST("Artist artwork", true),
     PLAYBACK_STATUS("Playback status", false),
-    APP_LOGO("Mochy logo", true),
+    APP_LOGO("OPUS logo", true),
     SPINNING_ARTIST("Rotating artist artwork", false),
     SPINNING_ARTWORK("Rotating music artwork", false),
     // a picture from the phone, put on a free host for discord like the rotating ones
@@ -69,7 +69,7 @@ enum class PresenceButtonTarget(val label: String, @DrawableRes val icon: Int) {
     SPOTIFY("Spotify", R.drawable.provider_spotify),
     APPLE_MUSIC("Apple Music", R.drawable.provider_apple_music),
     TIDAL("Tidal", R.drawable.provider_tidal),
-    MOCHY("Mochy on GitHub", R.drawable.github),
+    MOCHY("OPUS on GitHub", R.drawable.github),
 }
 
 data class PresenceButton(val text: String, val target: PresenceButtonTarget)
@@ -90,7 +90,7 @@ data class PresenceSettings(
     val largeImage: PresenceImage = PresenceImage.ARTWORK,
     val smallImage: PresenceImage = PresenceImage.PLAYBACK_STATUS,
     val button1: PresenceButton = PresenceButton("See on YouTube Music", PresenceButtonTarget.YOUTUBE_MUSIC),
-    val button2: PresenceButton = PresenceButton("Open Mochy", PresenceButtonTarget.MOCHY),
+    val button2: PresenceButton = PresenceButton("Open OPUS", PresenceButtonTarget.MOCHY),
     /** how long one full turn of the rotating artwork takes */
     val spinSeconds: Int = DefaultSpinSeconds,
     /** frames per second of the rotating artwork's GIF, one of [SpinFpsSteps] */
@@ -159,7 +159,13 @@ data class PresenceSettings(
             kind = PresenceKind.entries.find { it.prefValue == prefs[DiscordActivityTypeKey] } ?: Defaults.kind,
             refreshSeconds = (prefs[DiscordRefreshSecondsKey] ?: Defaults.refreshSeconds)
                 .coerceIn(MinRefreshSeconds, MaxRefreshSeconds),
-            name = prefs[DiscordActivityNameKey] ?: Defaults.name,
+            name = prefs[DiscordActivityNameKey]?.let { saved ->
+                when (saved) {
+                    "Mochy" -> PresenceText.AppName
+                    "{artist} on Mochy" -> Defaults.name
+                    else -> saved
+                }
+            } ?: Defaults.name,
             details = prefs[DiscordDetailsKey] ?: Defaults.details,
             state = prefs[DiscordStateKey] ?: Defaults.state,
             largeText = prefs[DiscordLargeTextKey] ?: Defaults.largeText,
@@ -172,7 +178,11 @@ data class PresenceSettings(
                 target = enumOf(prefs[DiscordButton1TargetKey], Defaults.button1.target),
             ),
             button2 = PresenceButton(
-                text = prefs[DiscordButton2TextKey] ?: Defaults.button2.text,
+                text = prefs[DiscordButton2TextKey]?.let { saved ->
+                    if (saved == "Open Mochy" &&
+                        enumOf(prefs[DiscordButton2TargetKey], Defaults.button2.target) == PresenceButtonTarget.MOCHY
+                    ) Defaults.button2.text else saved
+                } ?: Defaults.button2.text,
                 target = enumOf(prefs[DiscordButton2TargetKey], Defaults.button2.target),
             ),
             spinSeconds = (prefs[DiscordSpinSecondsKey] ?: Defaults.spinSeconds).coerceIn(MinSpinSeconds, MaxSpinSeconds),

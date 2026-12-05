@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,7 +60,8 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import java.io.File
 
 /** the darker card a module's row and the empty slots sit on, the mock's #131313 */
-internal val ModuleRowColor = Color(0xFF131314)
+internal val ModuleRowColor: Color
+    @Composable get() = opusColor(Color(0xFF131314), OpusPanel)
 
 /** green on, grey off, amber when it needs something (signing in, a server that didn't answer) */
 internal val StatusOn = Color(0xFF30D158)
@@ -215,7 +221,7 @@ internal fun ModuleSectionTitle(title: String, subtitle: String? = null, showDon
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp,
-                letterSpacing = (-0.6).sp, color = Color(0xFFB4B4B8), modifier = Modifier.weight(1f),
+                letterSpacing = (-0.6).sp, color = OpusSecondaryForeground, modifier = Modifier.weight(1f),
             )
             AnimatedVisibility(
                 showDone,
@@ -248,6 +254,7 @@ private fun DonePill(onClick: () -> Unit) {
 /** an empty slot drawn in dashes with a square plus in it: there's room for a module here */
 @Composable
 internal fun DashedSlot(text: String, onClick: () -> Unit, compact: Boolean = false) {
+    val strokeColor = opusColor(Color.White.copy(alpha = 0.32f), OpusDivider)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -256,7 +263,7 @@ internal fun DashedSlot(text: String, onClick: () -> Unit, compact: Boolean = fa
             .drawBehind {
                 val inset = 1.dp.toPx()
                 drawRoundRect(
-                    color = Color.White.copy(alpha = 0.32f),
+                    color = strokeColor,
                     topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
                     size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
                     cornerRadius = CornerRadius(23.dp.toPx()),
@@ -270,10 +277,10 @@ internal fun DashedSlot(text: String, onClick: () -> Unit, compact: Boolean = fa
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlusSquare(size = 40.dp)
                 Spacer(Modifier.width(14.dp))
-                Text(text, fontFamily = InterFontFamily, fontSize = 16.sp, color = Color.White.copy(alpha = 0.85f))
+                Text(text, fontFamily = InterFontFamily, fontSize = 16.sp, color = OpusForeground)
             }
         } else {
-            Text(text, fontFamily = InterFontFamily, fontSize = 19.sp, letterSpacing = (-0.3).sp, color = Color.White.copy(alpha = 0.88f))
+            Text(text, fontFamily = InterFontFamily, fontSize = 19.sp, letterSpacing = (-0.3).sp, color = OpusForeground)
             Spacer(Modifier.height(14.dp))
             PlusSquare(size = 52.dp)
         }
@@ -283,6 +290,7 @@ internal fun DashedSlot(text: String, onClick: () -> Unit, compact: Boolean = fa
 // the mock's outlined square with a thin plus
 @Composable
 private fun PlusSquare(size: Dp) {
+    val ink = OpusForeground
     Box(
         modifier = Modifier
             .size(size)
@@ -290,7 +298,7 @@ private fun PlusSquare(size: Dp) {
             .drawBehind {
                 val stroke = 1.2.dp.toPx()
                 drawRoundRect(
-                    color = Color.White.copy(alpha = 0.75f),
+                    color = ink.copy(alpha = 0.75f),
                     topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
                     size = androidx.compose.ui.geometry.Size(this.size.width - stroke, this.size.height - stroke),
                     cornerRadius = CornerRadius(this.size.minDimension * 0.2f),
@@ -298,8 +306,8 @@ private fun PlusSquare(size: Dp) {
                 )
                 val arm = this.size.minDimension * 0.32f
                 val c = center
-                drawLine(Color.White, c.copy(x = c.x - arm), c.copy(x = c.x + arm), stroke)
-                drawLine(Color.White, c.copy(y = c.y - arm), c.copy(y = c.y + arm), stroke)
+                drawLine(ink, c.copy(x = c.x - arm), c.copy(x = c.x + arm), stroke)
+                drawLine(ink, c.copy(y = c.y - arm), c.copy(y = c.y + arm), stroke)
             },
     )
 }

@@ -256,7 +256,7 @@ internal fun BackButton(onClick: () -> Unit) {
     ) {
         Icon(
             painterResource(R.drawable.podium_chevron_left), stringResource(R.string.back_content_desc),
-            tint = Color.White, modifier = Modifier.size(18.dp),
+            tint = OpusForeground, modifier = Modifier.size(18.dp),
         )
     }
 }

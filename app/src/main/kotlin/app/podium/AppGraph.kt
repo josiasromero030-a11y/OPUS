@@ -161,7 +161,9 @@ internal class AppGraph(
             if (raw.isBlank() || raw == LyricsEntity.LYRICS_NOT_FOUND) {
                 return if (OfflineMode.isOn) LyricsResult.Offline else LyricsResult.NotFound
             }
-            val lyrics = LrcParser.synced(raw) ?: LrcParser.plain(raw) ?: return LyricsResult.NotFound
+            val lyrics = withContext(Dispatchers.Default) {
+                LrcParser.synced(raw) ?: LrcParser.plain(raw)
+            } ?: return LyricsResult.NotFound
             return LyricsResult.Found(lyrics, attribution.copy(name = result.second.ifBlank { attribution.name }))
         }
     }
@@ -197,6 +199,9 @@ internal class AppGraph(
     fun wake() {
         if (power.value == Power.OFF) power.value = Power.ON
     }
+
+    suspend fun prepareBootChime(): Boolean =
+        deviceSettings.startupSound.value && playbackController.snapshot.value.intent != PlayIntent.PLAY && sounds.prepareChord()
 
     fun onBootChime() {
         if (deviceSettings.startupSound.value && playbackController.snapshot.value.intent != PlayIntent.PLAY) sounds.playChord()
@@ -248,7 +253,16 @@ private class OpusAudioPulse(private val connection: PlayerConnection) : AudioPu
         return AutoCloseable { AudioTap.stopListening() }
     }
 
+    override fun listenSpectrum() = app.podium.player.service.VintageSpectrumListeners.listen()
+
+    override fun spectrumContinuity(): Any? = connection.service.spectrumOf(connection.player)?.vintage?.continuity
+
     override fun spectrumAt(positionMs: Long, out: FloatArray): Boolean {
+        if (!connection.isEffectivelyPlayingNow || connection.service.castConnectionHandler?.isCasting?.value == true) return false
+        return connection.service.spectrumOf(connection.player)?.vintage?.read(positionMs, out) == true
+    }
+
+    private fun lyricSpectrumAt(positionMs: Long, out: FloatArray): Boolean {
         val now = System.nanoTime()
         if (!connection.isEffectivelyPlayingNow || connection.service.castConnectionHandler?.isCasting?.value == true) {
             available = false
@@ -278,7 +292,7 @@ private class OpusAudioPulse(private val connection: PlayerConnection) : AudioPu
     }
 
     override fun bassAt(positionMs: Long): Float {
-        if (!spectrumAt(positionMs, scratch)) return -1f
+        if (!lyricSpectrumAt(positionMs, scratch)) return -1f
         var low = 0f
         for (i in 0..4) low += scratch[i]
         return low / 5f

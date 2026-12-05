@@ -255,7 +255,7 @@ internal fun DiscordActivityPreview(
                 stringResource(R.string.discord_playing_prefix)
             }
         Text(
-            text = prefix + activity.name,
+            text = "${prefix.trimEnd()} ${activity.name}",
             color = DiscordColors.Primary,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
@@ -336,13 +336,13 @@ private fun Times(
                 .padding(horizontal = 8.dp)
                 .height(3.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.2f)),
+                .background(DiscordColors.Primary.copy(alpha = 0.2f)),
         ) {
             Box(
                 Modifier
                     .fillMaxWidth(elapsed.toFloat() / total)
                     .height(3.dp)
-                    .background(Color.White),
+                    .background(DiscordColors.Primary),
             )
         }
         Text(clock(total), color = DiscordColors.Secondary, fontSize = 9.sp, fontFamily = FontFamily.Monospace)

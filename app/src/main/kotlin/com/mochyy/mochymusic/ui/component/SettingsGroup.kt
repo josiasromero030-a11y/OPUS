@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -177,8 +179,8 @@ private fun ClusterRows(cluster: ItemCluster) {
         label = "pillInset"
     )
 
-    // Expanded sub-menu background slightly brighter than accent surface
-    val pillColor = opusColor(Color(0xFF282830), Color(0xFFE7EDF6)).copy(alpha = pillAlpha)
+    val pillColor = opusColor(Color(0xFF282830), OpusPanel).copy(alpha = pillAlpha)
+    val divider = opusColor(Color.Transparent, OpusDivider.copy(alpha = pillAlpha))
 
     Box(
         modifier = Modifier
@@ -186,6 +188,7 @@ private fun ClusterRows(cluster: ItemCluster) {
             .padding(horizontal = pillInset, vertical = pillInset / 2)
             .clip(RoundedCornerShape(22.dp))
             .background(pillColor)
+            .border(1.dp, divider, RoundedCornerShape(22.dp))
     ) {
         Column {
             SettingsItemRow(item = cluster.parent, style = SettingsGroupStyle.Grouped)

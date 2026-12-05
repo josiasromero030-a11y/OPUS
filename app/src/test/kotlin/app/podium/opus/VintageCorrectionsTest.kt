@@ -77,7 +77,10 @@ class VintageCorrectionsTest {
         assertTrue(levels.at(.5f) > .1f)
         assertEquals(0f, levels.at(0f), 0f)
         assertEquals(0f, levels.at(1f), 0f)
-        levels.release(1000f)
+        val level = levels.at(.5f)
+        levels.release(164f)
+        assertEquals(level * kotlin.math.exp(-1f), levels.at(.5f), .0001f)
+        levels.release(1300f)
         assertFalse(levels.hasMotion)
     }
 }

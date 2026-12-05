@@ -72,6 +72,8 @@ internal fun NowPlayingBackdrop(frame: PlaybackBackdropFrame, modifier: Modifier
         if (lyrics) 1f else 0f, tween(if (PodiumTheme.motion.reduced) 0 else 240), label = "lyrics shade",
     )
     Spacer(modifier.drawWithCache {
+        if (size.width <= 0f || size.height <= 0f) return@drawWithCache onDrawBehind { }
+
         val neutral = ModernPalette.Neutral
         val fallback = Brush.linearGradient(listOf(neutral.top, neutral.side, neutral.bottom), Offset.Zero, Offset(size.width * .8f, size.height))
         val lower = Brush.radialGradient(

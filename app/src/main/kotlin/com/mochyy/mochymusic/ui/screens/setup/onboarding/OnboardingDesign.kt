@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.ui.unit.em
@@ -34,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -61,11 +63,11 @@ internal object Onb {
     val Page: Color
         @Composable get() = opusColor(Color(0xFF1C1C1C), Color(0xFFFFFFFF))
     val Card: Color
-        @Composable get() = opusColor(Color(0xFF2C2C2C), Color(0xFFEFF2F7))
+        @Composable get() = opusColor(Color(0xFF2C2C2C), OpusPanel)
     val CardPressed: Color
-        @Composable get() = opusColor(Color(0xFF353535), Color(0xFFE1E9F6))
+        @Composable get() = opusColor(Color(0xFF353535), MaterialTheme.colorScheme.surfaceContainerHigh)
     val Field: Color
-        @Composable get() = opusColor(Color(0xFF2C2C2C), Color(0xFFEFF2F7))
+        @Composable get() = opusColor(Color(0xFF2C2C2C), OpusPanel)
     val Title: Color
         @Composable get() = opusColor(Color.White, Color(0xFF0B0F1A))
     val Subtitle: Color
@@ -77,7 +79,7 @@ internal object Onb {
     val ButtonPrimary: Color
         @Composable get() = opusColor(Color(0xFF5E5E5E), Color(0xFF1C4DCE))
     val ButtonSecondary: Color
-        @Composable get() = opusColor(Color(0xFF353535), Color(0xFFE7EDF6))
+        @Composable get() = opusColor(Color(0xFF353535), OpusPanel)
     val Badge: Color
         @Composable get() = opusColor(Color(0xFFD9D9D9), Color(0xFFDCE7FA))
 

@@ -2,6 +2,8 @@ package app.podium.feature.nowplaying.line
 
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PathMeasure
+import android.os.Build
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -75,7 +77,10 @@ internal fun ContinuousLine(
                 liveRegion = LiveRegionMode.Polite
             },
     ) {
-        val aspect = if (constraints.maxWidth > 0) constraints.maxHeight.toFloat() / constraints.maxWidth else 1f
+        if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight ||
+            constraints.maxWidth <= 0 || constraints.maxHeight <= 0
+        ) return@BoxWithConstraints
+        val aspect = constraints.maxHeight.toFloat() / constraints.maxWidth
         // Rounded so a resize by a pixel or two doesn't rebuild the drawing.
         val shape = (aspect * 50f).toInt() / 50f
         val outlines = remember { OutlineGlyphs() }
@@ -158,7 +163,9 @@ internal class OutlineGlyphs {
         path.reset()
         paint.getTextPath(text, 0, text.length, 0f, 0f, path)
         val advance = paint.measureText(text) / 100f
-        val points = path.approximate(0.6f)
+        val points = if (Build.VERSION.SDK_INT >= 26) path.approximate(0.6f) else null
+        if (points == null) return traceLegacyPath(advance)
+
         val contours = ArrayList<FloatArray>()
         val current = FloatList(64)
         var lastFraction = -1f
@@ -177,6 +184,26 @@ internal class OutlineGlyphs {
             i += 3
         }
         if (current.size >= 4) contours += current.toArray()
+        return Glyph.traced(contours, advance.coerceAtLeast(0.2f))
+    }
+
+    // Path.approximate arrived at API 26. Trace the same platform glyph on Android 7.
+    private fun traceLegacyPath(advance: Float): Glyph? {
+        val measure = PathMeasure(path, false)
+        val point = FloatArray(2)
+        val contours = ArrayList<FloatArray>()
+        do {
+            val length = measure.length
+            if (length <= 0f) continue
+            val segments = kotlin.math.ceil(length / 1.5f).toInt().coerceAtLeast(1)
+            val contour = FloatList((segments + 1) * 2)
+            for (i in 0..segments) {
+                if (measure.getPosTan(length * i / segments, point, null)) {
+                    contour.add((point[0] - point[1] * SLANT) / 100f, point[1] / 100f)
+                }
+            }
+            if (contour.size >= 4) contours += contour.toArray()
+        } while (measure.nextContour())
         return Glyph.traced(contours, advance.coerceAtLeast(0.2f))
     }
 

@@ -30,7 +30,7 @@
     <string name="devices_remote_control_tv_detail">Reproduza, avance faixas e altere as configurações da TV por este celular</string>
     <string name="devices_remote_control_phone_detail">Controle a reprodução e altere as configurações de um celular pelo outro</string>
     <string name="devices_auto_control">Assumir o controle quando conectar</string>
-    <string name="devices_auto_control_detail">Assim que o Mochy abrir nele, este celular se tornará o controle remoto</string>
+    <string name="devices_auto_control_detail">Assim que o OPUS abrir nele, este celular se tornará o controle remoto</string>
     <string name="devices_stream_local">Transmitir arquivos locais deste dispositivo</string>
     <string name="devices_stream_local_detail">Seus downloads e arquivos de música serão reproduzidos nele diretamente deste celular</string>
     <string name="devices_override_library">Substituir biblioteca do dispositivo</string>
@@ -44,7 +44,7 @@
     <string name="devices_pairing_code">Código do modo de pareamento</string>
     <string name="devices_detected">Detectado</string>
     <string name="devices_looking">Procurando dispositivos…</string>
-    <string name="devices_looking_detail">Abra a opção Adicionar dispositivo no outro celular ou a página do celular no Mochy da sua TV</string>
+    <string name="devices_looking_detail">Abra a opção Adicionar dispositivo no outro celular ou a página do celular no OPUS da sua TV</string>
     <string name="devices_connect">Conectar</string>
     <string name="devices_or">Ou</string>
     <string name="devices_enter_code">Inserir código</string>
@@ -62,7 +62,7 @@
     <string name="remote_playing">Reproduzindo</string>
     <string name="remote_paused">Pausado</string>
     <string name="remote_connecting">Consultando o que está tocando…</string>
-    <string name="remote_unreachable">Não foi possível acessar agora. O Mochy está aberto nele?</string>
+    <string name="remote_unreachable">Não foi possível acessar agora. O OPUS está aberto nele?</string>
     <string name="remote_up_next">A seguir</string>
     <string name="remote_hand_over">Reproduzir a fila deste celular em %1$s</string>
     <string name="remote_queued_on">Adicionado à fila de %1$s</string>
@@ -74,7 +74,7 @@
     <string name="remote_remove_from_queue">Remover da fila</string>
     <string name="remote_settings_on">Configurações em %1$s</string>
     <string name="remote_settings_loading">Carregando as configurações…</string>
-    <string name="remote_settings_failed">Não foi possível obter as configurações. Confira se o Mochy está aberto lá e permite que este celular o controle.</string>
+    <string name="remote_settings_failed">Não foi possível obter as configurações. Confira se o OPUS está aberto lá e permite que este celular o controle.</string>
     <string name="remote_settings_retry">Tentar novamente</string>
     <string name="remote_setting_failed">Não foi possível alterar isso em %1$s</string>
     <string name="remote_seconds">%1$d s</string>

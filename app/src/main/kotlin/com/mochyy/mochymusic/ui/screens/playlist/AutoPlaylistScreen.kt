@@ -633,7 +633,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
         }
         Spacer(Modifier.width(6.dp))
         Text(
-            text = source?.label?.replaceFirstChar { it.uppercase() } ?: "Mochy",
+            text = source?.label?.replaceFirstChar { it.uppercase() } ?: "OPUS",
             style = PlaylistStatsStyle,
             color = com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground,
             maxLines = 1,

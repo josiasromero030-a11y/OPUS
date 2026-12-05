@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusDivider
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -94,7 +96,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
         }
         ThirdPartyCard { context.openDevUrl(ModuleDocsUrl) }
         Spacer(Modifier.height(22.dp))
-        Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp).height(1.dp).background(Color.White.copy(alpha = 0.28f)))
+        Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp).height(1.dp).background(OpusDivider))
         Spacer(Modifier.height(28.dp))
 
         ModuleSectionTitle(stringResource(R.string.modules_looks), showDone = sortingLooks && looks.isNotEmpty(), onDone = { sortingLooks = false })
@@ -162,12 +164,13 @@ private fun ThirdPartyCard(onDocs: () -> Unit) {
     ) {
         TwoPhones(Modifier.padding(start = 26.dp, top = 12.dp).width(84.dp).fillMaxHeight())
         Spacer(Modifier.width(18.dp))
+        val linkColor = opusColor(Color.White, androidx.compose.material3.MaterialTheme.colorScheme.primary)
         val docs = stringResource(R.string.modules_third_party_docs)
         Text(
             buildAnnotatedString {
                 append(stringResource(R.string.modules_third_party))
                 append(' ')
-                withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold)) { append(docs) }
+                withStyle(SpanStyle(color = linkColor, fontWeight = FontWeight.Bold)) { append(docs) }
             },
             fontFamily = InterFontFamily, fontSize = 12.5.sp, lineHeight = 16.sp, letterSpacing = (-0.2).sp,
             color = LabColors.Secondary,

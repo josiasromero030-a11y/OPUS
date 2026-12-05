@@ -161,7 +161,7 @@
     <string name="onb_welcome_back_subtitle">Get back in by</string>
     <string name="onb_log_in_to">Log in to</string>
     <string name="onb_import_local_title">Import from local</string>
-    <string name="onb_import_local_desc">A Mochy export or backup (.zip), or a playlist .csv</string>
+    <string name="onb_import_local_desc">A OPUS export or backup (.zip), or a playlist .csv</string>
     <string name="onb_cloud_in_browser">Finish signing in to %1$s in your browser, then come back here.</string>
     <string name="onb_cloud_unavailable">This build can\'t sign in to %1$s.</string>
     <string name="onb_not_a_backup">That file isn\'t a Mochy backup or a playlist .csv.</string>
@@ -169,7 +169,7 @@
     <!-- importing music, for someone new -->
     <string name="onb_import_music_subtitle">from other platforms</string>
     <string name="onb_import_csv_title">Import from .csv</string>
-    <string name="onb_import_csv_desc">A playlist file from TuneMyMusic, Exportify or Mochy</string>
+    <string name="onb_import_csv_desc">A playlist file from TuneMyMusic, Exportify or OPUS</string>
 
     <!-- tutorial -->
     <string name="tutorial_title">Tutorial</string>

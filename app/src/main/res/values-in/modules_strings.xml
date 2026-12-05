@@ -12,7 +12,7 @@
     <string name="module_origin_app">Aplikasi modul · v%1$s</string>
     <string name="module_origin_web">Dari tautan · v%1$s</string>
     <string name="modules_find_more">Cari sumber lain</string>
-    <string name="modules_find_more_body">Modul adalah layanan yang dijalankan orang lain. Mochy hanya memintanya lagu, lirik, atau tampilan, dan ia tidak bisa menyentuh bagian lain aplikasi.</string>
+    <string name="modules_find_more_body">Modul adalah layanan yang dijalankan orang lain. OPUS hanya memintanya lagu, lirik, atau tampilan, dan ia tidak bisa menyentuh bagian lain aplikasi.</string>
     <string name="modules_add_from_link">Tambahkan dari tautan</string>
     <string name="modules_link_hint">https://…</string>
     <string name="modules_link_check">Periksa tautan</string>

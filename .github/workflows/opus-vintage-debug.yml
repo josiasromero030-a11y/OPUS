@@ -1,11 +1,11 @@
 name: OPUS Vintage - APK de prueba
 on:
   push:
-    branches: [feat/opus-vintage-integration]
+    branches: [feat/opus-vintage-integration, feat/opus-ia2-stability-visual-refinements]
 permissions:
   contents: read
 concurrency:
-  group: opus-vintage-integration
+  group: opus-vintage-debug-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -22,8 +22,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-disabled: true
-      - name: Verify original approved Vintage GIF
-        run: echo 'fd39469148d4337463d5565d3bd9fa3f190b039926d64dfbf29f24d171685fbb  app/src/main/assets/opus_vintage_boot.gif' | sha256sum -c -
+      - name: Verify original approved Vintage GIF and audio
+        run: |
+          echo 'fd39469148d4337463d5565d3bd9fa3f190b039926d64dfbf29f24d171685fbb  app/src/main/assets/opus_vintage_boot.gif' | sha256sum -c -
+          echo '723225d8aa8c08afa13db5341431af91be5f5107c40e54e91168ea33327a593e  app/src/main/res/raw/vintage_podium_boot.ogg' | sha256sum -c -
       - name: Prepare Android SDK and test signing
         shell: bash
         run: |
@@ -140,3 +142,57 @@ jobs:
           PY
           echo '::warning::OPUS baseline Crossmix assertion reproduced. See the job log for the measured blend duration.'
           echo 'The Crossmix suite reproduced the baseline Filter sweep duration failure. The remaining tests passed.' >> "$GITHUB_STEP_SUMMARY"
+
+  android-smoke:
+    if: github.ref == 'refs/heads/feat/opus-ia2-stability-visual-refinements'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Opus-Vintage-debug
+          path: candidate
+      - name: Compare launcher and Vintage lyrics on Android
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p android-evidence
+          if [[ ! -e /dev/kvm ]]; then
+            echo '::warning::This runner has no KVM. Android instrumentation could not run.'
+            echo 'No KVM available on the runner.' > android-evidence/outcomes.txt
+            exit 0
+          fi
+          sudo chmod a+rw /dev/kvm
+          gh run download 47468093434 --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D baseline
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          image='system-images;android-34;google_apis;x86_64'
+          "$sdkmanager" "$image"
+          avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          printf 'no\n' | "$avdmanager" create avd -n OpusQa -k "$image"
+          "$ANDROID_HOME/emulator/emulator" -avd OpusQa -no-window -no-audio -no-snapshot \
+            -no-metrics -gpu swiftshader_indirect > android-evidence/emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell wm size 720x1600
+          adb shell wm density 300
+          python3 scripts/opus-android-smoke.py baseline/Opus-Vintage-universal-foss-debug.apk \
+            candidate/Opus-Vintage-universal-foss-debug.apk android-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Opus-Android-smoke
+          path: android-evidence/
+          if-no-files-found: warn
+          retention-days: 14

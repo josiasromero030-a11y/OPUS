@@ -135,7 +135,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import coil3.compose.AsyncImage
 import coil3.imageLoader
-import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
@@ -228,6 +227,7 @@ import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -602,52 +602,48 @@ class MainActivity : ComponentActivity() {
             mutableStateOf(selectedThemeColor)
         }
 
-        LaunchedEffect(selectedThemeColor) {
-            if (!enableDynamicTheme) {
-                themeColor = selectedThemeColor
-            }
+        val modePrefs = remember { getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE) }
+        var vintageOpen by rememberSaveable { mutableStateOf(modePrefs.getBoolean("vintage", false)) }
+        val setVintageMode: (Boolean) -> Unit = { enabled ->
+            vintageOpen = enabled
+            modePrefs.edit().putBoolean("vintage", enabled).apply()
+            com.mochyy.mochymusic.utils.AppIcons.syncSplash(this@MainActivity)
+        }
+        var modernMounted by rememberSaveable {
+            mutableStateOf(!vintageOpen || intent?.action != Intent.ACTION_MAIN || pendingIntent != null)
+        }
+        LaunchedEffect(vintageOpen) {
+            if (!vintageOpen) modernMounted = true
         }
 
-        // the launch intro waits for this, so the whole app doesn't recompose for a new colour
-        // scheme halfway through it
-        var themeSettled by remember { mutableStateOf(false) }
-
-        LaunchedEffect(playerConnection, enableDynamicTheme, selectedThemeColor) {
-            val playerConnection = playerConnection
+        // The neutral seed is usable on frame one. Network artwork is not a startup dependency.
+        LaunchedEffect(playerConnection, enableDynamicTheme, selectedThemeColor, vintageOpen) {
             if (!enableDynamicTheme || playerConnection == null) {
                 themeColor = selectedThemeColor
-                if (!enableDynamicTheme) themeSettled = true
                 return@LaunchedEffect
             }
-
-            // pause dynamic theme extraction while the activity is stopped so background track changes don't decode covers or recompose hidden ui
+            if (vintageOpen) return@LaunchedEffect
+            LaunchGate.awaitIntro()
             lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-                playerConnection.service.currentMediaMetadata.collectLatest { song ->
-                    if (song?.thumbnailUrl != null) {
-                        withContext(Dispatchers.IO) {
-                            try {
-                                val result = imageLoader.execute(
-                                    ImageRequest.Builder(this@MainActivity)
-                                        .data(song.thumbnailUrl)
-                                        .size(112, 112)
-                                        .allowHardware(false)
-                                        .memoryCachePolicy(CachePolicy.DISABLED)
-                                        .diskCachePolicy(CachePolicy.ENABLED)
-                                        .networkCachePolicy(CachePolicy.ENABLED)
-                                        .crossfade(false)
-                                        .build()
-                                )
-                                themeColor = result.image?.toBitmap()?.extractThemeColor() ?: selectedThemeColor
-                            } catch (e: Exception) {
-
-                                themeColor = selectedThemeColor
+                playerConnection.service.currentMediaMetadata
+                    .map { it?.thumbnailUrl }
+                    .distinctUntilChanged()
+                    .collectLatest { cover ->
+                        themeColor = if (cover == null) selectedThemeColor else try {
+                            val result = imageLoader.execute(
+                                ImageRequest.Builder(this@MainActivity).data(cover)
+                                    .size(112, 112).allowHardware(false).crossfade(false).build(),
+                            )
+                            withContext(Dispatchers.Default) {
+                                result.image?.toBitmap()?.extractThemeColor() ?: selectedThemeColor
                             }
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            timber.log.Timber.w(error, "Unable to sample artwork colour")
+                            selectedThemeColor
                         }
-                    } else {
-                        themeColor = selectedThemeColor
                     }
-                    themeSettled = true
-                }
             }
         }
 
@@ -662,14 +658,6 @@ class MainActivity : ComponentActivity() {
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
-                val modePrefs = remember { getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE) }
-                var vintageOpen by rememberSaveable { mutableStateOf(modePrefs.getBoolean("vintage", false)) }
-                val setVintageMode: (Boolean) -> Unit = { enabled ->
-                    vintageOpen = enabled
-                    modePrefs.edit().putBoolean("vintage", enabled).apply()
-                    // Android 13+ persists this theme for the next system starting window.
-                    com.mochyy.mochymusic.utils.AppIcons.syncSplash(this@MainActivity)
-                }
                 val openVintage: () -> Unit = { setVintageMode(true) }
                 val artistStatusBackdrop = remember { mutableStateOf(false) }
                 val focusManager = LocalFocusManager.current
@@ -682,6 +670,14 @@ class MainActivity : ComponentActivity() {
 
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
+                var pendingModernRoute by rememberSaveable { mutableStateOf<String?>(null) }
+                LaunchedEffect(navBackStackEntry, pendingModernRoute) {
+                    val route = pendingModernRoute ?: return@LaunchedEffect
+                    if (navBackStackEntry != null) {
+                        pendingModernRoute = null
+                        navController.navigate(route)
+                    }
+                }
                 val (previousTab, setPreviousTab) = rememberSaveable { mutableStateOf("home") }
 
                 val navigationItems = remember {
@@ -926,7 +922,15 @@ class MainActivity : ComponentActivity() {
 
                 DisposableEffect(Unit) {
                     val listener = Consumer<Intent> { intent ->
-                        handleDeepLinkIntent(intent, navController)
+                        if (intent.action != Intent.ACTION_MAIN) {
+                            modernMounted = true
+                            lifecycleScope.launch {
+                                navController.currentBackStackEntryFlow.first()
+                                handleDeepLinkIntent(intent, navController)
+                            }
+                        } else {
+                            handleDeepLinkIntent(intent, navController)
+                        }
                     }
 
                     addOnNewIntentListener(listener)
@@ -1037,6 +1041,7 @@ class MainActivity : ComponentActivity() {
                                 forceShowSetup = false
                             }
                         ) {
+                            if (modernMounted || !vintageOpen) {
                             Scaffold(
                             snackbarHost = { SnackbarHost(snackbarHostState) },
                             topBar = {
@@ -1389,6 +1394,8 @@ class MainActivity : ComponentActivity() {
                     }
                     }
 
+                    }
+
                     // "controlling living room tv" sits over the app at the top left, and steps aside while the player is open
                     val playerOpen by remember { derivedStateOf { playerBottomSheetState.progress > 0.2f } }
                     if (!playerOpen) {
@@ -1443,7 +1450,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     AnimatedVisibility(
-                        visible = vintageOpen && playerConnection != null && themeSettled && !choosingProfile,
+                        visible = vintageOpen && playerConnection != null && !choosingProfile && !setupVisible,
                         modifier = Modifier.fillMaxSize(),
                         enter = androidx.compose.animation.fadeIn(tween(180)),
                         exit = androidx.compose.animation.fadeOut(tween(180)),
@@ -1454,14 +1461,17 @@ class MainActivity : ComponentActivity() {
                                 database = database,
                                 connection = connection,
                                 onClose = { setVintageMode(false) },
-                                onModernRoute = { route -> setVintageMode(false); navController.navigate(route) },
+                                onModernRoute = { route ->
+                                    pendingModernRoute = route
+                                    setVintageMode(false)
+                                },
                             )
                         }
                     }
 
                     LaunchIntroOverlay(
                         state = launchIntro,
-                        essentialsReady = playerConnection != null && themeSettled && !choosingProfile,
+                        essentialsReady = playerConnection != null && !choosingProfile,
                         hold = choosingProfile,
                     )
 
@@ -1632,7 +1642,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             com.mochyy.mochymusic.ui.component.TopToaster.show(
-                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to Mochy",
+                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to OPUS",
             )
         }
         return true

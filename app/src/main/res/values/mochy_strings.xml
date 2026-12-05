@@ -574,7 +574,7 @@
     <string name="progress_percent">Progress %s%%</string>
     <string name="listening_to_mochy">Listening to Opus</string>
     <string name="listen_on_youtube_music">Listen on YouTube Music</string>
-    <string name="visit_mochy">Visit mochy</string>
+    <string name="visit_mochy">Visit OPUS</string>
     <string name="open">Open</string>
     <string name="failed_to_create_image">Failed to create image: %s</string>
     <string name="copied_title">Copied Title</string>

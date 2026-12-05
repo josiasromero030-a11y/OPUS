@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
@@ -66,7 +67,7 @@ import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 internal val StorageCard: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1E), Color(0xFFEFF2F7))
+        @Composable get() = opusColor(Color(0xFF1C1C1E), OpusPanel)
 internal val StorageTrack: Color
         @Composable get() = opusColor(Color(0xFF3A3A3C), Color(0xFFDBE2EC))
 internal val StorageMuted: Color

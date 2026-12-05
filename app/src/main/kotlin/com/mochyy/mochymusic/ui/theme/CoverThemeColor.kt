@@ -119,71 +119,7 @@ internal suspend fun extractArtworkAmbientColors(context: Context, url: String):
                 val h = bitmap.height
                 val pixels = IntArray(w * h)
                 bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-                // Quantize only for grouping. Each representative is an actual image pixel.
-                val counts = IntArray(4096)
-                val reps = IntArray(4096)
-                val regionCounts = Array(4) { IntArray(4096) }
-                val stride = maxOf(1, maxOf(w, h) / 160)
-                for (y in 0 until h step stride) {
-                    for (x in 0 until w step stride) {
-                        val p = pixels[y * w + x]
-                        if ((p ushr 24) < 224) continue
-                        val key = ((p ushr 20) and 15) * 256 + ((p ushr 12) and 15) * 16 + ((p ushr 4) and 15)
-                        counts[key]++
-                        reps[key] = p
-                        regionCounts[(if (y < h / 2) 0 else 2) + (if (x < w / 2) 0 else 1)][key]++
-                    }
-                }
-                val occupied = counts.indices.filter { counts[it] > 0 }
-                val total = counts.sum().coerceAtLeast(1)
-                fun score(k: Int, population: Int): Float {
-                    val c = Color(reps[k])
-                    val high = maxOf(c.red, c.green, c.blue)
-                    val low = minOf(c.red, c.green, c.blue)
-                    val chroma = high - low
-                    // Prefer substantial chromatic regions without discarding neutral artwork.
-                    return population * (0.75f + chroma * 1.9f)
-                }
-                val ranked = occupied.sortedByDescending { score(it, counts[it]) }
-                // Rank hue families by their combined coverage. A bright flame or a skin
-                // highlight should not win merely because its pixels share a single RGB bin.
-                val families = Array(12) { mutableListOf<Int>() }
-                val hsl = FloatArray(3)
-                for (k in occupied) {
-                    val c = Color(reps[k])
-                    val chroma = maxOf(c.red, c.green, c.blue) - minOf(c.red, c.green, c.blue)
-                    if (chroma < 0.11f) continue
-                    ColorUtils.colorToHSL(reps[k], hsl)
-                    families[((hsl[0] + 15f) / 30f).toInt() % 12].add(k)
-                }
-                val dominantFamily = families.maxByOrNull { family ->
-                    family.sumOf { score(it, counts[it]).toDouble() }
-                }.orEmpty()
-                val dominant = if (dominantFamily.sumOf { counts[it] } >= total * 0.08f)
-                    dominantFamily.maxByOrNull { score(it, counts[it]) }
-                else ranked.firstOrNull()
-                val chosen = mutableListOf<Color>()
-                fun add(k: Int) {
-                    val c = Color(reps[k])
-                    if (chosen.none {
-                        val dr = it.red - c.red
-                        val dg = it.green - c.green
-                        val db = it.blue - c.blue
-                        dr * dr + dg * dg + db * db < 0.045f
-                    }) chosen.add(c)
-                }
-                dominant?.let(::add)
-                for (region in regionCounts) {
-                    if (chosen.size >= 5) break
-                    val winner = occupied.filter { region[it] > 0 && counts[it] >= total * 0.012f }
-                        .maxByOrNull { score(it, region[it]) }
-                    winner?.let(::add)
-                }
-                for (k in ranked) {
-                    if (chosen.size >= 5) break
-                    if (counts[k] >= total * 0.012f) add(k)
-                }
-                chosen.toList()
+                artworkAmbientPalette(pixels, w, h).map { Color(it) }
             }
         }
         if (colors.isNotEmpty()) AmbientPaletteCache.put(url, colors)
@@ -193,6 +129,76 @@ internal suspend fun extractArtworkAmbientColors(context: Context, url: String):
     } catch (_: Exception) {
         emptyList()
     }
+}
+
+/** Palette candidates are actual pixels. Quantization is only used to count nearby shades. */
+internal fun artworkAmbientPalette(pixels: IntArray, width: Int, height: Int): List<Int> {
+    val counts = IntArray(4096)
+    val representatives = IntArray(4096)
+    val regions = Array(4) { IntArray(4096) }
+    val stride = maxOf(1, maxOf(width, height) / 160)
+    for (y in 0 until height step stride) {
+        for (x in 0 until width step stride) {
+            val pixel = pixels[y * width + x]
+            if (pixel ushr 24 < 224) continue
+            val bin = ((pixel ushr 20) and 15) * 256 + ((pixel ushr 12) and 15) * 16 + ((pixel ushr 4) and 15)
+            counts[bin]++
+            representatives[bin] = pixel
+            regions[(if (y < height / 2) 0 else 2) + (if (x < width / 2) 0 else 1)][bin]++
+        }
+    }
+    val bins = counts.indices.filter { counts[it] > 0 }
+    if (bins.isEmpty()) return emptyList()
+    val total = counts.sum()
+    val hue = FloatArray(counts.size)
+    val chroma = FloatArray(counts.size)
+    val hsl = FloatArray(3)
+    for (bin in bins) {
+        val pixel = representatives[bin]
+        val red = pixel ushr 16 and 255
+        val green = pixel ushr 8 and 255
+        val blue = pixel and 255
+        ColorUtils.RGBToHSL(red, green, blue, hsl)
+        hue[bin] = hsl[0]
+        chroma[bin] = (maxOf(red, green, blue) - minOf(red, green, blue)) / 255f
+    }
+    val colored = bins.filter { chroma[it] >= .055f }
+    // Overlapping hue ranges keep reds wrapping through 0° and adjacent shades from competing.
+    fun hueDistance(a: Float, b: Float): Float {
+        val absolute = kotlin.math.abs(a - b)
+        return minOf(absolute, 360f - absolute)
+    }
+    val strongest = (0 until 24).maxByOrNull { slot ->
+        colored.sumOf { bin -> counts[bin] * (1.0 - hueDistance(hue[bin], slot * 15f) / 38.0).coerceAtLeast(0.0) }
+    } ?: 0
+    val main = colored.filter { hueDistance(hue[it], strongest * 15f) < 38f }
+    fun weight(bin: Int, population: Int) = population * (1f + chroma[bin] * .36f)
+    val dominant = if (main.sumOf { counts[it] } >= total * .18f)
+        main.maxByOrNull { weight(it, counts[it]) }
+    else bins.maxByOrNull { counts[it] }
+    val chosen = ArrayList<Int>(5)
+    fun add(bin: Int) {
+        val value = representatives[bin]
+        if (chosen.none { other ->
+                val r = (other ushr 16 and 255) - (value ushr 16 and 255)
+                val g = (other ushr 8 and 255) - (value ushr 8 and 255)
+                val b = (other and 255) - (value and 255)
+                r * r + g * g + b * b < 2_926
+            }) chosen.add(value)
+    }
+    dominant?.let(::add)
+    // Small isolated patches remain detail in the artwork rather than tinting a whole screen.
+    val substantial = bins.filter { counts[it] >= total * .045f }
+    for (region in regions) {
+        if (chosen.size >= 5) break
+        substantial.filter { region[it] > 0 }
+            .maxByOrNull { weight(it, region[it]) }?.let(::add)
+    }
+    for (bin in substantial.sortedByDescending { weight(it, counts[it]) }) {
+        if (chosen.size >= 5) break
+        add(bin)
+    }
+    return chosen
 }
 
 @Composable

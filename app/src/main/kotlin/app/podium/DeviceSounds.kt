@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.media.SoundPool
 import android.os.SystemClock
 import app.podium.core.interaction.Clicker
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * The device's own sounds (D-26, D-32): the startup chord (res/raw/podium_boot.ogg) and the
@@ -29,7 +30,7 @@ class DeviceSounds(context: Context) : Clicker {
         .build()
 
     private val loaded = HashSet<Int>()
-    private var pendingChord = false
+    private val chordReady = CompletableDeferred<Boolean>()
     private val chord: Int
     private val click: Int
     private val press: Int
@@ -37,21 +38,18 @@ class DeviceSounds(context: Context) : Clicker {
 
     init {
         pool.setOnLoadCompleteListener { _, id, status ->
-            if (status != 0) return@setOnLoadCompleteListener
-            synchronized(loaded) { loaded += id }
-            if (id == chord && pendingChord) {
-                pendingChord = false
-                play(chord, CHORD_VOLUME)
-            }
+            if (status == 0) synchronized(loaded) { loaded += id }
+            if (id == chord) chordReady.complete(status == 0)
         }
         chord = pool.load(context, R.raw.vintage_podium_boot, 1)
         click = pool.load(context, R.raw.vintage_podium_click, 1)
         press = pool.load(context, R.raw.vintage_podium_press, 1)
     }
 
+    suspend fun prepareChord(): Boolean = audible() && chordReady.await()
+
     fun playChord() {
-        if (!audible()) return
-        if (isLoaded(chord)) play(chord, CHORD_VOLUME) else pendingChord = true
+        if (audible() && isLoaded(chord)) play(chord, CHORD_VOLUME)
     }
 
     /** A detent. Rate-limited: a fast spin is a purr, not a pile-up. */

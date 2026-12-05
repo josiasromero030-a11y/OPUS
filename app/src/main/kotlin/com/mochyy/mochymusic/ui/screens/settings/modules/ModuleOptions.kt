@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -109,7 +110,7 @@ internal fun ModuleOptions(
 @Composable
 private fun FieldLabel(text: String) {
     Text(
-        text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White,
+        text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = OpusForeground,
         modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
     )
 }
@@ -132,7 +133,7 @@ private fun OptionList(options: List<StreamOption>, picked: String, onPick: (Str
             ) {
                 Text(
                     option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
-                    color = if (lit) Color.Black else Color.White, modifier = Modifier.weight(1f),
+                    color = if (lit) Color.Black else OpusForeground, modifier = Modifier.weight(1f),
                 )
                 if (lit) Icon(painterResource(R.drawable.podium_check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
             }
@@ -148,7 +149,7 @@ private fun ToggleField(field: ModuleField, on: Boolean, onChange: (Boolean) -> 
     PageCard(padding = 14) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onChange(!on) }) {
             Column(Modifier.weight(1f)) {
-                Text(field.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
+                Text(field.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = OpusForeground)
                 if (field.description.isNotBlank()) {
                     Text(field.description, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText)
                 }
@@ -209,15 +210,15 @@ private fun TextField(field: ModuleField, saved: String, onSave: (String) -> Uni
         if (text.isEmpty()) {
             Text(
                 field.hint.ifBlank { stringResource(R.string.module_field_hint) },
-                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White.copy(alpha = 0.45f),
+                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PageSoftText,
             )
         }
         BasicTextField(
             value = text,
             onValueChange = { text = it },
             singleLine = true,
-            textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
-            cursorBrush = SolidColor(Color.White),
+            textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = OpusForeground),
+            cursorBrush = SolidColor(OpusForeground),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = {
                 save(text)

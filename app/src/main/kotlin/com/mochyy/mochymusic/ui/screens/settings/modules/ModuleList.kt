@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -223,7 +226,7 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             .fillMaxWidth()
             .fillMaxHeight()
             .clip(RoundedCornerShape(26.dp))
-            .background(if (lifted) Color(0xFF222225) else ModuleRowColor)
+            .background(if (lifted) opusColor(Color(0xFF222225), androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh) else ModuleRowColor)
             .clickable(onClick = onClick)
             // after the click, so a hold that lets go without moving eats the release instead of opening the module
             .then(hold)
@@ -236,14 +239,14 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
                 Column(Modifier.weight(1f)) {
                     Text(
                         info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp,
-                        letterSpacing = (-0.6).sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        letterSpacing = (-0.6).sp, color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         StatusDot(statusColor(entry), size = 7.dp)
                         Spacer(Modifier.width(6.dp))
                         Text(
                             moduleStatus(entry), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-                            color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = OpusSecondaryForeground, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -252,12 +255,12 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     featureSummary(entry.module.adds), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                    color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                    color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 Box(Modifier.padding(horizontal = 6.dp).size(width = 1.dp, height = 7.dp).background(LabColors.Secondary))
                 Text(
                     stringResource(R.string.module_version, info.version), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp, color = Color.White, maxLines = 1,
+                    fontSize = 12.sp, color = OpusForeground, maxLines = 1,
                 )
             }
         }
@@ -294,11 +297,12 @@ private fun UpdatePill(updating: Boolean, onClick: () -> Unit) {
 // the mock's three lines beside each card, faded by how far they've come in
 @Composable
 private fun DragHandle(modifier: Modifier, visibility: () -> Float) {
+    val ink = OpusForeground
     Canvas(modifier) {
         val w = 22.dp.toPx()
         val x0 = size.width - w - 2.dp.toPx()
         val gap = 7.dp.toPx()
-        val c = Color.White.copy(alpha = 0.55f * visibility().coerceIn(0f, 1f))
+        val c = ink.copy(alpha = 0.55f * visibility().coerceIn(0f, 1f))
         for (i in -1..1) {
             val y = size.height / 2 + i * gap
             drawLine(c, Offset(x0, y), Offset(x0 + w, y), 1.6.dp.toPx(), StrokeCap.Round)

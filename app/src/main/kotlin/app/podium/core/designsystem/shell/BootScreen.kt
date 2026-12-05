@@ -1,8 +1,10 @@
 package app.podium.core.designsystem.shell
 
+import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Movie
+import android.os.SystemClock
 import android.view.View
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
@@ -20,97 +22,150 @@ import app.podium.core.designsystem.theme.PodiumTheme
 import app.podium.core.interaction.InputTargetEffect
 import app.podium.core.interaction.PodiumInput
 import app.podium.core.interaction.WheelContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.min
 
-/** Reveal the menu only after the approved animation's last frame. */
 @Stable
 class BootReveal {
-    var time by mutableFloatStateOf(0f)
+    var menuReady by mutableStateOf(false)
         internal set
     var reveal by mutableFloatStateOf(0f)
         internal set
 }
 
-/** Byte-for-byte approved 600x756, 92-frame OPUS animation, 3700 ms. */
 private const val BOOT_ASSET = "opus_vintage_boot.gif"
 private const val BOOT_DURATION = 3700
-private const val STILL_FRAME = 2600f
+
+// Delays from the verified 92-frame GIF. The last frame starts at 3500 ms.
+internal fun vintageBootFrameEnds(): IntArray {
+    var time = 0
+    return IntArray(92) { frame ->
+        time += when (frame) {
+            0 -> 170
+            78 -> 370
+            91 -> 200
+            else -> if (frame % 3 == (if (frame < 78) 0 else 2)) 40 else 30
+        }
+        time
+    }
+}
 
 @Suppress("DEPRECATION")
 @Composable
-fun BootScreen(reveal: BootReveal, onChime: () -> Unit, onFinished: () -> Unit, modifier: Modifier = Modifier) {
+fun BootScreen(
+    reveal: BootReveal,
+    prepareChime: suspend () -> Boolean,
+    onChime: () -> Unit,
+    onFinished: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val language = LocalAppLanguage.current
     val reduced = PodiumTheme.motion.reduced
     val chime by rememberUpdatedState(onChime)
     val finished by rememberUpdatedState(onFinished)
     var skip by remember { mutableStateOf(false) }
-    var movie by remember { mutableStateOf<Movie?>(null) }
+    var playback by remember { mutableStateOf<BootPlayback?>(null) }
     InputTargetEffect(WheelContext.LIST_FOCUS) { input ->
         if (input is PodiumInput.Press || input is PodiumInput.Rotate) skip = true
         true
     }
     LaunchedEffect(skip) {
         if (!skip) {
-            movie = withContext(Dispatchers.IO) {
-                runCatching { context.assets.open(BOOT_ASSET).use { Movie.decodeStream(it) } }
-                    .onFailure { android.util.Log.e("OpusVintageBoot", "Cannot decode approved animation", it) }
-                    .getOrNull()
-            }
-            if (movie != null) {
-                chime()
-                if (reduced) {
-                    reveal.time = STILL_FRAME
-                    delay(500)
-                } else {
-                    animate(initialValue = 0f, targetValue = BOOT_DURATION.toFloat(), animationSpec = tween<Float>(BOOT_DURATION, easing = LinearEasing)) { value, _ ->
-                        reveal.time = value.coerceAtMost((BOOT_DURATION - 1).toFloat())
-                    }
+            val movie = withContext(Dispatchers.IO) {
+                try {
+                    context.assets.open(BOOT_ASSET).use(Movie::decodeStream)
+                } catch (failure: java.io.IOException) {
+                    android.util.Log.e("OpusVintageBoot", "Cannot decode approved animation", failure)
+                    null
                 }
             }
+            if (movie != null && movie.duration() > 0) {
+                val audible = withTimeoutOrNull(350) { prepareChime() } == true
+                val clip = BootPlayback(movie, reduced, if (audible) ({ chime() }) else null)
+                playback = clip
+                clip.complete.await()
+            }
+        } else {
+            playback?.stopped = true
         }
-        animate(initialValue = reveal.reveal, targetValue = 1f, animationSpec = tween<Float>(if (reduced) 100 else 150, easing = LinearEasing)) { value, _ ->
+        reveal.menuReady = true
+        // Keep the last frame visible until the first menu layout can be drawn.
+        withFrameNanos { }
+        animate(initialValue = reveal.reveal, targetValue = 1f,
+            animationSpec = tween<Float>(if (reduced) 100 else 150, easing = LinearEasing)) { value, _ ->
             reveal.reveal = value
         }
         finished()
     }
     AndroidView(
-        factory = { ctx ->
-            // Movie uses a software canvas on API 24+, with a single native decoder.
-            object : View(ctx) {
-                init {
-                    setLayerType(LAYER_TYPE_SOFTWARE, null)
-                    isClickable = true
-                }
-                override fun onDraw(canvas: Canvas) {
-                    canvas.drawColor(Color.BLACK)
-                    val frame = movie
-                    if (frame != null && frame.width() > 0 && frame.height() > 0) {
-                        val scale = min(width.toFloat() / frame.width(), height.toFloat() / frame.height())
-                        canvas.save()
-                        canvas.translate((width - frame.width() * scale) / 2f, (height - frame.height() * scale) / 2f)
-                        canvas.scale(scale, scale)
-                        frame.setTime(reveal.time.toInt().coerceIn(0, (frame.duration() - 1).coerceAtLeast(0)))
-                        frame.draw(canvas, 0f, 0f)
-                        canvas.restore()
-                    }
-                    if (reveal.reveal < 1f && !reduced && !skip) postInvalidateOnAnimation()
-                }
-            }
-        },
-        update = { view ->
-            // Invalidate once on decoding or on the reduced-motion still frame.
-            @Suppress("UNUSED_EXPRESSION")
-            movie
-            @Suppress("UNUSED_EXPRESSION")
-            if (reduced) reveal.time else Unit
-            view.invalidate()
-        },
+        factory = ::BootView,
+        update = { view -> view.show(playback) },
         modifier = modifier.fillMaxSize()
             .graphicsLayer { alpha = 1f - reveal.reveal }
             .semantics { contentDescription = language.text("Starting Podium") },
     )
+}
+
+@Suppress("DEPRECATION")
+private class BootPlayback(val movie: Movie, val reduced: Boolean, val chime: (() -> Unit)?) {
+    val complete = CompletableDeferred<Unit>()
+    var started = -1L
+    var stopped = false
+    val frameEnds = vintageBootFrameEnds()
+}
+
+@Suppress("DEPRECATION")
+private class BootView(context: Context) : View(context) {
+    private var playback: BootPlayback? = null
+
+    init {
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
+        isClickable = true
+    }
+
+    fun show(clip: BootPlayback?) {
+        if (playback !== clip) {
+            playback = clip
+            invalidate()
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawColor(Color.BLACK)
+        val clip = playback ?: return
+        val movie = clip.movie
+        if (width <= 0 || height <= 0 || movie.width() <= 0 || movie.height() <= 0) {
+            if (movie.width() <= 0 || movie.height() <= 0) clip.complete.complete(Unit)
+            return
+        }
+        val now = SystemClock.uptimeMillis()
+        if (clip.started < 0 && !clip.stopped) {
+            clip.started = now
+            clip.chime?.invoke()
+        }
+        if (clip.started < 0) return
+        val elapsed = (now - clip.started).coerceAtMost(BOOT_DURATION.toLong()).toInt()
+        val time = if (clip.reduced) BOOT_DURATION - 1 else elapsed.coerceAtMost(BOOT_DURATION - 1)
+        val scale = min(width.toFloat() / movie.width(), height.toFloat() / movie.height())
+        canvas.save()
+        canvas.translate((width - movie.width() * scale) / 2f, (height - movie.height() * scale) / 2f)
+        canvas.scale(scale, scale)
+        movie.setTime(time.coerceAtMost(movie.duration() - 1))
+        movie.draw(canvas, 0f, 0f)
+        canvas.restore()
+
+        if (clip.stopped || clip.complete.isCompleted) return
+        val end = if (clip.reduced) 500 else BOOT_DURATION
+        if (elapsed >= end) {
+            // Complete outside of the platform draw callback before changing Compose state.
+            post { clip.complete.complete(Unit) }
+        } else {
+            val next = if (clip.reduced) end else clip.frameEnds.first { it > elapsed }
+            postInvalidateDelayed((clip.started + next - SystemClock.uptimeMillis()).coerceAtLeast(0L))
+        }
+    }
 }

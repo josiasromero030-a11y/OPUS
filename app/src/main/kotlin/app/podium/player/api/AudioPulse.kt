@@ -36,6 +36,9 @@ interface AudioPulse {
     /** Position-aligned magnitudes in ascending logarithmic frequency bands. */
     fun spectrumAt(positionMs: Long, out: FloatArray): Boolean = false
 
+    /** Changes when a new PCM stream or a seek invalidates the previous spectrum. */
+    fun spectrumContinuity(): Any? = null
+
     /** More detailed analysis is requested only by a visible spectrum. */
     fun listenSpectrum(): AutoCloseable = listen()
 

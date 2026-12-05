@@ -155,9 +155,9 @@ private fun SecondsRow(setting: RemoteSetting, onPick: (Float) -> Unit) {
             valueRange = setting.min..setting.max,
             steps = steps.coerceAtLeast(0),
             colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = Color.White,
-                inactiveTrackColor = Color.White.copy(alpha = 0.18f),
+                thumbColor = OpusForeground,
+                activeTrackColor = OpusForeground,
+                inactiveTrackColor = OpusForeground.copy(alpha = 0.18f),
                 activeTickColor = Color.Transparent,
                 inactiveTickColor = Color.Transparent,
             ),

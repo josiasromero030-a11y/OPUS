@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +128,7 @@ private fun ListCard(name: String, detail: String?, icon: String?, working: Bool
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White,
+                        name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                     )
                     if (working != null) {
@@ -159,7 +160,7 @@ internal fun ModulePages(entry: ModuleEntry, viewModel: ModulesViewModel, onOpen
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(page.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White.copy(alpha = if (entry.enabled) 1f else 0.45f))
+                    Text(page.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (entry.enabled) OpusForeground else PageSoftText)
                     if (page.inSettings) Text(stringResource(R.string.module_page_in_settings), fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText)
                 }
                 Icon(painterResource(R.drawable.podium_chevron_right), null, tint = PageSoftText, modifier = Modifier.size(18.dp))

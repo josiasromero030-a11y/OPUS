@@ -265,7 +265,7 @@ internal fun statusOf(device: PairedDevice, live: LiveDevice?, steering: Boolean
 // the dashed box under the list that opens "add device"; greyed out once the phone has all it keeps
 @Composable
 private fun AddDevicesBox(full: Boolean, onClick: () -> Unit) {
-    val edge = Color.White.copy(alpha = if (full) 0.15f else 0.35f)
+    val edge = OpusForeground.copy(alpha = if (full) 0.15f else 0.35f)
     Column(
         Modifier
             .fillMaxWidth()

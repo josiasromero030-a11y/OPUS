@@ -35,7 +35,7 @@
     <string name="mobile_network_warning">Mobil ağ üzerinden veya dolaşımdayken güncelleme indirmek ek ücretlere neden olabilir.</string>
     <string name="update_size">Güncelleme boyutu: %1$s MB</string>
     <string name="check_internet_connection">İnternet bağlantını kontrol edip tekrar dene</string>
-    <string name="mochy_music_version">mochy MUSIC versiyon %1$s</string>
+    <string name="mochy_music_version">OPUS MUSIC versiyon %1$s</string>
     <string name="last_checked">Son kontrol: %1$s</string>
     <string name="install">Yükle</string>
     <string name="check_for_update">Güncelleme kontrol et</string>

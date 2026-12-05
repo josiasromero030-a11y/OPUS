@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,9 +51,11 @@ import java.text.DateFormat
 import java.util.Date
 
 /** a card on a module's page: a lighter wash over whatever colour the page took, so it reads on any banner */
-internal val PageCardColor = Color.White.copy(alpha = 0.10f)
+internal val PageCardColor: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.10f), OpusPanel)
 internal val PageCardShape = RoundedCornerShape(22.dp)
-internal val PageSoftText = Color.White.copy(alpha = 0.62f)
+internal val PageSoftText: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
 
 @Composable
 internal fun PageCard(modifier: Modifier = Modifier, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
@@ -91,7 +97,7 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(R.string.module_enable), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp, color = Color.White, modifier = Modifier.weight(1f),
+                fontSize = 15.sp, color = OpusForeground, modifier = Modifier.weight(1f),
             )
             AppSwitch(checked = on, onCheckedChange = onChange, enabled = signedIn)
         }
@@ -159,8 +165,8 @@ private fun GlassNote(entry: ModuleEntry) {
 @Composable
 private fun InfoLine(label: String, value: String) {
     Row(Modifier.padding(vertical = 2.dp)) {
-        Text("$label ", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = Color.White.copy(alpha = 0.8f))
+        Text("$label ", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = OpusForeground)
+        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = PageSoftText)
     }
 }
 
@@ -210,7 +216,7 @@ internal fun DataSaverCard(entry: ModuleEntry) {
                 Icon(painterResource(R.drawable.speed), null, tint = Color.Black, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
+            Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = OpusForeground)
         }
         Spacer(Modifier.height(8.dp))
         Text(
@@ -243,9 +249,9 @@ internal fun PillButton(
             .padding(horizontal = 16.dp),
     ) {
         val ink = when {
-            !enabled -> Color.White.copy(alpha = 0.35f)
+            !enabled -> OpusForeground.copy(alpha = 0.45f)
             filled -> Color.Black
-            else -> Color.White
+            else -> OpusForeground
         }
         if (busy) {
             CircularProgressIndicator(color = ink, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
@@ -262,7 +268,7 @@ internal fun PillButton(
 @Composable
 internal fun PageSectionTitle(text: String, subtitle: String? = null) {
     Spacer(Modifier.height(26.dp))
-    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, letterSpacing = (-0.4).sp, color = Color.White)
+    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, letterSpacing = (-0.4).sp, color = OpusForeground)
     subtitle?.let {
         Spacer(Modifier.height(2.dp))
         Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 17.sp, color = PageSoftText)
@@ -286,7 +292,7 @@ internal fun UpdateCard(entry: ModuleEntry, updating: Boolean, checking: Boolean
     PageCard(padding = 16) {
         Text(stringResource(R.string.module_update_title), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = PageSoftText)
         Spacer(Modifier.height(6.dp))
-        Text(headline, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, color = Color.White)
+        Text(headline, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, color = OpusForeground)
         Spacer(Modifier.height(2.dp))
         Text(stringResource(R.string.module_update_from, source.label), fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText)
         Spacer(Modifier.height(12.dp))

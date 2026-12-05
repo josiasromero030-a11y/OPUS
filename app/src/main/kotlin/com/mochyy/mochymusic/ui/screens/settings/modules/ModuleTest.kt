@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -128,7 +129,7 @@ internal fun ModuleTest(entry: ModuleEntry, viewModel: ModulesViewModel) {
                 if (!testing && steps.all { it.ok == true }) {
                     Text(
                         stringResource(R.string.module_test_passed, entry.module.info.name),
-                        fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White,
+                        fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp, color = OpusForeground,
                         modifier = Modifier.padding(top = 12.dp),
                     )
                 }
@@ -152,21 +153,21 @@ private fun SearchPill(query: String, searching: Boolean, onChange: (String) -> 
             if (query.isEmpty()) {
                 Text(
                     stringResource(R.string.module_test_search), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp, color = Color.White.copy(alpha = 0.45f),
+                    fontSize = 13.sp, color = PageSoftText,
                 )
             }
             BasicTextField(
                 value = query,
                 onValueChange = onChange,
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
-                cursorBrush = SolidColor(Color.White),
+                textStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = OpusForeground),
+                cursorBrush = SolidColor(OpusForeground),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (searching) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+        if (searching) CircularProgressIndicator(color = OpusForeground, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -187,11 +188,11 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(song.track.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.track.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song.subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = PageSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (running) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            CircularProgressIndicator(color = OpusForeground, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(10.dp))
         }
         Box {
@@ -229,14 +230,14 @@ private fun StepRow(step: DiagnosticStep) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
             when (step.ok) {
-                null -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
+                null -> CircularProgressIndicator(color = OpusForeground, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
                 true -> Icon(painterResource(R.drawable.podium_check), null, tint = StatusOn, modifier = Modifier.size(18.dp))
                 false -> Icon(painterResource(R.drawable.podium_close), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(step.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
+            Text(step.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground)
             Text(step.detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = PageSoftText)
         }
     }
