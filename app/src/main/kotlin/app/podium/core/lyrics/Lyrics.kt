@@ -16,6 +16,8 @@ data class LyricsLine(
     val text: String,
     val endMs: Long? = null,
     val words: List<LyricsWord> = emptyList(),
+    val agent: String? = null,
+    val isBackground: Boolean = false,
 )
 
 /** A word of a line, sung from [startMs] — only from a provider that times words. */

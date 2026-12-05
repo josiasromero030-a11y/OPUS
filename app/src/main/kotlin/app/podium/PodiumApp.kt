@@ -777,13 +777,8 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                                                     .fillMaxSize()
                                                     .graphicsLayer {
                                                         if (!booting) return@graphicsLayer
-                                                        val r = boot.reveal
-                                                        alpha = if (r <= 0f) 0f else 0.3f + 0.7f * r
-                                                        val s = 0.86f + 0.14f * r
-                                                        scaleX = s
-                                                        scaleY = s
-                                                    }
-                                                    .defocus { if (booting) (1f - boot.reveal) * 0.8f else 0f },
+                                                        alpha = boot.reveal
+                                                    },
                                             ) {
                                                 ScreenOs(graph, snapshot, backStack, navigator, overlay, cover?.field, onSourceAction)
                                             }

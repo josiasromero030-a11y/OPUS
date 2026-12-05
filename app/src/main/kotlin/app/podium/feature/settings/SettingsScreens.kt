@@ -142,7 +142,6 @@ fun SettingsScreen(
             ShellSetting("Modified project", action = onModifiedProject, wrapText = true),
             ShellSetting("Help", action = onHelp),
             ShellSetting("Turn off Podium", action = onTurnOff),
-            ShellSetting(app.podium.core.designsystem.shell.PODIUM_MODIFIED_CREDIT, enabled = false, showChevron = false, wrapText = true) {},
         )); return
     }
     if (group == null) {
@@ -196,7 +195,7 @@ fun SettingsScreen(
         (it != SettingsRow.OnlineSources || service != null) &&
             (it != SettingsRow.CustomSources || (service != null && showCustomSources)) &&
             (it != SettingsRow.SleepTimer || sleepTimer != null) &&
-            (it != SettingsRow.SoftwareUpdate || softwareUpdate != null)
+            (it != SettingsRow.SoftwareUpdate || softwareUpdate != null) && it != SettingsRow.ModifiedCredit
     }
     val automaticUpdates by (softwareUpdate?.automatic ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }).collectAsStateWithLifecycle()
     val focus = rememberFocusListState("settings-${group.name}")
@@ -312,8 +311,7 @@ fun SettingsScreen(
             SettingsRow.AlbumDiagnostics -> MenuRow("Album diagnostics", focused, wrapText = true)
             SettingsRow.OriginalProject -> MenuRow("Original project", focused, wrapText = true)
             SettingsRow.ModifiedProject -> MenuRow("Modified project", focused, wrapText = true)
-            SettingsRow.ModifiedCredit -> MenuRow(app.podium.core.designsystem.shell.PODIUM_MODIFIED_CREDIT,
-                focused, enabled = false, localizeLabel = false, showChevron = false, wrapText = true)
+            SettingsRow.ModifiedCredit -> Unit
             SettingsRow.Appearance -> MenuRow("Appearance", focused, value = appearance.display.label)
             SettingsRow.PodiumSpace -> MenuRow("Podium body", focused, value = "Stickers, help, turn off")
             // Typing: the Wheel becomes Podium's keyboard, or the phone's keyboard appears (D-45).

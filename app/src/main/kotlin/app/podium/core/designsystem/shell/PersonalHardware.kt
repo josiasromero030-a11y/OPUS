@@ -120,7 +120,7 @@ fun SatinDeviceBody(modifier: Modifier = Modifier, palette: ShellPalette = Satin
 
 private enum class CaseLettering(val label: String, val drawable: Int, val width: Dp, val height: Dp) {
     Signature("JOSI WAV", R.drawable.podium_case_signature, 74.dp, 15.dp),
-    Wordmark("PODIUM", R.drawable.podium_case_wordmark, 110.dp, 17.dp),
+    Wordmark("OPUS", R.drawable.podium_case_wordmark, 81.dp, 17.dp),
 }
 
 @Composable

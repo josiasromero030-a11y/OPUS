@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 /** what the audio lab pictures listen to: the equalizer output folded to mono into a ring, only filled while a page is looking so playback pays nothing otherwise */
 object AudioTap {
 
-    private const val RingSize = 1 shl 15
+    private const val RingSize = 1 shl 17
     private const val Mask = RingSize - 1
 
     /** audio is processed ahead of the speaker by about the sink's buffer, so pictures read this far behind to line up with what is heard */
@@ -23,11 +23,12 @@ object AudioTap {
         private set
     @Volatile private var owner = 0
     @Volatile private var lastWriteNanos = 0L
+    @Volatile private var firstReadableIndex = 0L
 
     @Volatile var listeners = 0
         private set
 
-    fun listen() { synchronized(this) { listeners++ } }
+    fun listen() { synchronized(this) { if (listeners == 0) firstReadableIndex = writeIndex; listeners++ } }
     fun stopListening() { synchronized(this) { listeners = max(0, listeners - 1) } }
 
     val wanted: Boolean get() = listeners > 0
@@ -40,10 +41,11 @@ object AudioTap {
         val now = System.nanoTime()
         // two players write during a crossmix: the first keeps the tap until it goes quiet, so the picture never mixes two songs into noise
         if (owner != writer) {
-            if (now - lastWriteNanos < 300_000_000L) return
+            if (now - lastWriteNanos < 300_000_000L && owner != 0) return
+            firstReadableIndex = writeIndex
             owner = writer
         }
-        lastWriteNanos = now
+        if (sampleRate != rate || now - lastWriteNanos >= 400_000_000L) firstReadableIndex = writeIndex
         sampleRate = rate
         var w = writeIndex
         var i = 0
@@ -56,20 +58,28 @@ object AudioTap {
             i += channels
         }
         writeIndex = w
+        lastWriteNanos = now
     }
 
     /** copies the newest count samples into into, oldest first */
-    fun read(into: FloatArray, count: Int = into.size): Boolean {
-        if (!isLive) return false
-        val lag = (sampleRate * PlaybackLagSeconds).toLong()
-        val end = writeIndex - lag
-        if (end < count) return false
-        var r = end - count
+    fun read(into: FloatArray, count: Int = into.size, followClock: Boolean = false): Boolean {
+        if (!isLive || count > into.size || count > RingSize) return false
+        val rate = sampleRate
+        val floor = firstReadableIndex
+        val head = writeIndex
+        val lag = (rate * PlaybackLagSeconds).toLong()
+        // The sink is fed in bursts. Advance the sample cursor between writes rather than
+        // repeatedly drawing the same window. Never read samples that have not arrived.
+        val sinceWrite = if (followClock) ((System.nanoTime() - lastWriteNanos).coerceAtLeast(0L) * rate / 1_000_000_000L).coerceAtMost(lag) else 0L
+        val end = head - lag + sinceWrite
+        val start = end - count
+        if (start < floor || start < head - RingSize) return false
+        var r = start
         for (i in 0 until count) {
             into[i] = ring[(r and Mask.toLong()).toInt()]
             r++
         }
-        return true
+        return floor == firstReadableIndex && rate == sampleRate && start >= writeIndex - RingSize
     }
 
     /** rms of the newest samples heard (scratch.size of them), 0..1 */
@@ -82,7 +92,7 @@ object AudioTap {
 }
 
 /** turns the tap into a smoothed log-frequency spectrum (db) for the equalizer graph, runs on the ui frame clock where a 2048-point fft is well under a millisecond */
-class SpectrumAnalyzer(private val bands: DoubleArray) {
+class SpectrumAnalyzer(private val bands: DoubleArray, private val smooth: Boolean = true) {
     private val size = 2048
     private val samples = FloatArray(size)
     private val re = DoubleArray(size)
@@ -91,8 +101,10 @@ class SpectrumAnalyzer(private val bands: DoubleArray) {
     val levels = FloatArray(bands.size) { -90f }
 
     /** returns false (and lets the levels fall) when nothing is playing */
+    fun reset() { levels.fill(-90f) }
+
     fun update(): Boolean {
-        val live = AudioTap.read(samples)
+        val live = AudioTap.read(samples, followClock = !smooth)
         if (!live) {
             for (i in levels.indices) levels[i] = max(-90f, levels[i] - 2.5f)
             return false
@@ -119,7 +131,7 @@ class SpectrumAnalyzer(private val bands: DoubleArray) {
             }
             val db = (20.0 * log10(max(peak, 1e-6))).toFloat()
             // quick to rise, slow to fall, like a meter
-            levels[b] = if (db > levels[b]) levels[b] + (db - levels[b]) * 0.6f else max(db, levels[b] - 1.6f)
+            levels[b] = if (!smooth) db.coerceAtLeast(-90f) else if (db > levels[b]) levels[b] + (db - levels[b]) * 0.6f else max(db, levels[b] - 1.6f)
         }
         return true
     }

@@ -22,6 +22,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-disabled: true
+      - name: Verify original approved Vintage GIF
+        run: echo 'fd39469148d4337463d5565d3bd9fa3f190b039926d64dfbf29f24d171685fbb  app/src/main/assets/opus_vintage_boot.gif' | sha256sum -c -
       - name: Prepare Android SDK and test signing
         shell: bash
         run: |

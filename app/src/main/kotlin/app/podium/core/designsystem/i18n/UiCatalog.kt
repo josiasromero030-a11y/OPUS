@@ -928,6 +928,16 @@ internal object UiCatalog {
         "Thick" to "Grueso",
         "Undo" to "Deshacer",
         "Lossless" to "Sin pérdida",
+        "Device volume −" to "Volumen del dispositivo −",
+        "Device volume +" to "Volumen del dispositivo +",
+        "Music volume −" to "Volumen de música −",
+        "Music volume +" to "Volumen de música +",
+        "Cast volume −" to "Volumen de transmisión −",
+        "Cast volume +" to "Volumen de transmisión +",
+        "Pair new device" to "Vincular dispositivo nuevo",
+        "Open Android Bluetooth settings" to "Abrir ajustes Bluetooth de Android",
+        "Let Android choose the output" to "Dejar que Android elija la salida",
+        "Disconnect" to "Desconectar",
     )
     private val legacySpanish = mapOf(
         "Elegir salida de audio" to "Choose audio output",
@@ -983,8 +993,12 @@ internal object UiCatalog {
     )
     fun text(language: AppLanguage, copy: String): String {
         val canonical = legacySpanish[copy] ?: if (copy.startsWith("Salida de audio: ")) "Audio output: " + copy.removePrefix("Salida de audio: ") else copy
-        if (language == AppLanguage.ENGLISH) return canonical
-        return spanish[canonical] ?: dynamic(canonical) ?: canonical
+        val translated = if (language == AppLanguage.ENGLISH) canonical else spanish[canonical] ?: dynamic(canonical) ?: canonical
+        // Never rewrite the name of a song, artist, account, or connected device.
+        if (metadataPrefixes.any { canonical.startsWith(it) } || delete.matches(canonical)) return translated
+        return translated.replace(Regex("""\b(?:PODIUM|Podium|podium)\b""")) { match ->
+            when (match.value) { "PODIUM" -> "OPUS"; "podium" -> "opus"; else -> "Opus" }
+        }
     }
     private val count = Regex("""^(\d+) (song|songs|album|albums|artist|artists|playlist|playlists|second|seconds|minute|minutes|folder|folders)$""")
     private val queue = Regex("""^(\d+) (?:de|of) (\d+)$""")

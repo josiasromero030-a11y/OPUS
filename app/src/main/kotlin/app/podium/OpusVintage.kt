@@ -16,6 +16,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 
+/** Process lifetime, not a composable/activity lifetime. Returning to Vintage never replays boot. */
+internal class VintageSessionGate {
+    private var bootClaimed = false
+    @Synchronized fun claimBoot(): Boolean {
+        if (bootClaimed) return false
+        bootClaimed = true
+        return true
+    }
+}
+
+private val VintageSession = VintageSessionGate()
+
 internal val LocalVintageLaunch = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
@@ -31,7 +43,7 @@ internal fun OpusVintage(
     val sync = LocalSyncUtils.current
     val graph = remember(activity, database, connection, sync) {
         val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
-        AppGraph(activity, scope, database, connection, sync) { navigate.value(it) }
+        AppGraph(activity, scope, database, connection, sync, initialBoot = VintageSession.claimBoot()) { navigate.value(it) }
     }
     DisposableEffect(graph, view) {
         val controller = WindowCompat.getInsetsController(activity.window, view)

@@ -660,8 +660,13 @@ class MainActivity : ComponentActivity() {
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
-                var vintageOpen by rememberSaveable { mutableStateOf(false) }
-                val openVintage = remember { { vintageOpen = true } }
+                val modePrefs = remember { getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE) }
+                var vintageOpen by rememberSaveable { mutableStateOf(modePrefs.getBoolean("vintage", false)) }
+                val setVintageMode: (Boolean) -> Unit = { enabled ->
+                    vintageOpen = enabled
+                    modePrefs.edit().putBoolean("vintage", enabled).apply()
+                }
+                val openVintage: () -> Unit = { setVintageMode(true) }
                 val artistStatusBackdrop = remember { mutableStateOf(false) }
                 val focusManager = LocalFocusManager.current
                 val density = LocalDensity.current
@@ -698,7 +703,7 @@ class MainActivity : ComponentActivity() {
 
                 // the intro flies the splash mark into Home's logo, so it plays only when Home is first
                 val launchIntro = remember {
-                    val plays = introRequested && (tabOpenedFromShortcut ?: defaultOpenTab) == NavigationTab.HOME
+                    val plays = introRequested && !vintageOpen && (tabOpenedFromShortcut ?: defaultOpenTab) == NavigationTab.HOME
                     introPlays = plays
                     if (introRequested && !plays) LaunchGate.skip()
                     // an anime icon's splash shows the icon itself, so the intro bounces out of it; every other launch starts from the bare mark
@@ -1434,7 +1439,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     AnimatedVisibility(
-                        visible = vintageOpen && playerConnection != null,
+                        visible = vintageOpen && playerConnection != null && themeSettled && !choosingProfile,
                         modifier = Modifier.fillMaxSize(),
                         enter = androidx.compose.animation.fadeIn(tween(180)),
                         exit = androidx.compose.animation.fadeOut(tween(180)),
@@ -1444,8 +1449,8 @@ class MainActivity : ComponentActivity() {
                                 activity = this@MainActivity,
                                 database = database,
                                 connection = connection,
-                                onClose = { vintageOpen = false },
-                                onModernRoute = { route -> vintageOpen = false; navController.navigate(route) },
+                                onClose = { setVintageMode(false) },
+                                onModernRoute = { route -> setVintageMode(false); navController.navigate(route) },
                             )
                         }
                     }

@@ -22,6 +22,7 @@ import app.podium.player.api.PlayIntent
 import app.podium.player.api.PlaybackController
 import app.podium.player.api.PlaybackSnapshot
 import app.podium.player.api.PlaybackStatus
+import app.podium.player.api.PlaybackOwner
 import app.podium.player.api.QueueEntry
 import app.podium.player.api.QueueOrigin
 import app.podium.player.api.QueueView
@@ -110,13 +111,18 @@ internal class OpusVintagePlayback(
         )
     }.stateIn(scope, SharingStarted.Eagerly, QueueView())
 
-    override val snapshot = combine(connection.mediaMetadata, connection.uiState.transportState, queue, collection) { metadata, transport, queue, context ->
+    private val cast = connection.service.castConnectionHandler
+    private val casting = cast?.isCasting ?: MutableStateFlow(false)
+    override val snapshot = combine(connection.mediaMetadata, connection.uiState.transportState, queue, collection, casting) { metadata, transport, queue, context, remote ->
         val track = metadata?.let(index::remember)
         val current = queue.entries.getOrNull(queue.currentIndex)
         val player = connection.player
         val status = when {
-            player.playerError != null -> PlaybackStatus.Error(PodiumError.Network(player.playerError?.localizedMessage.orEmpty()))
+            !remote && player.playerError != null -> PlaybackStatus.Error(PodiumError.Network(player.playerError?.localizedMessage.orEmpty()))
             track == null -> PlaybackStatus.Idle
+            remote && cast?.castIsBuffering?.value == true -> PlaybackStatus.Buffering
+            remote && cast?.castIsPlaying?.value == true -> PlaybackStatus.Playing
+            remote -> PlaybackStatus.Paused(PauseReason.REMOTE)
             transport.playbackState == Player.STATE_ENDED -> PlaybackStatus.Ended
             transport.playbackState == Player.STATE_BUFFERING -> PlaybackStatus.Buffering
             transport.isPlaying -> PlaybackStatus.Playing
@@ -124,7 +130,8 @@ internal class OpusVintagePlayback(
         }
         PlaybackSnapshot(
             status = status,
-            intent = if (player.playWhenReady) PlayIntent.PLAY else PlayIntent.PAUSE,
+            intent = if (if (remote) cast?.castIsPlaying?.value == true else player.playWhenReady) PlayIntent.PLAY else PlayIntent.PAUSE,
+            owner = if (remote) PlaybackOwner.Remote(cast?.castDeviceName?.value ?: "Cast", null) else PlaybackOwner.Podium,
             item = track?.let {
                 NowPlayingItem(
                     uid = current?.uid ?: QueueUid(it.id.value),

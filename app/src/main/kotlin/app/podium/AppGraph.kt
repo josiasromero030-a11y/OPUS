@@ -74,6 +74,7 @@ internal class AppGraph(
     private val database: MusicDatabase,
     private val connection: PlayerConnection,
     sync: SyncUtils,
+    initialBoot: Boolean = true,
     private val openOpus: (String) -> Unit,
 ) : AutoCloseable {
     val catalog = OpusTrackIndex()
@@ -91,18 +92,18 @@ internal class AppGraph(
     ).stateIn<FavoriteCollection?>(appScope, SharingStarted.WhileSubscribed(5_000), null)
     val environments = OpusEnvironments()
     val playbackController = OpusVintagePlayback(connection, catalog, appScope)
-    val audioOutput = AudioOutputMonitor(context)
     val volume = SystemVolumeController(context)
+    val audioOutput = AudioOutputMonitor(context, connection.service, volume, appScope)
     val displayImages = DisplayImages(context, appScope)
     val battery = BatteryMonitor.levels(context).stateIn(appScope, SharingStarted.WhileSubscribed(5_000), null)
     val sounds = DeviceSounds(context)
-    val power = MutableStateFlow(Power.BOOTING)
+    val power = MutableStateFlow(if (initialBoot) Power.BOOTING else Power.ON)
     val stickers by lazy { StickerStoreOwner.store(context) }
     private val cutterDelegate = lazy { app.podium.stickers.SubjectCutter(context) }
     val cutter by cutterDelegate
     val guide by lazy { app.podium.guide.GuideStore(context) }
     val songPages = OpusSongPages(catalog, database)
-    val audioPulse: AudioPulse = OpusAudioPulse()
+    val audioPulse: AudioPulse = OpusAudioPulse(connection)
     val sleepTimer: SleepTimer = OpusSleepTimer(connection.service.sleepTimer, appScope)
 
     val artworkLoader = ArtworkLoader { uri, size ->
@@ -159,7 +160,7 @@ internal class AppGraph(
             if (raw.isBlank() || raw == LyricsEntity.LYRICS_NOT_FOUND) {
                 return if (OfflineMode.isOn) LyricsResult.Offline else LyricsResult.NotFound
             }
-            val lyrics = LrcParser.synced(raw) ?: Lyrics.Plain(raw.lines().filter { it.isNotBlank() })
+            val lyrics = LrcParser.synced(raw) ?: LrcParser.plain(raw) ?: return LyricsResult.NotFound
             return LyricsResult.Found(lyrics, attribution.copy(name = result.second.ifBlank { attribution.name }))
         }
     }
@@ -184,7 +185,7 @@ internal class AppGraph(
 
     fun togglePower() {
         when (power.value) {
-            Power.OFF -> power.value = Power.BOOTING
+            Power.OFF -> power.value = Power.ON
             Power.BOOTING, Power.ON -> {
                 playbackController.pause()
                 power.value = Power.OFF
@@ -193,7 +194,7 @@ internal class AppGraph(
     }
 
     fun wake() {
-        if (power.value == Power.OFF) power.value = Power.BOOTING
+        if (power.value == Power.OFF) power.value = Power.ON
     }
 
     fun onBootChime() {
@@ -207,6 +208,7 @@ internal class AppGraph(
     override fun close() {
         if (cutterDelegate.isInitialized()) cutter.close()
         sounds.close()
+        volume.close()
     }
 }
 
@@ -230,12 +232,15 @@ internal class OpusSongPages(private val catalog: OpusTrackIndex, private val da
         ?: withContext(Dispatchers.IO) { database.getSongById(id.providerKey)?.toMediaMetadata()?.let(catalog::remember) }
 }
 
-private class OpusAudioPulse : AudioPulse {
+private class OpusAudioPulse(private val connection: PlayerConnection) : AudioPulse {
     private val frequencies = responseFrequencies()
-    private val analyzer = SpectrumAnalyzer(frequencies)
+    private val analyzer = SpectrumAnalyzer(frequencies, smooth = false)
     private val scratch = FloatArray(AudioPulse.SPECTRUM_BANDS)
     private var nextAnalysis = 0L
     private var available = false
+    private var lastPosition = -1L
+    private var lastTrack: String? = null
+    private var ignoreUntil = 0L
 
     override fun listen(): AutoCloseable {
         AudioTap.listen()
@@ -244,8 +249,24 @@ private class OpusAudioPulse : AudioPulse {
 
     override fun spectrumAt(positionMs: Long, out: FloatArray): Boolean {
         val now = System.nanoTime()
+        if (!connection.isEffectivelyPlayingNow || connection.service.castConnectionHandler?.isCasting?.value == true) {
+            available = false
+            lastPosition = -1L
+            analyzer.reset()
+            return false
+        }
+        val track = connection.mediaMetadata.value?.id
+        if (track != lastTrack || (lastPosition >= 0 && (positionMs < lastPosition - 40 || positionMs > lastPosition + 500))) {
+            analyzer.reset()
+            scratch.fill(0f)
+            available = false
+            ignoreUntil = now + 250_000_000L
+        }
+        lastTrack = track
+        lastPosition = positionMs
+        if (now < ignoreUntil) return false
         if (now >= nextAnalysis) {
-            nextAnalysis = now + 16_000_000L
+            nextAnalysis = now + 32_000_000L
             available = analyzer.update()
             if (available) for (i in scratch.indices) {
                 scratch[i] = 10f.pow(analyzer.levels[i] / 20f).coerceIn(0f, 1f)

@@ -14,6 +14,9 @@ object LrcParser {
     private val OFFSET = Regex("""^\s*\[offset:\s*([+-]?\d+)\s*]\s*$""", RegexOption.IGNORE_CASE)
     private val WORD_STAMP = Regex("""<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>""")
     private val SPACES = Regex("""\s+""")
+    private val AGENT = Regex("""\{agent:([^}]+)}""", RegexOption.IGNORE_CASE)
+    private val BACKGROUND = Regex("""\{bg}""", RegexOption.IGNORE_CASE)
+    private fun withoutVoiceTags(text: String) = BACKGROUND.replace(AGENT.replace(text, ""), "")
 
     fun parse(text: String?): List<LyricsLine> {
         if (text.isNullOrBlank()) return emptyList()
@@ -26,13 +29,16 @@ object LrcParser {
                 continue
             }
             val match = LEADING_STAMPS.matchEntire(raw) ?: continue
-            val (text, timed) = words(match.groupValues[2])
+            val body = match.groupValues[2]
+            val agent = AGENT.find(body)?.groupValues?.get(1)
+            val isBackground = BACKGROUND.containsMatchIn(body)
+            val (text, timed) = words(withoutVoiceTags(body))
             val starts = STAMP.findAll(match.groupValues[1]).mapNotNull { millis(it) }.toList()
             val first = starts.minOrNull() ?: continue
             for (start in starts) {
                 // A repeated line (several stamps) repeats its words' timing from each start.
                 val shift = start - first
-                lines += LyricsLine(start, text, words = timed.map { it.copy(startMs = it.startMs + shift) })
+                lines += LyricsLine(start, text, words = timed.map { it.copy(startMs = it.startMs + shift) }, agent = agent, isBackground = isBackground)
             }
         }
         // In LRC a positive offset makes lyrics appear sooner.
@@ -106,7 +112,7 @@ object LrcParser {
 
     /** Plain lyrics: the lines as written, without blank runs at the ends. */
     fun plain(text: String?): Lyrics.Plain? {
-        val lines = text?.lines()?.map { it.trim() }?.dropWhile { it.isEmpty() }?.dropLastWhile { it.isEmpty() }.orEmpty()
+        val lines = text?.lines()?.map { withoutVoiceTags(it).trim() }?.dropWhile { it.isEmpty() }?.dropLastWhile { it.isEmpty() }.orEmpty()
         return lines.takeIf { l -> l.any { it.isNotEmpty() } }?.let(Lyrics::Plain)
     }
 

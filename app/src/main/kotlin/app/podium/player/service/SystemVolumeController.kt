@@ -18,7 +18,8 @@ import kotlinx.coroutines.flow.asSharedFlow
  * The wheel's volume on Now Playing (D-16): system media volume, adjusted without showing the
  * system panel (Podium draws its own bar). Fixed-volume outputs report isFixed and are left alone.
  */
-class SystemVolumeController(context: Context) : VolumeController {
+class SystemVolumeController(context: Context) : VolumeController, AutoCloseable {
+    private val appContext = context.applicationContext
     private val audio = context.getSystemService(AudioManager::class.java)
     private val _state = MutableStateFlow(read())
     override val state: StateFlow<VolumeState> = _state.asStateFlow()
@@ -27,21 +28,23 @@ class SystemVolumeController(context: Context) : VolumeController {
     /** An adjustment is activity even when Android reports the same level at a limit. */
     val activity = _activity.asSharedFlow()
 
-    init {
-        val receiver = object : BroadcastReceiver() {
+    private val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 if (intent.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", AudioManager.STREAM_MUSIC) != AudioManager.STREAM_MUSIC) return
                 refresh()
                 _activity.tryEmit(Unit)
             }
         }
+    init {
         ContextCompat.registerReceiver(
-            context.applicationContext,
+            appContext,
             receiver,
             IntentFilter(VOLUME_CHANGED_ACTION),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
     }
+
+    override fun close() { runCatching { appContext.unregisterReceiver(receiver) } }
 
     fun refresh() { _state.value = read() }
 

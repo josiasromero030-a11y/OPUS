@@ -50,79 +50,39 @@ internal data class BluetoothControls(
 
 @Composable
 internal fun AudioDevicesRoute(output: AudioOutputMonitor) {
-    val context = LocalContext.current
-    val bluetooth = remember(context) { BluetoothAudioManager(context) }
-    val bluetoothState by bluetooth.state.collectAsStateWithLifecycle()
     val route by output.state.collectAsStateWithLifecycle()
     val devices by output.devices.collectAsStateWithLifecycle()
     val pending by output.pending.collectAsStateWithLifecycle()
     val routeError by output.error.collectAsStateWithLifecycle()
-    var notice by remember { mutableStateOf<String?>(null) }
-    var denied by remember { mutableStateOf(false) }
-    var requestedScan by remember { mutableStateOf(false) }
-    val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-        bluetooth.refreshAccess()
-        denied = grants.values.any { !it }
-        notice = if (denied) "Bluetooth permission was denied" else null
-        if (requestedScan && bluetooth.discoveryAllowed()) bluetooth.startDiscovery()
-        requestedScan = false
-    }
-    val enable = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        bluetooth.refreshAccess()
-        if (result.resultCode != android.app.Activity.RESULT_OK && bluetooth.state.value.access == BluetoothAccess.OFF) {
-            notice = "Bluetooth is still off"
-        }
-    }
-    LifecycleStartEffect(bluetooth, output) {
-        bluetooth.start()
+    val casting by output.isCasting.collectAsStateWithLifecycle()
+    val musicVolume by output.musicVolume.collectAsStateWithLifecycle()
+    val castVolume by output.castVolume.collectAsStateWithLifecycle()
+    val deviceVolume by output.deviceVolume.collectAsStateWithLifecycle()
+    LifecycleStartEffect(output) {
         output.refresh()
-        onStopOrDispose { bluetooth.stop() }
+        output.startDiscovery()
+        onStopOrDispose { output.stopDiscovery() }
     }
-    val problem = when (bluetoothState.problem) {
-        BluetoothProblem.DISCOVERY_PERMISSION -> "Allow Bluetooth discovery to find nearby devices"
-        BluetoothProblem.DISCOVERY_FAILED -> "Couldn't start device discovery. Check Android settings and try again."
-        BluetoothProblem.PAIRING_FAILED -> "Couldn't pair the device. Make it discoverable and try again."
-        null -> null
+    val volumeRows = buildList {
+        add(DeviceRow("volume", "Volume"))
+        if (!casting) {
+            val percent = if (deviceVolume.max > 0) deviceVolume.level * 100 / deviceVolume.max else 0
+            add(DeviceRow("device-volume-down", "Device volume −", "$percent%", PodiumSymbol.VolumeDown, action = { output.stepDevice(-1) }))
+            add(DeviceRow("device-volume-up", "Device volume +", "$percent%", PodiumSymbol.VolumeUp, action = { output.stepDevice(1) }))
+        }
+        val percent = ((if (casting) castVolume else musicVolume) * 100).toInt()
+        val label = if (casting) "Cast volume" else "Music volume"
+        add(DeviceRow("music-volume-down", "$label −", "$percent%", PodiumSymbol.VolumeDown, action = { output.stepMusic(-1) }))
+        add(DeviceRow("music-volume-up", "$label +", "$percent%", PodiumSymbol.VolumeUp, action = { output.stepMusic(1) }))
+        add(DeviceRow("routes", "Audio output"))
     }
-    AudioDevicesScreen(
-        route, devices, pending, notice?.let { uiText(it) } ?: problem?.let { uiText(it) } ?: routeError?.let { uiText(it) },
-        onSelect = { if (!output.selectDevice(it)) output.openSystemSelector() },
+    AudioDevicesScreen(route, devices, pending, routeError,
+        onSelect = { output.selectDevice(it) },
         onMore = { output.openSystemSelector() },
-        bluetooth = BluetoothControls(
-            bluetoothState,
-            onPermission = {
-                requestedScan = false
-                permissions.launch(bluetooth.connectionPermissions)
-            },
-            onEnable = {
-                notice = null
-                if (runCatching { enable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }.isFailure) {
-                    bluetooth.openBluetoothSettings()
-                }
-            },
-            onSearch = {
-                notice = null
-                if (bluetooth.discoveryAllowed()) bluetooth.startDiscovery()
-                else {
-                    requestedScan = true
-                    permissions.launch(bluetooth.discoveryPermissions)
-                }
-            },
-            onCancel = bluetooth::cancelDiscovery,
-            onPair = { notice = null; bluetooth.pair(it) },
-            onSettings = { bluetooth.openBluetoothSettings() },
-            onAppSettings = if (denied) {
-                {
-                    runCatching {
-                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
-                    }
-                }
-            } else null,
-        ),
-    )
+        volumeRows = volumeRows)
 }
 
-private data class DeviceRow(
+internal data class DeviceRow(
     val key: String,
     val label: String,
     val detail: String? = null,
@@ -141,18 +101,22 @@ internal fun AudioDevicesScreen(
     onSelect: (String) -> Unit,
     onMore: () -> Unit,
     bluetooth: BluetoothControls? = null,
+    volumeRows: List<DeviceRow> = emptyList(),
 ) {
     val colors = PodiumTheme.colors
     val type = PodiumTheme.type
     val modern = LocalModernInterface.current
     val focus = rememberSaveable(saver = FocusListState.Saver) { FocusListState() }
     val rows = buildList {
+        addAll(volumeRows)
         if (bluetooth != null) addAll(bluetoothRows(bluetooth))
         if (bluetooth != null) add(DeviceRow("routes", "Audio output"))
         devices.forEach { device ->
             val status = when {
-                device.selected -> "En uso"
                 device.id == pending -> "Conectando…"
+                device.detail != null -> device.detail
+                device.active -> "En uso"
+                device.selected -> "Selected"
                 device.transferable -> "Disponible"
                 device.id == "active" && !output.confirmed -> "Estimated output"
                 else -> "Gestionar en Android"
@@ -164,13 +128,13 @@ internal fun AudioDevicesScreen(
                 AudioRoute.OTHER -> PodiumSymbol.AudioOutput
             }
             val action: () -> Unit = when {
-                device.selected -> ({})
+                device.selected && !device.actionWhenSelected -> ({})
                 device.transferable -> { { onSelect(device.id) } }
                 else -> onMore
             }
             add(DeviceRow("route:${device.id}", device.name, status, symbol, device.selected, action))
         }
-        add(DeviceRow("system-output", "More devices", "Bluetooth y otras salidas", PodiumSymbol.AudioOutput, action = onMore))
+        add(DeviceRow("system-output", "Pair new device", "Open Android Bluetooth settings", PodiumSymbol.Bluetooth, action = onMore))
     }
     val wheel = rememberSaveable(saver = DeviceWheelFocus.Saver) { DeviceWheelFocus() }
     val entries = if (modern) emptyList() else remember(rows) {
@@ -238,7 +202,7 @@ internal fun AudioDevicesScreen(
             if (row.action == null) {
                 SectionHeader(uiText(row.label), Modifier.padding(top = 6.dp))
             } else Column(Modifier.semantics { if (status != null) stateDescription = status }) {
-                val label = if (row.key.startsWith("route:") && row.key != "route:active" ||
+                val label = if (row.key.startsWith("route:") && row.key != "route:auto" ||
                     row.key.startsWith("bluetooth-device:") && row.label != "Unnamed device") row.label else uiText(row.label)
                 MenuRow(label, focused, selected = row.selected, leading = row.symbol,
                     showChevron = row.key == "system-output" || row.key == "bluetooth-settings", localizeLabel = false)

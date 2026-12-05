@@ -881,14 +881,15 @@ fun ProfileScreen(navController: NavController) {
                             Box(Modifier.weight(1f).height(1.dp).background(OpusDivider))
                             Box(Modifier.width(24.dp).height(2.dp).background(Color(0xFF00A9E2)))
                         }
+                        OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
                         LocalVintageLaunch.current?.let { openVintage ->
+                            Spacer(Modifier.height(8.dp))
                             OpenSettingsRow(
                                 onClick = openVintage,
                                 title = R.string.opus_vintage_mode,
                                 icon = R.drawable.podium_note,
                             )
                         }
-                        OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
                         Spacer(Modifier.height(180.dp))
                     }
                     },

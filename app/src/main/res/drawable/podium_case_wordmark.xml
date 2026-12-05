@@ -1,24 +1,13 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="110dp"
-    android:height="17dp"
-    android:viewportWidth="622"
-    android:viewportHeight="96">
-    <!-- P -->
+    android:width="81dp" android:height="17dp" android:viewportWidth="456" android:viewportHeight="96">
+    <!-- Original O, P and U outlines translated into the new wordmark. -->
     <path android:fillColor="#FF000000" android:fillType="evenOdd"
-        android:pathData="M10,3 H67 Q102,3 102,34 Q102,65 67,65 H34 V84 Q34,93 25,93 H11 Q2,93 2,84 V12 Q2,3 10,3 Z M34,27 V42 H65 Q74,42 74,34 Q74,27 65,27 Z" />
-    <!-- O -->
+        android:pathData="M45,1 H68 C103,1 112,13 112,43 V53 C112,83 103,95 68,95 H45 C11,95 2,83 2,53 V43 C2,13 11,1 45,1 Z M47,26 C36,26 32,30 32,42 V54 C32,66 36,70 47,70 H67 C78,70 82,66 82,54 V42 C82,30 78,26 67,26 Z"/>
     <path android:fillColor="#FF000000" android:fillType="evenOdd"
-        android:pathData="M158,1 H181 C216,1 225,13 225,43 V53 C225,83 216,95 181,95 H158 C124,95 115,83 115,53 V43 C115,13 124,1 158,1 Z M160,26 C149,26 145,30 145,42 V54 C145,66 149,70 160,70 H180 C191,70 195,66 195,54 V42 C195,30 191,26 180,26 Z" />
-    <!-- D -->
-    <path android:fillColor="#FF000000" android:fillType="evenOdd"
-        android:pathData="M249,3 H299 C334,3 344,17 344,45 V51 C344,79 334,93 299,93 H249 Q240,93 240,84 V12 Q240,3 249,3 Z M270,27 V69 H296 C310,69 315,64 315,51 V45 C315,32 310,27 296,27 Z" />
-    <!-- I -->
+        android:pathData="M134,3 H191 Q226,3 226,34 Q226,65 191,65 H158 V84 Q158,93 149,93 H135 Q126,93 126,84 V12 Q126,3 134,3 Z M158,27 V42 H189 Q198,42 198,34 Q198,27 189,27 Z"/>
     <path android:fillColor="#FF000000"
-        android:pathData="M368,3 H381 Q390,3 390,12 V84 Q390,93 381,93 H368 Q359,93 359,84 V12 Q359,3 368,3 Z" />
-    <!-- U -->
+        android:pathData="M249,3 H262 Q271,3 271,12 V53 C271,67 276,71 290,71 H295 C309,71 314,67 314,53 V12 Q314,3 323,3 H336 Q345,3 345,12 V57 C345,86 328,95 297,95 H288 C257,95 240,86 240,57 V12 Q240,3 249,3 Z"/>
+    <!-- S matches the original rounded stroke and the same recessed engraving shader. -->
     <path android:fillColor="#FF000000"
-        android:pathData="M415,3 H428 Q437,3 437,12 V53 C437,67 442,71 456,71 H461 C475,71 480,67 480,53 V12 Q480,3 489,3 H502 Q511,3 511,12 V57 C511,86 494,95 463,95 H454 C423,95 406,86 406,57 V12 Q406,3 415,3 Z" />
-    <!-- M -->
-    <path android:fillColor="#FF000000"
-        android:pathData="M537,3 H554 Q559,3 563,8 L573,35 L584,8 Q587,3 593,3 H611 Q620,3 620,12 V84 Q620,93 611,93 H600 Q591,93 591,84 V47 L581,71 Q578,77 573,77 Q568,77 565,71 L555,47 V84 Q555,93 546,93 H537 Q528,93 528,84 V12 Q528,3 537,3 Z" />
+        android:pathData="M412,1 C436,1 451,12 451,31 H422 Q422,24 410,24 H400 Q389,24 389,30 Q389,35 401,37 L421,40 Q454,45 454,67 Q454,95 415,95 H401 Q362,95 362,64 H391 Q391,72 403,72 H414 Q425,72 425,66 Q425,61 413,59 L393,56 Q360,51 360,29 Q360,1 399,1 Z"/>
 </vector>
