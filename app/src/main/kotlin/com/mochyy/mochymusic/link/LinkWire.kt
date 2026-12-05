@@ -211,9 +211,12 @@ private fun hostOf(info: NsdServiceInfo): String? {
     return address?.hostAddress?.substringBefore('%')
 }
 
+@Volatile private var leanbackAvailable: Boolean? = null
+
 // a tv runs the big-screen app and the phone side of the link never starts there
 fun Context.isTelevision(): Boolean {
-    val modeType = (getSystemService(Context.UI_MODE_SERVICE) as? android.app.UiModeManager)?.currentModeType
-    return modeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
-        packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+    val modeType = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK
+    if (modeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) return true
+    return leanbackAvailable ?: packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+        .also { leanbackAvailable = it }
 }

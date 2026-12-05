@@ -33,6 +33,7 @@ def launch(directory, label):
                   "android.intent.category.LAUNCHER", "-n", ACTIVITY, timeout=120)
     (directory / (label + "-startup.txt")).write_bytes(startup)
     if b"Status: ok" not in startup:
+        save_log(directory, label + "-anr.txt", "shell", "dumpsys", "dropbox", "--print", "data_app_anr")
         raise RuntimeError(f"No arrancó {label}. Consultar el resultado de am start")
     time.sleep(8)
     save_log(directory, label + "-frames.txt", "shell", "dumpsys", "gfxinfo", PACKAGE, "framestats")
