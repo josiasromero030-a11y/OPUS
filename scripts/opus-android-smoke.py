@@ -97,12 +97,14 @@ def scroll_to(labels, directory, *, activate=False, swipes=3):
 
 def audit_settings(directory, theme):
     captures = []
-    if not click({"Settings", "Ajustes", "Configuración"}, directory, attempts=2):
-        if not click({"Profile", "Perfil"}, directory, attempts=2):
-            return captures
-        if not scroll_to({"Open settings", "Abrir ajustes", "Abrir configuración"}, directory, activate=True):
-            return captures
-    if not scroll_to({"Playback and audio", "Reproducción y audio"}, directory, swipes=0):
+    group = {"Playback and audio", "Reproducción y audio"}
+    open_settings = {"Open settings", "Abrir ajustes", "Abrir configuración"}
+    if not click({"Profile", "Perfil"}, directory, attempts=2):
+        click({"Settings", "Ajustes", "Configuración"}, directory, attempts=2)
+    time.sleep(1)
+    if scroll_to(open_settings, directory, activate=True):
+        time.sleep(1)
+    if not has_text(group, directory):
         return captures
     capture(directory, f"modern-{theme}-settings")
     captures.append("settings")
