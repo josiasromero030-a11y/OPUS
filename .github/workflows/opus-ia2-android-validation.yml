@@ -1,0 +1,77 @@
+name: OPUS IA 2 - Validación Android
+on:
+  push:
+    branches: [feat/opus-ia2-stability-visual-refinements]
+    paths:
+      - '.github/workflows/opus-ia2-android-validation.yml'
+      - 'scripts/opus-android-smoke.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CANDIDATE_RUN: '47543587071'
+      CANDIDATE_SHA: c9d0f9402f4d7da0ac6644a03b2816934c2c551b
+      BASELINE_RUN: '47468093434'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate and download the existing signed APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$CANDIDATE_SHA" HEAD -- . \
+            ':(exclude).github/workflows/opus-vintage-debug.yml' \
+            ':(exclude).github/workflows/opus-ia2-android-validation.yml' \
+            ':(exclude)scripts/opus-android-smoke.py' \
+            ':(exclude)docs/opus-vintage/REFINAMIENTOS-R01-R09.md'
+          test "$(gh run view "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
+          gh run download "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D baseline
+          gh run download "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D candidate
+          (cd baseline && sha256sum -c SHA256SUMS)
+          (cd candidate && sha256sum -c SHA256SUMS)
+      - name: Boot Android and compare the two APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p android-evidence
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          export ANDROID_SDK_HOME="$RUNNER_TEMP/opus-android"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          emulator="$ANDROID_HOME/emulator/emulator"
+          image='system-images;android-34;google_apis;x86_64'
+          "$sdkmanager" "$image"
+          printf 'no\n' | "$avdmanager" create avd -n OpusQa -k "$image" --path "$ANDROID_AVD_HOME/OpusQa.avd"
+          test -s "$ANDROID_AVD_HOME/OpusQa.ini"
+          "$emulator" -list-avds | tee android-evidence/available-avds.txt | grep -Fx OpusQa
+          "$emulator" -avd OpusQa -no-window -no-audio -no-snapshot -no-boot-anim \
+            -no-metrics -gpu swiftshader_indirect > android-evidence/emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell wm size 720x1600
+          adb shell wm density 300
+          python3 scripts/opus-android-smoke.py baseline/Opus-Vintage-universal-foss-debug.apk \
+            candidate/Opus-Vintage-universal-foss-debug.apk android-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Opus-Android-smoke
+          path: android-evidence/
+          if-no-files-found: error
+          retention-days: 14

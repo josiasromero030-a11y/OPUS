@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run identical launcher and embedded-lyrics checks against signed debug APKs on a CI emulator."""
 import argparse
+import json
 import re
 import subprocess
 import time
@@ -40,18 +41,26 @@ def launch(directory, label):
     capture(directory, label)
 
 
-def click(labels, directory):
-    for _ in range(8):
+def window(directory):
+    adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml", timeout=15)
+    xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
+    (directory / "last-window.xml").write_bytes(xml)
+    return ET.fromstring(xml)
+
+
+def click(labels, directory, *, long_press=False, attempts=4):
+    for _ in range(attempts):
         try:
-            adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml")
-            xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
-            (directory / "last-window.xml").write_bytes(xml)
-            for element in ET.fromstring(xml).iter("node"):
+            for element in window(directory).iter("node"):
                 if labels.isdisjoint([element.get("text"), element.get("content-desc")]):
                     continue
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", element.attrib["bounds"]))
                 if x2 > x1 and y2 > y1:
-                    adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+                    point = str((x1 + x2) // 2), str((y1 + y2) // 2)
+                    if long_press:
+                        adb("shell", "input", "swipe", *point, *point, "900")
+                    else:
+                        adb("shell", "input", "tap", *point)
                     return True
         except (subprocess.SubprocessError, ET.ParseError):
             time.sleep(1)
@@ -91,25 +100,38 @@ def exercise(apk, directory, media):
     launch(directory, "modern-cold")
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     launch(directory, "modern-warm")
+
+    adb("shell", "mkdir", "-p", "/sdcard/Music")
+    adb("push", str(media), FIXTURE)
+    save_log(directory, "import-intent.txt", "shell", "am", "start", "-W", "-n", ACTIVITY,
+             "-a", "android.intent.action.SEND", "-t", "audio/mpeg",
+             "--eu", "android.intent.extra.STREAM", "file://" + FIXTURE)
+    time.sleep(4)
+    adb("shell", "am", "force-stop", PACKAGE)
+    # Preferences protobuf: field 1 contains a string key and a Value whose string is field 5.
+    dark_mode_off = b"\x0a\x11\x0a\x08darkMode\x12\x05\x2a\x03OFF"
+    seed("files/datastore/settings.preferences_pb", b"\x0a\x14\x0a\x0esetupCompleted\x12\x02\x08\x01" + dark_mode_off)
+    launch(directory, "modern-light")
+    if click({"Settings", "Configuración", "Ajustes"}, directory, attempts=2):
+        time.sleep(2)
+        capture(directory, "modern-settings-light")
     adb("shell", "am", "force-stop", PACKAGE)
     seed("shared_prefs/opus_interface_mode.xml", b'<map><boolean name="vintage" value="true"/></map>')
     launch(directory, "vintage-cold")
 
-    adb("shell", "mkdir", "-p", "/sdcard/Music")
-    adb("push", str(media), FIXTURE)
-    adb("shell", "am", "start", "-n", ACTIVITY, "-a", "android.intent.action.SEND",
-        "-t", "audio/mpeg", "--eu", "android.intent.extra.STREAM", "file://" + FIXTURE)
-    time.sleep(4)
     for labels in ({"Local Music"}, {"Songs"}, {"OPUS QA embedded"}):
         if not click(labels, directory):
             raise RuntimeError(f"No se encontró la acción esperada {labels}")
         time.sleep(1)
-    for _ in range(2):
-        if not click({"Lyrics", "Letras"}, directory):
-            if not click({"More", "More options"}, directory) or not click({"Lyrics", "Letras"}, directory):
+    for index in range(2):
+        if not click({"Lyrics", "Letras"}, directory, attempts=2):
+            opened = click({"More", "More options"}, directory, attempts=2)
+            if not opened:
+                opened = click({"Center", "Select", "Centro"}, directory, long_press=True, attempts=2)
+            if not opened or not click({"Lyrics", "Letras"}, directory):
                 raise RuntimeError("Letras no estuvo disponible en la jerarquía de accesibilidad")
         time.sleep(2)
-        capture(directory, "vintage-lyrics")
+        capture(directory, f"vintage-lyrics-{index + 1}")
         if log_errors(directory):
             return "FATAL EXCEPTION"
         adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml")
@@ -149,13 +171,11 @@ def main():
         finally:
             if log_errors(directory):
                 outcomes[label] = "FATAL EXCEPTION"
-    (options.output / "outcomes.txt").write_text(f"{outcomes}\n")
+    (options.output / "outcomes.txt").write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
     print(outcomes)
-    if outcomes["candidate"] == "FATAL EXCEPTION":
-        raise SystemExit(1)
-    if outcomes["candidate"] != "Letras abiertas dos veces":
-        print("::warning::No se completó la navegación automatizada. Consultar la evidencia del emulador.")
     media.unlink()
+    if outcomes["candidate"] != "Letras abiertas dos veces":
+        raise SystemExit("La validación Android no se completó. Consultar el artefacto de evidencia.")
 
 
 if __name__ == "__main__":
