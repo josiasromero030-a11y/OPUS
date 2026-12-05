@@ -57,7 +57,16 @@ def click(labels, directory):
 def log_errors(directory):
     raw = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
     (directory / "logcat-crash.txt").write_text(raw)
-    return bool(re.search(rf"Process: {re.escape(PACKAGE)}(?:,|\s)", raw))
+    report = subprocess.run(
+        ["adb", "exec-out", "run-as", PACKAGE, "cat", "files/last_crash.txt"],
+        capture_output=True, timeout=15,
+    )
+    if report.returncode == 0 and report.stdout:
+        (directory / "last-crash.txt").write_bytes(report.stdout)
+    # OPUS's uncaught handler can exit before Android writes to the crash buffer.
+    main = adb("logcat", "-d", "-s", "MochyCrash:E", "AndroidRuntime:E", "OpusVintageLyrics:E")
+    (directory / "logcat-opus.txt").write_bytes(main)
+    return bool(report.returncode == 0 and report.stdout or re.search(rf"Process: {re.escape(PACKAGE)}(?:,|\s)", raw))
 
 
 def exercise(apk, directory, media):
