@@ -12,7 +12,7 @@ from pathlib import Path
 
 PACKAGE = "com.mochyy.mochymusic.debug"
 ACTIVITY = f"{PACKAGE}/com.mochyy.mochymusic.IconDefault"
-FIXTURE = "/sdcard/Music/opus-qa.mp3"
+FIXTURE = "/sdcard/Music/opus-qa.flac"
 
 
 def adb(*args, timeout=45, **kwargs):
@@ -106,13 +106,13 @@ def audit_settings(directory, theme):
     capture(directory, f"modern-{theme}-settings")
     captures.append("settings")
     screens = (
+        ("modules", {"Modules", "Módulos"}, {"Add module", "Add a module", "Añadir módulo", "Modules", "Módulos"}),
+        ("discord", {"Integrations", "Integraciones"}, {"Discord", "Discord Integration", "Integración de Discord"}),
+        ("devices", {"Device integration", "Integración de dispositivos"}, {"Add more devices here", "Add device", "Añadir dispositivo", "Agregar dispositivo"}),
         ("playback", {"Playback", "Reproducción"}, {"When a song won't play", "Cuando una canción no se reproduce"}),
         ("network", {"App behaviour", "Comportamiento de la app"}, {"Network & data", "Red y datos"}),
         ("customisation", {"Customisation", "Personalización"}, {"Customisation", "Personalización", "Customize", "Personalizar"}),
         ("storage", {"Storage", "Almacenamiento"}, {"Storage", "Almacenamiento"}),
-        ("devices", {"Device integration", "Integración de dispositivos"}, {"Add device", "Añadir dispositivo", "Agregar dispositivo"}),
-        ("modules", {"Modules", "Módulos"}, {"Add module", "Add a module", "Añadir módulo", "Modules", "Módulos"}),
-        ("discord", {"Integrations", "Integraciones"}, {"Discord", "Discord Integration", "Integración de Discord"}),
     )
     for name, labels, expected in screens:
         for _ in range(2):
@@ -174,7 +174,7 @@ def exercise(apk, directory, media):
     adb("shell", "mkdir", "-p", "/sdcard/Music")
     adb("push", str(media), FIXTURE)
     save_log(directory, "import-intent.txt", "shell", "am", "start", "-W", "-n", ACTIVITY,
-             "-a", "android.intent.action.SEND", "-t", "audio/mpeg",
+             "-a", "android.intent.action.SEND", "-t", "audio/flac",
              "--eu", "android.intent.extra.STREAM", "file://" + FIXTURE)
     time.sleep(4)
     adb("shell", "am", "force-stop", PACKAGE)
@@ -185,6 +185,7 @@ def exercise(apk, directory, media):
         if not scroll_to(labels, directory, activate=True):
             raise RuntimeError(f"No se encontró la acción esperada {labels}")
         time.sleep(1)
+    time.sleep(3)
     capture(directory, "vintage-now-playing")
     save_log(directory, "vintage-media-session.txt", "shell", "dumpsys", "media_session")
     for index in range(2):
@@ -202,6 +203,8 @@ def exercise(apk, directory, media):
         xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
         (directory / "lyrics-window.xml").write_bytes(xml)
         if not any(fragment.encode() in xml for fragment in ("Hola", "segunda línea")):
+            if b"Find lyrics online?" in xml:
+                raise RuntimeError("Letras abrió sin cierre, pero OPUS no encontró la letra embebida y pidió permiso para buscar en línea")
             raise RuntimeError("La jerarquía no confirmó ninguna de las letras embebidas de la pista")
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
@@ -213,7 +216,7 @@ def visual_audit(directory):
     adb("shell", "am", "force-stop", PACKAGE)
     seed("shared_prefs/opus_interface_mode.xml", b'<map><boolean name="vintage" value="false"/></map>')
     settings_path = "files/datastore/settings.preferences_pb"
-    for theme, dark_mode in (("dark", b"ON"), ("light", b"OFF")):
+    for theme, dark_mode in (("light", b"OFF"), ("dark", b"ON")):
         # Preferences protobuf. Append a string entry while preserving the other preferences.
         value = bytes([0x2A, len(dark_mode)]) + dark_mode
         entry = b"\x0a\x08darkMode" + bytes([0x12, len(value)]) + value
@@ -235,10 +238,10 @@ def main():
     parser.add_argument("variant", choices=("base", "candidate"))
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
-    media = options.output / "fixture.mp3"
+    media = options.output / "fixture.flac"
     subprocess.run([
         "ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=120",
-        "-c:a", "libmp3lame", "-metadata", "title=OPUS QA embedded", "-metadata", "artist=OPUS QA",
+        "-c:a", "flac", "-metadata", "title=OPUS QA embedded", "-metadata", "artist=OPUS QA",
         "-metadata", "lyrics=[00:00.00]<00:00.00>Hola <00:00.50>世界\n[00:04.00]Una segunda línea",
         str(media),
     ], check=True, timeout=40)
