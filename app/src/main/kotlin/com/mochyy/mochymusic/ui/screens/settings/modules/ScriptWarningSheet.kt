@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,6 +40,9 @@ import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 
 private val WarnAccent = Color(0xFFFFB340)
 private val WarnFill = Color(0x26FFB340)
@@ -97,6 +101,7 @@ private fun ScriptWarningContent(
     onCancel: () -> Unit,
 ) {
     val warnings = scan?.findings?.filter { !it.blocked }.orEmpty()
+    val warningInk = opusColor(WarnAccent, OpusForeground)
     Column(
         Modifier
             .fillMaxWidth()
@@ -108,13 +113,13 @@ private fun ScriptWarningContent(
                 Modifier.size(44.dp).clip(CircleShape).background(WarnFill),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.warning), null, tint = WarnAccent, modifier = Modifier.size(24.dp))
+                Icon(painterResource(R.drawable.warning), null, tint = warningInk, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(if (isCodeModule) R.string.module_script_warn_code_title else R.string.module_script_warn_title),
-                    color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                    color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
                 )
                 Text(
                     targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, fontSize = 13.sp, maxLines = 1,
@@ -132,7 +137,7 @@ private fun ScriptWarningContent(
             title = stringResource(R.string.module_script_sandbox_title),
             body = stringResource(R.string.module_script_sandbox_body),
             fill = SafeFill,
-            titleColor = SafeAccent,
+            titleColor = opusColor(SafeAccent, OpusForeground),
         )
 
         Spacer(Modifier.height(10.dp))
@@ -140,7 +145,7 @@ private fun ScriptWarningContent(
             title = stringResource(R.string.module_script_risks_title),
             body = stringResource(R.string.module_script_risks_body),
             fill = LabColors.Card,
-            titleColor = Color.White,
+            titleColor = OpusForeground,
         )
 
         if (scan != null && scan.scriptNames.isNotEmpty()) {
@@ -149,7 +154,7 @@ private fun ScriptWarningContent(
                 title = stringResource(R.string.module_script_files_title),
                 body = scan.scriptNames.joinToString("\n") { "• $it" },
                 fill = LabColors.Card,
-                titleColor = Color.White,
+                titleColor = OpusForeground,
             )
         }
 
@@ -159,7 +164,7 @@ private fun ScriptWarningContent(
                 title = stringResource(R.string.module_script_flags_title),
                 body = warnings.joinToString("\n") { "• ${it.file}: ${it.detail}" },
                 fill = WarnFill,
-                titleColor = WarnAccent,
+                titleColor = warningInk,
             )
         }
 
@@ -187,6 +192,7 @@ private fun ScriptBlockedContent(
     findings: List<ScriptFinding>,
     onClose: () -> Unit,
 ) {
+    val errorInk = opusColor(BlockAccent, MaterialTheme.colorScheme.error)
     Column(
         Modifier
             .fillMaxWidth()
@@ -198,13 +204,13 @@ private fun ScriptBlockedContent(
                 Modifier.size(44.dp).clip(CircleShape).background(BlockFill),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.warning), null, tint = BlockAccent, modifier = Modifier.size(24.dp))
+                Icon(painterResource(R.drawable.warning), null, tint = errorInk, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.module_script_blocked_title),
-                    color = BlockAccent, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                    color = errorInk, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
                 )
                 Text(targetName, color = SearchColors.Secondary, fontFamily = InterFontFamily, fontSize = 13.sp, maxLines = 1)
             }
@@ -220,7 +226,7 @@ private fun ScriptBlockedContent(
                 title = stringResource(R.string.module_script_blocked_reasons),
                 body = findings.joinToString("\n") { "• ${it.file}: ${it.detail}" },
                 fill = BlockFill,
-                titleColor = BlockAccent,
+                titleColor = errorInk,
             )
         }
         Spacer(Modifier.height(20.dp))
@@ -239,6 +245,6 @@ private fun SecurityInfoCard(title: String, body: String, fill: Color, titleColo
             .padding(16.dp),
     ) {
         Text(title, color = titleColor, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(body, color = Color.White.copy(alpha = 0.78f), fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp)
+        Text(body, color = opusColor(Color.White.copy(alpha = 0.78f), OpusSecondaryForeground), fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp)
     }
 }

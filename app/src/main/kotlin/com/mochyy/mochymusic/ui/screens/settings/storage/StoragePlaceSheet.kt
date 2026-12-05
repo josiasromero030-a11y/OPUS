@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.Intent
 import android.net.Uri
@@ -260,7 +261,7 @@ private fun AccessCard(folder: String, onAllow: () -> Unit) {
                     onClick = onAllow,
                 ),
         ) {
-            Text(stringResource(R.string.storage_place_allow_access), style = storageText(14f, FontWeight.SemiBold, Color.Black, -0.2f))
+            Text(stringResource(R.string.storage_place_allow_access), style = storageText(14f, FontWeight.SemiBold, OpusBackground, -0.2f))
         }
     }
 }

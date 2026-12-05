@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.player.menu
 
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.media.AudioManager
 import androidx.compose.animation.animateContentSize
@@ -423,7 +424,7 @@ private fun DeviceRow(
                     .clip(CircleShape)
                     .background(OpusForeground),
         ) {
-            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.Black, modifier = Modifier.size(15.dp))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = OpusBackground, modifier = Modifier.size(15.dp))
         }
     }
 }

@@ -48,6 +48,9 @@ import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.player.LarpLevel
 import com.mochyy.mochymusic.ui.player.larpQualityText
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
@@ -93,7 +96,7 @@ private fun LarpSheetContent(picked: MutableState<LarpLevel>) {
         Spacer(Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.larp_sheet_title),
-            color = Color.White,
+            color = OpusForeground,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
@@ -104,7 +107,7 @@ private fun LarpSheetContent(picked: MutableState<LarpLevel>) {
         Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.larp_sheet_body),
-            color = Color.White,
+            color = opusColor(Color.White, OpusSecondaryForeground),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 14.sp,
