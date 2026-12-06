@@ -59,6 +59,8 @@ Los valores siguientes conservan su almacén. En Vintage, salvo indicación, los
 
 Del lado Moderno, el estilo de Inicio (`HomeStyleKey`), el estilo de playlists (`PlaylistStyleKey`), las miniaturas, gestos de deslizamiento, configuración del minirreproductor, barra superior/inferior, selector de icono, defaults de portada, reproducción de vídeo en el fondo, visualización de indicadores, pantallas específicas de car/TV, barra de búsqueda e integraciones de módulos conservan sus consumidores actuales. Su modelo de presentación carece de un control equivalente en la carcasa. Cambiar la velocidad estética de las transiciones de Moderno no cambia la cadencia del Spectrum ni del GIF oficial. Vinculación de dispositivos, cuentas, restauraciones y almacenamiento se operan desde las pantallas de OPUS a las que enlaza Vintage cuando procede.
 
+El inventario contiene 5 equivalencias adaptadas en U02, 17 entradas ya compartidas, 17 entradas de presentación o consentimiento independientes y 1 fila de compatibilidad heredada. Las filas que agrupan parámetros los identifican por su operación y almacén.
+
 ## Migración y pruebas
 
 - Se reutilizan plataforma, DataStore, el servicio y Room. El valor de la fuente común prevalece. Las opciones adaptadas carecían de otro valor persistido equivalente en la rama base y no hay copias que fusionar. Se conservan las preferencias privadas de la carcasa y el almacén por perfil.

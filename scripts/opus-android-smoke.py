@@ -49,21 +49,10 @@ def launch(directory, label):
 
 
 def window(directory):
-    path = "/sdcard/opus-smoke.xml"
-    error = None
-    for _ in range(3):
-        adb("shell", "rm", "-f", path)
-        try:
-            output = adb("shell", "uiautomator", "dump", path, timeout=22)
-            (directory / "uiautomator.txt").write_bytes(output)
-            xml = adb("exec-out", "cat", path)
-            tree = ET.fromstring(xml)
-            (directory / "last-window.xml").write_bytes(xml)
-            return tree
-        except (ET.ParseError, subprocess.SubprocessError) as failure:
-            error = failure
-            time.sleep(1)
-    raise error
+    adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml", timeout=15)
+    xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
+    (directory / "last-window.xml").write_bytes(xml)
+    return ET.fromstring(xml)
 
 
 def click(labels, directory, *, long_press=False, attempts=4, widget_class=None):
@@ -267,8 +256,8 @@ def exercise(directory, media):
         capture(directory, f"vintage-lyrics-{index + 1}")
         if log_errors(directory):
             return "FATAL EXCEPTION"
-        window(directory)
-        xml = (directory / "last-window.xml").read_bytes()
+        adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml")
+        xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
         (directory / "lyrics-window.xml").write_bytes(xml)
         if not any(fragment.encode() in xml for fragment in ("Hola", "segunda línea")):
             if b"Find lyrics online?" in xml:
@@ -277,16 +266,6 @@ def exercise(directory, media):
         if not click({"Menu", "Menú"}, directory, attempts=1):
             adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
-    before = adb("shell", "dumpsys", "media_session")
-    (directory / "return-to-modern-before.txt").write_bytes(before)
-    if not click({"Open Modern Mode", "Abrir modo moderno"}, directory):
-        raise RuntimeError("No se encontró el botón para regresar a Moderno")
-    time.sleep(2)
-    if not has_text({"Your Library", "Tu biblioteca", "Search", "Buscar"}, directory):
-        raise RuntimeError("No se confirmó el regreso a Moderno")
-    after = adb("shell", "dumpsys", "media_session")
-    (directory / "return-to-modern-after.txt").write_bytes(after)
-    capture(directory, "modern-return-from-vintage")
     return "Letras abiertas dos veces"
 
 

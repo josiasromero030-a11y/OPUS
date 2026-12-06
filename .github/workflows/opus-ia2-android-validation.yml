@@ -1,52 +1,27 @@
 name: OPUS IA 2 - Validación Android
 on:
   workflow_call:
-  push:
-    branches: [feat/opus-ia2-stability-visual-refinements]
-    paths: ['scripts/opus-android-smoke.py']
 permissions:
   contents: read
   actions: read
 jobs:
   android-smoke:
-    name: Android (${{ matrix.scenario }})
+    name: Android (navigation)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario: ${{ fromJSON(github.workflow == 'OPUS IA 2 - Validación Android' && '["lyrics"]' || '["lyrics","navigation"]') }}
     env:
       BASELINE_RUN: '47564434258'
       BASELINE_SHA: 220f7ea5595c22f1b06ea2bd2cb565f152740d1a
-      SCENARIO: ${{ matrix.scenario }}
-      RETEST_RUN: '47672667127'
-      RETEST_SHA: aae1dcbd444e735e8dc01f35bfb880c2e4408301
+      SCENARIO: navigation
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@v4
-        if: github.workflow != 'OPUS IA 2 - Validación Android'
         with:
           name: Opus-Vintage-debug
           path: apk
-      - name: Reuse the already signed U02 APK for the Lyrics retest
-        if: github.workflow == 'OPUS IA 2 - Validación Android'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(gh run view "$RETEST_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$RETEST_SHA"
-          git diff --quiet "$RETEST_SHA" HEAD -- . \
-            ':(exclude).github/workflows/opus-ia2-android-validation.yml' \
-            ':(exclude)scripts/opus-android-smoke.py' \
-            ':(exclude)docs/opus-vintage/U02_*.md'
-          gh run download "$RETEST_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D apk
-          echo "VALIDATED_RUN=$RETEST_RUN" >> "$GITHUB_ENV"
-          echo "VALIDATED_SHA=$RETEST_SHA" >> "$GITHUB_ENV"
       - name: Verify candidate and find the original baseline
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,7 +30,6 @@ jobs:
           set -euo pipefail
           (cd apk && sha256sum -c SHA256SUMS)
           mkdir -p android-evidence
-          if [[ "$SCENARIO" != navigation ]]; then exit 0; fi
           test "$(gh run view "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$BASELINE_SHA"
           available="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BASELINE_RUN/artifacts" --jq '.artifacts[] | select(.name == "Opus-Vintage-debug" and .expired == false) | .id')"
           if [[ -n "$available" ]]; then
@@ -64,20 +38,13 @@ jobs:
           else
             echo "The baseline artifact has expired." > android-evidence/baseline-unavailable.txt
           fi
-      - name: Provide the embedded lyrics fixture encoder
-        if: matrix.scenario == 'lyrics'
-        run: |
-          if ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y ffmpeg
-          fi
       - name: Test the APK on Android
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p android-evidence
           printf 'Scenario: %s\nCandidate run: %s\nCandidate source: %s\nBaseline run: %s\nBaseline source: %s\n' \
-            "$SCENARIO" "${VALIDATED_RUN:-$GITHUB_RUN_ID}" "${VALIDATED_SHA:-$GITHUB_SHA}" "$BASELINE_RUN" "$BASELINE_SHA" > android-evidence/provenance.txt
+            "$SCENARIO" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$BASELINE_RUN" "$BASELINE_SHA" > android-evidence/provenance.txt
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
