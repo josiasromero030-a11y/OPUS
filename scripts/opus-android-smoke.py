@@ -49,10 +49,21 @@ def launch(directory, label):
 
 
 def window(directory):
-    adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml", timeout=15)
-    xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
-    (directory / "last-window.xml").write_bytes(xml)
-    return ET.fromstring(xml)
+    path = "/sdcard/opus-smoke.xml"
+    error = None
+    for _ in range(3):
+        adb("shell", "rm", "-f", path)
+        try:
+            output = adb("shell", "uiautomator", "dump", path, timeout=22)
+            (directory / "uiautomator.txt").write_bytes(output)
+            xml = adb("exec-out", "cat", path)
+            tree = ET.fromstring(xml)
+            (directory / "last-window.xml").write_bytes(xml)
+            return tree
+        except (ET.ParseError, subprocess.SubprocessError) as failure:
+            error = failure
+            time.sleep(1)
+    raise error
 
 
 def click(labels, directory, *, long_press=False, attempts=4, widget_class=None):
@@ -256,8 +267,8 @@ def exercise(directory, media):
         capture(directory, f"vintage-lyrics-{index + 1}")
         if log_errors(directory):
             return "FATAL EXCEPTION"
-        adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml")
-        xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
+        window(directory)
+        xml = (directory / "last-window.xml").read_bytes()
         (directory / "lyrics-window.xml").write_bytes(xml)
         if not any(fragment.encode() in xml for fragment in ("Hola", "segunda línea")):
             if b"Find lyrics online?" in xml:
