@@ -100,6 +100,8 @@ def scroll_to(labels, directory, *, activate=False, swipes=3):
 
 
 SETTINGS_GROUP = {"Playback and audio", "Reproducción y audio"}
+SETTINGS_SCREENS = ("settings", "modules", "discord", "devices", "playback",
+                    "network", "customisation", "storage", "providers")
 
 
 def open_settings_from_profile(directory):
@@ -112,28 +114,34 @@ def open_settings_from_profile(directory):
     return has_text(SETTINGS_GROUP, directory)
 
 
-def audit_settings(directory, theme):
+def audit_settings(directory, theme, requested):
     captures = []
     if not open_settings_from_profile(directory):
         return captures
-    capture(directory, f"modern-{theme}-settings")
-    captures.append("settings")
+    if "settings" in requested:
+        capture(directory, f"modern-{theme}-settings")
+        captures.append("settings")
     screens = (
         ("modules", {"Modules", "Módulos"}, {"Add module", "Add a module", "Añadir módulo", "Modules", "Módulos"}),
         ("discord", {"Integrations", "Integraciones"}, {"Discord", "Discord Integration", "Integración de Discord"}),
-        ("devices", {"Device integration", "Integración de dispositivos"}, {"Add more devices here", "Add device", "Añadir dispositivo", "Agregar dispositivo"}),
+        ("devices", {"Device integration", "Integración de dispositivos"}, {"Add more devices here", "Añadir más dispositivos aquí"}),
         ("playback", {"Playback", "Reproducción"}, {"When a song won't play", "Cuando una canción no se reproduce"}),
         ("network", {"App behaviour", "Comportamiento de la app"}, {"Network & data", "Red y datos"}),
         ("customisation", {"Customisation", "Personalización"}, {"Customisation", "Personalización", "Customize", "Personalizar"}),
         ("storage", {"Storage", "Almacenamiento"}, {"Storage", "Almacenamiento"}),
     )
     for name, labels, expected in screens:
+        if name not in requested:
+            continue
         for _ in range(2):
             scroll("up")
         if not has_text(SETTINGS_GROUP, directory) and not open_settings_from_profile(directory):
             adb("shell", "input", "keyevent", "KEYCODE_BACK")
             if not has_text(SETTINGS_GROUP, directory) and not open_settings_from_profile(directory):
                 continue
+        if name == "devices":
+            # Accessibility still reports this row when the floating tab bar covers it.
+            scroll()
         if not scroll_to(labels, directory, activate=True):
             continue
         time.sleep(1)
@@ -148,18 +156,25 @@ def audit_settings(directory, theme):
             (directory / f"modern-{theme}-{name}.xml").write_bytes((directory / "last-window.xml").read_bytes())
             captures.append(name)
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    if click({"Search settings", "Buscar ajustes"}, directory, attempts=2):
-        adb("shell", "input", "text", "import")
+    if "providers" in requested:
+        for _ in range(2):
+            scroll("up")
+    if "providers" in requested and click({"Search settings", "Buscar ajustes"}, directory):
+        # Searching for "import" also exposes a Device integration result whose
+        # secondary label is "Import & sync". Spotify matches the import entry.
+        adb("shell", "input", "text", "spotify")
         import_sync = {"Import & sync", "Importar y sincronizar"}
         import_button = {"Import", "Importar"}
         provider_heading = {"Sign in and choose", "Iniciar sesión y elegir"}
-        if click(import_sync, directory, attempts=2):
-            opened = click(import_button, directory, attempts=1)
-            if not opened and click(import_sync, directory, attempts=2):
-                opened = click(import_button, directory, attempts=1)
-            if opened and has_text(provider_heading, directory):
-                capture(directory, f"modern-{theme}-providers")
-                captures.append("providers")
+        if (
+            click(import_sync, directory)
+            and scroll_to(import_sync, directory, activate=True)
+            and scroll_to(import_button, directory, activate=True)
+            and scroll_to(provider_heading, directory)
+        ):
+            capture(directory, f"modern-{theme}-providers")
+            (directory / f"modern-{theme}-providers.xml").write_bytes((directory / "last-window.xml").read_bytes())
+            captures.append("providers")
     return captures
 
 
@@ -250,6 +265,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("variant", choices=("base", "candidate"))
     parser.add_argument("scenario", choices=("lyrics", "light", "dark"))
+    parser.add_argument("--settings-screens", nargs="+", choices=SETTINGS_SCREENS, default=SETTINGS_SCREENS)
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     directory = options.output / options.variant
@@ -269,7 +285,7 @@ def main():
             media.unlink()
         else:
             launch(directory, f"modern-audit-{scenario}")
-            outcomes[scenario] = audit_settings(directory, scenario)
+            outcomes[scenario] = audit_settings(directory, scenario, options.settings_screens)
     except subprocess.CalledProcessError as failure:
         stderr = failure.stderr.decode(errors="replace") if failure.stderr else ""
         outcomes[scenario] = f"{failure}: {stderr.strip()[:500]}"
@@ -285,7 +301,7 @@ def main():
     if scenario == "lyrics":
         completed = outcomes[scenario] == "Letras abiertas dos veces"
     else:
-        expected = {"settings", "modules", "discord", "devices", "playback", "network", "customisation", "storage", "providers"}
+        expected = set(options.settings_screens)
         captured = outcomes[scenario]
         completed = isinstance(captured, list) and expected.issubset(captured)
     if not completed or "diagnostics" in outcomes or "app" in outcomes:

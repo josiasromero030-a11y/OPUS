@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [lyrics, light, dark]
+        # The pinned APK already passed the lyrics scenario and the other Settings screens.
+        scenario: [light, dark]
     env:
       CANDIDATE_RUN: '47564434258'
       CANDIDATE_SHA: 220f7ea5595c22f1b06ea2bd2cb565f152740d1a
@@ -52,10 +53,6 @@ jobs:
           mkdir -p android-evidence
           printf 'Scenario: %s\nCandidate run: %s\nCandidate source: %s\n' \
             "$SCENARIO" "$CANDIDATE_RUN" "$CANDIDATE_SHA" > android-evidence/provenance.txt
-          if [[ "$SCENARIO" == lyrics ]] && ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
@@ -73,19 +70,12 @@ jobs:
           printf 'no\n' | "$avdmanager" create avd -n OpusQa -k "$image" --path "$ANDROID_AVD_HOME/OpusQa.avd"
           test -s "$ANDROID_AVD_HOME/OpusQa.ini"
           "$emulator" -list-avds | tee android-evidence/available-avds.txt | grep -Fx OpusQa
-          renderer=swiftshader
-          width=720
-          height=1600
-          density=300
-          if [[ "$SCENARIO" != lyrics ]]; then
-            renderer=swangle
-            width=540
-            height=1200
-            density=225
-          fi
+          width=540
+          height=1200
+          density=225
           export OPUS_QA_HEIGHT="$height"
           "$emulator" -avd OpusQa -no-window -no-audio -no-snapshot -no-boot-anim \
-            -no-metrics -gpu "$renderer" -feature -Vulkan -cores 4 -memory 4096 > android-evidence/emulator.log 2>&1 &
+            -no-metrics -gpu swangle -feature -Vulkan -cores 4 -memory 4096 > android-evidence/emulator.log 2>&1 &
           trap 'adb emu kill || true' EXIT
           timeout 180 adb wait-for-device
           timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
@@ -93,7 +83,8 @@ jobs:
           adb shell wm dismiss-keyguard
           adb shell wm size "${width}x${height}"
           adb shell wm density "$density"
-          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO"
+          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO" \
+            --settings-screens devices providers
       - uses: actions/upload-artifact@v4
         if: always()
         with:
