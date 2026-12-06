@@ -157,21 +157,29 @@ def audit_settings(directory, theme, requested):
             captures.append(name)
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
     if "providers" in requested:
-        for _ in range(2):
-            scroll("up")
-    if "providers" in requested and click({"Search settings", "Buscar ajustes"}, directory):
+        if any(name != "providers" for name in requested):
+            # The Settings tab remembers its collapsed header between routes.
+            adb("shell", "am", "force-stop", PACKAGE)
+            launch(directory, f"modern-audit-{theme}-providers-start")
+            if not open_settings_from_profile(directory):
+                return captures
+        if not click({"Search settings", "Buscar ajustes"}, directory):
+            return captures
         # Searching for "import" also exposes a Device integration result whose
         # secondary label is "Import & sync". Spotify matches the import entry.
         adb("shell", "input", "text", "spotify")
         import_sync = {"Import & sync", "Importar y sincronizar"}
         import_button = {"Import", "Importar"}
         provider_heading = {"Sign in and choose", "Iniciar sesión y elegir"}
-        if (
-            click(import_sync, directory)
-            and scroll_to(import_sync, directory, activate=True)
-            and scroll_to(import_button, directory, activate=True)
-            and scroll_to(provider_heading, directory)
-        ):
+        if not click(import_sync, directory):
+            return captures
+        print("Opened the Experimental settings result for the import query")
+        if not scroll_to(import_sync, directory, activate=True):
+            return captures
+        print("Opened Import & sync from Experimental settings")
+        if not scroll_to(import_button, directory, activate=True):
+            return captures
+        if scroll_to(provider_heading, directory):
             capture(directory, f"modern-{theme}-providers")
             (directory / f"modern-{theme}-providers.xml").write_bytes((directory / "last-window.xml").read_bytes())
             captures.append("providers")

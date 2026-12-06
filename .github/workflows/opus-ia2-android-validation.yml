@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The pinned APK already passed the lyrics scenario and the other Settings screens.
+        # The pinned APK already passed lyrics and Settings, including Device integration.
         scenario: [light, dark]
     env:
       CANDIDATE_RUN: '47564434258'
@@ -84,7 +84,7 @@ jobs:
           adb shell wm size "${width}x${height}"
           adb shell wm density "$density"
           python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO" \
-            --settings-screens devices providers
+            --settings-screens providers
       - uses: actions/upload-artifact@v4
         if: always()
         with:
