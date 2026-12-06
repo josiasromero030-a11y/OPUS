@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -205,12 +206,32 @@ internal fun opusPortraitCover(
 internal fun OpusNowPlayingChrome(onBack: () -> Unit) {
     val connection = LocalPlayerConnection.current ?: return
     val queue by connection.queueSnapshot.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsState()
     val nowPlaying = stringResource(R.string.opus_now_playing)
     OpusPlayerHeading(
         title = nowPlaying,
-        subtitle = queue.title.takeUnless { it == nowPlaying }.orEmpty(),
+        subtitle = queue.title.takeUnless { it.isBlank() || it == nowPlaying } ?: track.album,
         onBack = onBack,
     )
+}
+
+@Composable
+internal fun OpusPlayerFooter(
+    modifier: Modifier = Modifier,
+    onAction: (com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction) -> Unit,
+) {
+    Row(
+        modifier = modifier.widthIn(max = 600.dp).fillMaxWidth()
+            .padding(horizontal = com.mochyy.mochymusic.constants.PlayerHorizontalPadding),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+    ) {
+        for (action in com.mochyy.mochymusic.ui.player.studio.OpusFooterActions) {
+            OpusPlayerAction(
+                icon = action.icon, label = stringResource(action.labelRes),
+                onClick = { onAction(action) }, filled = false, iconSize = 25.dp,
+            )
+        }
+    }
 }
 
 @Composable

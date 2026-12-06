@@ -75,6 +75,7 @@ import com.mochyy.mochymusic.constants.PlayerSwipeDownAnywhereKey
 import com.mochyy.mochymusic.constants.PlayerSwipeUpFollowsKey
 import com.mochyy.mochymusic.constants.PlaylistStyle
 import com.mochyy.mochymusic.constants.PlaylistStyleKey
+import com.mochyy.mochymusic.constants.PlaylistStyleCustomisationVisible
 import com.mochyy.mochymusic.constants.PreferUsbDacKey
 import com.mochyy.mochymusic.constants.PureBlackKey
 import com.mochyy.mochymusic.constants.ResumeOnBluetoothConnectKey
@@ -309,16 +310,16 @@ internal object SafeAppSettings {
         val options: List<Pair<String, String>>,
     ) : Spec
 
-    val All: List<Spec> = listOf(
+    val All: List<Spec> = listOfNotNull(
         // blur & glass
         Toggle("blur", "blur", "Blur", "Frosted glass and backdrop blur across the app", DisableBlurKey, default = false, inverted = true),
         Toggle("progressiveblur", "blur", "Progressive blur", "Smooth gradient blur fade on top and bottom chrome", EnableProgressiveBlurKey, default = true),
         Choice(
             "blurquality", "blur", "Blur quality", "Balance glass sharpness and performance", BlurQualityKey,
-            default = BlurQuality.HIGH.name,
+            default = BlurQuality.LOW.name,
             options = listOf(BlurQuality.LOW.name to "Low", BlurQuality.HIGH.name to "High"),
         ),
-        Slider("blurstrength", "blur", "Blur strength", "Backdrop glass blur radius", BlurStrengthPxKey, default = 25f, min = 10f, max = 50f, step = 1f, unit = "px"),
+        Slider("blurstrength", "blur", "Blur strength", "Backdrop glass blur radius", BlurStrengthPxKey, default = com.mochyy.mochymusic.constants.DefaultBlurStrength, min = 10f, max = 50f, step = 1f, unit = "px"),
         Toggle("elementblur", "blur", "Element blur", "Blur on lyric lines, transitions, and open menus", ElementBlurKey, default = true),
         Choice(
             "bottombar", "blur", "Bottom bar glass", "Frosted glass or active look module shader", ChromeGlassStyleKey,
@@ -333,27 +334,23 @@ internal object SafeAppSettings {
             "playerstyle", "customisation", "Player style", "Choose the full player layout", PlayerStyleKey,
             default = PlayerStyle.FLAGSHIP.name,
             options = listOf(
-                PlayerStyle.FLAGSHIP.name to "Flagship",
-                PlayerStyle.TURNTABLE.name to "Turntable",
-                PlayerStyle.POSTER.name to "Poster",
-                PlayerStyle.TIMELINE.name to "Timeline",
-                PlayerStyle.LYRICS.name to "Lyrics stage",
-                PlayerStyle.IPOD.name to "iPod",
-                PlayerStyle.BEDSIDE_TILES.name to "Bedside",
-                PlayerStyle.MODULE.name to "Module",
-            ),
+                PlayerStyle.FLAGSHIP,
+                PlayerStyle.POSTER,
+                PlayerStyle.LYRICS,
+                PlayerStyle.MODULE,
+            ).map { it.name to it.selectorName },
         ),
         Choice(
             "homestyle", "customisation", "Home style", "Top layout of the Home tab", HomeStyleKey,
-            default = HomeStyle.MOCHYY.name,
+            default = HomeStyle.HOP_IN.name,
             options = HomeStyle.entries.map { it.name to it.displayName },
         ),
-        Choice(
+        if (PlaylistStyleCustomisationVisible) Choice(
             "playliststyle", "customisation", "Playlist style", "Header layout for playlists and albums", PlaylistStyleKey,
             default = PlaylistStyle.FLOW.name,
             options = PlaylistStyle.entries.map { it.name to it.displayName },
-        ),
-        Slider("coverrounding", "customisation", "Cover rounding", "Corner radius on album art", ThumbnailCornerRadiusKey, default = 16f, min = 0f, max = 45f, step = 1f, unit = "dp"),
+        ) else null,
+        Slider("coverrounding", "customisation", "Cover rounding", "Corner radius on album art", ThumbnailCornerRadiusKey, default = com.mochyy.mochymusic.constants.DefaultCoverRadius, min = 0f, max = 45f, step = 1f, unit = "dp"),
         Choice(
             "playerbackground", "customisation", "Player background", "Backdrop style behind controls", PlayerBackgroundStyleKey,
             default = PlayerBackgroundStyle.COVER_GRADIENT.name,

@@ -266,7 +266,43 @@ def exercise(directory, media):
         if not click({"Menu", "Menú"}, directory, attempts=1):
             adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
+    before = adb("shell", "dumpsys", "media_session")
+    (directory / "return-to-modern-before.txt").write_bytes(before)
+    if not click({"Open Modern Mode", "Abrir modo moderno"}, directory):
+        raise RuntimeError("No se encontró el botón para regresar a Moderno")
+    time.sleep(2)
+    if not has_text({"Your Library", "Tu biblioteca", "Search", "Buscar"}, directory):
+        raise RuntimeError("No se confirmó el regreso a Moderno")
+    after = adb("shell", "dumpsys", "media_session")
+    (directory / "return-to-modern-after.txt").write_bytes(after)
+    capture(directory, "modern-return-from-vintage")
     return "Letras abiertas dos veces"
+
+
+def navigation(directory):
+    launch(directory, "modern-cold")
+    if has_text({"Terms of Use", "Términos de uso"}, directory):
+        raise RuntimeError("El arranque alcanzó la pantalla de términos.")
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    launch(directory, "modern-warm")
+    adb("shell", "dumpsys", "gfxinfo", PACKAGE, "reset")
+    tabs = (
+        ("search", {"Search", "Buscar"}),
+        ("library", {"Your Library", "Tu biblioteca"}),
+        ("home", {"Home", "Inicio"}),
+        ("settings", {"Settings", "Ajustes", "Configuración"}),
+    )
+    for name, labels in tabs:
+        if name == "settings":
+            if not open_settings_from_profile(directory):
+                raise RuntimeError("No se abrió Ajustes desde el perfil")
+        elif not click(labels, directory):
+            raise RuntimeError(f"No se pudo navegar a {name}")
+        time.sleep(0.75)
+        capture(directory, f"modern-tab-{name}")
+        scroll()
+    save_log(directory, "modern-navigation-frames.txt", "shell", "dumpsys", "gfxinfo", PACKAGE, "framestats")
+    return "Inicio, Buscar, Biblioteca y Ajustes recorridos"
 
 
 def main():
@@ -274,7 +310,7 @@ def main():
     parser.add_argument("apk", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("variant", choices=("base", "candidate"))
-    parser.add_argument("scenario", choices=("lyrics", "light", "dark"))
+    parser.add_argument("scenario", choices=("lyrics", "navigation", "light", "dark"))
     parser.add_argument("--settings-screens", nargs="+", choices=SETTINGS_SCREENS, default=SETTINGS_SCREENS)
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
@@ -293,6 +329,8 @@ def main():
             ], check=True, timeout=40)
             outcomes[scenario] = exercise(directory, media)
             media.unlink()
+        elif scenario == "navigation":
+            outcomes[scenario] = navigation(directory)
         else:
             launch(directory, f"modern-audit-{scenario}")
             outcomes[scenario] = audit_settings(directory, scenario, options.settings_screens)
@@ -306,10 +344,14 @@ def main():
             outcomes["app"] = "FATAL EXCEPTION"
     except subprocess.SubprocessError as failure:
         outcomes["diagnostics"] = str(failure)
-    (options.output / "outcomes.txt").write_text(json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n")
+    outcome_text = json.dumps(outcomes, ensure_ascii=False, indent=2) + "\n"
+    (options.output / "outcomes.txt").write_text(outcome_text)
+    (directory / "outcomes.txt").write_text(outcome_text)
     print(outcomes)
     if scenario == "lyrics":
         completed = outcomes[scenario] == "Letras abiertas dos veces"
+    elif scenario == "navigation":
+        completed = outcomes[scenario] == "Inicio, Buscar, Biblioteca y Ajustes recorridos"
     else:
         expected = set(options.settings_screens)
         captured = outcomes[scenario]

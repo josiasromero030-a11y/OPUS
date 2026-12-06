@@ -69,6 +69,7 @@ internal fun OrbStage(
     paper: Color,
     caption: String?,
     artworkBackdrop: Boolean = false,
+    offsetMs: Int = 0,
     page: @Composable (swell: () -> Float) -> Unit,
 ) {
     val reduced = PodiumTheme.motion.reduced
@@ -83,6 +84,7 @@ internal fun OrbStage(
     val swell = remember { mutableFloatStateOf(0f) }
     val tick = remember { mutableLongStateOf(0L) }
     val isFollowing by rememberUpdatedState(following)
+    val lyricOffset by rememberUpdatedState(offsetMs)
     // The first frame takes the camera's place outright (opening the screen mid-orb shows the orb);
     // after that it moves no faster than OrbTimeline.MAX_RATE_PER_MS.
     val placed = remember { booleanArrayOf(false) }
@@ -102,7 +104,8 @@ internal fun OrbStage(
         while (isActive) {
             val nanos = withFrameNanos { it }
             val position = clock.update(nanos, controller.positionMs(), advancing)
-            timeline.at(position, state)
+            val lyricPosition = position + lyricOffset
+            timeline.at(lyricPosition, state)
             val target = if (timeline.always || isFollowing) state.amount else 0f
             val dt = if (last < 0) 0f else (nanos - last) / 1e6f
             last = nanos
@@ -121,8 +124,8 @@ internal fun OrbStage(
             // being measured, or the camera is about to move. Otherwise wait for the next change
             // (looking for a seek a few times a second): paused and settled, or between orbs.
             val settled = reduced || drive.atRest
-            val next = timeline.nextChangeMs(position.toLong())
-            val untilNext = if (next == null) Long.MAX_VALUE else next - position.toLong()
+            val next = timeline.nextChangeMs(lyricPosition.toLong())
+            val untilNext = if (next == null) Long.MAX_VALUE else next - lyricPosition.toLong()
             val needsFrames = !settled || amount.floatValue != target || (advancing && (amount.floatValue > 0f || (measured && !reduced) || untilNext < SOON_MS))
             if (!needsFrames) {
                 delay(minOf(STILL_POLL_MS, (untilNext - SOON_MS).coerceAtLeast(MIN_WAIT_MS)))

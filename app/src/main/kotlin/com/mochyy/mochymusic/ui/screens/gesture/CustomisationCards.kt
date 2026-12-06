@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.constants.DefaultCoverRadius
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -83,7 +84,6 @@ internal val CustomisePageMargin = 20.dp
 internal const val MaxCoverRadius = 45f
 
 // how round covers are until someone changes it, and where the reset puts them back
-internal const val DefaultCoverRadius = 25f
 
 internal val CardShape = RoundedCornerShape(22.dp)
 internal val SliderCardShape = RoundedCornerShape(20.dp)

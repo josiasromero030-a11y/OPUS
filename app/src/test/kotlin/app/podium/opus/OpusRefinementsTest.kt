@@ -11,6 +11,15 @@ import com.mochyy.mochymusic.constants.DiscordButton2TextKey
 import com.mochyy.mochymusic.discord.PresenceSettings
 import com.mochyy.mochymusic.ui.theme.artworkAmbientPalette
 import androidx.datastore.preferences.core.preferencesOf
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import com.mochyy.mochymusic.constants.HomeStyle
+import com.mochyy.mochymusic.constants.HomeStyleKey
+import com.mochyy.mochymusic.constants.PlayerStyle
+import com.mochyy.mochymusic.constants.PlayerStyleKey
+import com.mochyy.mochymusic.constants.PlaylistStyleKey
+import com.mochyy.mochymusic.constants.migrateOpusPresentationStyles
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import kotlin.math.PI
 import kotlin.math.sin
 import org.junit.Assert.*
@@ -27,9 +36,9 @@ class OpusRefinementsTest {
                 repeat(2048) { frame -> original.accept(signal(frame), -signal(frame), 50_000L, frame.toLong()) }
                 repeat(8) { packet ->
                     val start = packet * 256
-                    adapted.offer(50_000L + start * 1_000_000L / rate, rate, 2, 256) {
-                        signal(start + it / 2) * if (it % 2 == 0) 1f else -1f
-                    }
+                    val samples = pcm(512) { signal(start + it / 2) * if (it % 2 == 0) 1f else -1f }
+                    adapted.offer(50_000L + start * 1_000_000L / rate, rate, 2, VintageSpectrumTap.Encoding.FLOAT, samples)
+                    assertEquals(0, samples.position())
                 }
                 val expected = FloatArray(AudioPulse.SPECTRUM_BANDS)
                 val actual = FloatArray(AudioPulse.SPECTRUM_BANDS)
@@ -42,24 +51,57 @@ class OpusRefinementsTest {
         }
     }
 
-    @Test fun seekSilenceAndResubscriptionCannotReturnTheOldSpectrum() {
+    @Test fun queuedPcmIsAvailableImmediatelyToLateListenersWhileSeekDiscardsEarlierWindows() {
         val tap = VintageSpectrumTap()
         val values = FloatArray(AudioPulse.SPECTRUM_BANDS)
+        val rate = 48_000
+        // Media3 can deliver two seconds before a newly opened Spectrum starts drawing.
+        repeat(100) { packet ->
+            val start = packet * 1024
+            tap.offer(start * 1_000_000L / rate, rate, 1, VintageSpectrumTap.Encoding.FLOAT, pcm(1024) {
+                if (it % 16 < 8) .2f else -.2f
+            })
+        }
+        assertFalse(tap.read(10, values))
         VintageSpectrumListeners.listen().use {
-            tap.offer(0, 48_000, 1, 1024) { if (it % 16 < 8) .2f else -.2f }
             assertTrue(tap.read(10, values))
+            assertTrue(values.max() > .1f)
+            assertTrue(tap.read(1900, values))
             val stream = tap.continuity
-            tap.offer(200_000, 48_000, 1, 1024) { 0f }
+            tap.clear()
+            tap.offer(30_000_000, rate, 1, VintageSpectrumTap.Encoding.FLOAT, pcm(1024) { 0f })
             assertNotSame(stream, tap.continuity)
-            assertFalse(tap.read(10, values))
-            assertTrue(tap.read(207, values))
+            assertFalse(tap.read(1900, values))
+            assertTrue(tap.read(30_010, values))
             assertTrue(values.all { it == 0f })
         }
-        assertFalse(tap.read(207, values))
-        VintageSpectrumListeners.listen().use {
-            assertFalse(tap.read(207, values))
-        }
+        assertFalse(tap.read(30_010, values))
+        VintageSpectrumListeners.listen().use { assertTrue(tap.read(30_010, values)) }
     }
+
+    @Test fun presentationMigrationIsIdempotentAndDoesNotTouchOtherSelections() {
+        val removed = listOf("IPOD", "TURNTABLE", "BEDSIDE", "BEDSIDE_TILES", "TIMELINE", "SIMPLE_COMPACT")
+        for (style in removed) {
+            val prefs = mutablePreferencesOf(PlayerStyleKey to style, HomeStyleKey to "MOCHYY", PlaylistStyleKey to "MINIMAL")
+            repeat(2) { migrateOpusPresentationStyles(prefs) }
+            assertEquals("FLAGSHIP", prefs[PlayerStyleKey])
+            assertEquals("HOP_IN", prefs[HomeStyleKey])
+            assertEquals("MINIMAL", prefs[PlaylistStyleKey])
+        }
+        val unchanged = mutablePreferencesOf(PlayerStyleKey to "POSTER", HomeStyleKey to "LISTEN_NOW")
+        repeat(2) { migrateOpusPresentationStyles(unchanged) }
+        assertEquals("POSTER", unchanged[PlayerStyleKey])
+        assertEquals("LISTEN_NOW", unchanged[HomeStyleKey])
+        assertEquals(HomeStyle.HOP_IN, HomeStyle.entries.first())
+        assertTrue(PlayerStyle.selectorColumns.flatten().none { it.retired })
+        assertEquals("Vintage", PlayerStyle.IPOD.selectorName)
+    }
+
+    private fun pcm(samples: Int, value: (Int) -> Float): ByteBuffer =
+        ByteBuffer.allocate(samples * Float.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN).apply {
+            repeat(samples) { putFloat(value(it)) }
+            flip()
+        }
 
     @Test fun repeatedLrcTimestampsKeepWordTimesWithoutRecursiveRegexStack() {
         val source = "[00:02.00]".repeat(12_000) + "<00:02.10>Hello <00:02.50>world"

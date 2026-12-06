@@ -13,12 +13,9 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.semantics.Role
-import app.podium.core.designsystem.i18n.AppLanguage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +55,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.podium.core.designsystem.shell.DeviceAppearance
 import app.podium.core.designsystem.shell.ShellPalette
+import app.podium.core.designsystem.shell.palette
 import app.podium.core.designsystem.theme.CarbonColors
 import app.podium.core.designsystem.theme.PodiumTheme
 import app.podium.core.designsystem.theme.Spacing
@@ -92,10 +91,6 @@ private fun TourScreen(step: GuideStep, guide: GuideState, palette: ShellPalette
     val passed = step in guide.passed
     val reduced = PodiumTheme.motion.reduced
     BackHandler(onBack = guide::back)
-    if (step == GuideStep.LANGUAGE) {
-        LanguageIntro(guide)
-        return@SpaceType
-    }
     val title = uiText("Tutorial")
     Box(
         Modifier
@@ -209,8 +204,9 @@ internal fun ModelStage(
     modifier: Modifier = Modifier,
     geometry: StageGeometry = remember { StageGeometry() },
     registerAlternate: ((() -> Unit) -> Unit)? = null,
+    staticPreview: Boolean = false,
 ) {
-    val reduced = PodiumTheme.motion.reduced
+    val reduced = staticPreview || PodiumTheme.motion.reduced
     val modelInk = remember(palette) { ModelInk.of(palette) }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -241,7 +237,9 @@ internal fun ModelStage(
         modifier
             .clipToBounds()
             .semantics { contentDescription = language.text(step.demo) }
-            .pointerInput(step, user) { tourGestures(step, user, geometry, { clock }, { pass() }) },
+            .then(if (staticPreview) Modifier else Modifier.pointerInput(step, user) {
+                tourGestures(step, user, geometry, { clock }, { pass() })
+            }),
     ) {
         val now = if (reduced) 0f else clock
         val scene = if (user.active(now)) {
@@ -255,34 +253,15 @@ internal fun ModelStage(
 }
 
 @Composable
-private fun LanguageIntro(guide: GuideState) {
-    val current = LocalAppLanguage.current
-    var choice by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(current) }
-    val ink = CarbonColors
-    Column(
-        Modifier.fillMaxSize().background(TourBackground)
-            .pointerInput(Unit) { detectTapGestures { } }
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .padding(horizontal = Spacing.l, vertical = Spacing.m),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        PodiumText("Language / Idioma", PodiumTheme.type.title, ink.labelPrimary, fontSize = 26.sp)
-        Spacer(Modifier.height(Spacing.l))
-        AppLanguage.entries.forEach { language ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .selectable(selected = choice == language, role = Role.RadioButton) { choice = language },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PodiumText(language.nativeName, PodiumTheme.type.row, ink.labelPrimary, Modifier.weight(1f))
-                if (choice == language) CheckMark(ink.labelPrimary)
-            }
-        }
-        Spacer(Modifier.height(Spacing.l))
-        androidx.compose.runtime.CompositionLocalProvider(LocalAppLanguage provides choice) {
-            PanelButton("Continue", { guide.chooseLanguage(choice) })
-        }
-    }
+internal fun VintageStudioPreview(modifier: Modifier = Modifier) {
+    val palette = remember { DeviceAppearance().palette(darkTheme = true) }
+    ModelStage(
+        GuideStep.WELCOME,
+        palette,
+        onPass = {},
+        modifier = modifier.background(TourBackground),
+        staticPreview = true,
+    )
 }
 
 private val TourBackground = Color(0xFF09090B)

@@ -26,7 +26,6 @@ import app.podium.player.api.PlaybackController
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
-import kotlinx.coroutines.delay
 
 private const val PauseMillis = 800f
 private const val StepNanos = 31_000_000L
@@ -83,7 +82,6 @@ internal fun AudioSpectrum(
                     } else {
                         missingMillis += dt
                         if (missingMillis >= 120f && bands.release(dt)) revision.intValue++
-                        if (!bands.hasMotion) delay(120)
                     }
                 } else if (resting != null) {
                     bands.rest(resting, elapsed / PauseMillis)

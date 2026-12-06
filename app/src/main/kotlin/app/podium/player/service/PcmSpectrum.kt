@@ -43,10 +43,6 @@ internal class PcmSpectrum {
         inWindow = 0
     }
 
-    fun stopWindow() {
-        inWindow = 0
-    }
-
     fun accept(left: Float, right: Float, offsetUs: Long, frame: Long) {
         if (inWindow == 0) startUs = offsetUs + frame * 1_000_000L / rate
         val i = reordered[inWindow]
@@ -122,9 +118,9 @@ internal class PcmSpectrum {
         return gen == generation && written - first < History
     }
 
-    private companion object {
-        const val Bits = 10
+    companion object {
+        private const val Bits = 10
         const val Window = 1 shl Bits
-        const val History = 256
+        private const val History = 256
     }
 }

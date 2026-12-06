@@ -6,23 +6,21 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.podium.core.designsystem.i18n.AppLanguage
 
 internal class GuideStore(
     private val prefs: SharedPreferences,
-    private val existingInstallation: Boolean = false,
 ) {
     constructor(context: Context) : this(
         context.getSharedPreferences("podium_guide", Context.MODE_PRIVATE),
-        context.packageManager.getPackageInfo(context.packageName, 0).let { it.lastUpdateTime > it.firstInstallTime } ||
-            context.getSharedPreferences("device", Context.MODE_PRIVATE).contains("app_language"),
     )
 
     fun initialStep(): GuideStep? {
         if (prefs.getInt("version", 0) == VERSION) {
-            return prefs.getString("step", null)?.let { name -> GuideStep.entries.find { it.name == name } }
+            return prefs.getString("step", null)?.let { name ->
+                if (name == "LANGUAGE") GuideStep.OFFER else GuideStep.entries.find { it.name == name }
+            }
         }
-        return if (existingInstallation || prefs.getBoolean("seen", false)) GuideStep.OFFER else GuideStep.LANGUAGE
+        return GuideStep.OFFER
     }
 
     fun checkpoint(step: GuideStep) {
@@ -54,7 +52,6 @@ internal class GuideStore(
 }
 
 internal enum class GuideStep(val station: Int, val title: String, val line: String, val demo: String = title) {
-    LANGUAGE(0, "Language", ""),
     OFFER(0, "Explore the updated tutorial", "Try the current Podium controls whenever you like. You can also open Tutorial from System."),
     WELCOME(0, "Welcome to Podium", "Discover the Wheel, the controls and both interfaces in six steps.", "A model of your Podium."),
     TURN(1, "Turn the Wheel", "Slide a finger around the Wheel to move the focus. Try it on the model.", "The Wheel moves the focus through a menu."),
@@ -80,7 +77,6 @@ internal enum class GuideStep(val station: Int, val title: String, val line: Str
 @Stable
 internal class GuideState(
     private val store: GuideStore,
-    private val saveLanguage: (AppLanguage) -> Unit = {},
 ) {
     var step: GuideStep? by mutableStateOf(null)
         private set
@@ -93,12 +89,6 @@ internal class GuideState(
         val savedReplay = store.replayStep()
         replaying = savedReplay != null
         step = savedReplay ?: store.initialStep()?.also(store::checkpoint)
-    }
-
-    fun chooseLanguage(language: AppLanguage) {
-        if (step != GuideStep.LANGUAGE) return
-        saveLanguage(language)
-        show(GuideStep.WELCOME)
     }
 
     /** A welcome starts onboarding. System and Help open the same tour as a replay. */
@@ -122,7 +112,6 @@ internal class GuideState(
     fun back() {
         val current = step ?: return
         when (current) {
-            GuideStep.LANGUAGE -> Unit
             GuideStep.OFFER -> skip()
             GuideStep.WELCOME -> skip()
             GuideStep.TURN -> if (replaying) skip() else show(GuideStep.WELCOME)

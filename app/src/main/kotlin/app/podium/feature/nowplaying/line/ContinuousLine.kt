@@ -65,6 +65,7 @@ internal fun ContinuousLine(
     advancing: Boolean,
     pulse: AudioPulse,
     description: String,
+    offsetMs: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val reduced = PodiumTheme.motion.reduced
@@ -101,6 +102,7 @@ internal fun ContinuousLine(
         val isAdvancing by rememberUpdatedState(advancing)
         val isReduced by rememberUpdatedState(reduced)
         val livePulse by rememberUpdatedState(pulse)
+        val lyricOffset by rememberUpdatedState(offsetMs)
         LaunchedEffect(current, following, readingLine) {
             var lastNanos = -1L
             var prepared = -1
@@ -110,7 +112,7 @@ internal fun ContinuousLine(
                 val moving = isAdvancing
                 val raw = controller.positionMs()
                 val position = clock.update(nanos, raw, moving)
-                val target = if (following && script.timed) current.cursorAt(position) else current.cursorAfterLine(readingLine)
+                val target = if (following && script.timed) current.cursorAt(position + lyricOffset) else current.cursorAfterLine(readingLine)
                 // A seek is what the clock couldn't explain by time passing.
                 playhead.update(target, now, clock.jumped && lastNanos >= 0, isReduced)
                 current.frameAt(playhead.shown, isReduced, frame)

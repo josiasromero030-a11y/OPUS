@@ -61,6 +61,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.datastore.preferences.core.edit
+import com.mochyy.mochymusic.constants.OfflineModeKey
+import com.mochyy.mochymusic.utils.dataStore
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -114,10 +119,11 @@ internal class AppGraph(
     }
 
     val onlineService = object : OnlineServiceSettings {
-        override val state = online.account.map { account ->
+        private val offline = context.dataStore.data.map { it[OfflineModeKey] ?: false }.distinctUntilChanged()
+        override val state = combine(online.account, offline) { account, offlineMode ->
             OnlineServiceState(
                 name = "YouTube Music",
-                enabled = !OfflineMode.isOn,
+                enabled = !offlineMode,
                 basisNote = null,
                 account = if (account.signedIn) ServiceAccount.SignedIn(account.name.orEmpty()) else ServiceAccount.SignedOut,
                 app = null,
@@ -127,13 +133,17 @@ internal class AppGraph(
 
         override fun signIn() = openOpus(YouTubeSyncRoute)
         override fun signOut() = openOpus(YouTubeSyncRoute)
-        override fun setEnabled(enabled: Boolean) = openOpus(YouTubeSyncRoute)
+        override fun setEnabled(enabled: Boolean) {
+            appScope.launch { context.dataStore.edit { it[OfflineModeKey] = !enabled } }
+        }
         override fun installApp() = openOpus(YouTubeSyncRoute)
         override fun openApp() = openOpus(YouTubeSyncRoute)
         override fun allowControl() = openOpus(YouTubeSyncRoute)
         override fun openAppInfo() = openOpus(YouTubeSyncRoute)
         override fun setStayInPodium(enabled: Boolean) = openOpus(YouTubeSyncRoute)
     }
+
+    val lyricsOffsetMs = connection.lyricsOffsetMs
 
     val lyricsGateway = object : LyricsGateway {
         override val attribution = LyricsAttribution("Opus", "https://github.com/josiasromero030-a11y/OPUS")

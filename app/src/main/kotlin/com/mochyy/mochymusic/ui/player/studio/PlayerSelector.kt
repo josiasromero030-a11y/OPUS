@@ -175,6 +175,9 @@ fun PlayerSelectorOverlay(
     val currentOnSet by rememberUpdatedState(onSet)
     val columnCount = if (studio.columns.isEmpty()) styles.size else studio.columns.size
     val lastColumn = columnCount - 1
+    val offeredIndices = remember(studio, styles) {
+        if (studio.columns.isEmpty()) styles.indices.toList() else studio.columns.flatten()
+    }
     val focusedColumn by remember(studio, columnCount) {
         derivedStateOf { studio.page.value.roundToInt().coerceIn(0, lastColumn) }
     }
@@ -288,6 +291,7 @@ fun PlayerSelectorOverlay(
                                         // the variant peeking in comes up
                                         tappedRow != rowPosition.roundToInt() -> studio.rows(tappedColumn).animateTo(tappedRow.toFloat())
                                         // the card in view puts that style on: the player grows out of it
+                                        styles[studio.styleAt(tappedColumn, tappedRow)] == PlayerStyle.IPOD -> Unit
                                         else -> currentOnSet(studio.styleAt(tappedColumn, tappedRow), 0f)
                                     }
                                 }
@@ -301,7 +305,9 @@ fun PlayerSelectorOverlay(
                                     val sinkVelocity = -velocity.y / sinkRange
                                     val pulled = (1f - studio.selector.value) * sinkRange
                                     if (pulled > 120.dp.toPx() || velocity.y > 1_400f) {
-                                        currentOnSet(studio.styleAt(column, 0), sinkVelocity)
+                                        val target = studio.styleAt(column, 0)
+                                        if (styles[target] == PlayerStyle.IPOD) studio.go(StudioStage.PLAYER, sinkVelocity)
+                                        else currentOnSet(target, sinkVelocity)
                                     } else {
                                         studio.selector.animateTo(1f, velocity = sinkVelocity)
                                         settlePage()
@@ -326,7 +332,7 @@ fun PlayerSelectorOverlay(
             // Only mount cards within a 1-column lookahead around the viewport (and the live card
             // only during a style handoff), instead of inflating all 10+ full-screen player styles
             // at once — eliminates the opening freeze and swipe stutter.
-            val mountedIndices by remember(studio, styles, lastColumn) {
+            val mountedIndices by remember(studio, offeredIndices, lastColumn) {
                 derivedStateOf {
                     val pos = studio.page.value
                     val minCol = (floor(pos).toInt() - 1).coerceIn(0, lastColumn)
@@ -335,7 +341,7 @@ fun PlayerSelectorOverlay(
                     val live = studio.livePage
                     val handoff = studio.handoff.value > 0.001f
                     buildList(6) {
-                        styles.indices.forEach { index ->
+                        offeredIndices.forEach { index ->
                             val isLive = index == live
                             if (isLive) {
                                 if (handoff) add(index)
@@ -395,8 +401,8 @@ fun PlayerSelectorOverlay(
                             .background(Color.Black),
                     ) {
                         when (style) {
-                            PlayerStyle.FLAGSHIP -> FlagshipPreview(flagship = true)
-                            PlayerStyle.TURNTABLE -> FlagshipPreview(turntable = true)
+                            PlayerStyle.FLAGSHIP -> OpusStudioPreview()
+                            PlayerStyle.IPOD -> app.podium.guide.VintageStudioPreview(Modifier.fillMaxSize())
                             // each module card draws its own module style, the one at its place among them
                             PlayerStyle.MODULE -> CompositionLocalProvider(LocalModuleStyle provides moduleStyleAt(styles, index)) {
                                 AlternatePlayerStyle(style = style, actions = previewActions, preview = true, modifier = Modifier.fillMaxSize())
@@ -415,7 +421,7 @@ fun PlayerSelectorOverlay(
                 val stroke = 1.dp.toPx()
                 val radius = CardCorner.toPx() * e
                 val position = studio.page.value
-                styles.indices.forEach { index ->
+                offeredIndices.forEach { index ->
                     val column = studio.columnOf(index)
                     val row = studio.rowOf(index)
                     val rowPosition = studio.rows(column).value

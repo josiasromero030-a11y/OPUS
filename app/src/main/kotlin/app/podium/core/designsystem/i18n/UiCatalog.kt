@@ -176,6 +176,8 @@ internal object UiCatalog {
         "Increase gain" to "Subir ganancia",
         "Decrease gain" to "Bajar ganancia",
         "Settings" to "Ajustes",
+        "Animations" to "Animaciones",
+        "Blur" to "Desenfoque",
         "Display and controls" to "Pantalla y controles",
         "Playback" to "Reproducción",
         "Music and accounts" to "Música y cuentas",

@@ -131,6 +131,7 @@ internal suspend fun loadLyricsSafely(
 fun LyricsScreen(
     controller: PlaybackController, gateway: LyricsGateway, pulse: AudioPulse = AudioPulse.None,
     artworkBackdrop: Boolean = false,
+    offsetMs: Int = 0,
 ) {
     val snapshot by controller.snapshot.collectAsStateWithLifecycle()
     val item = snapshot.item
@@ -202,12 +203,12 @@ fun LyricsScreen(
         val starts = remember(lyrics) { HashMap<Int, List<Long>>() }
         fun startsOf(i: Int) = starts.getOrPut(i) { WordTiming.starts(lyrics.lines[i], lyrics.lines.getOrNull(i + 1)?.startMs) }
         val orbState = remember(orb) { OrbTimeline.State() }
-        LaunchedEffect(lyrics, following, playing, resumes, status, orb) {
+        LaunchedEffect(lyrics, following, playing, resumes, status, orb, offsetMs) {
             if (!following) shown = Int.MAX_VALUE
             var lastPosition = -1L
             var lastClock = 0L
             while (isActive && following) {
-                val position = controller.positionMs()
+                val position = controller.positionMs() + offsetMs
                 // Diagnostics for lyrics that drift from the music: while playing, the player's
                 // position should move with the clock. Facts only (no titles).
                 val clock = android.os.SystemClock.elapsedRealtime()
@@ -265,7 +266,9 @@ fun LyricsScreen(
                         }
                         lyrics is Lyrics.Synced && !following -> {
                             // Jump to the line read, when the player can; otherwise just follow again.
-                            if (snapshot.controls.seek) controller.seekTo(lyrics.lines[index].startMs) else haptics.reject()
+                            if (snapshot.controls.seek) {
+                                controller.seekTo((lyrics.lines[index].startMs - offsetMs).coerceAtLeast(0L))
+                            } else haptics.reject()
                             following = true
                         }
                         result is LyricsResult.Failed || result is LyricsResult.Offline -> reload++
@@ -353,6 +356,7 @@ fun LyricsScreen(
                         readingLine = if (lyrics is Lyrics.Synced && following) -1 else index,
                         advancing = advancing,
                         pulse = pulse,
+                        offsetMs = if (lyrics is Lyrics.Synced) offsetMs else 0,
                         description = if (words) lines.getOrElse(index) { "" } else "Instrumental. This song has no words.",
                     )
                     if (!words) {
@@ -361,7 +365,11 @@ fun LyricsScreen(
                 }
                 lyrics == Lyrics.Instrumental && orb.always -> OrbStage(controller, pulse, orb, advancing, following = true, paper, "Instrumental", artworkBackdrop = useArtwork, page = {})
                 lyrics == Lyrics.Instrumental -> Message("Instrumental", "This song has no words.", ink, quiet)
-                else -> OrbStage(controller, pulse, orb, advancing, following = lyrics is Lyrics.Synced && following, paper, caption = null, artworkBackdrop = useArtwork) { swell ->
+                else -> OrbStage(
+                    controller, pulse, orb, advancing, following = lyrics is Lyrics.Synced && following,
+                    paper, caption = null, artworkBackdrop = useArtwork,
+                    offsetMs = if (lyrics is Lyrics.Synced) offsetMs else 0,
+                ) { swell ->
                     Lyric(lines.getOrElse(index) { "" }, ink, quiet, if (lyrics is Lyrics.Synced) shown else Int.MAX_VALUE, swell)
                 }
             }

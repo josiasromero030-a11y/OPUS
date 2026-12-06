@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.constants.PlaylistStyleCustomisationVisible
 import com.mochyy.mochymusic.scrobble.ScrobbleSite
 import com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.gesture.FontHighlightKey
@@ -133,14 +134,14 @@ internal val LocalizedSettingsPages = mapOf(
     "Integrations" to R.string.integrations,
 )
 
-internal val SettingsIndex = listOf(
+internal val SettingsIndex = listOfNotNull(
     // Customisation
     SettingsEntry(FontHighlightKey, "Customisation", "customisation_settings", "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴", R.string.customise_font),
     SettingsEntry("Customisation", "Customisation", "customisation_settings", "customize cover rounding playlist player home styles gesture swipe blur animation lyrics"),
     SettingsEntry("Dark theme", "Customisation", "customisation_settings", "appearance light dark follow system theme"),
     SettingsEntry("Cover rounding", "Customisation", "customisation_settings", "square rounded corner radius px thumbnail art"),
-    SettingsEntry("Playlist styles", "Customisation", "customisation_settings", "flow classic minimal header layout"),
-    SettingsEntry("Player styles", "Customisation", "customisation_settings", "flagship turntable ipod poster timeline lyrics studio customize player cover"),
+    if (PlaylistStyleCustomisationVisible) SettingsEntry("Playlist styles", "Customisation", "customisation_settings", "flow classic minimal header layout") else null,
+    SettingsEntry("Player styles", "Customisation", "customisation_settings", "opus vintage poster lyrics studio customize player cover"),
     SettingsEntry("Home styles", "Customisation", "customisation_settings", "mochyy listen now hop in hero layout grid"),
     SettingsEntry("Blur", "Customisation", "customisation_settings", "blur glass frosted performance lag"),
     SettingsEntry("Progressive blur", "Customisation", "customisation_settings", "gradient fade top bar hairline flat"),

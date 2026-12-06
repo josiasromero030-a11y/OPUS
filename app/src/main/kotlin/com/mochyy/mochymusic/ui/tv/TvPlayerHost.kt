@@ -377,7 +377,8 @@ private fun TvControlStrip(
     onSwitchLyricsSource: () -> Unit,
     onInfo: (TvInfoStart) -> Unit,
 ) {
-    var style by rememberEnumPreference(PlayerStyleKey, PlayerStyle.FLAGSHIP)
+    var savedStyle by rememberEnumPreference(PlayerStyleKey, PlayerStyle.FLAGSHIP)
+    val style = savedStyle.takeIf { it.availableOnTv } ?: PlayerStyle.FLAGSHIP
     var square by rememberPreference(TvFlagshipSquareKey, false)
     var videoReturn by rememberPreference(VideoModeReturnStyleKey, "")
     val squareLabel = stringResource(R.string.tv_flagship_square)
@@ -396,7 +397,7 @@ private fun TvControlStrip(
     fun pick(look: TvLook) {
         if (look.style == PlayerStyle.VIDEO && style != PlayerStyle.VIDEO) videoReturn = style.name
         if (look.style == PlayerStyle.FLAGSHIP) square = look.square
-        style = look.style
+        savedStyle = look.style
     }
 
     // the title comes in from the cover's corner a moment after the bar

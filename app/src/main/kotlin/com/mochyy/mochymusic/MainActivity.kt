@@ -609,6 +609,17 @@ class MainActivity : ComponentActivity() {
             modePrefs.edit().putBoolean("vintage", enabled).apply()
             com.mochyy.mochymusic.utils.AppIcons.syncSplash(this@MainActivity)
         }
+        LaunchedEffect(modePrefs) {
+            val saved = dataStore.data.first()
+            val style = com.mochyy.mochymusic.constants.PlayerStyle.fromStored(saved[com.mochyy.mochymusic.constants.PlayerStyleKey])
+            if (style == com.mochyy.mochymusic.constants.PlayerStyle.IPOD) setVintageMode(true)
+            val homeNeedsMigration = saved[com.mochyy.mochymusic.constants.HomeStyleKey] == "MOCHYY"
+            if (homeNeedsMigration || style != null && style.modernStyle.name != saved[com.mochyy.mochymusic.constants.PlayerStyleKey]) {
+                dataStore.edit { preferences ->
+                    com.mochyy.mochymusic.constants.migrateOpusPresentationStyles(preferences)
+                }
+            }
+        }
         var modernMounted by rememberSaveable {
             mutableStateOf(!vintageOpen || intent?.action != Intent.ACTION_MAIN || pendingIntent != null)
         }
@@ -972,6 +983,7 @@ class MainActivity : ComponentActivity() {
                 var choosingProfile by remember { mutableStateOf(com.mochyy.mochymusic.ui.screens.profiles.ProfileGate.needed(context)) }
                 val profileSheet = remember { com.mochyy.mochymusic.ui.screens.profiles.ProfileSheetController() }
                 // a restore from setup restarts mochy with setup already marked done, so setup comes back once for the tutorial and the card
+                var vintageCovered by remember { mutableStateOf(false) }
                 var finishingSetup by remember { mutableStateOf(com.mochyy.mochymusic.viewmodels.OnboardingViewModel.isResumingAfterRestore(context)) }
 
 
@@ -1233,6 +1245,7 @@ class MainActivity : ComponentActivity() {
                             },
                             modifier = Modifier
                                 .fillMaxSize()
+                                .graphicsLayer { alpha = if (vintageCovered) 0f else 1f }
                                 .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
                         ) {
                             Row(Modifier.fillMaxSize()) {
@@ -1272,7 +1285,7 @@ class MainActivity : ComponentActivity() {
                                     // that whole layer render again on each of its frames, all
                                     // through the open and the close
                                     val appContentObscured = remember(playerBottomSheetState) {
-                                        derivedStateOf { playerBottomSheetState.progress > 0.001f }
+                                        derivedStateOf { vintageOpen || playerBottomSheetState.progress > 0.001f }
                                     }
                                     SharedTransitionLayout {
                                     CompositionLocalProvider(
@@ -1289,8 +1302,9 @@ class MainActivity : ComponentActivity() {
                                         Modifier
                                             .fillMaxSize()
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
-                                            .glassRoot(glassState, isActive = { playerBottomSheetState.progress < 0.999f })
+                                            .glassRoot(glassState, isActive = { !vintageCovered && playerBottomSheetState.progress < 0.999f })
                                     ) {
+                                    Box(Modifier.fillMaxSize().graphicsLayer()) {
                                     com.mochyy.mochymusic.ui.screens.settings.modules.ModuleAppBackground(
                                         currentRoute = currentRoute,
                                         modifier = Modifier.fillMaxSize(),
@@ -1388,6 +1402,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                     }
                                     }
+                                    }
                                 }
                             }
                         }
@@ -1455,6 +1470,10 @@ class MainActivity : ComponentActivity() {
                         enter = androidx.compose.animation.fadeIn(tween(180)),
                         exit = androidx.compose.animation.fadeOut(tween(180)),
                     ) {
+                        val coversModern = transition.currentState == androidx.compose.animation.EnterExitState.Visible &&
+                            transition.targetState == androidx.compose.animation.EnterExitState.Visible
+                        androidx.compose.runtime.SideEffect { vintageCovered = coversModern }
+                        DisposableEffect(Unit) { onDispose { vintageCovered = false } }
                         playerConnection?.let { connection ->
                             OpusVintage(
                                 activity = this@MainActivity,
@@ -1586,7 +1605,7 @@ class MainActivity : ComponentActivity() {
                         animations = prefs[com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey] ?: true,
                         speed = prefs[com.mochyy.mochymusic.constants.AnimationSpeedKey] ?: 1f,
                         elementBlur = prefs[com.mochyy.mochymusic.constants.ElementBlurKey] ?: true,
-                        coverRadius = prefs[com.mochyy.mochymusic.constants.ThumbnailCornerRadiusKey] ?: 25f,
+                        coverRadius = prefs[com.mochyy.mochymusic.constants.ThumbnailCornerRadiusKey] ?: com.mochyy.mochymusic.constants.DefaultCoverRadius,
                     )
                 }
                 .distinctUntilChanged()

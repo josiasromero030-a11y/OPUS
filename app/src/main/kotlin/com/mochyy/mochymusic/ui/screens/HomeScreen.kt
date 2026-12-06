@@ -332,7 +332,7 @@ private fun HomeCompactTop(
     }
 }
 
-private val HomeCardShape = RoundedCornerShape(HomeCardCornerRadius)
+private val HomeCardShape get() = RoundedCornerShape(HomeCardCornerRadius)
 private val CommunityThumbShape = RoundedCornerShape(12.dp)
 private val CommunityCardScrim = Brush.verticalGradient(
     colors = listOf(
@@ -519,7 +519,7 @@ private val HomeTopBarRise = 16.dp
  */
 @Composable
 private fun HomeShell() {
-    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
+    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.HOP_IN)
     val profilePicUri by rememberPreference(ProfilePicUriKey, "")
     val profileImageUrl = profilePicUri
         .takeIf { it.isNotBlank() }
@@ -527,12 +527,12 @@ private fun HomeShell() {
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            if (homeStyle == HomeStyle.MOCHYY) {
+            if (homeStyle == HomeStyle.HOP_IN) {
                 HeroCarouselBones(modifier = Modifier.launchRise(order = 1))
             } else {
                 Spacer(Modifier.height(WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 82.dp))
                 BonesHost(modifier = Modifier.launchRise(order = 1)) {
-                    HomeCompactTopBones(isHopIn = homeStyle == HomeStyle.HOP_IN)
+                    HomeCompactTopBones(isHopIn = false)
                 }
                 Spacer(Modifier.height(34.dp))
             }
@@ -599,7 +599,6 @@ private fun HomeShell() {
 fun HomeScreen(
     navController: NavController,
     snackbarHostState: SnackbarHostState,
-    viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val menuState = LocalMenuState.current
     val bottomSheetPageState = LocalBottomSheetPageState.current
@@ -609,6 +608,7 @@ fun HomeScreen(
         HomeShell()
         return
     }
+    val viewModel: HomeViewModel = hiltViewModel()
     val haptic = LocalHapticFeedback.current
 
     // read only where they're used - inside each card, track row and the hero - never out here: a
@@ -738,7 +738,7 @@ fun HomeScreen(
     val startListeningGridState = rememberTrackGridState()
     val quickPicksLazyGridState = rememberTrackGridState()
     val forgottenFavoritesLazyGridState = rememberTrackGridState()
-    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
+    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.HOP_IN)
 
     val startListeningSongs = remember(keepListening, recentHistorySongs, mostPlayedSongsForHome, forgottenFavorites) {
         buildList<Song> {
@@ -1215,7 +1215,7 @@ fun HomeScreen(
                 .mapIndexed { index, section -> index to section }
                 .filter { (index, section) ->
                     feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
-                        !(section.isSpeedDial && homeStyle == HomeStyle.MOCHYY)
+                        !(section.isSpeedDial && homeStyle == HomeStyle.HOP_IN)
                 }
             homePageSections.firstOrNull()?.let { (index, section) -> list.add(HomeSection.HomePageSection(index, section.title)) }
             if (allTimeHits?.isNotEmpty() == true) list.add(HomeSection.AllTimeHits)
@@ -1268,7 +1268,6 @@ fun HomeScreen(
             // a video banner is 314 of 402, so the next one peeks in the same way
             val videoCardWidth = minOf(maxWidth * 0.78f, 340.dp)
             val videoRowCard: @Composable (HomeVideo) -> Unit = { video -> videoCard(video, videoCardWidth) }
-            val hopInColumns = if (maxWidth >= 600.dp) 3 else 2
 
             val hopInCard: @Composable (LocalItem, Modifier) -> Unit = { localItem, cardModifier ->
                 val (onClick, onLongClick) = when (localItem) {
@@ -1362,7 +1361,7 @@ fun HomeScreen(
                         )
                     ) {
                 when (homeStyle) {
-                    HomeStyle.MOCHYY -> {
+                    HomeStyle.HOP_IN -> {
                         item(key = "opus_home_shortcuts", contentType = "hero_compact") {
                             val database = com.mochyy.mochymusic.LocalDatabase.current
                             val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
@@ -1415,46 +1414,7 @@ fun HomeScreen(
                             }
                         }
                     }
-                    HomeStyle.HOP_IN -> {
-                        item(key = "hero_hop_in", contentType = "hero_compact") {
-                            // a library playlist's own thumbnailUrl is always null; its covers live in thumbnails
-                            val glowCoverUrls = remember(hopInLocalItems, launchHold) {
-                                if (launchHold) emptyList()
-                                else hopInLocalItems.mapNotNull { (it as? Playlist)?.thumbnails?.firstOrNull() ?: it.thumbnailUrl }.take(2)
-                            }
-                            HomeCompactTop(glowCoverUrls, topGlowVisibility) {
-                                if (launchHold || (isFirstLoad && hopInLocalItems.isEmpty())) {
-                                    BonesHost {
-                                        HomeCompactTopBones(isHopIn = true)
-                                    }
-                                } else if (hopInLocalItems.isNotEmpty()) {
-                                    HomeSectionTitle(title = stringResource(R.string.home_hop_in))
-                                    val visibleItems = hopInLocalItems.take(hopInColumns * 2)
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = HomeContentInset),
-                                    ) {
-                                        visibleItems.chunked(hopInColumns).forEach { rowItems ->
-                                            Row(
-                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                                modifier = Modifier.fillMaxWidth(),
-                                            ) {
-                                                rowItems.forEach { item ->
-                                                    hopInCard(item, Modifier.weight(1f))
-                                                }
-                                                repeat(hopInColumns - rowItems.size) {
-                                                    Spacer(Modifier.weight(1f))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(34.dp))
-                            }
-                        }
-                    }
+
                 }
 
                 // nothing but bones while the launch intro plays; the rows reveal once it lands
@@ -1758,7 +1718,7 @@ fun HomeScreen(
                     }
                 }
 
-                if (homeStyle == HomeStyle.MOCHYY) {
+                if (homeStyle == HomeStyle.HOP_IN) {
                     item(key = "hero", contentType = "hero") {
                         HeroCarousel(
                             keepListening = keepListening,

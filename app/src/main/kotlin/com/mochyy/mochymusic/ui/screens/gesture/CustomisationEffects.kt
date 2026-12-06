@@ -56,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.constants.BlurQuality
 import com.mochyy.mochymusic.constants.BlurQualityKey
 import com.mochyy.mochymusic.constants.BlurStrengthPxKey
+import com.mochyy.mochymusic.constants.DefaultBlurStrength
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.constants.ElementBlurKey
 import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
@@ -79,7 +80,6 @@ private const val MinBlurStrength = 10f
 private const val MaxBlurStrength = 50f
 
 // the glass's strength until someone moves the slider, and where the reset puts it back
-private const val DefaultBlurStrength = 25f
 
 // the blur card leaves this much room for its preview, narrower than a style card's so the switches fit beside it
 private val BlurPreviewWidth = 104.dp

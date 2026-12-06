@@ -375,7 +375,7 @@ private fun PlayerSheet(
     // card - the old style grew, then the new one was built mid-spring, and the spring stuttered.
     var pickedPlayerStyle by remember { mutableStateOf<PlayerStyle?>(null) }
     // the module style draws the look that's on; with none on, the flagship stands in
-    val playerStyle = (pickedPlayerStyle ?: savedPlayerStyle)
+    val playerStyle = (pickedPlayerStyle ?: savedPlayerStyle).modernStyle
         .let { if (it == PlayerStyle.MODULE && !hasModuleStyle) PlayerStyle.FLAGSHIP else it }
         // a phone's ipod or turntable picked before the tv had its own list lands on the flagship there
         .let { if (onTv && !it.availableOnTv) PlayerStyle.FLAGSHIP else it }
@@ -435,11 +435,6 @@ private fun PlayerSheet(
     // the flagship's volume bar has no card to grow a page from, so the page grows out of the pill's lyrics or queue half
     val pillMorph = showVolumeBar
     val pageLook = if (pillMorph) FlagshipPillLook else cardLook
-    // a style stored by the ones these replaced lands on its successor
-    val (storedPlayerStyle, onStoredPlayerStyle) = rememberPreference(com.mochyy.mochymusic.constants.PlayerStyleKey, "")
-    LaunchedEffect(storedPlayerStyle) {
-        com.mochyy.mochymusic.constants.PlayerStyle.fromStored(storedPlayerStyle)?.let { onStoredPlayerStyle(it.name) }
-    }
 
     // plain fields, not state: they are written every frame of the slide but only read when a swipe starts
     val rects = remember { PlayerRects() }
@@ -522,8 +517,7 @@ private fun PlayerSheet(
         onPlayerStyleChange(PlayerStyle.VIDEO)
     }
     val exitVideoMode = androidx.compose.runtime.rememberUpdatedState {
-        val back = PlayerStyle.entries.firstOrNull { it.name == videoModeReturn && it != PlayerStyle.VIDEO }
-            ?: PlayerStyle.fromStored(videoModeReturn)
+        val back = PlayerStyle.fromStored(videoModeReturn)?.modernStyle?.takeUnless { it == PlayerStyle.VIDEO }
         onPlayerStyleChange(back ?: PlayerStyle.FLAGSHIP)
     }
     // the song's whole lyrics, opened over an alternate style from its ••• menu
@@ -795,7 +789,7 @@ private fun PlayerSheet(
         val studioStatusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
         val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val opusFooter = maxOf(navigationInset, (screenHeight * 0.04f).coerceAtMost(24.dp))
-        val opusCover = if (opusPortrait && !studioEngaged && shownCoverStyle == PlayerCoverStyle.SQUARED) {
+        val opusCover = if (opusPortrait && shownCoverStyle == PlayerCoverStyle.SQUARED) {
             opusPortraitCover(screenWidth, screenHeight, studioStatusTop, opusFooter + if (showVolumeBar) 28.dp else 0.dp, density.fontScale)
         } else null
         val opusMetadataGap = ((screenHeight - studioStatusTop - opusFooter - 596.dp) * 0.15f).coerceIn(12.dp, 36.dp)
@@ -1643,10 +1637,12 @@ private fun PlayerSheet(
                             isExpandMenuOpen = { showExpandMenu },
                             hideChevron = { lyricsMounted },
                             onToggleExpandMenu = { showExpandMenu = !showExpandMenu },
-                            onSongMenu = if (opusPortrait && !studioEngaged) {
+                            onSongMenu = if (opusPortrait) {
                                 {
-                                    menuFromLyrics = false
-                                    showActionMenu = true
+                                    if (!studioEngaged) {
+                                        menuFromLyrics = false
+                                        showActionMenu = true
+                                    }
                                 }
                             } else null,
                             likeBurst = likeBurst,
@@ -1943,27 +1939,11 @@ private fun PlayerSheet(
             // a module's own sheet, asked for from the other menu, opens over the flagship too
             com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = { state.isExpanded })
 
-            if (opusPortrait && sheetShowing && !lyricsMounted && !queuePageMounted && !studioEngaged) {
-                OpusNowPlayingChrome(onBack = { state.collapseSoft() })
+            if (opusPortrait && sheetShowing && !lyricsMounted && !queuePageMounted) {
+                if (studio.stage == StudioStage.PLAYER || studio.stage == StudioStage.SELECTOR) OpusNowPlayingChrome(onBack = { if (!studioEngaged) state.collapseSoft() })
                 if (showOpusActions) {
-                    val actionBottom = opusFooter
-                    Row(
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                            .widthIn(max = 600.dp)
-                            .fillMaxWidth()
-                            .padding(horizontal = PlayerHorizontalPadding)
-                            .padding(bottom = actionBottom),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                    ) {
-                        for (action in listOf(PlayerMenuAction.LYRICS, PlayerMenuAction.OUTPUT, PlayerMenuAction.QUEUE)) {
-                            OpusPlayerAction(
-                                icon = action.icon,
-                                label = stringResource(action.labelRes),
-                                onClick = { onMenuAction(action) },
-                                filled = false,
-                                iconSize = 25.dp,
-                            )
-                        }
+                    OpusPlayerFooter(Modifier.align(Alignment.BottomCenter).padding(bottom = opusFooter)) {
+                        if (!studioEngaged) onMenuAction(it)
                     }
                 }
             }
@@ -2153,11 +2133,18 @@ private fun PlayerSheet(
         }
 
         // the player studio, over the player: the selector, the editor's header and editors, its sheets
+        val openVintageMode = app.podium.LocalVintageLaunch.current
         PlayerSelectorOverlay(
             studio = studio,
             styles = playerStyles,
-            onSet = { index, velocity ->
+            onSet = setStyle@{ index, velocity ->
                 val style = playerStyles[index]
+                if (style == PlayerStyle.IPOD) {
+                    studio.go(StudioStage.PLAYER)
+                    state.collapseSoft()
+                    openVintageMode?.invoke()
+                    return@setStyle
+                }
                 // a module style is also a pick among them, which changes the player even when the style itself stays module
                 val moduleStyle = moduleStyles.getOrNull(index - firstModuleStyle)
                 val repicked = moduleStyle != null && moduleStyle != com.mochyy.mochymusic.modules.skin.ActiveSkin.style
@@ -2189,28 +2176,6 @@ private fun PlayerSheet(
                     if (restyled) onPlayerStyleChange(PlayerStyle.POSTER)
                     studio.settleOn(focused, restyled) {
                         studio.openSheet(com.mochyy.mochymusic.ui.player.studio.StudioSheet.POSTER)
-                    }
-                } else if (playerStyles.getOrNull(focused) == PlayerStyle.IPOD) {
-                    // the ipod's colours, wheel, screen and shadow, in a sheet over the ipod itself
-                    val restyled = playerStyle != PlayerStyle.IPOD
-                    if (restyled) onPlayerStyleChange(PlayerStyle.IPOD)
-                    studio.settleOn(focused, restyled) {
-                        studio.openSheet(com.mochyy.mochymusic.ui.player.studio.StudioSheet.IPOD)
-                    }
-                } else if (playerStyles.getOrNull(focused)?.isBedside == true) {
-                    // either bedside: the night look and the screen options, in a sheet over the style itself
-                    val bedside = playerStyles[focused]
-                    val restyled = playerStyle != bedside
-                    if (restyled) onPlayerStyleChange(bedside)
-                    studio.settleOn(focused, restyled) {
-                        studio.openSheet(com.mochyy.mochymusic.ui.player.studio.StudioSheet.BEDSIDE)
-                    }
-                } else if (playerStyles.getOrNull(focused) == PlayerStyle.TURNTABLE) {
-                    // its one edit is the disc label: back to the player, with the label's sheet
-                    val restyled = playerStyle != PlayerStyle.TURNTABLE
-                    if (restyled) onPlayerStyleChange(PlayerStyle.TURNTABLE)
-                    studio.settleOn(focused, restyled) {
-                        studio.openSheet(com.mochyy.mochymusic.ui.player.studio.StudioSheet.DISC_LABEL)
                     }
                 } else {
                     // the full editor, on whichever flagship is in view

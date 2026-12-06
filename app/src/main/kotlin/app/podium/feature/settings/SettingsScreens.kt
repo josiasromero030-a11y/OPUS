@@ -152,6 +152,8 @@ fun SettingsScreen(
     val appearance by repository.appearance.collectAsStateWithLifecycle()
     val startupSound by repository.startupSound.collectAsStateWithLifecycle()
     val hapticProfile by repository.hapticProfile.collectAsStateWithLifecycle()
+    val animations by repository.animations.collectAsStateWithLifecycle()
+    val blur by repository.blur.collectAsStateWithLifecycle()
     val clicksOn by repository.clicks.collectAsStateWithLifecycle()
     val autoplayOn by repository.autoplay.collectAsStateWithLifecycle()
     val recommendationsOn by repository.onlineRecommendations.collectAsStateWithLifecycle()
@@ -222,6 +224,14 @@ fun SettingsScreen(
                 repository.setPodiumKeyboard(!podiumKeyboard)
             }
             SettingsRow.MusicFolders -> onMusicFolders()
+            SettingsRow.Animations -> {
+                haptics.toggle(on = !animations)
+                repository.setAnimations(!animations)
+            }
+            SettingsRow.Blur -> {
+                haptics.toggle(on = !blur)
+                repository.setBlur(!blur)
+            }
             SettingsRow.OnlineSources -> onOnlineService()
             SettingsRow.CustomSources -> onCustomSources()
             SettingsRow.Autoplay -> {
@@ -343,6 +353,8 @@ fun SettingsScreen(
             SettingsRow.Crossfade -> MenuRow("Crossfade", focused, value = effects.transitionDescription ?: if (effects.crossfadeSeconds == 0) "Off" else "${effects.crossfadeSeconds} s", showChevron = false)
             SettingsRow.Equalizer -> MenuRow("Equaliser", focused, value = equalizerSummary(effects))
             SettingsRow.SleepTimer -> MenuRow("Sleep timer", focused, value = sleepSummary, showChevron = false)
+            SettingsRow.Animations -> MenuRow("Animations", focused, value = if (animations) "On" else "Off", showChevron = false)
+            SettingsRow.Blur -> MenuRow("Blur", focused, value = if (blur) "On" else "Off", showChevron = false)
             SettingsRow.OnlineLyrics -> MenuRow("Online lyrics", focused, value = if (onlineLyricsOn) "On" else "Off", showChevron = false)
             // The lyrics service's credit (LYRICS_ARCHITECTURE.md §9): its community wrote the words.
             SettingsRow.LyricsCredit -> MenuRow("Lyrics from LRCLIB, written by its community", focused, enabled = false, showChevron = false, wrapText = true)

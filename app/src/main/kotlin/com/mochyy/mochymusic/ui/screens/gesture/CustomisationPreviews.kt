@@ -139,7 +139,7 @@ internal fun PlaylistStylePreview(style: PlaylistStyle, coverRadius: Dp) {
 @Composable
 internal fun PlayerStylePreview(style: PlayerStyle) {
     when (style) {
-        PlayerStyle.IPOD -> IpodPreview()
+        PlayerStyle.IPOD -> app.podium.guide.VintageStudioPreview(Modifier.fillMaxSize())
         // the video across the card with a line of lyrics over it and the pane's bar at the bottom right
         PlayerStyle.VIDEO -> Box(Modifier.fillMaxSize().background(ArtFill)) {
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 22.dp)) {
@@ -212,7 +212,7 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
 internal fun HomeStylePreview(style: HomeStyle, coverRadius: Dp) {
     val radius = RoundedCornerShape(scaledRadius(coverRadius, 0.2f))
     when (style) {
-        HomeStyle.MOCHYY -> Column(Modifier.fillMaxSize()) {
+        HomeStyle.HOP_IN -> Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(108.dp).background(ArtFill)) {
                 TitleBars(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 12.dp))
             }
@@ -231,38 +231,10 @@ internal fun HomeStylePreview(style: HomeStyle, coverRadius: Dp) {
             Spacer(Modifier.height(6.dp))
             Shelf(radius)
         }
-        HomeStyle.HOP_IN -> Column(Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = 16.dp)) {
-            Bar(34.dp, 6.dp)
-            Spacer(Modifier.height(9.dp))
-            repeat(2) {
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
-                    repeat(2) { HopTile(radius, Modifier.weight(1f)) }
-                }
-                Spacer(Modifier.height(5.dp))
-            }
-            Spacer(Modifier.height(6.dp))
-            Bar(44.dp, 5.dp)
-            Spacer(Modifier.height(6.dp))
-            Shelf(radius)
-        }
+
     }
 }
 
-@Composable
-private fun IpodPreview() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().padding(12.dp),
-    ) {
-        Box(Modifier.fillMaxWidth().height(58.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(6.dp)))
-        Spacer(Modifier.height(12.dp))
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(70.dp).background(Bone, CircleShape)) {
-            Box(Modifier.size(24.dp).background(FrameFill, CircleShape))
-        }
-    }
-}
-
-// title and artist, the seek bar and the three buttons under a player's cover
 @Composable
 private fun NowPlayingBars() {
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
@@ -313,21 +285,6 @@ private fun ListenRow(shape: RoundedCornerShape) {
             Bar(24.dp, 3.dp, BoneDim)
         }
         Box(Modifier.size(7.dp).background(Bone, CircleShape))
-    }
-}
-
-@Composable
-private fun HopTile(shape: RoundedCornerShape, modifier: Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.height(24.dp).clip(shape).background(BoneDim),
-    ) {
-        Box(Modifier.size(24.dp).background(Bone))
-        Spacer(Modifier.width(4.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Bar(18.dp, 3.5.dp)
-            Bar(12.dp, 3.dp, BoneDim)
-        }
     }
 }
 

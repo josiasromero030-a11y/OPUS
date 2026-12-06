@@ -56,9 +56,8 @@ val SwipeLeftActionKey = stringPreferencesKey("swipeLeftAction")
 
 // the top layout of the home tab, picked in customisation settings
 enum class HomeStyle(val displayName: String) {
-    MOCHYY("Mochyy"),
-    LISTEN_NOW("Listen now"),
     HOP_IN("Hop in"),
+    LISTEN_NOW("Listen now"),
 }
 
 val HomeStyleKey = stringPreferencesKey("homeStyle")
@@ -70,12 +69,14 @@ enum class PlaylistStyle(val displayName: String) {
     MINIMAL("Minimal"),
 }
 
+internal const val PlaylistStyleCustomisationVisible = false
 val PlaylistStyleKey = stringPreferencesKey("playlistStyle")
 val UseNewPlayerDesignKey= booleanPreferencesKey("useNewPlayerDesign")
 val UseNewMiniPlayerDesignKey = booleanPreferencesKey("useNewMiniPlayerDesign")
 val AppleMusicDarkChromeKey = booleanPreferencesKey("appleMusicDarkChrome")
 
 val HidePlayerThumbnailKey = booleanPreferencesKey("hidePlayerThumbnail")
+const val DefaultCoverRadius = 20f
 val ThumbnailCornerRadiusKey = floatPreferencesKey("thumbnailCornerRadius")
 val CropAlbumArtKey = booleanPreferencesKey("cropAlbumArt")
 val SeekExtraSeconds = booleanPreferencesKey("seekExtraSeconds")
@@ -711,13 +712,13 @@ enum class PlayerCoverStyle {
  */
 enum class PlayerStyle(val displayName: String, val selectorName: String) {
     // the flagship as it is now: frosted cover fade, moving cover colours, the new buttons and bottom bar
-    FLAGSHIP("Flagship", "Flagship"),
+    FLAGSHIP("OPUS", "OPUS"),
     /** the flagship with a record player for its cover, whose arm is the seek bar */
     TURNTABLE("Turntable", "Turntable"),
     // the song's youtube video across the whole screen, turned sideways, with its lyrics in a pane
     VIDEO("Full video", "Full video"),
     // the ipod classic, click wheel and all, browsing the library from inside the player
-    IPOD("iPod", "iPod"),
+    IPOD("Vintage", "Vintage"),
     POSTER("Poster", "Poster"),
     TIMELINE("Timeline", "Timeline"),
     LYRICS("Lyrics", "Lyrics stage"),
@@ -728,7 +729,11 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
-    val editable: Boolean get() = this == FLAGSHIP || this == TURNTABLE || this == POSTER || this == IPOD || isBedside
+    val editable: Boolean get() = this == FLAGSHIP || this == POSTER
+
+    // Keep the legacy entries readable while preventing every settings route from enabling them.
+    val retired: Boolean get() = this == TURNTABLE || this == TIMELINE || isBedside
+    val modernStyle: PlayerStyle get() = if (retired || this == IPOD) FLAGSHIP else this
 
     // the two nightstand styles share their sheet, their night look and their lock screen rules
     val isBedside: Boolean get() = this == BEDSIDE || this == BEDSIDE_TILES
@@ -746,34 +751,37 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     val startsSideways: Boolean get() = this == BEDSIDE_TILES
 
     // the looks that read well across a room and stay smooth on a tv's gpu; the rest stay on phones
-    val availableOnTv: Boolean get() = this == FLAGSHIP || this == POSTER || this == VIDEO || this == TIMELINE || isBedside
+    val availableOnTv: Boolean get() = this == FLAGSHIP || this == POSTER || this == VIDEO
 
     companion object {
         /** the styles these replaced, so a stored choice lands on its nearest successor */
         fun fromStored(name: String?): PlayerStyle? = when (name) {
-            "SIMPLE", "SIMPLE_COMPACT" -> TIMELINE
+            "SIMPLE", "SIMPLE_COMPACT" -> FLAGSHIP
             "LYRICS_ABSTRACT" -> LYRICS
             // everyone on the old default or removed classic moves to flagship
             "DEFAULT", "CLASSIC" -> FLAGSHIP
-            else -> null
+            else -> entries.firstOrNull { it.name == name }
         }
 
         // the selector's columns, each look with its variants stacked under it, a swipe down away
         val selectorColumns: List<List<PlayerStyle>> = listOf(
             listOf(FLAGSHIP),
-            listOf(TURNTABLE),
             listOf(VIDEO),
             listOf(IPOD),
-            // the tiles first, the single big clock a swipe down under them
-            listOf(BEDSIDE_TILES, BEDSIDE),
             listOf(POSTER),
-            // the lyrics stage sits under the timeline
-            listOf(TIMELINE, LYRICS),
+            listOf(LYRICS),
         )
     }
 }
 
 val PlayerStyleKey = stringPreferencesKey("playerStyle")
+
+internal fun migrateOpusPresentationStyles(prefs: androidx.datastore.preferences.core.MutablePreferences) {
+    if (prefs[HomeStyleKey] == "MOCHYY") prefs[HomeStyleKey] = HomeStyle.HOP_IN.name
+    val stored = prefs[PlayerStyleKey]
+    val style = PlayerStyle.fromStored(stored)?.modernStyle ?: return
+    if (stored != style.name) prefs[PlayerStyleKey] = style.name
+}
 
 // the tv's "flagship square": the flagship with its whole cover as a rounded square
 val TvFlagshipSquareKey = booleanPreferencesKey("tvFlagshipSquare")
@@ -1373,6 +1381,7 @@ enum class ChromeGlassStyle {
 val EnableProgressiveBlurKey = booleanPreferencesKey("enableProgressiveBlur")
 // the animation switch in customize: off, nothing in the app moves (the old key name stayed so nobody's choice is lost)
 val EnableElementBlurAnimatorKey = booleanPreferencesKey("enableElementBlurAnimator")
+const val DefaultBlurStrength = 15f
 val BlurStrengthPxKey = floatPreferencesKey("blurStrengthPx")
 // blur on things themselves (lyric lines, title morphs, menus, page wipes), apart from the glass blur
 val ElementBlurKey = booleanPreferencesKey("elementBlur")

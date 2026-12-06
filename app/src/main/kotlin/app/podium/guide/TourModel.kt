@@ -171,7 +171,7 @@ internal data class Shot(
 ) {
     companion object {
         fun of(step: GuideStep): Shot = when (step) {
-            GuideStep.LANGUAGE, GuideStep.OFFER, GuideStep.WELCOME,
+            GuideStep.OFFER, GuideStep.WELCOME,
             GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> Shot(MODEL_CENTER.x, MODEL_CENTER.y, 1f, 0f, 100f, 190f, 160f, 0f)
             GuideStep.CONTEXT -> Shot(100f, 235f, 1f, 0f, WHEEL.x, WHEEL.y, 32f, 0.55f)
             GuideStep.TURN -> Shot(100f, 224f, 1.22f, 0f, WHEEL.x, WHEEL.y, 84f, 1f)
@@ -299,7 +299,7 @@ internal class Scene(
 /** The demonstrations: each checkpoint's short loop, as a function of the loop's time [u] (seconds). */
 internal object Demo {
     fun period(step: GuideStep): Float = when (step) {
-        GuideStep.LANGUAGE, GuideStep.OFFER, GuideStep.WELCOME -> 8f
+        GuideStep.OFFER, GuideStep.WELCOME -> 8f
         GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
         GuideStep.TURN -> 3.4f
         GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> 3.2f
@@ -309,7 +309,7 @@ internal object Demo {
 
     /** With reduced motion: one telling frame, held. */
     fun stillFrame(step: GuideStep): Float = when (step) {
-        GuideStep.LANGUAGE, GuideStep.OFFER, GuideStep.WELCOME -> 0f
+        GuideStep.OFFER, GuideStep.WELCOME -> 0f
         GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> 1.6f
         GuideStep.TURN -> 1.6f
         GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> 1.6f
@@ -318,7 +318,7 @@ internal object Demo {
     }
 
     fun scene(step: GuideStep, u: Float): Scene = when (step) {
-        GuideStep.LANGUAGE, GuideStep.OFFER, GuideStep.WELCOME -> Scene(lit = 2f + 2f * sin(u * 0.8f), bob = sin(u * 0.785f) * 3f)
+        GuideStep.OFFER, GuideStep.WELCOME -> Scene(lit = 2f + 2f * sin(u * 0.8f), bob = sin(u * 0.785f) * 3f)
         GuideStep.TURN -> {
             val sweep = ease((u - 0.3f) / 2.2f)
             val pos = onRing(-160f + 220f * sweep, LABEL_R)
@@ -724,7 +724,7 @@ internal suspend fun PointerInputScope.tourGestures(step: GuideStep, user: TourU
                         done()
                     }
                 }
-                GuideStep.LANGUAGE, GuideStep.OFFER, GuideStep.WELCOME -> Unit
+                GuideStep.OFFER, GuideStep.WELCOME -> Unit
             }
         } finally {
             if (user.down) user.touched(now())

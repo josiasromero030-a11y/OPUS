@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,7 +36,6 @@ import coil3.request.crossfade
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.constants.DefaultPlayerCoverStyle
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
-import com.mochyy.mochymusic.constants.PlayerBackgroundStyleKey
 import com.mochyy.mochymusic.constants.PlayerBottomBarStyle
 import com.mochyy.mochymusic.constants.PlayerCoverStyle
 import com.mochyy.mochymusic.constants.PlayerCoverStyleKey
@@ -50,7 +51,6 @@ import com.mochyy.mochymusic.ui.player.flagship.rememberAmbientColors
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import com.mochyy.mochymusic.ui.player.PlayerProgressSlider
-import com.mochyy.mochymusic.ui.player.FlagshipCardLook
 import com.mochyy.mochymusic.ui.player.SongInfoRow
 import com.mochyy.mochymusic.ui.player.customize.DiscCoverStack
 import com.mochyy.mochymusic.ui.player.customize.PlayerBackgroundPreview
@@ -62,14 +62,8 @@ import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
-import com.mochyy.mochymusic.constants.ShowPlayerBottomCardKey
 import com.mochyy.mochymusic.ui.player.ControlsDrawShift
-import com.mochyy.mochymusic.ui.player.PlayerDeckHeight
-import com.mochyy.mochymusic.ui.player.PlayerDeckPreview
 import com.mochyy.mochymusic.ui.player.SeekBarLift
-import com.mochyy.mochymusic.ui.player.TransportGapAboveRow
-import com.mochyy.mochymusic.ui.player.TurntableControls
-import com.mochyy.mochymusic.ui.player.TurntableControlsLift
 import com.mochyy.mochymusic.ui.player.flagship.FlagshipBarHeight
 import com.mochyy.mochymusic.ui.player.flagship.flagshipBarFootprint
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -138,140 +132,77 @@ private fun Modifier.bottomEdgeFade(): Modifier = this
         }
     }
 
-/**
- * The flagship player put together from its real parts - its background, the cover in the cover
- * style it's set to, the title row, the seek bar, the transport and the card - for its selector
- * card when another style is the live one. Laid out with the live player's own sums, in its
- * no-blur look, since a card can't blur the live player under it.
- */
+internal val OpusFooterActions = listOf(PlayerMenuAction.LYRICS, PlayerMenuAction.OUTPUT, PlayerMenuAction.QUEUE)
+
 @Composable
-internal fun FlagshipPreview(
-    modifier: Modifier = Modifier,
-    /** the Turntable: the flagship around a record player, its arm for the seek bar */
-    turntable: Boolean = false,
-    // the new flagship: its own background and bar, its buttons, the cover melting into its colours
-    flagship: Boolean = false,
-) {
+internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
     val connection = LocalPlayerConnection.current ?: return
     val track by connection.uiState.trackInfo.collectAsState()
     val transport by connection.uiState.transportState.collectAsState()
     val queue by connection.uiState.queueState.collectAsState()
-    val flagshipCover by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
-    val coverStyle = if (turntable) PlayerCoverStyle.TURNTABLE else flagshipCover
-    val backgroundStyle by rememberEnumPreference(
-        if (flagship) FlagshipBackgroundStyleKey else PlayerBackgroundStyleKey,
-        if (flagship) PlayerBackgroundStyle.AMBIENT else PlayerBackgroundStyle.COVER_GRADIENT,
-    )
-    val barStyle by rememberEnumPreference(
-        FlagshipBottomBarStyleKey,
-        PlayerBottomBarStyle.STACK,
-    )
-    val (showBottomCard) = rememberPreference(ShowPlayerBottomCardKey, defaultValue = true)
+    val coverStyle by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
+    val backgroundStyle by rememberEnumPreference(FlagshipBackgroundStyleKey, PlayerBackgroundStyle.AMBIENT)
+    val barStyle by rememberEnumPreference(FlagshipBottomBarStyleKey, PlayerBottomBarStyle.STACK)
     val transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.SHUFFLE_REPEAT)
     val ambient = rememberAmbientColors()
-    if (flagship) FollowPicture(ambient, track.thumbnailUrl)
+    if (backgroundStyle == PlayerBackgroundStyle.AMBIENT) FollowPicture(ambient, track.thumbnailUrl)
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val edgeToEdge = coverStyle == PlayerCoverStyle.EDGE_TO_EDGE
-    val showVolumeBar = barStyle == PlayerBottomBarStyle.VOLUME
-    val showDeck = showBottomCard && barStyle == PlayerBottomBarStyle.STACK
-    BoxWithConstraints(modifier = modifier.fillMaxSize().inert()) {
-        if (flagship && backgroundStyle == PlayerBackgroundStyle.AMBIENT) {
-            // held still on the card, the live player's own clock isn't running here
-            AmbientBackdrop(colors = ambient, time = { 0f }, modifier = Modifier.fillMaxSize())
+    val fontScale = LocalDensity.current.fontScale
+    val showVolume = barStyle == PlayerBottomBarStyle.VOLUME
+
+    BoxWithConstraints(modifier.fillMaxSize().inert()) {
+        val footer = maxOf(navBottom, (maxHeight * 0.04f).coerceAtMost(24.dp))
+        val portraitArt = coverStyle == PlayerCoverStyle.SQUARED && maxHeight >= maxWidth
+        val cover = if (portraitArt) {
+            com.mochyy.mochymusic.ui.player.opusPortraitCover(
+                maxWidth, maxHeight, statusTop, footer + if (showVolume) 28.dp else 0.dp, fontScale,
+            )
+        } else coverArtBox(coverStyle, maxWidth, maxHeight, statusTop)
+
+        if (backgroundStyle == PlayerBackgroundStyle.AMBIENT) {
+            AmbientBackdrop(ambient, time = { 0f }, modifier = Modifier.fillMaxSize())
         } else {
             PlayerBackgroundPreview(
-                style = backgroundStyle,
-                thumbnailUrl = track.thumbnailUrl,
-                width = maxWidth,
-                height = maxHeight,
-                animate = false,
-                warp = false,
-                modifier = Modifier.fillMaxSize(),
+                style = backgroundStyle, thumbnailUrl = track.thumbnailUrl, width = maxWidth,
+                height = maxHeight, animate = false, warp = false, modifier = Modifier.fillMaxSize(),
             )
         }
-        val box = coverArtBox(coverStyle, maxWidth, maxHeight, statusTop)
-        Box(
-            modifier = Modifier
-                .offset(box.x, box.y)
-                .size(box.width, box.height),
+        Box(Modifier.offset(cover.x, cover.y).size(cover.width, cover.height)) {
+            CoverArt(coverStyle, track, transport.isPlaying, queue.currentIndex, fadeBottom = coverStyle == PlayerCoverStyle.EDGE_TO_EDGE)
+        }
+        com.mochyy.mochymusic.ui.player.OpusNowPlayingChrome(onBack = {})
+        val belowControls = 48.dp + if (showVolume) flagshipBarFootprint() else navBottom + 8.dp
+        val offset = if (coverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
+        val transportGap = (maxHeight * 0.19f - 37.dp - belowControls +
+            com.mochyy.mochymusic.ui.player.TransportGapAboveRow + offset) / 2f
+        val metadataGap = ((maxHeight - statusTop - footer - 596.dp) * 0.15f).coerceIn(12.dp, 36.dp)
+        Column(
+            modifier = if (portraitArt) Modifier.align(Alignment.TopCenter)
+                .padding(top = cover.y + cover.height + 14.dp).widthIn(max = 408.dp).fillMaxWidth()
+            else Modifier.align(Alignment.BottomCenter)
+                .padding(bottom = belowControls + transportGap.coerceAtLeast(0.dp)).widthIn(max = 600.dp).fillMaxWidth(),
         ) {
-            CoverArt(coverStyle, track, transport.isPlaying, queue.currentIndex, fadeBottom = edgeToEdge)
+            if (portraitArt) {
+                com.mochyy.mochymusic.ui.player.OpusPlaybackInfo(Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp))
+                Spacer(Modifier.height(metadataGap))
+            } else Spacer(Modifier.height(20.dp))
+            SongInfoRow(onSongMenu = {})
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.offset(y = -SeekBarLift)) { PlayerProgressSlider(preferTimeRemaining = true) }
+            Spacer(Modifier.height((transportGap - SeekBarLift - offset).coerceAtLeast(0.dp)))
+            FlagshipTransportRow(layout = transportLayout)
         }
-        if (flagship && edgeToEdge) {
-            // the design's dark shade under the controls, as the live flagship lays it over its frost
-            Spacer(
-                modifier = Modifier
-                    .offset(y = maxHeight * 0.538f)
-                    .fillMaxWidth()
-                    .height(maxHeight * 0.462f)
-                    .drawWithCache {
-                        val shade = Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            0.46f to Color.Black.copy(alpha = 0.24f),
-                            1f to Color.Black.copy(alpha = 0.24f),
-                        )
-                        onDrawBehind { drawRect(shade) }
-                    },
+        if (showVolume) {
+            FlagshipBottomBar(
+                isActive = { false }, onAction = {}, preview = true, showPageButtons = false,
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .padding(bottom = footer + 48.dp).padding(horizontal = 26.dp),
             )
         }
-
-        // what sits under the controls, by the live player's own sums, so the buttons land where they do there
-        val belowControls = when {
-            showVolumeBar -> flagshipBarFootprint()
-            showDeck -> PlayerDeckHeight
-            else -> navBottom + 8.dp
-        }
-        if (turntable) {
-            // the Turntable's own pills and title row, standing above the card as in its frame
-            TurntableControls(
-                isExpandMenuOpen = { false },
-                onToggleExpandMenu = {},
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = belowControls + TurntableControlsLift),
-            )
-        } else {
-            val drawShift = if (edgeToEdge) ControlsDrawShift else 0.dp
-            val transportGap = (maxHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + drawShift) / 2f
-            val transportSpacer = (transportGap - SeekBarLift - drawShift).coerceAtLeast(0.dp)
-            val buttonsLift = (transportSpacer + SeekBarLift + drawShift - transportGap.coerceAtLeast(0.dp)) / 2f
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(bottom = belowControls + transportGap.coerceAtLeast(0.dp)),
-            ) {
-                Column(modifier = Modifier.offset(y = -drawShift)) {
-                    Spacer(Modifier.height(20.dp))
-                    SongInfoRow()
-                    Spacer(Modifier.height(16.dp))
-                    Column(modifier = Modifier.offset(y = -SeekBarLift)) { PlayerProgressSlider() }
-                }
-                Spacer(Modifier.height(transportSpacer))
-                Box(modifier = Modifier.offset(y = -buttonsLift)) {
-                    FlagshipTransportRow(layout = transportLayout)
-                }
-            }
-        }
-
-        when {
-            showVolumeBar -> FlagshipBottomBar(
-                isActive = { false },
-                onAction = {},
-                preview = true,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = flagshipBarFootprint() - FlagshipBarHeight)
-                    .padding(horizontal = 26.dp),
-            )
-            // the deck as it rests on the live player: the front card running off the bottom, the one behind peeking over it
-            showDeck -> PlayerDeckPreview(
-                look = FlagshipCardLook,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 26.dp),
-            )
-        }
+        com.mochyy.mochymusic.ui.player.OpusPlayerFooter(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = footer),
+            onAction = {},
+        )
     }
 }

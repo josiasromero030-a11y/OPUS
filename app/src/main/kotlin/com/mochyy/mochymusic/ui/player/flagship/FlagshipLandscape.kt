@@ -1202,7 +1202,7 @@ private fun BoxScope.LandscapeCoverFrost(
     val drawn by remember { derivedStateOf { visible() } }
     if (!drawn) return
     val progressiveEnabled = rememberProgressiveBlur()
-    val (blurStrengthPx) = rememberPreference(BlurStrengthPxKey, defaultValue = 25f)
+    val (blurStrengthPx) = rememberPreference(BlurStrengthPxKey, defaultValue = com.mochyy.mochymusic.constants.DefaultBlurStrength)
     val smooth = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         LocalBlurQuality.current == BlurQuality.HIGH &&
         progressiveEnabled

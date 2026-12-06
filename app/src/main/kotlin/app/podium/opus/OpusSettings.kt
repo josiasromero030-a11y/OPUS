@@ -15,6 +15,10 @@ import com.mochyy.mochymusic.constants.CrossfadeEnabledKey
 import com.mochyy.mochymusic.constants.CrossmixMode
 import com.mochyy.mochymusic.constants.CrossmixModeKey
 import com.mochyy.mochymusic.constants.InfiniteQueueKey
+import com.mochyy.mochymusic.constants.DisableBlurKey
+import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
+import com.mochyy.mochymusic.utils.get
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.mochyy.mochymusic.constants.transitionModeOf
 import com.mochyy.mochymusic.eq.EqSettings
 import com.mochyy.mochymusic.eq.ReverbPresets
@@ -109,10 +113,26 @@ internal class OpusVintageSettings(
 
     override fun setAutoplay(enabled: Boolean) = connection.setInfiniteQueueEnabled(enabled)
 
+    override val animations = activity.dataStore.data.map { it[EnableElementBlurAnimatorKey] ?: true }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.WhileSubscribed(), activity.dataStore[EnableElementBlurAnimatorKey] ?: true)
+
+    override fun setAnimations(enabled: Boolean) {
+        scope.launch { activity.dataStore.edit { it[EnableElementBlurAnimatorKey] = enabled } }
+    }
+
+    override val blur = activity.dataStore.data.map { it[DisableBlurKey] != true }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.WhileSubscribed(), activity.dataStore[DisableBlurKey] != true)
+
+    override fun setBlur(enabled: Boolean) {
+        scope.launch { activity.dataStore.edit { it[DisableBlurKey] = !enabled } }
+    }
+
     override val language = MutableStateFlow(AppLanguage.restore(activity.resources.configuration.locales[0]?.language))
+    fun updateLanguage(tag: String?) { language.value = AppLanguage.restore(tag) }
+
     override fun setLanguage(language: AppLanguage) {
-        if (this.language.value == language) return
-        this.language.value = language
         scope.launch { OpusLanguage.select(activity, language.tag) }
     }
 }

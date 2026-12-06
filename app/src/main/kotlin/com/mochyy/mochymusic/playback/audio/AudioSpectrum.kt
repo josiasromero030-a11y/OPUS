@@ -1,6 +1,5 @@
 package com.mochyy.mochymusic.playback.audio
 
-import app.podium.player.service.VintageSpectrumListeners
 import app.podium.player.service.VintageSpectrumTap
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -92,35 +91,27 @@ class AudioSpectrum {
 
     /** a new buffer for the sink, [presentationTimeUs] its first sample's time; it isn't moved */
     fun onBuffer(buffer: ByteBuffer, presentationTimeUs: Long) {
-        val vintageListening = VintageSpectrumListeners.active
-        val modernListening = System.nanoTime() - lastAskedNs <= ListenWindowNs
-        if (!modernListening && !vintageListening) {
-            filled = 0
-            pendingStartUs = Long.MIN_VALUE
-            return
-        }
         val rate = sampleRate
         val ch = channels
-        val bytes = when (encoding) {
-            C.ENCODING_PCM_16BIT -> 2
-            C.ENCODING_PCM_24BIT -> 3
-            C.ENCODING_PCM_32BIT, C.ENCODING_PCM_FLOAT -> 4
+        val format = when (encoding) {
+            C.ENCODING_PCM_16BIT -> VintageSpectrumTap.Encoding.PCM16
+            C.ENCODING_PCM_24BIT -> VintageSpectrumTap.Encoding.PCM24
+            C.ENCODING_PCM_32BIT -> VintageSpectrumTap.Encoding.PCM32
+            C.ENCODING_PCM_FLOAT -> VintageSpectrumTap.Encoding.FLOAT
             else -> return
         }
         if (rate <= 0 || ch <= 0) return
         val startUs = presentationTimeUs - streamOffsetUs
-        val frameCount = buffer.remaining() / (bytes * ch)
-        val base = buffer.position()
-        if (vintageListening) {
-            vintage.offer(startUs, rate, ch, frameCount) { index ->
-                decodedSample(buffer, base + index * bytes)
-            }
-        }
+        vintage.offer(startUs, rate, ch, format, buffer)
+        val modernListening = System.nanoTime() - lastAskedNs <= ListenWindowNs
         if (!modernListening) {
             filled = 0
             pendingStartUs = Long.MIN_VALUE
             return
         }
+        val bytes = format.bytes
+        val frameCount = buffer.remaining() / (bytes * ch)
+        val base = buffer.position()
         if (bandsFor != rate) placeBands(rate)
         // a jump from where the last buffer left off (a gap, a stream change): start the window over
         val expected = if (pendingStartUs == Long.MIN_VALUE) Long.MIN_VALUE else pendingStartUs + filled * 1_000_000L / rate

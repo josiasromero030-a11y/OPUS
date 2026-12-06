@@ -186,9 +186,11 @@ fun PodiumTheme(
     display: VirtualDisplay = VirtualDisplay(),
     /** The decoded background picture, when [display] has one and it could be read. */
     displayImage: DisplayImage? = null,
+    animationsEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val reducedMotion = rememberReducedMotion()
+    val systemReducedMotion = rememberReducedMotion()
+    val reducedMotion = !animationsEnabled || systemReducedMotion
     val colors = remember(displayTheme, darkTheme, display, displayImage) { DisplayColors.colors(displayTheme, darkTheme, display, displayImage) }
     val surface = remember(displayTheme, display, displayImage) { DisplayColors.surface(displayTheme, display, displayImage) }
     val preset = TypographyPreset.of(display.font)

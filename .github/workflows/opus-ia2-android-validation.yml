@@ -1,10 +1,6 @@
 name: OPUS IA 2 - Validación Android
 on:
-  push:
-    branches: [feat/opus-ia2-stability-visual-refinements]
-    paths:
-      - '.github/workflows/opus-ia2-android-validation.yml'
-      - 'scripts/opus-android-smoke.py'
+  workflow_call:
 permissions:
   contents: read
   actions: read
@@ -16,43 +12,51 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The pinned APK already passed lyrics and Settings, including Device integration.
-        scenario: [light, dark]
+        scenario: [lyrics, navigation]
     env:
-      CANDIDATE_RUN: '47564434258'
-      CANDIDATE_SHA: 220f7ea5595c22f1b06ea2bd2cb565f152740d1a
+      BASELINE_RUN: '47564434258'
+      BASELINE_SHA: 220f7ea5595c22f1b06ea2bd2cb565f152740d1a
       SCENARIO: ${{ matrix.scenario }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Validate and download the signed APK
+      - uses: actions/download-artifact@v4
+        with:
+          name: Opus-Vintage-debug
+          path: apk
+      - name: Verify candidate and find the original baseline
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
-          test "$(gh run view "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
-          for attempt in {1..20}; do
-            artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN/artifacts" --jq '.artifacts[] | select(.name == "Opus-Vintage-debug" and .expired == false) | .id')"
-            if [[ -n "$artifacts" ]]; then break; fi
-            if [[ "$(gh run view "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" == completed ]]; then
-              echo "::error::APK build finished without generating the expected artifact."
-              exit 1
-            fi
-            sleep 15
-          done
-          gh run download "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D apk
           (cd apk && sha256sum -c SHA256SUMS)
+          mkdir -p android-evidence
+          if [[ "$SCENARIO" != navigation ]]; then exit 0; fi
+          test "$(gh run view "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$BASELINE_SHA"
+          available="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BASELINE_RUN/artifacts" --jq '.artifacts[] | select(.name == "Opus-Vintage-debug" and .expired == false) | .id')"
+          if [[ -n "$available" ]]; then
+            gh run download "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D baseline
+            (cd baseline && sha256sum -c SHA256SUMS)
+          else
+            echo "The baseline artifact has expired." > android-evidence/baseline-unavailable.txt
+          fi
+      - name: Provide the embedded lyrics fixture encoder
+        if: matrix.scenario == 'lyrics'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
       - name: Test the APK on Android
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p android-evidence
-          printf 'Scenario: %s\nCandidate run: %s\nCandidate source: %s\n' \
-            "$SCENARIO" "$CANDIDATE_RUN" "$CANDIDATE_SHA" > android-evidence/provenance.txt
+          printf 'Scenario: %s\nCandidate run: %s\nCandidate source: %s\nBaseline run: %s\nBaseline source: %s\n' \
+            "$SCENARIO" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$BASELINE_RUN" "$BASELINE_SHA" > android-evidence/provenance.txt
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
@@ -83,8 +87,12 @@ jobs:
           adb shell wm dismiss-keyguard
           adb shell wm size "${width}x${height}"
           adb shell wm density "$density"
-          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO" \
-            --settings-screens providers
+          baseline_result=0
+          if [[ -f baseline/Opus-Vintage-universal-foss-debug.apk ]]; then
+            python3 scripts/opus-android-smoke.py baseline/Opus-Vintage-universal-foss-debug.apk android-evidence base "$SCENARIO" || baseline_result=$?
+          fi
+          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO"
+          exit "$baseline_result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

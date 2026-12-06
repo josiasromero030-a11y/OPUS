@@ -487,8 +487,13 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
     val effective = preview ?: appearance
     val displayImage by graph.displayImages.state.collectAsStateWithLifecycle()
     LaunchedEffect(effective.screen.imageUri) { graph.displayImages.show(effective.screen.imageUri) }
+    val animations by graph.deviceSettings.animations.collectAsStateWithLifecycle()
+    val blur by graph.deviceSettings.blur.collectAsStateWithLifecycle()
     PodiumTheme(
         displayTheme = effective.display,
+        animationsEnabled = animations,
+        glassTier = if (blur) app.podium.core.designsystem.theme.deviceGlassTier()
+            else app.podium.core.designsystem.glass.GlassTier.Solid,
         display = effective.screen,
         displayImage = displayImage.image?.takeIf { displayImage.uri == effective.screen.imageUri },
     ) {
@@ -538,7 +543,7 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
         val playlistPicker = remember(navigator, haptics) { PlaylistPicker(graph.playlists, haptics, graph.appScope) { navigator.push(Dest.NamePlaylist()) } }
         val scope = rememberCoroutineScope()
 
-        val guide = remember(graph) { GuideState(graph.guide, graph.deviceSettings::setLanguage) }
+        val guide = remember(graph) { GuideState(graph.guide) }
         val guideVisible = guide.step != null
         BackHandler {
             if (!navigator.pop()) onReturn()
@@ -1271,11 +1276,15 @@ internal fun ScreenContent(
                 }
             },
         )
-        Dest.Lyrics -> LyricsScreen(
-            controller, graph.lyricsGateway, graph.audioPulse,
-            artworkBackdrop = LocalLyricsBackground.current == LyricsBackground.AUTOMATIC &&
-                LocalLyricsTheme.current != LyricsTheme.CONTINUOUS_LINE,
-        )
+        Dest.Lyrics -> {
+            val offsetMs by graph.lyricsOffsetMs.collectAsStateWithLifecycle()
+            LyricsScreen(
+                controller, graph.lyricsGateway, graph.audioPulse,
+                artworkBackdrop = LocalLyricsBackground.current == LyricsBackground.AUTOMATIC &&
+                    LocalLyricsTheme.current != LyricsTheme.CONTINUOUS_LINE,
+                offsetMs = offsetMs,
+            )
+        }
         Dest.ImportPlaylist -> LaunchedEffect(Unit) { graph.openImport() }
         is Dest.Online -> {
             val account by graph.online.accountKey.collectAsStateWithLifecycle()

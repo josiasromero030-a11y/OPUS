@@ -17,7 +17,7 @@ import app.podium.core.interaction.FocusListState
 import app.podium.core.interaction.rememberFocusListState
 
 internal enum class SettingsRow {
-    Appearance, PodiumSpace, FullScreen, TitleBarBattery, Keyboard, MusicFolders,
+    Appearance, PodiumSpace, FullScreen, TitleBarBattery, Keyboard, MusicFolders, Animations, Blur,
     OnlineSources, CustomSources, Autoplay, Recommendations, AvoidRepeats, Crossfade, Equalizer,
     SleepTimer, OnlineLyrics, LyricsCredit, Haptics, Clicks, StartupSound, SoftwareUpdate, Language, Tutorial, OriginalProject, ModifiedProject, ModifiedCredit, AlbumDiagnostics,
 }
@@ -25,7 +25,7 @@ internal enum class SettingsRow {
 /** Each existing setting has exactly one home; routes and preference keys remain unchanged. */
 enum class SettingsGroup(val title: String, internal val rows: List<SettingsRow>) {
     DISPLAY_CONTROLS("Display and controls", listOf(SettingsRow.Appearance, SettingsRow.FullScreen,
-        SettingsRow.TitleBarBattery, SettingsRow.Keyboard, SettingsRow.PodiumSpace)),
+        SettingsRow.TitleBarBattery, SettingsRow.Keyboard, SettingsRow.Animations, SettingsRow.Blur, SettingsRow.PodiumSpace)),
     PLAYBACK("Playback", listOf(SettingsRow.Crossfade, SettingsRow.Autoplay, SettingsRow.Recommendations,
         SettingsRow.AvoidRepeats, SettingsRow.SleepTimer)),
     MUSIC_ACCOUNTS("Music and accounts", listOf(SettingsRow.MusicFolders, SettingsRow.OnlineSources,

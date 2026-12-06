@@ -3,9 +3,11 @@ package app.podium
 import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.mochyy.mochymusic.LocalSyncUtils
@@ -40,11 +42,13 @@ internal fun OpusVintage(
 ) {
     val navigate = rememberUpdatedState(onModernRoute)
     val view = LocalView.current
+    val locale = LocalConfiguration.current.locales[0]?.language
     val sync = LocalSyncUtils.current
     val graph = remember(activity, database, connection, sync) {
         val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
         AppGraph(activity, scope, database, connection, sync, initialBoot = VintageSession.claimBoot()) { navigate.value(it) }
     }
+    SideEffect { graph.deviceSettings.updateLanguage(locale) }
     DisposableEffect(graph, view) {
         val controller = WindowCompat.getInsetsController(activity.window, view)
         val originalStatus = controller.isAppearanceLightStatusBars

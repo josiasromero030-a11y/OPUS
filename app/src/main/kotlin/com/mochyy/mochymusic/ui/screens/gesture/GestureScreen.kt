@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.constants.DefaultCoverRadius
 import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.widget.Toast
@@ -71,6 +72,7 @@ import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.constants.PlayerStyleKey
 import com.mochyy.mochymusic.constants.PlaylistStyle
 import com.mochyy.mochymusic.constants.PlaylistStyleKey
+import com.mochyy.mochymusic.constants.PlaylistStyleCustomisationVisible
 import com.mochyy.mochymusic.constants.SwipeLeftActionKey
 import com.mochyy.mochymusic.constants.SwipeRightActionKey
 import com.mochyy.mochymusic.constants.ThumbnailCornerRadiusKey
@@ -137,8 +139,8 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
     PLAYLIST(R.string.customise_playlist_styles, listOf("Playlist styles"), "playlist styles flow classic minimal header"),
-    PLAYER(R.string.customise_player_styles, listOf("Player styles"), "player styles flagship turntable ipod poster timeline lyrics editor customize"),
-    HOME(R.string.customise_home_styles, listOf("Home styles"), "home styles mochyy listen now hop in hero"),
+    PLAYER(R.string.customise_player_styles, listOf("Player styles"), "player styles opus vintage poster lyrics editor customize"),
+    HOME(R.string.customise_home_styles, listOf("Home styles"), "home styles listen now hop in hero"),
     BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength"), "blur glass frosted progressive flat quality low high strength px"),
     ELEMENT_BLUR(R.string.customise_element_blur, listOf("Element blur"), "element blur lyrics lines cover zoom titles menus page swipes"),
     ANIMATION(R.string.appearance_animation, listOf("Animation", "Animation speed"), "animation speed motion transitions off faster slower"),
@@ -148,7 +150,11 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     GESTURE(R.string.customise_gesture, listOf("Gesture", "Swipe right", "Swipe left", "Swipe down anywhere to close"), "gesture swipe left right slide songs player close down");
 
     // launcher icons only switch on android 8+, where launchers draw adaptive icons
-    val available: Boolean get() = this != ICONS || android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+    val available: Boolean get() = when (this) {
+        PLAYLIST -> PlaylistStyleCustomisationVisible
+        ICONS -> android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+        else -> true
+    }
 
     // every word typed has to show up in the section's english words, its names, or its title in the app's language
     fun matches(query: String, shownTitle: String): Boolean {
@@ -290,7 +296,7 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
             )
         }
         CustomiseSection.PLAYLIST -> {
-            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 25f)
+            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
             val (playlistStyle, onPlaylistStyleChange) = rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
             StylePagerSection(
                 category = stringResource(R.string.customise_playlist_styles),
@@ -304,8 +310,8 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
         CustomiseSection.THEME -> AppearanceSection()
         CustomiseSection.PLAYER -> PlayerSection()
         CustomiseSection.HOME -> {
-            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 25f)
-            val (homeStyle, onHomeStyleChange) = rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
+            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
+            val (homeStyle, onHomeStyleChange) = rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.HOP_IN)
             StylePagerSection(
                 category = stringResource(R.string.customise_home_styles),
                 styles = HomeStyle.entries,
@@ -349,7 +355,7 @@ private fun PlayerSection() {
     val playerStyle by rememberEnumPreference(PlayerStyleKey, defaultValue = PlayerStyle.FLAGSHIP)
     val playFirst = stringResource(R.string.customise_play_first)
     PlayerStyleCard(
-        selected = playerStyle,
+        selected = playerStyle.modernStyle,
         onOpenEditor = {
             val hasMedia = playerConnection?.player?.currentMediaItem != null
             if (hasMedia) {

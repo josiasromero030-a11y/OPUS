@@ -18,6 +18,10 @@ private val DefaultVolumeControl = MutableStateFlow(VolumeControlSettings())
 interface DeviceSettingsRepository {
     val shellReduceTransparency: StateFlow<Boolean> get() = Off
     fun setShellReduceTransparency(value: Boolean) {}
+    val animations: StateFlow<Boolean> get() = On
+    fun setAnimations(enabled: Boolean) {}
+    val blur: StateFlow<Boolean> get() = On
+    fun setBlur(enabled: Boolean) {}
     val displayLight: StateFlow<Boolean> get() = Off
     fun setDisplayLight(value: Boolean) {}
     val shellPlaybackLayout: StateFlow<ShellPlaybackLayout> get() = DefaultShellPlaybackLayout
