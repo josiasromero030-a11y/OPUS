@@ -55,11 +55,12 @@ def window(directory):
     return ET.fromstring(xml)
 
 
-def click(labels, directory, *, long_press=False, attempts=4):
+def click(labels, directory, *, long_press=False, attempts=4, widget_class=None):
     for _ in range(attempts):
         try:
             for element in window(directory).iter("node"):
-                if labels.isdisjoint([element.get("text"), element.get("content-desc")]):
+                matches_class = widget_class is not None and element.get("class") == widget_class
+                if not matches_class and labels.isdisjoint([element.get("text"), element.get("content-desc")]):
                     continue
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", element.attrib["bounds"]))
                 if x2 > x1 and y2 > y1:
@@ -163,7 +164,8 @@ def audit_settings(directory, theme, requested):
             launch(directory, f"modern-audit-{theme}-providers-start")
             if not open_settings_from_profile(directory):
                 return captures
-        if not click({"Search settings", "Buscar ajustes"}, directory):
+        # The placeholder is drawn separately and is absent from the UIAutomator tree.
+        if not click(set(), directory, widget_class="android.widget.EditText"):
             return captures
         # Searching for "import" also exposes a Device integration result whose
         # secondary label is "Import & sync". Spotify matches the import entry.
