@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 import app.podium.LocalVintageLaunch
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusDivider
@@ -249,7 +250,7 @@ private val PageCard: Color
 fun ProfileScreen(navController: NavController) {
     val pageBackground = OpusPage
     val headerBackground = opusColor(Color(0xFF0A0A0B), Color(0xFFF1F1F3))
-    val expandedBackground = opusColor(StoryDark, Color(0xFFE7E8ED))
+    val expandedBackground = opusColor(StoryDark, OpusPanel)
     val headerDotColor = opusColor(HeaderDots, Color(0xFF9EA1AB).copy(alpha = 0.17f))
     val expandedDots = opusColor(StoryDots, Color(0xFF9EA1AB).copy(alpha = 0.20f))
     val context = LocalContext.current
@@ -335,8 +336,10 @@ fun ProfileScreen(navController: NavController) {
     // the player covering the page is a hold, not a stop, so opening it doesn't recompose the whole page
     val time = rememberRecapTime(running = !storyCovering, held = { profile.holdsPage || obscured.value })
     val measurer = rememberTextMeasurer()
-    val giant = remember {
-        GiantTextState("OPUS", filledRows = 0..0).apply { color = { lerp(HeaderText, StoryTextDark, expand) } }
+    val giantHeaderInk = opusColor(HeaderText, OpusForeground.copy(alpha = 0.86f))
+    val giantExpandedInk = opusColor(StoryTextDark, OpusForeground.copy(alpha = 0.10f))
+    val giant = remember(giantHeaderInk, giantExpandedInk) {
+        GiantTextState("OPUS", filledRows = 0..0).apply { color = { lerp(giantHeaderInk, giantExpandedInk, expand) } }
     }
 
     // whether there's a recap waiting, so the pull hint can say so now and then

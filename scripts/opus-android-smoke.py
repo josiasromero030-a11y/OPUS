@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run identical launcher and embedded-lyrics checks against signed debug APKs on a CI emulator."""
+"""Run selected checks against signed debug APKs on a CI emulator."""
 import argparse
 import base64
 import json
@@ -49,10 +49,18 @@ def launch(directory, label):
 
 
 def window(directory):
-    adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml", timeout=15)
-    xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
-    (directory / "last-window.xml").write_bytes(xml)
-    return ET.fromstring(xml)
+    for attempt in range(3):
+        try:
+            adb("shell", "rm", "-f", "/sdcard/opus-smoke.xml")
+            adb("shell", "uiautomator", "dump", "/sdcard/opus-smoke.xml", timeout=15)
+            xml = adb("exec-out", "cat", "/sdcard/opus-smoke.xml")
+            parsed = ET.fromstring(xml)
+            (directory / "last-window.xml").write_bytes(xml)
+            return parsed
+        except (ET.ParseError, subprocess.SubprocessError):
+            if attempt == 2:
+                raise
+            time.sleep(1)
 
 
 def click(labels, directory, *, long_press=False, attempts=4, widget_class=None):
@@ -204,7 +212,7 @@ def log_errors(directory):
     return has_report or bool(re.search(rf"Process: {re.escape(PACKAGE)}(?:,|\s)", raw))
 
 
-def prepare_apk(apk, directory, dark_mode):
+def prepare_apk(apk, directory, dark_mode, *, username=None):
     directory.mkdir(parents=True, exist_ok=True)
     if PACKAGE.encode() in adb("shell", "pm", "list", "packages", PACKAGE):
         adb("uninstall", PACKAGE)
@@ -213,13 +221,20 @@ def prepare_apk(apk, directory, dark_mode):
     adb("shell", "run-as", PACKAGE, "mkdir", "-p", "files/datastore", "shared_prefs", "no_backup")
     adb("shell", "run-as", PACKAGE, "touch", "no_backup/setup_wizard_completed")
     seed("shared_prefs/podium_guide.xml", b'<map><int name="version" value="2"/><boolean name="seen" value="true"/></map>')
-    seed("shared_prefs/opus_vintage_device.xml",
-         b'<map><string name="lyrics_theme">CONTINUOUS_LINE</string><boolean name="nostalgic_now_playing" value="false"/></map>')
-    # AndroidX PreferenceMap. Only the setup marker and display preference are seeded.
-    setup_completed = b"\x0a\x14\x0a\x0esetupCompleted\x12\x02\x08\x01"
-    value = bytes([0x2A, len(dark_mode)]) + dark_mode
-    theme = b"\x0a\x08darkMode" + bytes([0x12, len(value)]) + value
-    seed("files/datastore/settings.preferences_pb", setup_completed + bytes([0x0A, len(theme)]) + theme)
+    if username is None:
+        seed("shared_prefs/opus_vintage_device.xml",
+             b'<map><string name="lyrics_theme">CONTINUOUS_LINE</string><boolean name="nostalgic_now_playing" value="false"/></map>')
+
+    # AndroidX PreferenceMap, with short ASCII values for this test install.
+    def string_preference(key, value):
+        encoded = bytes([0x2A, len(value)]) + value
+        entry = bytes([0x0A, len(key)]) + key + bytes([0x12, len(encoded)]) + encoded
+        return bytes([0x0A, len(entry)]) + entry
+
+    preferences = b"\x0a\x14\x0a\x0esetupCompleted\x12\x02\x08\x01" + string_preference(b"darkMode", dark_mode)
+    if username is not None:
+        preferences += string_preference(b"username", username)
+    seed("files/datastore/settings.preferences_pb", preferences)
 
 
 def exercise(directory, media):
@@ -295,12 +310,70 @@ def navigation(directory):
     return "Inicio, Buscar, Biblioteca y Ajustes recorridos"
 
 
+def check_update03(apk, directory):
+    directory.mkdir(parents=True, exist_ok=True)
+    media = directory / "appearance.flac"
+    fixture_title = "U03 Glass"
+    username = "OPUS QA"
+    subprocess.run([
+        "ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=120",
+        "-f", "lavfi", "-i", "color=c=red:s=128x128:r=1:d=1,drawbox=x=64:y=0:w=64:h=128:color=cyan:t=fill",
+        "-map", "0:a", "-map", "1:v", "-c:a", "flac", "-c:v", "mjpeg",
+        "-disposition:v", "attached_pic", "-metadata", f"title={fixture_title}", "-metadata", f"artist={username}",
+        str(media),
+    ], check=True, timeout=40)
+    captures = []
+    for theme, setting in (("light", b"OFF"), ("dark", b"ON")):
+        evidence = directory / theme
+        prepare_apk(apk, evidence, setting, username=username.encode())
+        launch(evidence, "modern-home")
+        if not click({"Profile", "Perfil"}, evidence):
+            raise RuntimeError(f"No se abrió Perfil en el tema {theme}")
+        time.sleep(2)
+        capture(evidence, "profile-card")
+        if not click({username}, evidence):
+            raise RuntimeError(f"No se encontró la tarjeta de Perfil en el tema {theme}")
+        time.sleep(2)
+        if not scroll_to({"Total listens", "Escuchas totales"}, evidence):
+            raise RuntimeError(f"No se abrió el detalle de Perfil en el tema {theme}")
+        capture(evidence, "profile-detail")
+
+        adb("shell", "am", "force-stop", PACKAGE)
+        launch(evidence, "modern-relaunch")
+        adb("shell", "mkdir", "-p", "/sdcard/Music")
+        adb("push", str(media), FIXTURE)
+        save_log(evidence, "import-intent.txt", "shell", "am", "start", "-W", "-n", ACTIVITY,
+                 "-a", "android.intent.action.SEND", "-t", "audio/flac",
+                 "--eu", "android.intent.extra.STREAM", "file://" + FIXTURE)
+        time.sleep(5)
+        if not click({"Your Library", "Tu biblioteca"}, evidence):
+            raise RuntimeError(f"No se abrió Biblioteca para comprobar el minirreproductor ({theme})")
+        time.sleep(1)
+        if not scroll_to({"Songs", "Canciones"}, evidence, activate=True):
+            raise RuntimeError(f"No se abrió la lista de canciones para comprobar el minirreproductor ({theme})")
+        time.sleep(1)
+        if not scroll_to({fixture_title}, evidence, activate=True):
+            raise RuntimeError(f"No se encontró la pista de prueba en Biblioteca ({theme})")
+        time.sleep(3)
+        if not click({"Home", "Inicio"}, evidence):
+            raise RuntimeError(f"La barra de navegación no está accesible ({theme})")
+        time.sleep(2)
+        if not has_text({fixture_title}, evidence):
+            raise RuntimeError(f"No se encontró la pista en el minirreproductor ({theme})")
+        capture(evidence, "home-glass-and-miniplayer")
+        if log_errors(evidence):
+            raise RuntimeError(f"Cierre inesperado durante la prueba de apariencia ({theme})")
+        captures.append(theme)
+    media.unlink()
+    return captures
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("apk", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("variant", choices=("base", "candidate"))
-    parser.add_argument("scenario", choices=("lyrics", "navigation", "light", "dark"))
+    parser.add_argument("scenario", choices=("lyrics", "navigation", "light", "dark", "u03-appearance"))
     parser.add_argument("--settings-screens", nargs="+", choices=SETTINGS_SCREENS, default=SETTINGS_SCREENS)
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
@@ -308,8 +381,11 @@ def main():
     scenario = options.scenario
     outcomes = {}
     try:
-        prepare_apk(options.apk, directory, b"OFF" if scenario == "light" else b"ON")
-        if scenario == "lyrics":
+        if scenario != "u03-appearance":
+            prepare_apk(options.apk, directory, b"OFF" if scenario == "light" else b"ON")
+        if scenario == "u03-appearance":
+            outcomes[scenario] = check_update03(options.apk, directory)
+        elif scenario == "lyrics":
             media = options.output / "fixture.flac"
             subprocess.run([
                 "ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=120",
@@ -342,6 +418,8 @@ def main():
         completed = outcomes[scenario] == "Letras abiertas dos veces"
     elif scenario == "navigation":
         completed = outcomes[scenario] == "Inicio, Buscar, Biblioteca y Ajustes recorridos"
+    elif scenario == "u03-appearance":
+        completed = outcomes[scenario] == ["light", "dark"]
     else:
         expected = set(options.settings_screens)
         captured = outcomes[scenario]

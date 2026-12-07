@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.widget
 
+import androidx.compose.ui.graphics.toArgb
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -22,7 +24,6 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import androidx.media3.common.Player
-import androidx.palette.graphics.Palette
 import coil3.toBitmap
 import com.mochyy.mochymusic.MainActivity
 import com.mochyy.mochymusic.R
@@ -473,8 +474,7 @@ class MochyWidgetManager @Inject constructor(
 
     // a light, lively colour from the cover for the header line, white when the cover has none
     private fun accentOf(source: Bitmap): Int {
-        val palette = Palette.from(source).maximumColorCount(12).generate()
-        return palette.getLightVibrantColor(palette.getVibrantColor(palette.getLightMutedColor(Color.WHITE)))
+        return source.vintageCoverColors().accent.toArgb()
     }
 
     private fun formatWidgetTime(milliseconds: Long): String {

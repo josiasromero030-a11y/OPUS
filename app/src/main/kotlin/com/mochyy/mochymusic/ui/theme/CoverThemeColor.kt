@@ -2,7 +2,10 @@
 
 package com.mochyy.mochymusic.ui.theme
 
+import app.podium.analyseModernPalette
+import app.podium.ModernPalette
 import android.content.Context
+import android.graphics.Bitmap
 import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,10 +13,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.ColorUtils
-import androidx.palette.graphics.Palette
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -22,93 +23,44 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * a screen's theme colour taken from its cover: the colour most of the cover's *bottom* is made of,
- * sampled without a theme tint. sampling the bottom is what lets the cover fade into the
- * background without a visible seam.
- */
-enum class CoverColorSample { BOTTOM, COLLECTION, ARTIST }
+private val vintageCoverCache = LruCache<String, ModernPalette>(96)
 
-object CoverThemeColor {
-    private val cache = LruCache<String, Int>(96)
+/** Same extraction and roles as Vintage's Now Playing. Missing artwork keeps the caller's fallback. */
+internal fun Bitmap.vintageCoverColors(): ModernPalette = analyseModernPalette(this)
 
-    private fun cacheKey(url: String, sample: CoverColorSample) = "${sample.name}:$url"
+internal val ModernPalette.gradientColors: List<Color>
+    get() = listOf(top, side, bottom)
 
-    fun cached(url: String?, sample: CoverColorSample = CoverColorSample.BOTTOM): Color? = url?.let { cache.get(cacheKey(it, sample)) }?.let { Color(it) }
-
-    suspend fun extract(context: Context, url: String, sample: CoverColorSample = CoverColorSample.BOTTOM): Color? {
-        cached(url, sample)?.let { return it }
-        return try {
-            withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(context)
-                    .data(url)
-                    .size(112, 112)
-                    .allowHardware(false)
-                    .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-                    .build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
-                val argb = withContext(Dispatchers.Default) {
-                    fun swatches(left: Int, top: Int, right: Int, bottom: Int) =
-                        Palette.from(bitmap).setRegion(left, top, right, bottom)
-                            .maximumColorCount(16).generate().swatches
-                    val w = bitmap.width
-                    val h = bitmap.height
-                    val candidates = when (sample) {
-                        CoverColorSample.BOTTOM -> swatches(0, (h * 0.62f).toInt(), w, h)
-                        CoverColorSample.COLLECTION -> swatches(0, 0, w, h)
-                        CoverColorSample.ARTIST -> {
-                            val edge = (w * 0.24f).toInt().coerceAtLeast(1)
-                            val height = (h * 0.75f).toInt().coerceAtLeast(1)
-                            swatches(0, 0, edge, height) + swatches(w - edge, 0, w, height)
-                        }
-                    }
-                    candidates.maxByOrNull {
-                        if (sample == CoverColorSample.BOTTOM) it.population.toFloat()
-                        else it.population * (0.85f + it.hsl[1] * 0.65f)
-                    }?.rgb
-                } ?: return@withContext null
-                cache.put(cacheKey(url, sample), argb)
-                Color(argb)
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    // keep the hue, cap the lightness so white text always reads, and never fall to flat black
-    internal fun darken(argb: Int): Int {
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(argb, hsl)
-        hsl[1] = (hsl[1] * 0.9f).coerceAtMost(0.62f)
-        hsl[2] = (hsl[2] * 0.5f).coerceIn(0.09f, 0.3f)
-        return ColorUtils.HSLToColor(hsl)
+internal suspend fun vintageCoverColors(context: Context, url: String?): ModernPalette? {
+    if (url.isNullOrBlank()) return null
+    vintageCoverCache.get(url)?.let { return it }
+    return try {
+        val bitmap = withContext(Dispatchers.IO) {
+            val request = ImageRequest.Builder(context).data(url).size(160, 160).allowHardware(false).build()
+            context.imageLoader.execute(request).image?.toBitmap()
+        } ?: return null
+        withContext(Dispatchers.Default) { bitmap.vintageCoverColors() }.also { vintageCoverCache.put(url, it) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 }
 
-/** null until the cover has been sampled (instantly, if it was seen before) */
 @Composable
-fun rememberCoverThemeColor(url: String?, originalTone: Boolean = false, sample: CoverColorSample = CoverColorSample.BOTTOM): State<Color?> {
+internal fun rememberCoverThemeColor(url: String?): State<Color?> {
     val context = LocalContext.current
-    val state = remember(url, sample) { mutableStateOf(CoverThemeColor.cached(url, sample)) }
-    LaunchedEffect(url, sample) {
-        if (url != null && state.value == null) {
-            state.value = CoverThemeColor.extract(context, url, sample)
-        }
+    val state = remember(url) { mutableStateOf(url?.let { vintageCoverCache.get(it) }?.side) }
+    LaunchedEffect(url) {
+        if (state.value == null) state.value = vintageCoverColors(context, url)?.side
     }
-    return remember(state, originalTone) {
-        androidx.compose.runtime.derivedStateOf {
-            state.value?.let { if (originalTone) it else Color(CoverThemeColor.darken(it.toArgb())) }
-        }
-    }
+    return state
 }
-
 
 /** Original-image palette. No theme-dependent tone mapping or synthetic hue. */
 private val AmbientPaletteCache = LruCache<String, List<Color>>(96)
 
-internal suspend fun extractArtworkAmbientColors(context: Context, url: String): List<Color> {
+internal suspend fun extractLikedArtworkColors(context: Context, url: String): List<Color> {
     AmbientPaletteCache.get(url)?.let { return it }
     return try {
         val colors = withContext(Dispatchers.IO) {
@@ -204,10 +156,10 @@ internal fun artworkAmbientPalette(pixels: IntArray, width: Int, height: Int): L
 @Composable
 internal fun rememberArtworkAmbientColors(url: String?): State<List<Color>> {
     val context = LocalContext.current
-    val state = remember(url) { mutableStateOf(url?.let { AmbientPaletteCache.get(it) }.orEmpty()) }
+    val state = remember(url) { mutableStateOf(url?.let { vintageCoverCache.get(it) }?.let { listOf(it.side, it.top, it.bottom) }.orEmpty()) }
     LaunchedEffect(url) {
         if (!url.isNullOrBlank() && state.value.isEmpty()) {
-            state.value = extractArtworkAmbientColors(context, url)
+            state.value = vintageCoverColors(context, url)?.let { listOf(it.side, it.top, it.bottom) }.orEmpty()
         }
     }
     return state

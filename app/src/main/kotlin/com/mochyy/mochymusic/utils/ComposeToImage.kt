@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.utils
 
+import androidx.compose.ui.graphics.toArgb
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -25,7 +27,6 @@ import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
-import androidx.palette.graphics.Palette
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
@@ -125,13 +126,11 @@ object ComposeToImage {
             }
             LyricsBackgroundStyle.GRADIENT -> {
                 if (coverArtBitmap != null) {
-                    val palette = Palette.from(coverArtBitmap).generate()
-                    val vibrant = palette.getVibrantColor(bgColor)
-                    val darkVibrant = palette.getDarkVibrantColor(bgColor)
+                    val palette = coverArtBitmap.vintageCoverColors()
 
                     val gradient = LinearGradient(
                         0f, 0f, imageWidth.toFloat(), imageHeight.toFloat(),
-                        intArrayOf(vibrant, darkVibrant),
+                        intArrayOf(palette.top.toArgb(), palette.bottom.toArgb()),
                         null,
                         Shader.TileMode.CLAMP
                     )

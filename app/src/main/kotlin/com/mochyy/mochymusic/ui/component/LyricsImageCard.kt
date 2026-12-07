@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -53,13 +54,6 @@ import com.mochyy.mochymusic.models.MediaMetadata
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.toArgb
-import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.allowHardware
-import coil3.toBitmap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
 @Composable
@@ -186,32 +180,8 @@ fun LyricsImageCard(
 
     if (backgroundStyle == LyricsBackgroundStyle.GRADIENT) {
         LaunchedEffect(mediaMetadata.thumbnailUrl) {
-            withContext(Dispatchers.IO) {
-                try {
-                    // reuse the app's singleton image loader at palette size instead of leaking a fresh loader per song
-                    val req = ImageRequest.Builder(context)
-                        .data(mediaMetadata.thumbnailUrl)
-                        .size(128, 128)
-                        .allowHardware(false)
-                        .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-                        .build()
-                    val result = context.imageLoader.execute(req)
-                    val bmp = result.image?.toBitmap()
-                    if (bmp != null) {
-                        val palette = Palette.from(bmp).generate()
-                        val vibrant = palette.getVibrantColor(defaultBgColor.toArgb())
-                        val muted = palette.getMutedColor(defaultBgColor.toArgb())
-                        val darkVibrant = palette.getDarkVibrantColor(defaultBgColor.toArgb())
-
-                        val color1 = Color(vibrant)
-                        val color2 = Color(darkVibrant)
-
-                        gradientBrush = Brush.linearGradient(
-                            colors = listOf(color1, color2),
-                            tileMode = TileMode.Clamp
-                        )
-                    }
-                } catch (_: Exception) {}
+            gradientBrush = vintageCoverColors(context, mediaMetadata.thumbnailUrl)?.let {
+                Brush.linearGradient(listOf(it.top, it.bottom), tileMode = TileMode.Clamp)
             }
         }
     }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.customize
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
@@ -22,20 +23,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
-import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.toBitmap
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
 import com.mochyy.mochymusic.ui.player.flagship.downscaledLayer
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.withContext
 
 @Composable
 fun PlayerBackgroundContent(
@@ -130,38 +123,14 @@ private fun DarkGradientBackground(modifier: Modifier = Modifier) {
 @Composable
 private fun AppleMusicBackground(thumbnailUrl: String?, animate: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val fallbackColorInt = MaterialTheme.colorScheme.primaryContainer.toArgb()
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
 
     var palette by remember { mutableStateOf<List<Color>>(emptyList()) }
 
     LaunchedEffect(thumbnailUrl) {
-        if (thumbnailUrl == null) {
-            palette = emptyList()
-            return@LaunchedEffect
-        }
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val request = ImageRequest.Builder(context)
-                    .data(thumbnailUrl)
-                    .size(100, 100)
-                    .allowHardware(false)
-                    .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-                    .build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap()
-                    ?: return@runCatching
-                val generated = withContext(Dispatchers.Default) {
-                    Palette.from(bitmap)
-                        .maximumColorCount(8)
-                        .resizeBitmapArea(100 * 100)
-                        .generate()
-                }
-                palette = com.mochyy.mochymusic.ui.theme.PlayerColorExtractor.extractAppleMusicColors(
-                    palette = generated,
-                    fallbackColor = fallbackColorInt,
-                )
-            }
-        }
+        palette = vintageCoverColors(context, thumbnailUrl)?.let {
+            listOf(it.top, it.side, it.bottom, it.side, it.top, it.bottom)
+        }.orEmpty()
     }
 
     // paced to 30 hz and paused while hidden so slow drifting blobs don't burn 120 hz gpu frames

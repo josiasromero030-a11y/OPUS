@@ -7,6 +7,11 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPage
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
@@ -484,18 +489,24 @@ internal interface BackdropSource {
 
 @Composable
 internal fun RecapBackdropLayer(source: BackdropSource, giantSeconds: () -> Double, measurer: TextMeasurer, modifier: Modifier = Modifier) {
+    val dark = LocalOpusDarkTheme.current
+    val page = OpusPage
+    val panel = OpusPanel
+    val lightHeader = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow
+    val dots = OpusDivider.copy(alpha = 0.44f)
+    val pattern = OpusForeground.copy(alpha = 0.095f)
     Box(modifier = modifier.fillMaxSize()) {
         Spacer(
             modifier = Modifier
                 .fillMaxSize()
                 .drawBehind {
                     val toHeader = source.toHeader()
-                    drawRect(greyBackground(toHeader))
+                    drawRect(if (dark) greyBackground(toHeader) else lerp(panel, lightHeader, toHeader))
                     // the grey page darkens toward the bottom, like the mochy page under its header
                     val vignette = (1f - source.colour()) * (1f - toHeader)
                     if (vignette > 0.01f) {
                         drawRect(
-                            Brush.verticalGradient(GreyVignette, startY = size.height * 0.7f, endY = size.height),
+                            Brush.verticalGradient(if (dark) GreyVignette else listOf(Color.Transparent, page), startY = size.height * 0.7f, endY = size.height),
                             topLeft = Offset(0f, size.height * 0.7f),
                             size = Size(size.width, size.height * 0.3f),
                             alpha = vignette,
@@ -519,24 +530,25 @@ internal fun RecapBackdropLayer(source: BackdropSource, giantSeconds: () -> Doub
                     val second = GiantLook(4)
                     onDrawBehind {
                         val weight = source.giant(first, second)
-                        val color = giantColor(source.toHeader(), source.colour())
+                        val color = if (dark) giantColor(source.toHeader(), source.colour())
+                            else lerp(pattern, Color.White.copy(alpha = 0.06f), source.colour())
                         val seconds = giantSeconds()
                         if (weight > 0.003f) painter.draw(this, second, seconds, color, size.height / 2f, weight)
                         painter.draw(this, first, seconds, color, size.height / 2f, 1f - weight)
                     }
                 }
-                .recapDots(color = { greyDots(source.toHeader()) }, alpha = source::dots),
+                .recapDots(color = { if (dark) greyDots(source.toHeader()) else dots }, alpha = source::dots),
         )
     }
 }
 
 /** the little mochy mark in the bottom-left corner of every page, and of what gets shared */
 @Composable
-internal fun RecapWatermark(modifier: Modifier, bottom: Dp) {
+internal fun RecapWatermark(modifier: Modifier, bottom: Dp, ink: Color = Color.White) {
     Icon(
         painter = painterResource(R.drawable.ic_mochy_mark),
         contentDescription = null,
-        tint = Color.White.copy(alpha = 0.42f),
+        tint = ink.copy(alpha = 0.42f),
         modifier = modifier
             .padding(start = 24.dp, bottom = bottom)
             .size(width = 19.dp, height = 21.dp),

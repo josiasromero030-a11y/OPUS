@@ -7,6 +7,11 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusDivider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -149,7 +154,7 @@ internal fun UserProfilePage(
                 .onPlaced { state.target.photo = it }
                 .landedOnly(state)
                 .clip(CircleShape)
-                .background(ProfilePhotoGrey)
+                .background(opusColor(ProfilePhotoGrey, OpusPanel))
                 .clickable(onClick = openEditor),
         ) {
             if (photo != null) {
@@ -168,6 +173,7 @@ internal fun UserProfilePage(
                 Text(
                     text = name,
                     style = nameStyle,
+                    color = OpusForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     onTextLayout = { state.target.nameLayout = it },
@@ -180,6 +186,7 @@ internal fun UserProfilePage(
                 Text(
                     text = stringResource(R.string.profile_tag, cardNumber),
                     style = ProfileTagStyle,
+                    color = opusColor(ProfileTagStyle.color, OpusSecondaryForeground),
                     maxLines = 1,
                     softWrap = false,
                     onTextLayout = { state.target.numberLayout = it },
@@ -203,7 +210,7 @@ internal fun UserProfilePage(
                 .padding(horizontal = 30.dp)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(DividerGrey),
+                .background(opusColor(DividerGrey, OpusDivider)),
         )
         Spacer(Modifier.height(24.dp))
         ListensRow(state, viewModel, onOpenStats = { navController.navigate("stats") })
@@ -264,11 +271,11 @@ private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             fontWeight = FontWeight.SemiBold,
             fontSize = 12.5.sp,
             letterSpacing = (-0.03).em,
-            color = Color.White,
+            color = OpusForeground,
         ),
         modifier = modifier
             .clip(CircleShape)
-            .background(PillGrey)
+            .background(opusColor(PillGrey, OpusPanel))
             .clickable(onClick = onClick)
             .padding(horizontal = 15.dp, vertical = 8.dp),
     )
@@ -307,20 +314,20 @@ private fun ListensCard(total: ListenTotal, width: Dp, onClick: () -> Unit, modi
         modifier = modifier
             .width(width)
             .clip(RoundedCornerShape(18.dp))
-            .background(ListensCardGrey)
+            .background(opusColor(ListensCardGrey, OpusPanel))
             .clickable(onClick = onClick)
             .padding(start = 22.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
     ) {
         Row {
             Text(
                 text = stringResource(R.string.profile_total_listens),
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.04).em, color = Color.White),
+                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.04).em, color = OpusForeground),
                 modifier = Modifier.alignByBaseline(),
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 text = total.label,
-                style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 9.5.sp, color = Color(0xFF8A8A8A)),
+                style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 9.5.sp, color = opusColor(Color(0xFF8A8A8A), OpusSecondaryForeground)),
                 modifier = Modifier.alignByBaseline(),
             )
         }
@@ -347,12 +354,12 @@ private fun ListensFigure(value: String, unit: String, modifier: Modifier = Modi
             fontSize = figureSp(46f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
-            color = FigureGrey,
+            color = opusColor(FigureGrey, OpusSecondaryForeground),
             letterSpacing = (-2).sp,
         )
         Text(
             text = unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(19f * k), letterSpacing = (-0.6).sp, color = FigureGrey),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(19f * k), letterSpacing = (-0.6).sp, color = opusColor(FigureGrey, OpusSecondaryForeground)),
             maxLines = 1,
             modifier = Modifier.padding(start = 4.dp, bottom = (7 * k).dp),
         )
@@ -387,7 +394,7 @@ private fun <T> ProfileSection(
         items == null -> Spacer(Modifier.height(homeCardSize() + 44.dp))
         items.isEmpty() -> Text(
             text = emptyText,
-            style = EmptyStyle,
+            style = EmptyStyle.copy(color = opusColor(EmptyStyle.color, OpusSecondaryForeground)),
             modifier = Modifier
                 .reveal(state, row, order = 1)
                 .padding(horizontal = HomeContentInset, vertical = 6.dp),

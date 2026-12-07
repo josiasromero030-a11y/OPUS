@@ -8,6 +8,9 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -49,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.HomeContentInset
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.Month
@@ -105,6 +107,10 @@ internal fun StatsRuler(
             (first..today.year + 1).map { StatsRange(StatsRange.Kind.Year, it) }
         }
     }
+    val ink = OpusForeground
+    val muted = opusColor(StatsInkMuted, OpusSecondaryForeground)
+    val unavailable = opusColor(GreyLabel, OpusSecondaryForeground)
+    val unavailableHighlighted = opusColor(GreyLabelLit, OpusSecondaryForeground)
     val labelStyle = BigLabel
     val labels = remember(items, measurer, labelStyle) { items.map { measurer.measure(labelOf(it), labelStyle) } }
 
@@ -204,7 +210,7 @@ internal fun StatsRuler(
                 val a = (if (open) (if (major) 0.9f else 0.58f) else (if (major) 0.3f else 0.18f)) * edge(x)
                 if (a <= 0.01f) continue
                 drawLine(
-                    Color.White.copy(alpha = a),
+                    ink.copy(alpha = a),
                     Offset(x, cy - h / 2f),
                     Offset(x, cy + h / 2f),
                     strokeWidth = (if (major) 2.dp else 1.3.dp).toPx(),
@@ -220,7 +226,7 @@ internal fun StatsRuler(
             val h = layout.size.height * k
             val aligned = x0 - (RestAnchor.toPx() - labelStart.toPx())
             val left = max(lerpF(x0 - w / 2f, aligned, near * (1f - lift.value)), 6.dp.toPx())
-            val color = if (open) lerp(StatsInkMuted, StatsInk, near) else lerp(GreyLabel, GreyLabelLit, near)
+            val color = if (open) lerp(muted, ink, near) else lerp(unavailable, unavailableHighlighted, near)
             val alpha = max(edge(x0), near)
             if (alpha > 0.01f) {
                 translate(left, labelBottom - h) {
@@ -236,7 +242,7 @@ internal fun StatsRuler(
         val lit = items[under] in available
         val hh = HighlightTick.toPx()
         drawLine(
-            if (lit) Color.White else GreyLabelLit,
+            if (lit) ink else unavailableHighlighted,
             Offset(anchor, cy - hh / 2f),
             Offset(anchor, cy + hh / 2f),
             strokeWidth = 3.dp.toPx(),

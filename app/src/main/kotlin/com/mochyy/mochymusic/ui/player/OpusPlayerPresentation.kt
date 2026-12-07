@@ -52,7 +52,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.EqPresets
 import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.ui.screens.equalizer.builtInPresetName
-import com.mochyy.mochymusic.ui.component.OpusSelectionBlue
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
 import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
@@ -132,7 +132,7 @@ internal fun OpusPlayerAction(
         Icon(
             painter = painterResource(icon),
             contentDescription = label,
-            tint = if (active) OpusSelectionBlue else OpusForeground,
+            tint = if (active) OpusAccentForeground else OpusForeground,
             modifier = Modifier
                 .background(if (filled) OpusForeground.copy(alpha = 0.15f) else Color.Transparent, CircleShape)
                 .padding(if (filled) 8.dp else 0.dp)

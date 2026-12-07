@@ -7,6 +7,12 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.readableArtworkColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -66,7 +72,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-internal val StatsAccent = Color(0xFF88FF76)
+private val StatsGreen = Color(0xFF88FF76)
+internal val StatsAccent: Color
+    @Composable get() = opusColor(StatsGreen, readableArtworkColor(StatsGreen, Color.Black, OpusPanel))
 internal val StatsInk = Color.White
 internal val StatsInkSecondary = Color(0xFFB8B8B8)
 internal val StatsInkMuted = Color(0xFF7A7A7A)
@@ -114,6 +122,9 @@ internal fun ListeningLine(
     modifier: Modifier = Modifier,
 ) {
     val measurer = rememberTextMeasurer()
+    val accent = StatsAccent
+    val grid = opusColor(Grid, OpusDivider)
+    val axisInk = opusColor(StatsInkMuted, OpusSecondaryForeground)
     val grow = rememberGrowIn(values)
     var touched by remember(values) { mutableIntStateOf(-1) }
     val peak = values.indices.maxByOrNull { values[it] } ?: -1
@@ -131,9 +142,9 @@ internal fun ListeningLine(
         fun pt(i: Int) = Offset(i * step, bottom - (values[i] / maxV) * (bottom - top))
 
         // recessive grid: baseline and half
-        drawLine(Grid, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
-        drawLine(Grid, Offset(0f, (top + bottom) / 2f), Offset(size.width, (top + bottom) / 2f), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
-        drawAxisText(measurer, shortDuration(maxV.toLong()), Offset(0f, top - 16.dp.toPx()))
+        drawLine(grid, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
+        drawLine(grid, Offset(0f, (top + bottom) / 2f), Offset(size.width, (top + bottom) / 2f), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+        drawAxisText(measurer, shortDuration(maxV.toLong()), Offset(0f, top - 16.dp.toPx()), axisInk)
 
         val line = Path()
         val area = Path()
@@ -155,20 +166,20 @@ internal fun ListeningLine(
         area.close()
 
         clipRect(right = size.width * grow.value) {
-            drawPath(area, Brush.verticalGradient(listOf(StatsAccent.copy(alpha = 0.22f), StatsAccent.copy(alpha = 0f)), startY = top, endY = bottom))
-            drawPath(line, StatsAccent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(area, Brush.verticalGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0f)), startY = top, endY = bottom))
+            drawPath(line, accent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
 
         values.indices.forEach { i ->
-            labelAt(i)?.let { drawAxisText(measurer, it, Offset(i * step, bottom + 4.dp.toPx()), center = true) }
+            labelAt(i)?.let { drawAxisText(measurer, it, Offset(i * step, bottom + 4.dp.toPx()), axisInk, center = true) }
         }
 
         val shown = if (touched in values.indices) touched else peak
         if (shown in values.indices && grow.value > 0.98f) {
             val p = pt(shown)
-            if (touched >= 0) drawLine(StatsInkMuted, Offset(p.x, top), Offset(p.x, bottom), strokeWidth = 1.dp.toPx())
+            if (touched >= 0) drawLine(axisInk, Offset(p.x, top), Offset(p.x, bottom), strokeWidth = 1.dp.toPx())
             drawCircle(Color(0xFF0F0F0F), radius = 6.dp.toPx(), center = p)
-            drawCircle(StatsAccent, radius = 4.dp.toPx(), center = p)
+            drawCircle(accent, radius = 4.dp.toPx(), center = p)
             drawTooltip(measurer, "${nameOf(shown)} · ${shortDuration(values[shown])}", p)
         }
     }
@@ -178,9 +189,13 @@ internal fun ListeningLine(
 @Composable
 internal fun WeekdayBars(values: List<Long>, labels: List<String>, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
+    val accent = StatsAccent
+    val grid = opusColor(Grid, OpusDivider)
+    val axisInk = opusColor(StatsInkMuted, OpusSecondaryForeground)
     val grow = rememberGrowIn(values)
     var touched by remember(values) { mutableIntStateOf(-1) }
     val peak = values.indices.maxByOrNull { values[it] } ?: -1
+    val barRest = opusColor(BarRest, OpusSecondaryForeground)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -194,17 +209,17 @@ internal fun WeekdayBars(values: List<Long>, labels: List<String>, modifier: Mod
         val slot = size.width / values.size
         val barW = min(slot * 0.46f, 22.dp.toPx())
         val r = CornerRadius(4.dp.toPx())
-        drawLine(Grid, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
+        drawLine(grid, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
         values.forEachIndexed { i, v ->
             val h = (v / maxV) * (bottom - top) * grow.value
             val x = slot * i + (slot - barW) / 2f
-            val color = if (i == peak) StatsAccent else BarRest
+            val color = if (i == peak) accent else barRest
             if (h > 0.5f) {
                 // rounded only at the data end; the base sits square on the baseline
                 drawRoundRect(color, Offset(x, bottom - h), Size(barW, h), r)
                 drawRect(color, Offset(x, bottom - min(h, r.y)), Size(barW, min(h, r.y)))
             }
-            drawAxisText(measurer, labels[i], Offset(slot * i + slot / 2f, bottom + 4.dp.toPx()), center = true)
+            drawAxisText(measurer, labels[i], Offset(slot * i + slot / 2f, bottom + 4.dp.toPx()), axisInk, center = true)
         }
         val shown = if (touched in values.indices) touched else peak
         if (shown in values.indices && grow.value > 0.98f) {
@@ -257,13 +272,17 @@ internal fun RankList(
     circle: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ink = OpusForeground
+    val muted = opusColor(StatsInkMuted, OpusSecondaryForeground)
+    val imagePlaceholder = opusColor(Color(0xFF2A2A2A), OpusDivider)
+    val track = opusColor(Grid, OpusDivider)
     val best = rows.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: 1L
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         rows.forEachIndexed { i, row ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${i + 1}".padStart(2, '0'),
-                    style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = StatsInkMuted),
+                    style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = muted),
                     modifier = Modifier.width(28.dp),
                 )
                 if (row.image != null || !row.noImage) {
@@ -271,8 +290,8 @@ internal fun RankList(
                         model = row.image?.resize(160, 160),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        placeholder = ColorPainter(Color(0xFF2A2A2A)),
-                        error = ColorPainter(Color(0xFF2A2A2A)),
+                        placeholder = ColorPainter(imagePlaceholder),
+                        error = ColorPainter(imagePlaceholder),
                         modifier = Modifier
                             .size(40.dp)
                             .clip(if (circle) CircleShape else RoundedCornerShape(8.dp)),
@@ -286,13 +305,13 @@ internal fun RankList(
                     // two lines each, so long titles and artist lists read in full instead of stopping at one
                     Text(
                         row.title,
-                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = StatsInk),
+                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         row.detail,
-                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = StatsInkMuted),
+                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = muted),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -302,7 +321,7 @@ internal fun RankList(
                             .fillMaxWidth()
                             .height(3.dp)
                             .clip(CircleShape)
-                            .background(Grid),
+                            .background(track),
                     ) {
                         Box(
                             modifier = Modifier
@@ -329,8 +348,8 @@ internal class RankRow(
 
 // --- drawing helpers -------------------------------------------------------------------------
 
-private fun DrawScope.drawAxisText(measurer: TextMeasurer, text: String, at: Offset, center: Boolean = false) {
-    val layout = measurer.measure(text, AxisStyle, softWrap = false, maxLines = 1)
+private fun DrawScope.drawAxisText(measurer: TextMeasurer, text: String, at: Offset, ink: Color, center: Boolean = false) {
+    val layout = measurer.measure(text, AxisStyle.copy(color = ink), softWrap = false, maxLines = 1)
     val x = if (center) (at.x - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width) else at.x
     drawText(layout, topLeft = Offset(x, at.y))
 }

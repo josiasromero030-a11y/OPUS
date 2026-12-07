@@ -2,9 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
-import com.mochyy.mochymusic.ui.theme.CoverColorSample
 import com.mochyy.mochymusic.ui.theme.rememberArtworkAmbientColors
 import com.mochyy.mochymusic.LocalPlayerConnection
 import androidx.compose.runtime.collectAsState
@@ -154,7 +154,6 @@ import com.mochyy.mochymusic.ui.component.rememberElementBlurAvailable
 import com.mochyy.mochymusic.ui.component.smoothstep
 import com.mochyy.mochymusic.ui.player.BackdropBlurTransformation
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import com.mochyy.mochymusic.ui.utils.SoftBlurTransformation
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.rememberEnumPreference
@@ -250,9 +249,10 @@ fun <A> featuredArtistsOf(
     id: (A) -> String?,
     name: (A) -> String,
     limit: Int = 10,
+    excludedIds: Set<String> = emptySet(),
 ): List<FeaturedArtistUi> =
     artists
-        .mapNotNull { artist -> id(artist)?.let { it to name(artist) } }
+        .mapNotNull { artist -> id(artist)?.takeUnless { it in excludedIds }?.let { it to name(artist) } }
         .groupBy({ it.first }, { it.second })
         .entries
         .sortedByDescending { it.value.size }
@@ -261,11 +261,17 @@ fun <A> featuredArtistsOf(
 
 // the featured artists counted off the main thread, liked songs and the cache run to thousands and made the page hitch as it opened
 @Composable
-fun <A> rememberFeaturedArtists(key: Any?, artists: () -> List<A>, id: (A) -> String?, name: (A) -> String): List<FeaturedArtistUi> {
+fun <A> rememberFeaturedArtists(
+    key: Any?,
+    artists: () -> List<A>,
+    id: (A) -> String?,
+    name: (A) -> String,
+    excludedIds: Set<String> = emptySet(),
+): List<FeaturedArtistUi> = androidx.compose.runtime.key(excludedIds) {
     val featured by produceState(emptyList<FeaturedArtistUi>(), key) {
-        value = withContext(Dispatchers.Default) { featuredArtistsOf(artists(), id, name) }
+        value = withContext(Dispatchers.Default) { featuredArtistsOf(artists(), id, name, excludedIds = excludedIds) }
     }
-    return featured
+    featured
 }
 
 // passes the scaffold's cover composable down to PlaylistHeader when classic or minimal style draws a framed cover
@@ -1317,7 +1323,7 @@ internal fun CircleAction(
             .pressBounce(interaction)
             .size(33.dp)
             .clip(CircleShape)
-            .background(if (selected) opusColor(Color(0xFF70BFFF), Color(0xFF1C4DCE)) else PillFill)
+            .background(if (selected) opusColor(Color(0xFF70BFFF), OpusAccent) else PillFill)
             .clickable(interactionSource = interaction, indication = RemoteFocus) {
                 if (spinOnClick) {
                     scope.launch {
@@ -1336,7 +1342,7 @@ internal fun CircleAction(
             Icon(
                 painter = painterResource(res),
                 contentDescription = contentDescription,
-                tint = if (selected) opusColor(Color(0xFF0B0F1A), Color.White) else PillContent,
+                tint = if (selected) Color(0xFF0B0F1A) else PillContent,
                 modifier = Modifier
                     .size(17.dp)
                     .graphicsLayer { rotationZ = spin.value * 360f },
@@ -1651,6 +1657,48 @@ fun PlaylistTrackBones(rows: Int = 7) {
     }
 }
 
+/** The two rules mark the end of the songs, above the existing collection totals. */
+@Composable
+fun CollectionEndOfLine(songCount: Int, totalSeconds: Int, isAlbum: Boolean = false) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = PlaylistInset).padding(top = 18.dp, bottom = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            ReceiptRule(Modifier.weight(1f))
+            Text(
+                text = stringResource(if (isAlbum) R.string.pc_end_of_album else R.string.pc_end_of_playlist),
+                style = ReceiptCenterStyle,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(OpusPanel)
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+            )
+            ReceiptRule(Modifier.weight(1f))
+        }
+        val minutes = (totalSeconds + 30) / 60
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        ) {
+            val totals = listOf(
+                pluralStringResource(R.plurals.pc_detail_songs, songCount, songCount),
+                pluralStringResource(R.plurals.pc_detail_minutes, minutes, minutes),
+            )
+            totals.forEach { total ->
+                Text(total.uppercase(), style = ReceiptSmallStyle, color = OpusSecondaryForeground, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
 /** the receipt-style footer: N SONGS · E N D  O F  L I N E · N MINUTES between two rules */
 @Composable
 fun PlaylistEndOfLine(
@@ -1700,10 +1748,10 @@ fun PlaylistEndOfLine(
 }
 
 @Composable
-private fun ReceiptRule() {
+private fun ReceiptRule(modifier: Modifier = Modifier) {
     val ruleColor = OpusForeground.copy(alpha = 0.24f)
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(1.dp)
             .drawBehind {

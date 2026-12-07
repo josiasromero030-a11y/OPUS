@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.content.Context
 import android.util.LruCache
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -191,12 +192,19 @@ suspend fun pictureTones(context: Context, url: String): List<Color>? {
         if (w <= 0 || h <= 0) return@withContext null
         val pixels = IntArray(w * h)
         bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-        ambientTones(pixels, w, h)
+        val palette = bitmap.vintageCoverColors()
+        ambientTones(pixels, w, h, cover = palette)
     }?.also { pictureCache.put(url, it) }
 }
 
 // four tones and the glare from a frame's pixels, inside any black bars ([insetX] and [insetY] are the share cut off each side)
-internal fun ambientTones(pixels: IntArray, width: Int, height: Int, insetX: Float = 0f, insetY: Float = 0f): List<Color> {
+internal fun ambientTones(pixels: IntArray, width: Int, height: Int, insetX: Float = 0f, insetY: Float = 0f): List<Color> =
+    ambientTones(pixels, width, height, insetX, insetY, cover = null)
+
+private fun ambientTones(
+    pixels: IntArray, width: Int, height: Int, insetX: Float = 0f, insetY: Float = 0f,
+    cover: app.podium.ModernPalette? = null,
+): List<Color> {
     val left = (insetX * width).toInt().coerceIn(0, width / 2 - 1)
     val right = width - left
     val top = (insetY * height).toInt().coerceIn(0, height / 2 - 1)
@@ -251,6 +259,12 @@ internal fun ambientTones(pixels: IntArray, width: Int, height: Int, insetX: Flo
         if (n == 0) return Color.Black
         val level = ((bright.toFloat() / n - GlareFrom) / (GlareTo - GlareFrom)).coerceIn(0f, 1f)
         return Color(level, level, level)
+    }
+
+    if (cover != null) {
+        val rows = listOf(cover.top, lerp(cover.top, cover.side, 0.5f), cover.side, cover.bottom)
+        return listOf(cover.bottom, cover.bottom, cover.side, cover.accent, glare(left, right, seamTop, bottom)) +
+            List(GridSide * GridSide) { rows[it / GridSide] }
     }
 
     val grid = List(GridSide * GridSide) { cell ->

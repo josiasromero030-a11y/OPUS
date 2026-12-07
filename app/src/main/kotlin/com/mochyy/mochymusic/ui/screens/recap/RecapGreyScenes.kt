@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -95,7 +98,7 @@ private fun slot(left: Float, top: Float, d: Float, into: FloatArray) {
     into[2] = d
 }
 
-internal const val GiantWord = "MOCHY"
+internal const val GiantWord = "OPUS"
 
 // the order the outer rows slide in as the columns turn into rows
 private val HelloRows = intArrayOf(-2, 2, -3, 3, -4, 4)
@@ -240,6 +243,7 @@ internal fun springFromRest(t: Float, damping: Float, stiffness: Float): Float {
 // ---------------------------------------------------------------------------------------------
 // shared text bits
 
+@Composable
 internal fun recapBold(
     size: Float,
     lineHeight: Float = size * 1.1f,
@@ -251,7 +255,7 @@ internal fun recapBold(
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
     letterSpacing = tracking.sp,
-    color = Color.White,
+    color = OpusForeground,
 )
 
 private val MonoHint = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 20.sp, color = Color.White)
@@ -614,7 +618,7 @@ internal fun EndScene(
     Box(modifier = Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.rc_story_there_you_go),
-            style = recapBold(34f).copy(color = Color.White.copy(alpha = 0.72f)),
+            style = recapBold(34f).copy(color = opusColor(Color.White.copy(alpha = 0.72f), OpusSecondaryForeground)),
             modifier = Modifier.at(geo.inset, geo.top + geo.dp(112f)).lineMotion(enter, still, 0, 4, exitToDp = 0f),
         )
         val cardWidthDp = with(density) { cardWidth.toDp() }
@@ -647,7 +651,7 @@ internal fun EndScene(
         )
         Text(
             stringResource(R.string.rc_story_tap_finish),
-            style = MonoHint,
+            style = MonoHint.copy(color = OpusForeground),
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()

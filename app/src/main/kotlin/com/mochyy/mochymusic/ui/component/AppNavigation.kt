@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.animateFloatAsState
@@ -209,10 +211,10 @@ class TabOwnership(private val navigationItems: List<Screens>) {
 /** The bar itself, a stadium the mini player's 64dp matches. */
 internal val NavBarHeight = 60.dp
 internal val OpusSelectionBlue: Color
-    @Composable get() = opusColor(Color(0xFF65B9F2), Color(0xFF1C4DCE))
+    get() = OpusAccent
 
 internal val OpusSelectionInk: Color
-    @Composable get() = opusColor(Color.Black, Color(0xFFFFFFFF))
+    get() = Color.Black
 internal val NavBarShape = RoundedCornerShape(18.dp)
 
 /** How bright an unlit tab's icon is. */
@@ -385,7 +387,7 @@ internal fun RowScope.NavTab(
             if (showLabel) {
                 Text(
                     text = stringResource(screen.titleId),
-                    color = if (isSelected) OpusSelectionBlue else OpusForeground,
+                    color = if (isSelected) OpusAccentForeground else OpusForeground,
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
                     maxLines = 1,
@@ -420,7 +422,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = OpusSelectionBlue,
+            tint = OpusAccentForeground,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

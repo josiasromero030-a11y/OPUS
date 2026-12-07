@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,11 +25,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.toBitmap
 import com.mochyy.mochymusic.ui.component.GlassPillBackground
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.BlurDirection
@@ -36,9 +32,6 @@ import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.rememberProgressiveBlur
 import com.mochyy.mochymusic.ui.component.rememberCoverBlurAvailable
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
-import com.mochyy.mochymusic.ui.theme.PlayerColorExtractor
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
 fun SeamBlur(
@@ -70,32 +63,7 @@ fun SeamBlur(
 
     var scrimColor by remember(trackInfo.mediaId) { mutableStateOf(Color.Black) }
     LaunchedEffect(trackInfo.mediaId, trackInfo.thumbnailUrl) {
-        val url = trackInfo.thumbnailUrl ?: return@LaunchedEffect
-        withContext(Dispatchers.IO) {
-            try {
-                val request = ImageRequest.Builder(context)
-                    .data(url)
-                    .size(100, 100)
-                    .allowHardware(false)
-                    .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-                    .build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap()
-                if (bitmap != null) {
-                    val palette = withContext(Dispatchers.Default) {
-                        Palette.from(bitmap)
-                            .maximumColorCount(8)
-                            .resizeBitmapArea(100 * 100)
-                            .generate()
-                    }
-                    val colors = PlayerColorExtractor.extractGradientColors(
-                        palette = palette,
-                        fallbackColor = android.graphics.Color.BLACK,
-                    )
-                    scrimColor = colors.getOrNull(1) ?: Color.Black
-                }
-            } catch (_: Exception) {
-            }
-        }
+        scrimColor = vintageCoverColors(context, trackInfo.thumbnailUrl)?.bottom ?: Color.Black
     }
 
     // The band is invisible (alpha 0) for the first half of every open and close, and whenever a

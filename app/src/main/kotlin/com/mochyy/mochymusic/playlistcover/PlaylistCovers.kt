@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.playlistcover
 
+import androidx.compose.ui.graphics.toArgb
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import com.mochyy.mochymusic.R
 import androidx.core.content.res.ResourcesCompat
 import android.content.Context
@@ -24,7 +26,6 @@ import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.runtime.Immutable
 import androidx.core.graphics.ColorUtils
-import androidx.palette.graphics.Palette
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -106,13 +107,7 @@ class CoverPalette(
 
         /** The most characteristic colour of [artwork]. Needs a software bitmap; not for the main thread. */
         fun fromArtwork(artwork: Bitmap): CoverPalette {
-            val palette = Palette.from(artwork).maximumColorCount(16).resizeBitmapArea(96 * 96).generate()
-            val swatch = palette.vibrantSwatch
-                ?: palette.lightVibrantSwatch
-                ?: palette.darkVibrantSwatch
-                ?: palette.dominantSwatch
-                ?: palette.mutedSwatch
-            return fromColor(swatch?.rgb ?: AColor.GRAY)
+            return fromColor(artwork.vintageCoverColors().side.toArgb())
         }
     }
 }

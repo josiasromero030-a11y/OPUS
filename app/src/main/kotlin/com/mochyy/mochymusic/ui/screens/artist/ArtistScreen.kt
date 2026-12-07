@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.runtime.snapshotFlow
 import com.mochyy.mochymusic.LocalArtistStatusBackdrop
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
-import com.mochyy.mochymusic.ui.theme.CoverColorSample
 import com.mochyy.mochymusic.ui.component.smoothstep
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -125,7 +124,6 @@ import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.screens.settings.importsync.rememberYouTubeSignedIn
-import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.ArtistVideos

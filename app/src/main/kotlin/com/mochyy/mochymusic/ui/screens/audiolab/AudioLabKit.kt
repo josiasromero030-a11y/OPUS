@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import androidx.compose.foundation.selection.selectableGroup
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -393,8 +394,8 @@ fun LabChips(
 
 @Composable
 private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> Unit, onLongPress: ((String) -> Unit)?) {
-    val bg by animateColorAsState(if (selected) opusColor(Color.White, Color(0xFF1C4DCE)) else LabColors.Chip, tween(180), label = "chipBg")
-    val fg by animateColorAsState(if (selected) opusColor(Color.Black, Color.White) else LabColors.Primary, tween(180), label = "chipFg")
+    val bg by animateColorAsState(if (selected) opusColor(Color.White, OpusAccent) else LabColors.Chip, tween(180), label = "chipBg")
+    val fg by animateColorAsState(if (selected) Color.Black else LabColors.Primary, tween(180), label = "chipFg")
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
@@ -452,11 +453,11 @@ fun LabSegmented(
                 .width(segment)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(height / 2))
-                .background(opusColor(Color.White, Color(0xFF1C4DCE)))
+                .background(opusColor(Color.White, OpusAccent))
         )
         Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
             options.forEachIndexed { index, label ->
-                val color by animateColorAsState(if (index == selectedIndex) opusColor(Color.Black, Color.White) else LabColors.Primary, tween(160), label = "segText")
+                val color by animateColorAsState(if (index == selectedIndex) Color.Black else LabColors.Primary, tween(160), label = "segText")
                 Box(
                     modifier = Modifier
                         .weight(1f)

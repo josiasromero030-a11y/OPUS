@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import android.content.Context
 import android.graphics.Shader
@@ -148,7 +149,6 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
-import androidx.palette.graphics.Palette
 import coil3.request.allowHardware
 import coil3.toBitmap
 import kotlinx.coroutines.flow.first
@@ -1541,22 +1541,10 @@ private suspend fun gachaTint(context: Context, url: String): GachaTint? = withC
         .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
         .build()
     val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
-    val palette = Palette.from(bitmap).maximumColorCount(12).generate()
-    val lit = palette.vibrantSwatch ?: palette.lightVibrantSwatch ?: palette.dominantSwatch ?: return@withContext null
-    val deep = palette.darkVibrantSwatch ?: palette.darkMutedSwatch ?: palette.mutedSwatch ?: lit
-    GachaTint(
-        light = shiftBrightness(lit.rgb, minValue = 0.78f, maxValue = 1f, maxSaturation = 0.8f),
-        deep = shiftBrightness(deep.rgb, minValue = 0.28f, maxValue = 0.5f, maxSaturation = 0.85f),
-    )
+    val palette = bitmap.vintageCoverColors()
+    GachaTint(light = palette.accent, deep = palette.bottom)
 }
 
-private fun shiftBrightness(rgb: Int, minValue: Float, maxValue: Float, maxSaturation: Float): Color {
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(rgb, hsv)
-    hsv[1] = hsv[1].coerceAtMost(maxSaturation)
-    hsv[2] = hsv[2].coerceIn(minValue, maxValue)
-    return Color(android.graphics.Color.HSVToColor(hsv))
-}
 
 /**
  * a black shade as a gradient whose alpha follows [alphaAt] across many stops. the old few-stop

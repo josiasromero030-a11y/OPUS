@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.gradientColors
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.content.Context
 import android.util.LruCache
 import androidx.compose.animation.core.Animatable
@@ -19,14 +21,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.toBitmap
-import com.mochyy.mochymusic.ui.theme.PlayerColorExtractor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -40,7 +35,6 @@ fun AlbumGradient(
 ) {
     val context = LocalContext.current
     val surfaceColor = MaterialTheme.colorScheme.surface
-    val fallbackColorInt = MaterialTheme.colorScheme.primaryContainer.toArgb()
 
     val known = remember(thumbnailUrl) { thumbnailUrl?.let { readGradients[it] } }
     var extractedColors by remember(thumbnailUrl) { mutableStateOf(known.orEmpty()) }
@@ -49,7 +43,7 @@ fun AlbumGradient(
 
     LaunchedEffect(thumbnailUrl) {
         if (thumbnailUrl == null || extractedColors.isNotEmpty()) return@LaunchedEffect
-        val colors = withContext(Dispatchers.IO) { readGradientColors(context, thumbnailUrl, fallbackColorInt) }
+        val colors = withContext(Dispatchers.IO) { readGradientColors(context, thumbnailUrl) }
         if (colors.isEmpty()) return@LaunchedEffect
         readGradients.put(thumbnailUrl, colors)
         extractedColors = colors
@@ -74,26 +68,5 @@ fun AlbumGradient(
 }
 
 // the cover's gradient colours, read from a small software copy of it
-private suspend fun readGradientColors(context: Context, url: String, fallbackColor: Int): List<Color> = try {
-    val request = ImageRequest.Builder(context)
-        .data(url)
-        .size(100, 100)
-        .allowHardware(false)
-        .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-        .build()
-    val bitmap = context.imageLoader.execute(request).image?.toBitmap()
-    if (bitmap == null) {
-        emptyList()
-    } else {
-        val palette = withContext(Dispatchers.Default) {
-            Palette.from(bitmap)
-                .maximumColorCount(8)
-                .resizeBitmapArea(100 * 100)
-                .generate()
-        }
-        PlayerColorExtractor.extractGradientColors(palette = palette, fallbackColor = fallbackColor)
-    }
-} catch (e: Exception) {
-    if (e is kotlinx.coroutines.CancellationException) throw e
-    emptyList()
-}
+private suspend fun readGradientColors(context: Context, url: String): List<Color> =
+    vintageCoverColors(context, url)?.gradientColors.orEmpty()

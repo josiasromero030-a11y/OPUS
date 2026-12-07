@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -77,7 +78,7 @@ internal object Onb {
     val Faint: Color
         @Composable get() = opusColor(Color(0xFF6A6A6A), Color(0xFF637085))
     val ButtonPrimary: Color
-        @Composable get() = opusColor(Color(0xFF5E5E5E), Color(0xFF1C4DCE))
+        @Composable get() = opusColor(Color(0xFF5E5E5E), OpusAccentForeground)
     val ButtonSecondary: Color
         @Composable get() = opusColor(Color(0xFF353535), OpusPanel)
     val Badge: Color

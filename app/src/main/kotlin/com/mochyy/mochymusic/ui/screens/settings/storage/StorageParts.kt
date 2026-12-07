@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -211,7 +212,7 @@ internal fun StepSlider(
     val pillPx = with(density) { SliderHeight.toPx() }
     val track = StorageTrack
     val grip = StorageCard
-    val fillColor = opusColor(Color.White, Color(0xFF1C4DCE))
+    val fillColor = opusColor(Color.White, OpusAccent)
     val dotColor = OpusForeground.copy(alpha = 0.35f)
 
     // where along the pill a finger is, with the grip's half-width kept clear at both ends

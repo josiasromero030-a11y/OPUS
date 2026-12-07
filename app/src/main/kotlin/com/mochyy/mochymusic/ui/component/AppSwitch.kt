@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -37,7 +38,7 @@ fun AppSwitch(
     enabled: Boolean = true,
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
-    val checkedTrack = opusColor(Grey, Color(0xFF1C4DCE))
+    val checkedTrack = opusColor(Grey, OpusAccent)
     val idleThumb = opusColor(Grey, Color(0xFF68758A))
     val alpha = if (enabled) 1f else 0.38f
     val animSpec = tween<Color>(150)

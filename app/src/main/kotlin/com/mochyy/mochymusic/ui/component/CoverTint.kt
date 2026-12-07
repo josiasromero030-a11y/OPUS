@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.content.Context
 import android.util.LruCache
 import androidx.compose.animation.animateColorAsState
@@ -19,12 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.ColorUtils
-import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.toBitmap
-import com.mochyy.mochymusic.ui.theme.PlayerColorExtractor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -79,27 +74,7 @@ private fun tintStop(tint: List<Color>, fallback: List<Color>, darkening: FloatA
         ?: fallback[index]
 
 // up to two colours from each cover, read from a small software copy of it
-private suspend fun readCoverTint(context: Context, thumbnails: List<String>): List<Color> = try {
-    val colors = mutableListOf<Color>()
-    for (thumbnail in thumbnails) {
-        val request = ImageRequest.Builder(context)
-            .data(thumbnail)
-            .size(100, 100)
-            .allowHardware(false)
-            .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-            .build()
-        val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: continue
-        val palette = Palette.from(bitmap)
-            .maximumColorCount(4)
-            .resizeBitmapArea(100 * 100)
-            .generate()
-        colors += PlayerColorExtractor.extractGradientColors(
-            palette = palette,
-            fallbackColor = android.graphics.Color.DKGRAY,
-        ).take(2)
-    }
-    colors.distinct().take(3)
-} catch (e: Exception) {
-    if (e is kotlinx.coroutines.CancellationException) throw e
-    emptyList()
-}
+private suspend fun readCoverTint(context: Context, thumbnails: List<String>): List<Color> =
+    thumbnails.flatMap { url ->
+        vintageCoverColors(context, url)?.let { listOf(it.side, it.bottom) }.orEmpty()
+    }.distinct().take(3)

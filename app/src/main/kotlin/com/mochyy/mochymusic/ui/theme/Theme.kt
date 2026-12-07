@@ -21,8 +21,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.palette.graphics.Palette
-import com.materialkolor.score.Score
 
 val DefaultThemeColor = Color(0xFF8E8E8E)
 
@@ -30,11 +28,14 @@ internal val LocalOpusDarkTheme = compositionLocalOf { true }
 
 private val OpusLightPanel = Color(0xFFE8E8E8)
 private val OpusInk = Color(0xFF0B0F1A)
-private val OpusBlue = Color(0xFF2563FF)
-private val OpusActionBlue = Color(0xFF1C4DCE)
+internal val OpusAccent = Color(0xFF65B9F2)
+
+internal val OpusAccentForeground: Color
+    @Composable @ReadOnlyComposable get() = if (LocalOpusDarkTheme.current) OpusAccent
+        else readableArtworkColor(OpusAccent, OpusInk, Color.White)
 
 internal val DarkOpusScheme = darkColorScheme(
-    primary = Color(0xFFE0E0E0),
+    primary = OpusAccent,
     onPrimary = Color.Black,
     primaryContainer = Color(0xFF333333),
     onPrimaryContainer = Color.White,
@@ -52,16 +53,16 @@ internal val DarkOpusScheme = darkColorScheme(
 )
 
 internal val LightOpusScheme = lightColorScheme(
-    primary = OpusActionBlue,
-    onPrimary = Color.White,
+    primary = OpusAccent,
+    onPrimary = OpusInk,
     primaryContainer = Color(0xFFE4EBFF),
     onPrimaryContainer = Color(0xFF102C83),
     secondary = Color(0xFF475569),
     onSecondary = Color.White,
     secondaryContainer = OpusLightPanel,
     onSecondaryContainer = OpusInk,
-    tertiary = OpusBlue,
-    onTertiary = Color.White,
+    tertiary = OpusAccent,
+    onTertiary = OpusInk,
     tertiaryContainer = Color(0xFFD8F5FF),
     onTertiaryContainer = Color(0xFF003748),
     background = Color.White,
@@ -82,7 +83,7 @@ internal val LightOpusScheme = lightColorScheme(
     inverseSurface = Color(0xFF252A35),
     inverseOnSurface = Color(0xFFF0F3F8),
     inversePrimary = Color(0xFFAEC5FF),
-    surfaceTint = OpusBlue,
+    surfaceTint = OpusAccent,
     error = Color(0xFFB3261E),
     onError = Color.White,
     errorContainer = Color(0xFFFCE8E6),
@@ -195,31 +196,8 @@ fun MochyTheme(
     }
 }
 
-fun Bitmap.extractThemeColor(): Color {
-    val colorsToPopulation = Palette.from(this)
-        .maximumColorCount(8)
-        .generate()
-        .swatches
-        .associate { it.rgb to it.population }
-    val rankedColors = Score.score(colorsToPopulation)
-    return Color(rankedColors.first())
-}
+fun Bitmap.extractThemeColor(): Color = vintageCoverColors().side
 
-fun Bitmap.extractGradientColors(): List<Color> {
-    val extractedColors = Palette.from(this)
-        .maximumColorCount(64)
-        .generate()
-        .swatches
-        .associate { it.rgb to it.population }
-
-    val orderedColors = Score.score(extractedColors, 2, 0xff4285f4.toInt(), true)
-        .sortedByDescending { Color(it).luminance() }
-
-    return if (orderedColors.size >= 2)
-        listOf(Color(orderedColors[0]), Color(orderedColors[1]))
-    else
-        listOf(Color(0xFF595959), Color(0xFF0D0D0D))
-}
 
 fun ColorScheme.pureBlack(apply: Boolean) =
     if (apply) copy(

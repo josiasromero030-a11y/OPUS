@@ -73,7 +73,7 @@ import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
-import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
+import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSectionTitle
@@ -185,7 +185,11 @@ fun AlbumScreen(
     val revealSeen = rememberRevealSeenState()
     val album = albumWithSongs
     val totalSeconds = remember(filteredSongs) { filteredSongs.sumOf { it.song.duration } }
-    val featuredArtists = rememberFeaturedArtists(filteredSongs, { filteredSongs.flatMap { it.artists } }, id = { it.id }, name = { it.name })
+    val albumArtistIds = remember(album?.artists) { album?.artists.orEmpty().mapTo(mutableSetOf()) { it.id } }
+    val featuredArtists = rememberFeaturedArtists(
+        filteredSongs, { filteredSongs.flatMap { it.artists } }, id = { it.id }, name = { it.name },
+        excludedIds = albumArtistIds,
+    )
     val mainArtistName = album?.artists?.firstOrNull()?.name
     // the shelves are built outside composition, so their titles are read here first
     val moreByArtistTitle = if (mainArtistName != null) {
@@ -378,13 +382,14 @@ fun AlbumScreen(
         }
 
         item(key = "end_of_line") {
-            PlaylistEndOfLine(songCount = filteredSongs.size, totalSeconds = totalSeconds)
+            CollectionEndOfLine(songCount = filteredSongs.size, totalSeconds = totalSeconds, isAlbum = true)
         }
 
         if (featuredArtists.isNotEmpty()) {
             item(key = "featured_artists") {
                 FeaturedArtistsRow(
                     artists = featuredArtists,
+                    title = stringResource(R.string.pc_guest_artists),
                     onArtistClick = { navController.navigate("artist/${it.id}") },
                     modifier = Modifier
                         .padding(top = 25.dp)

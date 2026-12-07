@@ -11,6 +11,12 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.theme.OpusPage
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -334,11 +340,13 @@ private fun ProfileBackHandler(state: ProfileMorphState) {
 /** Black, then the dots a beat behind it, so the Mochy page's own dots never sit on top of these. */
 @Composable
 private fun ProfileBackdrop(state: ProfileMorphState) {
+    val surface = OpusPage
+    val dots = opusColor(ProfileDots, OpusDivider.copy(alpha = 0.45f))
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .drawBehind { drawRect(Color.Black, alpha = state.backdrop.value) }
-            .recapDots(color = { ProfileDots }, alpha = { state.backdrop.value * state.backdrop.value }),
+            .drawBehind { drawRect(surface, alpha = state.backdrop.value) }
+            .recapDots(color = { dots }, alpha = { state.backdrop.value * state.backdrop.value }),
     )
 }
 
@@ -393,7 +401,7 @@ private fun FlyingParts(
             modifier = Modifier
                 .size(ProfilePhotoSize)
                 .graphicsLayer { flyPhoto(state) }
-                .background(ProfilePhotoGrey),
+                .background(opusColor(ProfilePhotoGrey, OpusPanel)),
         ) {
             if (photo != null) {
                 AsyncImage(
@@ -409,6 +417,7 @@ private fun FlyingParts(
         Text(
             text = name,
             style = nameStyle,
+            color = androidx.compose.ui.graphics.lerp(nameStyle.color, OpusForeground, state.name.value.coerceIn(0f, 1f)),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { state.flyingNameLayout = it },
@@ -421,6 +430,7 @@ private fun FlyingParts(
         Text(
             text = profileTag(cardNumber),
             style = ProfileTagStyle,
+            color = androidx.compose.ui.graphics.lerp(ProfileTagStyle.color, opusColor(ProfileTagStyle.color, OpusSecondaryForeground), state.number.value.coerceIn(0f, 1f)),
             maxLines = 1,
             softWrap = false,
             onTextLayout = { state.flyingNumberLayout = it },

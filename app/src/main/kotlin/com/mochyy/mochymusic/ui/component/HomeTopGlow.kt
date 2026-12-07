@@ -2,8 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RadialGradient
@@ -27,14 +27,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.core.graphics.ColorUtils
-import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.toBitmap
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 private const val GlowPeakAlpha = 0.9f
@@ -121,39 +113,6 @@ private object HomeGlowColor {
 
     fun cached(url: String): Color? = cache.get(url)?.let { Color(it) }
 
-    suspend fun load(context: Context, url: String): Color? {
-        cached(url)?.let { return it }
-        return try {
-            withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(context)
-                    .data(url)
-                    .size(64)
-                    .allowHardware(false)
-                    .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
-                    .build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
-                val argb = withContext(Dispatchers.Default) { glowTone(bitmap) } ?: return@withContext null
-                cache.put(url, argb)
-                Color(argb)
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    // the biggest patch of real colour on the cover (its main grey if it has none), kept dim so white text stays easy to read on it
-    private fun glowTone(bitmap: Bitmap): Int? {
-        val swatches = Palette.from(bitmap).maximumColorCount(12).generate().swatches
-        val dominant = swatches.maxByOrNull { it.population } ?: return null
-        val pick = swatches
-            .filter { it.hsl[1] >= 0.2f && it.hsl[2] in 0.08f..0.9f && it.population >= dominant.population / 6 }
-            .maxByOrNull { it.population }
-            ?: dominant
-        val hsl = pick.hsl.copyOf()
-        hsl[1] = hsl[1].coerceAtMost(0.6f)
-        hsl[2] = hsl[2].coerceIn(0.2f, 0.32f)
-        return ColorUtils.HSLToColor(hsl)
-    }
+    suspend fun load(context: Context, url: String): Color? =
+        cached(url) ?: vintageCoverColors(context, url)?.side?.also { cache.put(url, it.toArgb()) }
 }

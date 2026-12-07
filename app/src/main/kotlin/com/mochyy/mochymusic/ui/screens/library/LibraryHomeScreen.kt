@@ -25,7 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import com.mochyy.mochymusic.ui.component.OpusSelectionBlue
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -499,7 +499,7 @@ private fun playShelf(
 
 @Composable
 private fun OpusLibraryIcon(icon: Int) {
-    Icon(painterResource(icon), contentDescription = null, tint = OpusSelectionBlue, modifier = Modifier.size(18.dp))
+    Icon(painterResource(icon), contentDescription = null, tint = OpusAccentForeground, modifier = Modifier.size(18.dp))
 }
 
 @Composable

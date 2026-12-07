@@ -44,7 +44,6 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.theme.CoverThemeColor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -63,7 +62,7 @@ object LikedCoverColors {
 
     /** the colours for these covers, top-left, top-right, bottom-left, bottom-right */
     suspend fun of(context: Context, urls: List<String>): List<Color> {
-        val palettes = urls.take(4).map { com.mochyy.mochymusic.ui.theme.extractArtworkAmbientColors(context, it) }
+        val palettes = urls.take(4).map { com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors(context, it) }
             .filter { it.isNotEmpty() }
         val read = (palettes.map { it.first() } + palettes.flatten()).distinct().take(4)
         val colors = if (read.isEmpty()) Default else List(4) { i -> read[i % read.size] }

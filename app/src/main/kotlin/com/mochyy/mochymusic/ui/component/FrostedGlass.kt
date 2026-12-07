@@ -35,14 +35,14 @@ import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 
 /*
- * The floating chrome, the nav bar and the mini player, drawn to the Figma: #131313 at 78% over
- * the blurred app, a 2px white hairline at 5% just inside the edge, and a faint shadow under it.
+ * The floating nav bar and mini player sample the same blurred app backdrop. A theme tint,
+ * an inset hairline and a faint shadow keep the controls distinct from the page.
  * Both bars use what's here, so they can't drift apart.
  */
 
 /** How much of the chrome colour covers the blurred app. */
-private const val FrostTintAlphaDark = 0.57f
-private const val FrostTintAlphaLight = 0.55f
+private const val FrostTintAlphaDark = 0.40f
+private const val FrostTintAlphaLight = 0.36f
 
 /** The hairline is 2 real pixels on every screen, not 2dp: any thicker and it reads as a border. */
 private const val ChromeOutlineWidthPx = 2f
@@ -132,7 +132,7 @@ fun FrostedChromeGlass(
             val shine = Brush.verticalGradient(
                 0f to Color.White.copy(alpha = 0.11f),
                 0.46f to Color.Transparent,
-                1f to Color.Black.copy(alpha = if (darkTheme) 0.24f else 0.035f),
+                1f to Color.Black.copy(alpha = if (darkTheme) 0.14f else 0.035f),
             )
             onDrawWithContent {
                 drawContent()
@@ -146,7 +146,6 @@ fun FrostedChromeGlass(
             blurRadius = { GlassChromeBlurRadius },
             tint = color.copy(alpha = if (darkTheme) FrostTintAlphaDark else FrostTintAlphaLight),
             foundationColor = color.copy(alpha = 0.94f),
-            neutralBackdrop = true,
             // Only reaches the margin's outer edge now, too far out to show.
             tileMode = android.graphics.Shader.TileMode.CLAMP,
             bleed = true,

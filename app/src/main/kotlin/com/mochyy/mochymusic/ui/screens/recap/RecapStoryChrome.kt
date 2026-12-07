@@ -38,6 +38,7 @@ internal fun RecapProgressBar(
     activeIndex: () -> Int,
     activeProgress: () -> Float,
     modifier: Modifier = Modifier,
+    ink: Color = Color.White,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = modifier) {
         for (i in 0 until segmentCount.coerceAtLeast(1)) {
@@ -47,14 +48,14 @@ internal fun RecapProgressBar(
                     .height(3.dp)
                     .drawBehind {
                         val r = CornerRadius(size.height / 2f)
-                        drawRoundRect(Color.White.copy(alpha = 0.28f), cornerRadius = r)
+                        drawRoundRect(ink.copy(alpha = 0.28f), cornerRadius = r)
                         val active = activeIndex()
                         val fill = when {
                             i < active -> 1f
                             i > active -> 0f
                             else -> activeProgress().coerceIn(0f, 1f)
                         }
-                        if (fill > 0.002f) drawRoundRect(Color.White, size = Size(size.width * fill, size.height), cornerRadius = r)
+                        if (fill > 0.002f) drawRoundRect(ink, size = Size(size.width * fill, size.height), cornerRadius = r)
                     },
             )
         }

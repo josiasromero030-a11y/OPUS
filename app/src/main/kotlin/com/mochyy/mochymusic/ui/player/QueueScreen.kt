@@ -507,7 +507,7 @@ fun QueueScreen(
                         Icon(
                             painter = painterResource(R.drawable.podium_autoplay),
                             contentDescription = null,
-                            tint = if (autoplay) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else OpusForeground,
+                            tint = if (autoplay) com.mochyy.mochymusic.ui.theme.OpusAccentForeground else OpusForeground,
                             modifier = Modifier.size(19.dp),
                         )
                         Spacer(Modifier.width(8.dp))
@@ -844,7 +844,7 @@ private fun OpusQueueTransportButton(icon: Int, label: String, active: Boolean, 
         modifier = modifier,
         colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
             containerColor = OpusForeground.copy(alpha = 0.17f),
-            contentColor = if (active) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else OpusForeground,
+            contentColor = if (active) com.mochyy.mochymusic.ui.theme.OpusAccentForeground else OpusForeground,
         ),
     ) {
         Icon(painterResource(icon), contentDescription = label, modifier = Modifier.size(20.dp))

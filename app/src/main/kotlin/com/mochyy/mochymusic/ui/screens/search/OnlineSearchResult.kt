@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -697,7 +698,7 @@ private fun ResultRow(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = if (isActive) opusColor(Color(0xFF7FD1FF), Color(0xFF1C4DCE)) else SearchColors.Primary,
+                    color = if (isActive) opusColor(Color(0xFF7FD1FF), OpusAccentForeground) else SearchColors.Primary,
                 )
                 Text(
                     text = subtitle,

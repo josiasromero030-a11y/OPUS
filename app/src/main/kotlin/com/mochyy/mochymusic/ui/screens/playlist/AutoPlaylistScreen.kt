@@ -93,6 +93,7 @@ import com.mochyy.mochymusic.ui.component.queueSwipeAction
 import com.mochyy.mochymusic.ui.component.detail.rememberFeaturedArtists
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
+import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
@@ -582,12 +583,14 @@ fun AutoPlaylistScreen(
 
         if (!isSearching) {
             item(key = "end_of_line") {
-                PlaylistEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
+                if (hasLikedCover) PlaylistEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
+                else CollectionEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
             }
             if (featuredArtists.isNotEmpty()) {
                 item(key = "featured_artists") {
                     FeaturedArtistsRow(
                         artists = featuredArtists,
+                        title = stringResource(R.string.pc_appearing_artists),
                         onArtistClick = { navController.navigate("artist/${it.id}") },
                         modifier = Modifier.padding(top = 25.dp),
                     )

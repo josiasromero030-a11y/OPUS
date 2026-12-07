@@ -265,4 +265,8 @@
         <item quantity="one">%1$d older import needs its link, so re-sync it from its own menu.</item>
         <item quantity="other">%1$d older imports need their link, so re-sync them from their own menus.</item>
     </plurals>
+    <string name="pc_end_of_album">END OF ALBUM</string>
+    <string name="pc_end_of_playlist">END OF PLAYLIST</string>
+    <string name="pc_guest_artists">Guest artists</string>
+    <string name="pc_appearing_artists">Artists featured</string>
 </resources>

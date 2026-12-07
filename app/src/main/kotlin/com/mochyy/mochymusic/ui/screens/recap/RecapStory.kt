@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusPage
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.util.Log
@@ -188,6 +191,8 @@ internal fun RecapStoryHost(
         ),
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val lightBars = mutableRecapLightBars()
+        val light = lightBars.value
         SideEffect {
             window?.run {
                 setWindowAnimations(0)
@@ -223,8 +228,8 @@ internal fun RecapStoryHost(
                 }
                 WindowCompat.setDecorFitsSystemWindows(this, false)
                 WindowCompat.getInsetsController(this, decorView).apply {
-                    isAppearanceLightStatusBars = false
-                    isAppearanceLightNavigationBars = false
+                    isAppearanceLightStatusBars = light
+                    isAppearanceLightNavigationBars = light
                 }
             }
         }
@@ -238,11 +243,17 @@ internal fun RecapStoryHost(
             onDispose { if (wasPlaying) player.play() }
         }
 
-        RecapStory(data, anchors, payload, caption, exitRequests, onCovered, onReturned, onClosed)
+        RecapStory(data, anchors, payload, caption, exitRequests, onCovered, onReturned, onClosed, lightBars)
     }
 }
 
 // the song a moment of the story plays, and whether it may play right now
+@Composable
+private fun mutableRecapLightBars(): androidx.compose.runtime.MutableState<Boolean> {
+    val light = !LocalOpusDarkTheme.current
+    return remember(light) { mutableStateOf(light) }
+}
+
 private data class SnippetCue(val songId: String?, val paused: Boolean, val live: Boolean)
 
 @Composable
@@ -255,7 +266,11 @@ private fun RecapStory(
     onCovered: () -> Unit,
     onReturned: () -> Unit,
     onClosed: () -> Unit,
+    lightBars: androidx.compose.runtime.MutableState<Boolean>,
 ) {
+    val page = OpusPage
+    val foreground = OpusForeground
+    val dark = LocalOpusDarkTheme.current
     val context = LocalContext.current
     val database = LocalDatabase.current
     val playerConnection = LocalPlayerConnection.current
@@ -656,6 +671,9 @@ private fun RecapStory(
             zoomTarget[1] = top + room / 2f
         }
 
+        val lightChapter = !dark && timeline.currentChapter.grey
+        val chapterInk = if (lightChapter) foreground else Color.White
+        SideEffect { lightBars.value = lightChapter }
         val cardShowing by remember { derivedStateOf { cardAlpha.value > 0.005f } }
         val hintShowing by remember { derivedStateOf { timeline.isHintOpen || hintAlpha.value > 0.005f } }
 
@@ -666,7 +684,7 @@ private fun RecapStory(
                     .fillMaxSize()
                     .graphicsLayer { alpha = reveal.value }
                     .drawWithContent {
-                        drawRect(Color.Black, alpha = backdropAlpha.value)
+                        drawRect(page, alpha = backdropAlpha.value)
                         drawContent()
                     },
             ) {
@@ -766,13 +784,14 @@ private fun RecapStory(
                                     )
                                 }
                             }
-                            RecapWatermark(Modifier.align(Alignment.BottomStart), bottom = 28.dp)
+                            RecapWatermark(Modifier.align(Alignment.BottomStart), bottom = 28.dp, ink = chapterInk)
                         }
 
                         RecapProgressBar(
                             segmentCount = timeline.chapters.size,
                             activeIndex = { timeline.currentIndex },
                             activeProgress = { timeline.progress },
+                            ink = chapterInk,
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()

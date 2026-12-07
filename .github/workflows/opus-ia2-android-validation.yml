@@ -6,13 +6,9 @@ permissions:
   actions: read
 jobs:
   android-smoke:
-    name: Android (navigation)
+    name: Android (OPUS 03 appearance)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      BASELINE_RUN: '47564434258'
-      BASELINE_SHA: 220f7ea5595c22f1b06ea2bd2cb565f152740d1a
-      SCENARIO: navigation
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -22,29 +18,20 @@ jobs:
         with:
           name: Opus-Vintage-debug
           path: apk
-      - name: Verify candidate and find the original baseline
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify the signed APK and prepare the media fixture tool
         shell: bash
         run: |
-          set -euo pipefail
           (cd apk && sha256sum -c SHA256SUMS)
-          mkdir -p android-evidence
-          test "$(gh run view "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$BASELINE_SHA"
-          available="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BASELINE_RUN/artifacts" --jq '.artifacts[] | select(.name == "Opus-Vintage-debug" and .expired == false) | .id')"
-          if [[ -n "$available" ]]; then
-            gh run download "$BASELINE_RUN" --repo "$GITHUB_REPOSITORY" -n Opus-Vintage-debug -D baseline
-            (cd baseline && sha256sum -c SHA256SUMS)
-          else
-            echo "The baseline artifact has expired." > android-evidence/baseline-unavailable.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
           fi
-      - name: Test the APK on Android
+      - name: Check OPUS 03 appearance on Android
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p android-evidence
-          printf 'Scenario: %s\nCandidate run: %s\nCandidate source: %s\nBaseline run: %s\nBaseline source: %s\n' \
-            "$SCENARIO" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$BASELINE_RUN" "$BASELINE_SHA" > android-evidence/provenance.txt
+          printf 'Candidate run: %s\nCandidate source: %s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > android-evidence/provenance.txt
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
@@ -75,16 +62,11 @@ jobs:
           adb shell wm dismiss-keyguard
           adb shell wm size "${width}x${height}"
           adb shell wm density "$density"
-          baseline_result=0
-          if [[ -f baseline/Opus-Vintage-universal-foss-debug.apk ]]; then
-            python3 scripts/opus-android-smoke.py baseline/Opus-Vintage-universal-foss-debug.apk android-evidence base "$SCENARIO" || baseline_result=$?
-          fi
-          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate "$SCENARIO"
-          exit "$baseline_result"
+          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate u03-appearance
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Opus-Android-smoke-${{ matrix.scenario }}
+          name: Opus-Android-U03-appearance
           path: android-evidence/
           if-no-files-found: error
           retention-days: 14

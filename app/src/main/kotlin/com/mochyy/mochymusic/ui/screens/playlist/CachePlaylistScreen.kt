@@ -50,7 +50,7 @@ import com.mochyy.mochymusic.ui.component.EmptyPlaceholder
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
-import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
+import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSortControl
 import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSelectTick
@@ -274,12 +274,13 @@ fun CachePlaylistScreen(
 
         if (query.text.isBlank() && sortedSongs.isNotEmpty()) {
             item(key = "end_of_line") {
-                PlaylistEndOfLine(songCount = sortedSongs.size, totalSeconds = totalSeconds)
+                CollectionEndOfLine(songCount = sortedSongs.size, totalSeconds = totalSeconds)
             }
             if (featuredArtists.isNotEmpty()) {
                 item(key = "featured_artists") {
                     FeaturedArtistsRow(
                         artists = featuredArtists,
+                        title = stringResource(R.string.pc_appearing_artists),
                         onArtistClick = { navController.navigate("artist/${it.id}") },
                         modifier = Modifier.padding(top = 25.dp),
                     )

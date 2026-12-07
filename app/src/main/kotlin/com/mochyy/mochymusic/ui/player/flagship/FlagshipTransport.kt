@@ -778,7 +778,7 @@ private fun ShuffleGlyph(selected: Boolean, modifier: Modifier = Modifier) {
         androidx.compose.material3.Icon(
             painter = painterResource(R.drawable.podium_shuffle),
             contentDescription = stringResource(R.string.shuffle),
-            tint = if (selected) com.mochyy.mochymusic.ui.component.OpusSelectionBlue else OpusForeground,
+            tint = if (selected) com.mochyy.mochymusic.ui.theme.OpusAccentForeground else OpusForeground,
             modifier = Modifier.size(21.dp),
         )
     }

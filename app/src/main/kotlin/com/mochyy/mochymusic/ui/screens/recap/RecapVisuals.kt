@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import android.content.Context
 import android.os.Build
 import android.util.LruCache
@@ -62,18 +63,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.ColorUtils
 import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.toBitmap
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.resize
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -402,45 +395,8 @@ internal object RecapPalettes {
     suspend fun extract(context: Context, url: String?): RecapPalette {
         if (url.isNullOrBlank()) return RecapPalette.Fallback
         cache.get(url)?.let { return it }
-        return try {
-            withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(context)
-                    .data(url.resize(120, 120))
-                    .size(96, 96)
-                    .allowHardware(false)
-                    .build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap()
-                    ?: return@withContext RecapPalette.Fallback
-                val palette = withContext(Dispatchers.Default) {
-                    val p = Palette.from(bitmap).maximumColorCount(16).generate()
-                    val dominant = p.swatches.maxByOrNull { it.population }?.rgb ?: return@withContext RecapPalette.Fallback
-                    RecapPalette(
-                        c0 = tone(dominant, 0.30f, 0f),
-                        c1 = tone(p.vibrantSwatch?.rgb ?: p.lightVibrantSwatch?.rgb ?: dominant, 0.35f, 14f),
-                        c2 = tone(p.darkVibrantSwatch?.rgb ?: p.darkMutedSwatch?.rgb ?: dominant, 0.19f, -10f),
-                        c3 = tone(p.mutedSwatch?.rgb ?: p.lightMutedSwatch?.rgb ?: dominant, 0.26f, 24f),
-                    )
-                }
-                cache.put(url, palette)
-                palette
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            RecapPalette.Fallback
-        }
-    }
-
-    // the swatch's hue at a fixed lightness, saturation capped; [hueShift] keeps two swatches of
-    // the same colour from collapsing into one flat tone
-    private fun tone(argb: Int, lightness: Float, hueShift: Float): Color {
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(argb, hsl)
-        val grey = hsl[1] < 0.08f
-        hsl[0] = (hsl[0] + if (grey) 0f else hueShift + 360f) % 360f
-        hsl[1] = if (grey) hsl[1] else hsl[1].coerceIn(0.32f, 0.68f)
-        hsl[2] = lightness
-        return Color(ColorUtils.HSLToColor(hsl))
+        val palette = vintageCoverColors(context, url) ?: return RecapPalette.Fallback
+        return RecapPalette(palette.side, palette.top, palette.bottom, palette.accent).also { cache.put(url, it) }
     }
 }
 
