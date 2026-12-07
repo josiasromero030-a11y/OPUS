@@ -1,24 +1,32 @@
 import com.android.tools.smali.dexlib2.DexFileFactory;
+import com.android.tools.smali.dexlib2.Opcode;
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile;
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
+import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c;
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference;
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction35c;
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference;
 import com.android.tools.smali.dexlib2.rewriter.DexRewriter;
+import com.android.tools.smali.dexlib2.rewriter.InstructionRewriter;
 import com.android.tools.smali.dexlib2.rewriter.Rewriter;
 import com.android.tools.smali.dexlib2.rewriter.RewriterModule;
 import com.android.tools.smali.dexlib2.rewriter.Rewriters;
 import com.android.tools.smali.dexlib2.writer.pool.DexPool;
 import java.io.File;
 import java.util.HashSet;
+import java.util.List;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 // The probe only runs on API 34. Use platform time for AndroidX test event
 // timestamps so that the probe can share the target's backported Java runtime.
 class OpusQaProbeDex {
     public static void main(String[] args) throws Exception {
         var original = DexFileFactory.loadDexFile(new File(args[0]), null);
-        if (args.length == 3) {
-            verifyUpdaterLinkage(original, new File(args[2]));
-        }
+        verifyUpdaterLinkage(original, new File(args[2]));
+        boolean replay = args.length == 4 && args[3].equals("--wait-for-notification");
+        var redirected = new AtomicBoolean();
         var rewriter = new DexRewriter(new RewriterModule() {
             @Override
             public Rewriter<String> getTypeRewriter(Rewriters rewriters) {
@@ -28,8 +36,38 @@ class OpusQaProbeDex {
                     default -> type;
                 };
             }
+
+            @Override
+            public Rewriter<Instruction> getInstructionRewriter(Rewriters rewriters) {
+                if (!replay) {
+                    return super.getInstructionRewriter(rewriters);
+                }
+                return new InstructionRewriter(rewriters) {
+                    @Override
+                    public Instruction rewrite(Instruction instruction) {
+                        if (instruction.getOpcode() == Opcode.INVOKE_VIRTUAL
+                                && instruction instanceof Instruction35c call
+                                && call.getReference() instanceof MethodReference method
+                                && method.getDefiningClass().equals("Landroid/app/NotificationManager;")
+                                && method.getName().equals("getActiveNotifications")
+                                && method.getParameterTypes().isEmpty()) {
+                            redirected.set(true);
+                            var helper = new ImmutableMethodReference(
+                                "Lcom/mochyy/mochymusic/core/updater/OpusQaNotification;",
+                                "awaitActiveNotifications", List.of(method.getDefiningClass()), method.getReturnType()
+                            );
+                            return new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, call.getRegisterC(),
+                                0, 0, 0, 0, helper);
+                        }
+                        return super.rewrite(instruction);
+                    }
+                };
+            }
         });
         DexPool.writeTo(args[1], rewriter.getDexFileRewriter().rewrite(original));
+        if (replay && !redirected.get()) {
+            throw new IllegalStateException("The archived QA probe did not call getActiveNotifications");
+        }
     }
 
     private static boolean updaterApi(String type) {

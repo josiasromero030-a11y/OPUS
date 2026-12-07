@@ -106,7 +106,8 @@ class OpusUpdateDeviceTest {
 
         Log.i("OpusUpdaterQA", "Posting and checking the Android notification")
         maybeNotifyUpdate(context, release)
-        val notifications = requireNotNull(context.getSystemService(NotificationManager::class.java)).activeNotifications
+        val manager = requireNotNull(context.getSystemService(NotificationManager::class.java))
+        val notifications = OpusQaNotification.awaitActiveNotifications(manager)
         assertTrue(notifications.any {
             it.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.contains("1.0.1") == true
         })

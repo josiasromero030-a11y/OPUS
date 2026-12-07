@@ -26,11 +26,23 @@ jobs:
         id: reuse
         env:
           QA_SOURCE_SHA: 08696964fa76ab5d7bf11a01370642241baa73d7
+          QA_REPLAY_SHA: 9aea684501b1293c89bede3fe03f24a877c80c19
+          QA_TEST_BLOB: 1e7fdd49a8f3303d57c4ef285997140595db4d22
         run: |
           echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          test_file=app/src/androidTest/kotlin/com/mochyy/mochymusic/core/updater/OpusUpdateDeviceTest.kt
           if [[ "$GITHUB_REPOSITORY" == josiasromero030-a11y/OPUS ]] &&
-            git diff --quiet "$QA_SOURCE_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' ':!app/src/androidTest/**' ':!scripts/release/verify_opus_update_device.py' \
-              ':!scripts/release/prepare_opus_qa_probe.sh' ':!scripts/release/OpusQaProbeDex.java'; then
+            [[ "$(git hash-object "$test_file")" == "$QA_TEST_BLOB" ]] &&
+            git diff --quiet "$QA_REPLAY_SHA" HEAD -- . ":!$test_file" \
+              ':!app/src/androidTest/java/com/mochyy/mochymusic/core/updater/OpusQaNotification.java' \
+              ':!.github/workflows/opus-updater-qa.yml' ':!scripts/release/OpusQaProbeDex.java' \
+              ':!scripts/release/prepare_opus_qa_probe.sh'; then
+            echo 'replay=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$GITHUB_REPOSITORY" == josiasromero030-a11y/OPUS ]] &&
+            git diff --quiet "$QA_SOURCE_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' ':!app/src/androidTest/**' \
+              ':!scripts/release/verify_opus_update_device.py' ':!scripts/release/OpusQaProbeDex.java' ':!scripts/release/prepare_opus_qa_probe.sh'; then
             echo "source=$QA_SOURCE_SHA" >> "$GITHUB_OUTPUT"
             echo "reuse=true" >> "$GITHUB_OUTPUT"
           fi
@@ -40,6 +52,20 @@ jobs:
           name: OPUS-updater-optimized-QA
           path: prior-qa
           run-id: 47896556025
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: steps.reuse.outputs.replay == 'true'
+        with:
+          name: OPUS-updater-optimized-QA
+          path: prior-qa
+          run-id: 47916803655
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: steps.reuse.outputs.replay == 'true'
+        with:
+          name: OPUS-updater-QA-instrumentation
+          path: prior-probe
+          run-id: 47916803655
           github-token: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
@@ -59,20 +85,26 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.reuse.outputs.replay != 'true'
         with:
           cache-disabled: true
       - name: Prepare Android SDK and disposable QA keys
+        env:
+          REPLAY_QA: ${{ steps.reuse.outputs.replay }}
         run: |
           set -euo pipefail
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          "$sdkmanager" --list > "$RUNNER_TEMP/opus-sdk-list.txt"
-          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/opus-sdk-list.txt")"
-          test -n "$platform"
+          packages=("build-tools;37.0.0" emulator "platforms;android-34" "system-images;android-34;google_apis;x86_64")
+          if [[ "$REPLAY_QA" != true ]]; then
+            "$sdkmanager" --list > "$RUNNER_TEMP/opus-sdk-list.txt"
+            platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/opus-sdk-list.txt")"
+            test -n "$platform"
+            packages+=("$platform" "ndk;27.0.12077973" "cmake;3.22.1")
+          fi
           set +o pipefail
           yes | "$sdkmanager" --licenses > /dev/null
           set -o pipefail
-          "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1" \
-            emulator "platforms;android-34" "system-images;android-34;google_apis;x86_64"
+          "$sdkmanager" "${packages[@]}"
           mkdir -p "$HOME/.android" "$RUNNER_TEMP/opus-qa"
           if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
             keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
@@ -83,6 +115,7 @@ jobs:
             -alias wrong -keypass android -keyalg RSA -keysize 2048 -validity 10 -dname "CN=OPUS QA wrong key"
 
       - name: Build distinct and optimized QA versions
+        if: steps.reuse.outputs.replay != 'true'
         env:
           REUSE_QA: ${{ steps.reuse.outputs.reuse }}
           QA_SOURCE_SHA: ${{ steps.reuse.outputs.source }}
@@ -114,6 +147,7 @@ jobs:
             git worktree add --detach "$build_root" "$QA_SOURCE_SHA"
             cp app/src/androidTest/kotlin/com/mochyy/mochymusic/core/updater/OpusUpdateDeviceTest.kt \
               "$build_root/app/src/androidTest/kotlin/com/mochyy/mochymusic/core/updater/"
+            cp -R app/src/androidTest/java "$build_root/app/src/androidTest/"
             # The original runner's disposable key is gone. Keep the application payloads
             # and share a new QA certificate with this run's instrumentation.
             for version in 1000 1001; do
@@ -195,7 +229,9 @@ jobs:
             "$tools/apksigner" verify --print-certs "$apk" > "opus-qa-evidence/certificate-$version.txt"
           done
 
-      - name: Verify linkage and use the target Java backport
+      - name: Prepare and verify the instrumentation APK
+        env:
+          REPLAY_QA: ${{ steps.reuse.outputs.replay }}
         run: bash scripts/release/prepare_opus_qa_probe.sh
 
       - uses: actions/upload-artifact@v4
@@ -226,7 +262,7 @@ jobs:
           emulator_pid=$!
           collect_evidence() {
             timeout 12 adb logcat -d -v threadtime -s 'OpusUpdaterQA:I' 'AndroidJUnitRunner:D' \
-              'TestRunner:D' 'AndroidRuntime:E' 'MochyCrash:E' 'ActivityManager:I' > opus-qa-evidence/logcat.txt || true
+              'TestRunner:D' 'AndroidRuntime:E' 'MochyCrash:E' 'ActivityManager:I' 'ActivityTaskManager:I' 'NotificationService:I' > opus-qa-evidence/logcat.txt || true
             timeout 12 adb shell dumpsys activity processes > opus-qa-evidence/android-processes.txt || true
             timeout 8 adb emu kill || kill "$emulator_pid" || true
           }
