@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.DarkArtworkSystemBars
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
@@ -390,6 +391,7 @@ fun PlaylistDetailScaffold(
     val pageSurface = MaterialTheme.colorScheme.background
     // Liked collections already supply their own palette and drawing rules.
     val fieldUrl = coverUrl.takeUnless { coverPalette != null }
+    DarkArtworkSystemBars(fieldUrl != null)
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).side else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
     val artworkBase = animateColorAsState(

@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.DarkArtworkSystemBars
 import androidx.compose.runtime.rememberUpdatedState
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 import androidx.compose.runtime.CompositionLocalProvider
@@ -167,6 +168,7 @@ internal fun SimilarPage(
 
     val surface = MaterialTheme.colorScheme.background
     val hasArtwork = !bandImageUrl.isNullOrBlank()
+    DarkArtworkSystemBars(hasArtwork)
     val color = if (hasArtwork) rememberModernPalette(bandImageUrl).side else surface
     val background = rememberUpdatedState(color)
 

@@ -427,15 +427,31 @@ def check_update04(apk, directory):
             if scroll_to({"Decoder", "Decodificador"}, evidence):
                 capture(evidence, "stream-info")
                 captures[theme].append("stream-info")
-            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            for _ in range(2):
+                adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                time.sleep(0.6)
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
+
         if liked and click({"Liked", "Me gusta"}, evidence, attempts=2):
             time.sleep(1)
             if (has_text({"Your likes", "Tus me gusta"}, evidence)
                     and scroll_to({"END OF YOUR FAVORITES", "FIN DE TUS FAVORITOS"}, evidence)):
                 capture(evidence, "favorites")
                 captures[theme].append("favorites")
+
+        if click({"Your Library", "Tu biblioteca"}, evidence, attempts=2):
+            local = {"Local & downloaded", "Local y descargas"}
+            for _ in range(3):
+                if click(local, evidence, attempts=1):
+                    time.sleep(1)
+                    if (scroll_to({"Songs", "Canciones"}, evidence, activate=True)
+                            and scroll_to({"END OF PLAYLIST", "FIN DE PLAYLIST"}, evidence)):
+                        capture(evidence, "local-playlist")
+                        captures[theme].append("local-playlist")
+                    break
+                adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                time.sleep(0.75)
         (evidence / "checks.txt").write_text("\n".join(captures[theme]) + "\n")
         if log_errors(evidence):
             raise RuntimeError(f"Cierre inesperado durante la prueba de apariencia ({theme})")

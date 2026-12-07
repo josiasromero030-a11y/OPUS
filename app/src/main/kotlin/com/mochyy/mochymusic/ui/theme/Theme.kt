@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.theme
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavBackStackEntry
 import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -100,6 +105,19 @@ internal fun opusColor(dark: Color, light: Color): Color =
     if (LocalOpusDarkTheme.current) dark else light
 
 internal val LocalArtworkForeground = compositionLocalOf<Color?> { null }
+internal val LocalDarkArtworkEntries = staticCompositionLocalOf<SnapshotStateMap<String, Unit>?> { null }
+
+/** Keep system glyphs readable on a dark artwork destination, including during tab changes. */
+@Composable
+internal fun DarkArtworkSystemBars(active: Boolean) {
+    if (!active) return
+    val entries = LocalDarkArtworkEntries.current ?: return
+    val entry = LocalViewModelStoreOwner.current as? NavBackStackEntry ?: return
+    DisposableEffect(entries, entry.id) {
+        entries[entry.id] = Unit
+        onDispose { entries.remove(entry.id) }
+    }
+}
 private val LocalOpusSecondaryInk = compositionLocalOf { Color(0xFFAAAAAE) }
 
 /** Readable foreground chosen from the actual artwork, not the app's theme. */

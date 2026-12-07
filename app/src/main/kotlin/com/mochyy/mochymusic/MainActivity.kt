@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic
 
+import androidx.compose.runtime.mutableStateMapOf
+import com.mochyy.mochymusic.ui.theme.LocalDarkArtworkEntries
 import app.podium.LocalVintageLaunch
 import app.podium.OpusVintage
 import android.Manifest
@@ -671,6 +673,7 @@ class MainActivity : ComponentActivity() {
                 val hideAppChrome = remember { mutableStateOf(false) }
                 val openVintage: () -> Unit = { setVintageMode(true) }
                 val artistStatusBackdrop = remember { mutableStateOf(false) }
+                val darkArtworkEntries = remember { mutableStateMapOf<String, Unit>() }
                 val focusManager = LocalFocusManager.current
                 val density = LocalDensity.current
                 val cutoutInsets = WindowInsets.displayCutout
@@ -812,9 +815,11 @@ class MainActivity : ComponentActivity() {
                     androidx.compose.runtime.snapshotFlow {
                         val darkChrome = useDarkTheme || !launchIntro.done
                         val playerOpen = playerCoversSystemBars.value
-                        val darkStatus = darkChrome || playerOpen ||
+                        val darkArtwork = navBackStackEntry?.id?.let(darkArtworkEntries::containsKey) == true
+                        val darkStatus = darkChrome || playerOpen || darkArtwork ||
                             (currentRoute == "artist/{artistId}" && artistStatusBackdrop.value)
-                        val darkNavigation = darkChrome || (playerOpen && !playerMenuCoversNavigation.value)
+                        val darkNavigation = darkChrome ||
+                            (if (playerOpen) !playerMenuCoversNavigation.value else darkArtwork)
                         darkStatus to darkNavigation
                     }.collect { (darkStatus, darkNavigation) ->
                         setSystemBarAppearance(darkStatus, darkNavigation)
@@ -996,6 +1001,7 @@ class MainActivity : ComponentActivity() {
                     LocalHideAppChrome provides hideAppChrome,
                     LocalVintageLaunch provides openVintage,
                     LocalArtistStatusBackdrop provides artistStatusBackdrop,
+                    LocalDarkArtworkEntries provides darkArtworkEntries,
                     LocalArtworkColor provides themeColor,
                     LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,
                     LocalDownloadUtil provides downloadUtil,
