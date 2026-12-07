@@ -19,6 +19,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 95
+    outputs:
+      debug-apk: ${{ steps.debug_apk.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -123,6 +125,7 @@ jobs:
           (cd artifact && sha256sum Opus-Vintage-universal-foss-debug.apk > SHA256SUMS)
           printf 'Source: %s\nBased on Mochy Music by realidkroo, GPL-3.0. https://github.com/realidkroo/Mochy-Music\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        id: debug_apk
         with:
           name: Opus-Vintage-debug
           path: artifact/
@@ -141,7 +144,8 @@ jobs:
           build_args=(
             -I "$RUNNER_TEMP/opus-plugin-repositories.gradle"
             :app:assembleArm64FossProfileable :app:assembleUniversalFossProfileable
-            --no-configuration-cache --console=plain --warning-mode summary --max-workers=3
+            -Pkotlin.daemon.jvmargs=-Xmx8g --no-parallel --max-workers=1
+            --no-configuration-cache --console=plain --warning-mode summary
           )
           build_optimized() {
             local source_dir="$1"
@@ -234,7 +238,7 @@ jobs:
           echo '::warning::OPUS baseline Crossmix assertion reproduced. See the job log for the measured blend duration.'
           echo 'The Crossmix suite reproduced the baseline Filter sweep duration failure. The remaining tests passed.' >> "$GITHUB_STEP_SUMMARY"
   android:
-    if: github.ref == 'refs/heads/feat/opus-ia2-stability-visual-refinements'
+    if: ${{ !cancelled() && github.ref == 'refs/heads/feat/opus-ia2-stability-visual-refinements' && needs.build.outputs.debug-apk != '' }}
     needs: build
     uses: ./.github/workflows/opus-ia2-android-validation.yml
     permissions:

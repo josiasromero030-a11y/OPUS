@@ -1,12 +1,20 @@
 name: OPUS IA 2 - Validación Android
 on:
   workflow_call:
+    inputs:
+      same-run:
+        type: boolean
+        default: true
+  push:
+    branches: [feat/opus-ia2-stability-visual-refinements]
+    paths:
+      - '.github/workflows/opus-ia2-android-validation.yml'
 permissions:
   contents: read
   actions: read
 jobs:
   android-smoke:
-    name: Android (OPUS 04 appearance)
+    name: Android (appearance and performance)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -14,10 +22,34 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Identify the candidate APK
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAME_RUN: ${{ inputs.same-run == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id="$GITHUB_RUN_ID"
+          source="$GITHUB_SHA"
+          # For a validation-only push, use the APK from the preceding application commit.
+          if [[ "$SAME_RUN" != true ]]; then
+            source="$(jq -r .before "$GITHUB_EVENT_PATH")"
+            if ! git diff --quiet "$source" "$GITHUB_SHA" -- app modules providers gradle gradle.properties settings.gradle.kts build.gradle.kts; then
+              echo "::error::Validation-only runs require identical application sources."
+              exit 1
+            fi
+            run_id="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/opus-vintage-debug.yml/runs" \
+              -f "head_sha=$source" --jq '.workflow_runs[0].id // empty')"
+          fi
+          test -n "$run_id"
+          printf 'run=%s\nsource=%s\n' "$run_id" "$source" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: Opus-Vintage-debug
           path: apk
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.candidate.outputs.run }}
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -33,12 +65,15 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
-      - name: Check OPUS 04 appearance on Android
+      - name: Check OPUS appearance and navigation on Android
+        env:
+          CANDIDATE_APK_RUN: ${{ steps.candidate.outputs.run }}
+          CANDIDATE_APK_SOURCE: ${{ steps.candidate.outputs.source }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p android-evidence
-          printf 'Candidate run: %s\nCandidate source: %s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > android-evidence/provenance.txt
+          printf 'Candidate run: %s\nCandidate source: %s\n' "$CANDIDATE_APK_RUN" "$CANDIDATE_APK_SOURCE" > android-evidence/provenance.txt
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_USER_HOME="$RUNNER_TEMP/opus-android/.android"
