@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: opus-updater-qa-${{ github.ref }}
@@ -20,6 +21,25 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Check if the existing QA APKs match the app source
+        id: reuse
+        env:
+          QA_SOURCE_SHA: 08696964fa76ab5d7bf11a01370642241baa73d7
+        run: |
+          echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REPOSITORY" == josiasromero030-a11y/OPUS ]] &&
+            git diff --quiet "$QA_SOURCE_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' ':!app/src/androidTest/**'; then
+            echo "source=$QA_SOURCE_SHA" >> "$GITHUB_OUTPUT"
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.reuse.outputs.reuse == 'true'
+        with:
+          name: OPUS-updater-optimized-QA
+          path: prior-qa
+          run-id: 47896556025
+          github-token: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: OPUS-manual-firma-oficial
@@ -62,6 +82,9 @@ jobs:
             -alias wrong -keypass android -keyalg RSA -keysize 2048 -validity 10 -dname "CN=OPUS QA wrong key"
 
       - name: Build distinct and optimized QA versions
+        env:
+          REUSE_QA: ${{ steps.reuse.outputs.reuse }}
+          QA_SOURCE_SHA: ${{ steps.reuse.outputs.source }}
         run: |
           set -euo pipefail
           qa="$RUNNER_TEMP/opus-qa"
@@ -78,13 +101,32 @@ jobs:
           tools="$ANDROID_HOME/build-tools/37.0.0"
           args=(-I "$qa/plugin-repositories.gradle" -PopusUpdaterTest=true --no-daemon --no-configuration-cache --no-parallel --max-workers=1 --console=plain)
           copy_release() {
-            mapfile -t apks < <(find app/build/outputs/apk/universalFoss/release -maxdepth 1 -type f -name '*.apk')
+            mapfile -t apks < <(find "$1/app/build/outputs/apk/universalFoss/release" -maxdepth 1 -type f -name '*.apk')
             test "${#apks[@]}" -eq 1
-            cp "${apks[0]}" "$1"
+            cp "${apks[0]}" "$2"
           }
-          bash ./gradlew :app:assembleUniversalFossRelease "${args[@]}" \
-            -PopusVersion=1.0.1-dev.1 -PopusVersionCode=1001
-          copy_release opus-qa-apks/OPUS-QA-1001-universal.apk
+          build_root="$PWD"
+          if [[ "$REUSE_QA" == true ]]; then
+            (cd prior-qa && sha256sum -c SHA256SUMS)
+            cp prior-qa/SHA256SUMS opus-qa-evidence/source-apk-hashes.txt
+            build_root="$qa/original-source"
+            git worktree add --detach "$build_root" "$QA_SOURCE_SHA"
+            cp app/src/androidTest/kotlin/com/mochyy/mochymusic/core/updater/OpusUpdateDeviceTest.kt \
+              "$build_root/app/src/androidTest/kotlin/com/mochyy/mochymusic/core/updater/"
+            # The original runner's disposable key is gone. Keep the application payloads
+            # and share a new QA certificate with this run's instrumentation.
+            for version in 1000 1001; do
+              apk="OPUS-QA-$version-universal.apk"
+              "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+                --ks-key-alias androiddebugkey --out "opus-qa-apks/$apk" "prior-qa/$apk"
+            done
+            printf 'Reused application source %s from Actions run 47896556025. APKs received a new disposable QA certificate.\n' \
+              "$QA_SOURCE_SHA" >> opus-qa-evidence/provenance.txt
+          else
+            bash ./gradlew :app:assembleUniversalFossRelease "${args[@]}" \
+              -PopusVersion=1.0.1-dev.1 -PopusVersionCode=1001
+            copy_release "$build_root" opus-qa-apks/OPUS-QA-1001-universal.apk
+          fi
           cp opus-qa-apks/OPUS-QA-1001-universal.apk "$qa/fixtures/next.apk"
           "$tools/apksigner" sign --ks "$qa/different.jks" --ks-pass pass:android --ks-key-alias wrong \
             --out "$qa/fixtures/different-key.apk" "$qa/fixtures/next.apk"
@@ -103,9 +145,37 @@ jobs:
           }
           make_fixture app.opus.music.wrong 1001 wrong-package.apk
           make_fixture app.opus.music.updatertest 999 previous.apk
-          bash ./gradlew :app:assembleUniversalFossRelease :app:assembleUniversalFossReleaseAndroidTest \
-            "${args[@]}" -PopusVersion=1.0.0-dev.1 -PopusVersionCode=1000 -PopusQaFixtures="$qa/fixtures"
-          copy_release opus-qa-apks/OPUS-QA-1000-universal.apk
+          # AGP compiles the tested app to generate the R8 mapping for this test APK.
+          (cd "$build_root" && bash ./gradlew :app:assembleUniversalFossRelease :app:assembleUniversalFossReleaseAndroidTest \
+            "${args[@]}" -PopusVersion=1.0.0-dev.1 -PopusVersionCode=1000 -PopusQaFixtures="$qa/fixtures")
+          copy_release "$build_root" "$qa/instrumented-target.apk"
+          if [[ "$REUSE_QA" == true ]]; then
+            # Keep the existing 1000 when its DEX and resource IDs match the test build.
+            if python3 - opus-qa-apks/OPUS-QA-1000-universal.apk "$qa/instrumented-target.apk" <<'PY'
+          from sys import argv
+          from zipfile import ZipFile
+
+          def payload(path):
+              with ZipFile(path) as apk:
+                  return {
+                      name: apk.read(name) for name in apk.namelist()
+                      if name.endswith(".dex") or name == "resources.arsc"
+                  }
+
+          raise SystemExit(payload(argv[1]) != payload(argv[2]))
+          PY
+            then
+              echo 'QA 1000 reused after matching DEX and resource IDs to the instrumentation build.' >> opus-qa-evidence/provenance.txt
+            else
+              cp "$qa/instrumented-target.apk" opus-qa-apks/OPUS-QA-1000-universal.apk
+              echo 'QA 1000 uses the instrumentation build because the DEX or resource IDs did not match the previous artifact.' >> opus-qa-evidence/provenance.txt
+            fi
+          else
+            cp "$qa/instrumented-target.apk" opus-qa-apks/OPUS-QA-1000-universal.apk
+          fi
+          mapfile -t probe < <(find "$build_root/app/build/outputs/apk/androidTest" -type f -name '*.apk')
+          test "${#probe[@]}" -eq 1
+          cp "${probe[0]}" "$qa/probe.apk"
           (cd opus-qa-apks && sha256sum *.apk > SHA256SUMS && sha256sum -c SHA256SUMS)
           cp opus-qa-apks/SHA256SUMS opus-qa-evidence/
           for version in 1000 1001; do
@@ -120,8 +190,15 @@ jobs:
           path: opus-qa-apks/
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPUS-updater-QA-instrumentation
+          path: ${{ runner.temp }}/opus-qa/probe.apk
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Verify update on Android with no production publication
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
@@ -132,29 +209,43 @@ jobs:
             -k "system-images;android-34;google_apis;x86_64"
           "$ANDROID_HOME/emulator/emulator" -avd OpusUpdater -no-window -no-audio -no-snapshot -no-boot-anim \
             -no-metrics -accel on -gpu swangle -feature -Vulkan -cores 4 -memory 4096 > opus-qa-evidence/emulator.log 2>&1 &
-          trap 'adb emu kill || true' EXIT
+          emulator_pid=$!
+          collect_evidence() {
+            timeout 12 adb logcat -d -v threadtime -s 'OpusUpdaterQA:I' 'AndroidJUnitRunner:D' \
+              'TestRunner:D' 'AndroidRuntime:E' 'MochyCrash:E' 'ActivityManager:I' > opus-qa-evidence/logcat.txt || true
+            timeout 12 adb shell dumpsys activity processes > opus-qa-evidence/android-processes.txt || true
+            timeout 8 adb emu kill || kill "$emulator_pid" || true
+          }
+          trap collect_evidence EXIT
           timeout 180 adb wait-for-device
-          timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
-          adb install opus-qa-apks/OPUS-QA-1000-universal.apk
-          mapfile -t apk < <(find app/build/outputs/apk/androidTest -type f -name '*.apk')
-          test "${#apk[@]}" -eq 1
-          adb install "${apk[0]}"
+          timeout 180 bash -c 'until [[ "$(timeout 8 adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
+          stage() {
+            local label="$1"
+            shift
+            printf '%s START %s\n' "$(date -u +%T)" "$label" | tee -a opus-qa-evidence/stages.txt
+            "$@"
+            printf '%s DONE %s\n' "$(date -u +%T)" "$label" | tee -a opus-qa-evidence/stages.txt
+          }
+          stage 'Wake screen' timeout 15 adb shell input keyevent KEYCODE_WAKEUP
+          stage 'Dismiss keyguard' timeout 15 adb shell wm dismiss-keyguard
+          stage 'Install QA 1000' timeout 60 adb install opus-qa-apks/OPUS-QA-1000-universal.apk
+          stage 'Install instrumentation' timeout 60 adb install "$RUNNER_TEMP/opus-qa/probe.apk"
           package=app.opus.music.updatertest
-          adb shell pm grant "$package" android.permission.POST_NOTIFICATIONS
-          adb shell appops set "$package" REQUEST_INSTALL_PACKAGES allow
+          stage 'Grant notifications' timeout 15 adb shell pm grant "$package" android.permission.POST_NOTIFICATIONS
+          stage 'Allow installer' timeout 15 adb shell appops set "$package" REQUEST_INSTALL_PACKAGES allow
           test_class=com.mochyy.mochymusic.core.updater.OpusUpdateDeviceTest
           device_test() {
             local screen_test="$1"
-            adb shell am instrument -w -e class "$test_class#$screen_test" \
+            timeout --kill-after=5 100 adb shell am instrument -w -e class "$test_class#$screen_test" \
               "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee "opus-qa-evidence/$screen_test.log"
-            grep -Fq 'OK (1 test)' "opus-qa-evidence/$screen_test.log"
-            ! grep -Eiq 'failure|ignored|assumption_failure' "opus-qa-evidence/$screen_test.log"
+            grep -Fq 'OK (1 test)' "opus-qa-evidence/$screen_test.log" || return 1
+            if grep -Eiq 'failure|ignored|assumption_failure' "opus-qa-evidence/$screen_test.log"; then
+              return 1
+            fi
           }
-          device_test offerDownloadAndOpenInstaller
-          python3 scripts/release/verify_opus_update_device.py opus-qa-evidence | tee opus-qa-evidence/installer.txt
-          device_test verifyInstalledVersionAndPreservedPreferences
+          stage offerDownloadAndOpenInstaller device_test offerDownloadAndOpenInstaller
+          stage 'Confirm Android installer' timeout 145 python3 scripts/release/verify_opus_update_device.py opus-qa-evidence | tee opus-qa-evidence/installer.txt
+          stage verifyInstalledVersionAndPreservedPreferences device_test verifyInstalledVersionAndPreservedPreferences
 
       - uses: actions/upload-artifact@v4
         if: always()
