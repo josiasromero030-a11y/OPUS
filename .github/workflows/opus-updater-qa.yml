@@ -26,10 +26,18 @@ jobs:
         id: reuse
         env:
           QA_SOURCE_SHA: 08696964fa76ab5d7bf11a01370642241baa73d7
+          QA_REPLAY_SHA: 9a428e4b8da0cba54455ee7d8a2b2ce265b80077
         run: |
           echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REPOSITORY" == josiasromero030-a11y/OPUS ]] &&
-            git diff --quiet "$QA_SOURCE_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' ':!app/src/androidTest/**' ':!scripts/release/verify_opus_update_device.py'; then
+            git diff --quiet "$QA_REPLAY_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' \
+              ':!scripts/release/OpusQaProbeDex.java' ':!scripts/release/prepare_opus_qa_probe.sh'; then
+            echo 'replay=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$GITHUB_REPOSITORY" == josiasromero030-a11y/OPUS ]] &&
+            git diff --quiet "$QA_SOURCE_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' ':!app/src/androidTest/**' \
+              ':!scripts/release/verify_opus_update_device.py' ':!scripts/release/OpusQaProbeDex.java' ':!scripts/release/prepare_opus_qa_probe.sh'; then
             echo "source=$QA_SOURCE_SHA" >> "$GITHUB_OUTPUT"
             echo "reuse=true" >> "$GITHUB_OUTPUT"
           fi
@@ -39,6 +47,20 @@ jobs:
           name: OPUS-updater-optimized-QA
           path: prior-qa
           run-id: 47896556025
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: steps.reuse.outputs.replay == 'true'
+        with:
+          name: OPUS-updater-optimized-QA
+          path: prior-qa
+          run-id: 47910764301
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: steps.reuse.outputs.replay == 'true'
+        with:
+          name: OPUS-updater-QA-instrumentation
+          path: prior-probe
+          run-id: 47910764301
           github-token: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
@@ -58,20 +80,26 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.reuse.outputs.replay != 'true'
         with:
           cache-disabled: true
       - name: Prepare Android SDK and disposable QA keys
+        env:
+          REPLAY_QA: ${{ steps.reuse.outputs.replay }}
         run: |
           set -euo pipefail
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          "$sdkmanager" --list > "$RUNNER_TEMP/opus-sdk-list.txt"
-          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/opus-sdk-list.txt")"
-          test -n "$platform"
+          packages=("build-tools;37.0.0" emulator "platforms;android-34" "system-images;android-34;google_apis;x86_64")
+          if [[ "$REPLAY_QA" != true ]]; then
+            "$sdkmanager" --list > "$RUNNER_TEMP/opus-sdk-list.txt"
+            platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/opus-sdk-list.txt")"
+            test -n "$platform"
+            packages+=("$platform" "ndk;27.0.12077973" "cmake;3.22.1")
+          fi
           set +o pipefail
           yes | "$sdkmanager" --licenses > /dev/null
           set -o pipefail
-          "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1" \
-            emulator "platforms;android-34" "system-images;android-34;google_apis;x86_64"
+          "$sdkmanager" "${packages[@]}"
           mkdir -p "$HOME/.android" "$RUNNER_TEMP/opus-qa"
           if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
             keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
@@ -82,6 +110,7 @@ jobs:
             -alias wrong -keypass android -keyalg RSA -keysize 2048 -validity 10 -dname "CN=OPUS QA wrong key"
 
       - name: Build distinct and optimized QA versions
+        if: steps.reuse.outputs.replay != 'true'
         env:
           REUSE_QA: ${{ steps.reuse.outputs.reuse }}
           QA_SOURCE_SHA: ${{ steps.reuse.outputs.source }}
@@ -193,6 +222,11 @@ jobs:
             "$tools/aapt" dump badging "$apk" | sed -n '1p; /native-code:/p' > "opus-qa-evidence/package-$version.txt"
             "$tools/apksigner" verify --print-certs "$apk" > "opus-qa-evidence/certificate-$version.txt"
           done
+
+      - name: Use one Java backport in the instrumentation process
+        env:
+          REPLAY_QA: ${{ steps.reuse.outputs.replay }}
+        run: bash scripts/release/prepare_opus_qa_probe.sh
 
       - uses: actions/upload-artifact@v4
         with:
