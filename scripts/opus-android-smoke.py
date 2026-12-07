@@ -36,16 +36,17 @@ def capture(directory, name):
     save_log(directory, name + ".png", "exec-out", "screencap", "-p")
 
 
-def launch(directory, label):
+def launch(directory, label, *, settle=8, capture_evidence=True):
     startup = adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c",
                   "android.intent.category.LAUNCHER", "-n", ACTIVITY, timeout=120)
     (directory / (label + "-startup.txt")).write_bytes(startup)
     if b"Status: ok" not in startup:
         save_log(directory, label + "-anr.txt", "shell", "dumpsys", "dropbox", "--print", "data_app_anr")
         raise RuntimeError(f"No arrancó {label}. Consultar el resultado de am start")
-    time.sleep(8)
-    save_log(directory, label + "-frames.txt", "shell", "dumpsys", "gfxinfo", PACKAGE, "framestats")
-    capture(directory, label)
+    time.sleep(settle)
+    if capture_evidence:
+        save_log(directory, label + "-frames.txt", "shell", "dumpsys", "gfxinfo", PACKAGE, "framestats")
+        capture(directory, label)
 
 
 def window(directory):
@@ -284,12 +285,15 @@ def exercise(directory, media):
     return "Letras abiertas dos veces"
 
 
-def navigation(directory):
-    launch(directory, "modern-cold")
-    if has_text({"Terms of Use", "Términos de uso"}, directory):
-        raise RuntimeError("El arranque alcanzó la pantalla de términos.")
-    adb("shell", "input", "keyevent", "KEYCODE_HOME")
-    launch(directory, "modern-warm")
+def navigation(directory, startup_samples=1):
+    for index in range(1, startup_samples + 1):
+        adb("shell", "am", "force-stop", PACKAGE)
+        launch(directory, f"modern-cold-{index}", capture_evidence=index == startup_samples)
+        if index == 1 and has_text({"Terms of Use", "Términos de uso"}, directory):
+            raise RuntimeError("El arranque alcanzó la pantalla de términos.")
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        launch(directory, f"modern-warm-{index}", settle=2, capture_evidence=index == startup_samples)
+    save_log(directory, "launch-intro.txt", "logcat", "-d", "-s", "LaunchIntro:D")
     adb("shell", "dumpsys", "gfxinfo", PACKAGE, "reset")
     tabs = (
         ("search", {"Search", "Buscar"}),
@@ -465,6 +469,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("variant", choices=("base", "candidate"))
     parser.add_argument("scenario", choices=("lyrics", "navigation", "light", "dark", "u03-appearance", "u04-appearance"))
+    parser.add_argument("--startup-samples", type=int, choices=range(1, 6), default=1)
     parser.add_argument("--settings-screens", nargs="+", choices=SETTINGS_SCREENS, default=SETTINGS_SCREENS)
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
@@ -489,7 +494,7 @@ def main():
             outcomes[scenario] = exercise(directory, media)
             media.unlink()
         elif scenario == "navigation":
-            outcomes[scenario] = navigation(directory)
+            outcomes[scenario] = navigation(directory, options.startup_samples)
         else:
             launch(directory, f"modern-audit-{scenario}")
             outcomes[scenario] = audit_settings(directory, scenario, options.settings_screens)

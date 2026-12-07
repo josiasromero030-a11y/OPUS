@@ -20,7 +20,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -36,8 +35,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -67,20 +64,8 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 
-/*
- * A cold start, in order:
- *
- *  1. The system splash shows the Opus symbol (or the full logo variant on Android 13+: the icon
- *     itself). On the app's first frame [LaunchIntroOverlay] draws the very same thing in the very
- *     same spot and the splash goes (see SplashScreenExit). The anime icon then zooms out with a
- *     bounce into the filled mark, a ripple running out from it, before step 3.
- *  2. The mark holds still while the essentials come up underneath it: the player service, the
- *     theme, and Home (its logo and bones). Anything slow here is invisible, nothing moves.
- *  3. The mark flies into Home's logo, crossfading from the splash symbol into the horizontal logo
- *     one with a blur through the middle, while the skeleton rises in ([launchRise]).
- *  4. Only then does the heavy work get the main thread: Home swaps its bones for content, the
- *     PoToken WebView boots, auto-sync runs ([LaunchGate.awaitIntro]).
- */
+// Android hands its launch mark to Compose. The artwork flies to the first laid-out
+// Home logo while Home independently presents cached, local, and remote content.
 
 /** process-wide: heavy startup work waits here until the launch intro has landed */
 object LaunchGate {
@@ -141,13 +126,9 @@ private const val RiseTotalMillis = RiseMillis + (RiseOrders - 1) * RiseStaggerM
 private val RiseEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val RiseDistance = 56.dp
 
-// the essentials get this long, then the intro plays regardless. generous on purpose: Home's
-// first real composition is the heaviest frame of the launch, and it has to land while the mark
-// stands still, not halfway through its flight (on a debug build it can take a couple of seconds)
-private const val EssentialsTimeoutMillis = 2_500L
-
-// the splash steps aside once the first frame is up; a launch with no splash at all moves on after this
-private const val SplashTimeoutMillis = 1_500L
+// Best effort for a missing target (for example, when a modal keeps Home off screen).
+private const val MarkTimeoutMillis = 300L
+private const val SplashTimeoutMillis = 500L
 
 // blur through the middle of the morph, in the mark's own units (it scales with the mark)
 private const val BlurPeak = 8f
@@ -180,9 +161,6 @@ class LaunchIntroState internal constructor(
 
     /** Home's logo in root coordinates: where the mark lands */
     internal var markBounds by mutableStateOf<Rect?>(null)
-
-    /** the real Home (not its shell) has composed once */
-    internal var homeComposed by mutableStateOf(false)
 
     /** the mark has reached the logo; the real logo shows from this frame on */
     internal var landed by mutableStateOf(!plays)
@@ -232,14 +210,6 @@ fun Modifier.launchRise(order: Int, distance: Dp = RiseDistance): Modifier {
     }
 }
 
-/** the real Home calls this once it has composed; the mark doesn't take off before then */
-@Composable
-fun ReportLaunchHomeComposed() {
-    val state = LocalLaunchIntro.current ?: return
-    if (state.done || state.homeComposed) return
-    LaunchedEffect(state) { state.homeComposed = true }
-}
-
 /**
  * Home holds its skeleton while this is true: the first Home after a launch starts from bones,
  * so its content always arrives with its reveal instead of popping in under the intro.
@@ -270,13 +240,18 @@ private class MarkFrame {
 
 /**
  * Sits on top of the whole app for the intro: the black of the splash, and the mark flying from
- * the splash's spot into Home's logo. [essentialsReady] is what the mark waits for before it moves.
+ * the splash's spot into Home's logo after the target has been laid out.
  */
 @Composable
-fun LaunchIntroOverlay(state: LaunchIntroState, essentialsReady: Boolean, hold: Boolean = false) {
+fun LaunchIntroOverlay(state: LaunchIntroState, showingHome: Boolean, hold: Boolean) {
     if (state.done) return
-    val ready by rememberUpdatedState(essentialsReady)
-    val currentHold by rememberUpdatedState(hold)
+    if (!showingHome) {
+        LaunchedEffect(state) {
+            LaunchGate.skip()
+            state.done = true
+        }
+        return
+    }
     val frame = remember { MarkFrame() }
     val context = LocalContext.current
     val darkTheme = LocalOpusDarkTheme.current
@@ -285,24 +260,19 @@ fun LaunchIntroOverlay(state: LaunchIntroState, essentialsReady: Boolean, hold: 
     // read once for the first frame: it has to match what the splash showed
     val iconArt = remember { state.icon?.let { LaunchIconArt(context, it) } }
 
-    LaunchedEffect(state) {
-        // while Who's Listening is on screen, hold the mark still instead of letting the essentials timeout fly underneath it
-        if (currentHold) snapshotFlow { !currentHold }.first { it }
+    LaunchedEffect(state, hold) {
+        if (hold) return@LaunchedEffect
         val shownAt = SystemClock.uptimeMillis()
-        val inTime = withTimeoutOrNull(EssentialsTimeoutMillis) {
-            snapshotFlow { ready && state.homeComposed && state.markBounds != null }.first { it }
-        } != null
-        // the system splash still covers us until the first frame is up; flying under it would
-        // spend the start of the flight where nobody can see it
-        LaunchGate.awaitSplashGone(SplashTimeoutMillis)
+        coroutineScope {
+            launch { LaunchGate.awaitSplashGone(SplashTimeoutMillis) }
+            withTimeoutOrNull(MarkTimeoutMillis) {
+                snapshotFlow { state.markBounds != null }.first { it }
+            }
+        }
         Timber.tag("LaunchIntro").d(
-            "take-off after %dms, essentials %s (player+theme=%b home=%b logo=%b)",
-            SystemClock.uptimeMillis() - shownAt, if (inTime) "ready" else "timed out",
-            ready, state.homeComposed, state.markBounds != null,
+            "take-off after %dms (logo=%b)",
+            SystemClock.uptimeMillis() - shownAt, state.markBounds != null,
         )
-        // whatever just came up draws its first (heavy) frame while the mark is still standing
-        withFrameNanos { }
-        withFrameNanos { }
         if (state.prelude.value < 1f) {
             state.prelude.animateTo(1f, tween(PreludeMillis, easing = LinearEasing))
         }
@@ -330,17 +300,10 @@ fun LaunchIntroOverlay(state: LaunchIntroState, essentialsReady: Boolean, hold: 
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // the launch background fading off the skeleton; it also keeps taps off the skeleton
+        // Only paint the transition. Navigation and visible rows already handle input.
         Spacer(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-                        }
-                    }
-                }
                 .drawBehind {
                     val backdrop = 1f - smoothstep(0.18f, 0.7f, state.flight.value)
                     if (backdrop > 0f) drawRect(launchBackground.copy(alpha = backdrop))

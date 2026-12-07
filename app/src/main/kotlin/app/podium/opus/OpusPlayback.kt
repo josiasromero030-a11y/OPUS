@@ -35,6 +35,8 @@ import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.music.innertube.models.WatchEndpoint
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -45,8 +47,11 @@ internal val OpusLocal = SourceId("opus-local")
 internal val OpusCatalogueSource = SourceId("opus-online")
 internal val TrackId.opusId get() = value.substringAfter(TrackId.SEPARATOR)
 
+private fun sourceFor(id: String, local: Boolean = false) =
+    if (local || id.startsWith("local:")) OpusLocal else OpusCatalogueSource
+
 internal fun MediaMetadata.toVintageTrack(): Track {
-    val source = if (localUri != null || id.startsWith("local:")) OpusLocal else OpusCatalogueSource
+    val source = sourceFor(id, localUri != null)
     return Track(
         id = TrackId.of(source, id),
         source = SourceRef(source, id),
@@ -76,8 +81,7 @@ internal class OpusTrackIndex {
 
     fun cached(id: TrackId): Track? = tracks[id]
     fun metadata(id: TrackId): MediaMetadata? = original[id.opusId]
-    fun key(id: String): TrackId = original[id]?.toVintageTrack()?.id
-        ?: TrackId.of(if (id.startsWith("local:")) OpusLocal else OpusCatalogueSource, id)
+    fun key(id: String): TrackId = TrackId.of(sourceFor(id, original[id]?.localUri != null), id)
 }
 
 /** Both presentations send their commands through OPUS' active PlayerConnection. */
@@ -109,7 +113,7 @@ internal class OpusVintagePlayback(
             currentIndex = state.currentIndex,
             contextLabel = state.title,
         )
-    }.stateIn(scope, SharingStarted.Eagerly, QueueView())
+    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, QueueView())
 
     private val cast = connection.service.castConnectionHandler
     private val casting = cast?.isCasting ?: MutableStateFlow(false)

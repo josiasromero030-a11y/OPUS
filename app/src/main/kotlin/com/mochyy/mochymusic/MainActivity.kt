@@ -302,6 +302,7 @@ class MainActivity : ComponentActivity() {
 
     /** A fresh launch from the launcher plays the launch intro (ui/launch/LaunchIntro.kt). */
     private var introRequested = false
+    private var launchingVintage = false
 
     // keeps the app's animation speed following android's own animation scale while we're open
     private var systemScaleObserver: android.database.ContentObserver? = null
@@ -459,12 +460,12 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
-        val launchingVintage = getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE)
+        launchingVintage = getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE)
             .getBoolean("vintage", false)
         introRequested = savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && !launchingVintage
         if (introRequested) LaunchGate.begin() else LaunchGate.skip()
         // kept in step with the icon in use, in case it was switched some way other than customisation
-        com.mochyy.mochymusic.utils.AppIcons.syncSplash(this)
+        com.mochyy.mochymusic.utils.AppIcons.syncSplash(this, vintageMode = launchingVintage)
         // the first start after an import says so once the intro is out of the way
         com.mochyy.mochymusic.importer.transfer.TransferRestore.takeRestoredNote(this)?.let { note ->
             lifecycleScope.launch {
@@ -605,11 +606,11 @@ class MainActivity : ComponentActivity() {
         }
 
         val modePrefs = remember { getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE) }
-        var vintageOpen by rememberSaveable { mutableStateOf(modePrefs.getBoolean("vintage", false)) }
+        var vintageOpen by rememberSaveable { mutableStateOf(launchingVintage) }
         val setVintageMode: (Boolean) -> Unit = { enabled ->
             vintageOpen = enabled
             modePrefs.edit().putBoolean("vintage", enabled).apply()
-            com.mochyy.mochymusic.utils.AppIcons.syncSplash(this@MainActivity)
+            com.mochyy.mochymusic.utils.AppIcons.syncSplash(this@MainActivity, vintageMode = enabled)
         }
         LaunchedEffect(modePrefs) {
             val saved = dataStore.data.first()
@@ -1011,6 +1012,7 @@ class MainActivity : ComponentActivity() {
                     LocalGridItemSize provides gridItemSize,
                     LocalSwipeToSong provides swipeToSong,
                     LocalLaunchIntro provides launchIntro,
+                    LocalModernPresentationActive provides !vintageCovered,
                     com.mochyy.mochymusic.ui.component.LocalBlurQuality provides blurQuality,
                     com.mochyy.mochymusic.ui.screens.profiles.LocalProfileSheet provides profileSheet,
                 ) {
@@ -1496,7 +1498,7 @@ class MainActivity : ComponentActivity() {
 
                     LaunchIntroOverlay(
                         state = launchIntro,
-                        essentialsReady = playerConnection != null && !choosingProfile,
+                        showingHome = !vintageOpen && !setupVisible && (currentRoute == null || currentRoute == Screens.Home.route),
                         hold = choosingProfile,
                     )
 
@@ -1849,6 +1851,8 @@ val LocalIsPlayerExpanded = compositionLocalOf { false }
  * Exposed so Material 3 surfaces in the player can be seeded from the music rather than the device
  * wallpaper - which is the whole point of the M3 player styles.
  */
+internal val LocalModernPresentationActive = compositionLocalOf { true }
+
 val LocalArtworkColor = androidx.compose.runtime.compositionLocalOf { DefaultThemeColor }
 
 val LocalArtistStatusBackdrop = staticCompositionLocalOf<androidx.compose.runtime.MutableState<Boolean>?> { null }

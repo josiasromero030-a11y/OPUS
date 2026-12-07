@@ -57,6 +57,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -77,6 +78,7 @@ import com.mochyy.mochymusic.ui.utils.motionExit
 import androidx.navigation.navArgument
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.LocalDatabase
+import com.mochyy.mochymusic.LocalModernPresentationActive
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.constants.PlaylistSortType
 import com.mochyy.mochymusic.constants.PureBlackKey
@@ -231,8 +233,13 @@ fun NavGraphBuilder.navigationBuilder(
         },
     ) {
 
-        CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            HomeScreen(navController = navController, snackbarHostState = snackbarHostState)
+        val homeState = rememberSaveableStateHolder()
+        if (LocalModernPresentationActive.current) {
+            homeState.SaveableStateProvider("home") {
+                CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
+                    HomeScreen(navController = navController, snackbarHostState = snackbarHostState)
+                }
+            }
         }
     }
 

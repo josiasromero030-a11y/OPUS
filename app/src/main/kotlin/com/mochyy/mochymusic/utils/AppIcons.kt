@@ -113,9 +113,9 @@ object AppIcons {
     fun splashShows(icon: AppIcon?): Boolean = icon?.family == AppIconFamily.Anime && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     // the next launch's splash: the launcher icon for an anime one to bounce out of, the bare mark for the rest
-    fun syncSplash(activity: Activity, icon: AppIcon = current(activity)) {
+    fun syncSplash(activity: Activity, icon: AppIcon = current(activity), vintageMode: Boolean? = null) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val vintage = activity.getSharedPreferences("opus_interface_mode", Context.MODE_PRIVATE)
+        val vintage = vintageMode ?: activity.getSharedPreferences("opus_interface_mode", Context.MODE_PRIVATE)
             .getBoolean("vintage", false)
         val theme = when {
             vintage -> R.style.Theme_App_Starting_Vintage

@@ -8,7 +8,7 @@ jobs:
   android-smoke:
     name: Android (OPUS 04 appearance)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
         with:
@@ -18,6 +18,13 @@ jobs:
         with:
           name: Opus-Vintage-debug
           path: apk
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: Opus-Vintage-debug
+          path: baseline-apk
+          github-token: ${{ github.token }}
+          run-id: 47739054520
       - name: Verify the signed APK and prepare the media fixture tool
         shell: bash
         run: |
@@ -62,7 +69,45 @@ jobs:
           adb shell wm dismiss-keyguard
           adb shell wm size "${width}x${height}"
           adb shell wm density "$density"
-          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate u04-appearance
+          candidate=apk/Opus-Vintage-universal-foss-debug.apk
+          baseline=baseline-apk/Opus-Vintage-universal-foss-debug.apk
+          status=0
+          python3 scripts/opus-android-smoke.py "$candidate" android-evidence candidate u04-appearance || status=$?
+          if [[ -f "$baseline" ]]; then
+            (cd baseline-apk && sha256sum -c SHA256SUMS)
+            mkdir -p android-evidence/performance
+            printf 'Baseline: 0ce3328f462147e9963a64f78944bab28a8fbe16\nNetwork: emulated 250 ms latency, UMTS bandwidth\n' \
+              >> android-evidence/provenance.txt
+            adb emu network delay 250
+            adb emu network speed umts
+            python3 scripts/opus-android-smoke.py "$baseline" android-evidence/performance base navigation --startup-samples 3 || status=1
+            python3 scripts/opus-android-smoke.py "$candidate" android-evidence/performance candidate navigation --startup-samples 3 || status=1
+            python3 - <<'PY' | tee android-evidence/performance/comparison.md >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          import re
+          from statistics import median
+
+          root = Path("android-evidence/performance")
+          print("| APK Debug | Arranque frío TotalTime, ms | Regreso WaitTime, ms | Cuadros lentos durante navegación | APK, bytes |")
+          print("|---|---:|---:|---:|---:|")
+          for label, directory in (("base", "baseline-apk"), ("candidate", "apk")):
+              folder = root / label
+              def timing(mode, key):
+                  samples = []
+                  for path in sorted(folder.glob(f"modern-{mode}-*-startup.txt")):
+                      value = re.search(rf"^{key}: (\d+)", path.read_text(), re.MULTILINE)
+                      if value:
+                          samples.append(int(value[1]))
+                  return f"{median(samples)} ({len(samples)})" if samples else "sin datos"
+              frame_report = folder / "modern-navigation-frames.txt"
+              frames = re.search(r"^Janky frames:\s*(.+)$", frame_report.read_text(), re.MULTILINE) if frame_report.exists() else None
+              size = (Path(directory) / "Opus-Vintage-universal-foss-debug.apk").stat().st_size
+              print(f"| {label} | {timing('cold', 'TotalTime')} | {timing('warm', 'WaitTime')} | {frames[1] if frames else 'sin datos'} | {size} |")
+          PY
+          else
+            echo "::warning::The retained baseline APK could not be downloaded. Runtime comparison is unavailable."
+          fi
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

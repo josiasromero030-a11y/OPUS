@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -36,7 +37,7 @@ internal class OpusLocalLibrary(
     override val songs = combine(database.localSongsByCreateDateAsc(), folders.paths, folders.selection) { songs, paths, selection ->
         LibraryState.Ready(songs.filter { paths[it.id]?.let(selection::includes) ?: true }
             .map { song -> index.remember(song.toMediaMetadata()) })
-    }.stateIn<LibraryState>(scope, SharingStarted.WhileSubscribed(5_000), LibraryState.Loading)
+    }.flowOn(Dispatchers.Default).stateIn<LibraryState>(scope, SharingStarted.WhileSubscribed(5_000), LibraryState.Loading)
 }
 
 internal class OpusFavorites(
@@ -48,7 +49,8 @@ internal class OpusFavorites(
 ) : FavoritesRepository {
     val tracks = database.likedSongsByCreateDateAsc().map { it.map { song -> index.remember(song.toMediaMetadata()) } }
     override val favorites = tracks.map { tracks -> tracks.mapTo(mutableSetOf()) { it.id } }
-        .stateIn<Set<TrackId>>(scope, SharingStarted.Eagerly, emptySet())
+        .flowOn(Dispatchers.Default)
+        .stateIn<Set<TrackId>>(scope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     override fun toggle(id: TrackId) {
         if (connection.mediaMetadata.value?.id == id.opusId) connection.toggleLike()
@@ -96,7 +98,8 @@ internal class OpusPlaylists(
 ) : PlaylistRepository {
     override val playlists = database.playlistsByCreateDateAsc()
         .map { rows -> rows.filter { it.playlist.browseId == null && it.playlist.isEditable }.map { it.toVintagePlaylist() } }
-        .stateIn<List<LibraryPlaylist>?>(scope, SharingStarted.Eagerly, null)
+        .flowOn(Dispatchers.Default)
+        .stateIn<List<LibraryPlaylist>?>(scope, SharingStarted.WhileSubscribed(5_000), null)
 
     override fun playlist(id: String) = combine(database.playlist(id), database.playlistSongs(id)) { playlist, songs ->
         playlist?.let { row ->

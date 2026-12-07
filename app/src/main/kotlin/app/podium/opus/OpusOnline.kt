@@ -1,6 +1,7 @@
 package app.podium.opus
 
 import android.content.Context
+import android.os.SystemClock
 import app.podium.core.common.Outcome
 import app.podium.core.common.PodiumError
 import app.podium.core.model.AlbumId
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.UUID
 import kotlinx.coroutines.withContext
 
 internal class OpusOnline(
@@ -57,7 +59,11 @@ internal class OpusOnline(
     private val localPlaylists: OpusPlaylists,
     private val favorites: OpusFavorites,
 ) : OnlineRepository {
-    private val shelfEndpoints = mutableMapOf<String, BrowseEndpoint>()
+    private data class CatalogueSession(val cookie: String?, val hideExplicit: Boolean)
+    private data class HomeShelf(val summary: Shelf, val endpoint: BrowseEndpoint?, val items: List<YTItem>)
+    private data class ShelfRequest(val session: CatalogueSession, val browseId: String, val params: String?)
+    private val homeShelves = CatalogueCache<CatalogueSession, List<HomeShelf>>(1, 120_000, SystemClock::elapsedRealtime)
+    private val shelfItems = CatalogueCache<ShelfRequest, List<YTItem>>(12, 120_000, SystemClock::elapsedRealtime)
     private val genres = mutableMapOf<String, BrowseEndpoint>()
 
     val account = context.dataStore.data.map { prefs ->
@@ -81,28 +87,56 @@ internal class OpusOnline(
     override fun canStartRadio(track: Track) = track.id.sourceId == OpusCatalogueSource && !OfflineMode.isOn
     override fun canRelate(artist: ArtistId) = artist.sourceId == OpusCatalogueSource && !OfflineMode.isOn
 
-    override suspend fun shelves(): Outcome<List<Shelf>> = fromCatalogue {
-        YouTube.home().getOrThrow().sections.mapIndexed { i, section ->
-            val id = "home-$i"
-            section.endpoint?.let { shelfEndpoints[id] = it }
-            val items = filtered(section.items)
-            Shelf(
-                id,
-                section.title,
-                tracks = items.tracks(),
-                playlists = items.mapNotNull { it.collection() },
-                artists = items.filterIsInstance<ArtistItem>().map { it.summary() },
-                itemOrder = items.map { it.id },
+    private suspend fun catalogueSession() = context.dataStore.data.first().let {
+        CatalogueSession(it[InnerTubeCookieKey], it[HideExplicitKey] == true)
+    }
+
+    private suspend fun homeShelves(session: CatalogueSession) = homeShelves.get(session) {
+        YouTube.home().getOrThrow().sections.mapIndexed { index, section ->
+            val endpoint = section.endpoint
+            val endpointKey = endpoint?.browseId?.let { "$it/${endpoint.params.orEmpty()}" }
+            val id = if (endpointKey == null) "inline-$index-${section.title}"
+            else "browse-${UUID.nameUUIDFromBytes(endpointKey.toByteArray(Charsets.UTF_8))}"
+            val items = section.items.filterFor(session)
+            HomeShelf(
+                summary = Shelf(
+                    id,
+                    section.title,
+                    tracks = items.tracks(),
+                    playlists = items.mapNotNull { it.collection() },
+                    artists = items.filterIsInstance<ArtistItem>().map { it.summary() },
+                    itemOrder = items.map { it.id },
+                ),
+                endpoint = endpoint,
+                items = items,
             )
-        }
+        }.also { check(session == catalogueSession()) }
+    }
+
+    override suspend fun shelves(): Outcome<List<Shelf>> = fromCatalogue {
+        homeShelves(catalogueSession()).map { it.summary }
     }
 
     override suspend fun shelf(id: String, offset: Int, limit: Int): Outcome<ShelfPage> = fromCatalogue {
-        val endpoint = requireNotNull(shelfEndpoints[id])
-        val page = YouTube.browse(requireNotNull(endpoint.browseId), endpoint.params).getOrThrow()
-        val items = filtered(page.items.flatMap { it.items }).drop(offset).take(limit)
+        val session = catalogueSession()
+        val shelf = homeShelves(session).firstOrNull { it.summary.id == id }
+        val endpoint = shelf?.endpoint
+        val browseId = endpoint?.browseId
+        val items = if (browseId == null) {
+            shelf?.items.orEmpty()
+        } else {
+            shelfItems.get(ShelfRequest(session, browseId, endpoint?.params)) {
+                YouTube.browse(browseId, endpoint?.params).getOrThrow()
+                    .items.flatMap { it.items }.filterFor(session)
+                    .also { check(session == catalogueSession()) }
+            }
+        }.filter { it is SongItem || it is AlbumItem || it is PlaylistItem || it is ArtistItem }
+            .distinctBy { it.id }.drop(offset).take(limit)
         ShelfPage(items.tracks(), items.mapNotNull { it.collection() }, items.filterIsInstance<ArtistItem>().map { it.summary() })
     }
+
+    private fun List<YTItem>.filterFor(session: CatalogueSession): List<YTItem> =
+        if (session.hideExplicit) filterNot { it.explicit } else this
 
     override suspend fun genres(): Outcome<List<String>> = fromCatalogue {
         genres.clear()

@@ -63,6 +63,8 @@ import kotlinx.coroutines.Dispatchers
 import com.mochyy.mochymusic.constants.LastPlayedLikedSongsTimeKey
 import com.mochyy.mochymusic.R
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -71,6 +73,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import java.util.concurrent.ConcurrentHashMap
@@ -78,6 +83,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -166,7 +172,7 @@ class HomeViewModel @Inject constructor(
                 .toMap()
         }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyMap())
 
     // the feed's other all-video shelves, already turned into banners: cleaning each title builds a regex, which hitched the frame the row scrolled in
     val feedVideoRows: StateFlow<Map<Int, List<HomeVideo>>> = homePage
@@ -179,17 +185,17 @@ class HomeViewModel @Inject constructor(
                 .toMap()
         }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyMap())
 
     // YouTube's "Live performances" and "Music videos for you" fold into Home's rows of the same
     // name, so each shows once
     val liveRow: StateFlow<List<HomeVideo>?> = combine(liveShows, homePage, feedVideoKinds) { own, page, kinds ->
         ArtistVideos.merge(own, feedVideos(page, kinds, FeedVideoKind.Live))
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
 
     val musicVideoRow: StateFlow<List<HomeVideo>?> = combine(musicVideos, homePage, feedVideoKinds) { own, page, kinds ->
         ArtistVideos.merge(own, feedVideos(page, kinds, FeedVideoKind.MusicVideos))
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
 
     private fun feedVideos(page: HomePage?, kinds: Map<Int, FeedVideoKind>, kind: FeedVideoKind): List<HomeVideo> =
         page?.sections.orEmpty().flatMapIndexed { index, section ->
@@ -902,52 +908,62 @@ class HomeViewModel @Inject constructor(
         return "trending" in titleLower || "community" in titleLower
     }
 
-    private suspend fun loadNetworkDataPhase() {
+    private val feedRequestId = AtomicLong()
+    private val backgroundNetwork = Semaphore(3)
+
+    private suspend fun loadFirstHomePage(requestId: Long, previewReady: CompletableDeferred<Unit>) {
         val hideExplicit = context.dataStore.get(HideExplicitKey, false)
         val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
         val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, true)
         val hideAi = hidesAi()
         val hidden = NotRecommended.songs
 
-        // each source on its own: one failing request must not cancel the others (that took whole
-        // sections down with it), and an unexpected throw shouldn't reach the crash handler
-        supervisorScope {
-            launchSafely { loadStarterSongs() }
-            launchSafely { getDailyDiscover() }
-            launchSafely { getCommunityPlaylists() }
-            launchSafely { loadSimilarRecommendations() }
-            launchSafely {
-                YouTube.home().onSuccess { page ->
-                    val filteredSections = page.sections.mapNotNull { section ->
-                        if (isCommunityOrTrendingSection(section.title)) return@mapNotNull null
-                        val filteredItems = section.items
-                            .filterExplicit(hideExplicit)
-                            .filterVideoSongs(hideVideoSongs)
-                            .filterYoutubeShorts(hideYoutubeShorts)
-                            .filterAiGenerated(hideAi).distinctBy { it.id }
-                            .filterNot { it.id in hidden }
-                        if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
-                    }
-                    homePage.value = page.copy(sections = songVersionsOf(filteredSections))
-                    homeFeedCache.saveHomePage(homePage.value!!)
-                }.onFailure { reportException(it) }
+        YouTube.home().onSuccess { page ->
+            val sections = page.sections.mapNotNull { section ->
+                if (isCommunityOrTrendingSection(section.title)) return@mapNotNull null
+                val items = section.items.filterExplicit(hideExplicit).filterVideoSongs(hideVideoSongs)
+                    .filterYoutubeShorts(hideYoutubeShorts).filterAiGenerated(hideAi)
+                    .distinctBy { it.id }.filterNot { it.id in hidden }
+                section.copy(items = items).takeIf { items.isNotEmpty() }
             }
-            launchSafely {
-                YouTube.explore().onSuccess { page ->
-                    explorePage.value = page.copy(
-                        newReleaseAlbums = page.newReleaseAlbums.filterExplicit(hideExplicit)
-                    )
-                    homeFeedCache.saveExplorePage(explorePage.value!!)
-                }.onFailure { reportException(it) }
+            if (requestId != feedRequestId.get()) return@onSuccess
+            // Playable songs, albums and playlists can appear before alternate song versions
+            // resolve. Keep an existing feed if the preview would have no populated section.
+            val preview = page.copy(continuation = null, sections = sections.mapNotNull { section ->
+                if (ArtistVideos.feedShelfKind(section.title, section.items) != null) section
+                else section.copy(items = section.items.filterNot { it is SongItem && it.isVideoSong })
+                    .takeIf { it.items.isNotEmpty() }
+            })
+            if (preview.sections.isNotEmpty()) {
+                homePage.update { current -> if (requestId == feedRequestId.get()) preview else current }
             }
-            launchSafely { loadAllTimeHits() }
-            launchSafely { loadArtistVideos() }
-            launchSafely { loadCategories() }
-            if (YouTube.cookie != null) {
-                launchSafely { loadAccountPlaylists() }
-            }
-        }
+            previewReady.complete(Unit)
+            val complete = page.copy(sections = songVersionsOf(sections))
+            homePage.update { current -> if (requestId == feedRequestId.get()) complete else current }
+            if (homePage.value === complete) homeFeedCache.saveHomePage(complete)
+        }.onFailure { reportException(it) }
+    }
 
+    private suspend fun loadSecondaryHomeSections() {
+        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
+        supervisorScope {
+            fun section(block: suspend () -> Unit) = launchSafely { backgroundNetwork.withPermit { block() } }
+            section { loadStarterSongs() }
+            section { getDailyDiscover() }
+            section { getCommunityPlaylists() }
+            section { loadSimilarRecommendations() }
+            section {
+                YouTube.explore().onSuccess { page ->
+                    val filtered = page.copy(newReleaseAlbums = page.newReleaseAlbums.filterExplicit(hideExplicit))
+                    explorePage.value = filtered
+                    homeFeedCache.saveExplorePage(filtered)
+                }.onFailure { reportException(it) }
+            }
+            section { loadAllTimeHits() }
+            section { loadArtistVideos() }
+            section { loadCategories() }
+            if (YouTube.cookie != null) section { loadAccountPlaylists() }
+        }
         allYtItems.value = similarRecommendations.value?.flatMap { it.items }.orEmpty() +
                 homePage.value?.sections?.flatMap { it.items }.orEmpty()
     }
@@ -994,21 +1010,35 @@ class HomeViewModel @Inject constructor(
         selectedChip.value = null
         previousHomePage.value = null
 
-        loadLocalDataPhase()
-        isLoading.value = false
-
-        val offlineMode = context.dataStore.get(OfflineModeKey, false)
+        val requestId = feedRequestId.incrementAndGet()
+        homePage.update { it?.copy(continuation = null) }
+        val preferences = context.dataStore.data.first()
+        val offline = preferences[OfflineModeKey] == true
+        if (!offline) YouTube.cookie = preferences[InnerTubeCookieKey]?.takeIf { it.isNotEmpty() }
         try {
-            if (!offlineMode) {
-                // set the cookie here rather than trusting the account collector to have run first;
-                // when it lost that race the account playlists were silently skipped
-                context.dataStore.get(InnerTubeCookieKey, "").takeIf { it.isNotEmpty() }?.let { YouTube.cookie = it }
-                loadNetworkDataPhase()
-            } else if (starterSongs.value == null) {
-                starterSongs.value = emptyList()
+            supervisorScope {
+                val previewReady = CompletableDeferred<Unit>()
+                if (!offline) launchSafely {
+                    try {
+                        loadFirstHomePage(requestId, previewReady)
+                    } finally {
+                        previewReady.complete(Unit)
+                    }
+                }
+                try {
+                    loadLocalDataPhase()
+                } finally {
+                    isLoading.value = false
+                }
+                if (!offline) {
+                    // Give the first page a head start without stalling the other sections on a slow link.
+                    withTimeoutOrNull(1_200) { previewReady.await() }
+                    loadSecondaryHomeSections()
+                } else if (starterSongs.value == null) {
+                    starterSongs.value = emptyList()
+                }
             }
         } finally {
-            // drop raw artist pages once the rows built from them are published
             artistPages.clear()
         }
         lastLoadAt = SystemClock.elapsedRealtime()
@@ -1017,35 +1047,45 @@ class HomeViewModel @Inject constructor(
     private val _isLoadingMore = MutableStateFlow(false)
     val isLoadingMore: StateFlow<Boolean> = _isLoadingMore
 
+    private val paginationMutex = Mutex()
+
     fun loadMoreYouTubeItems(continuation: String?) {
-        if (continuation == null || _isLoadingMore.value) return
-        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-        val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, true)
-        val hideAi = hidesAi()
-
+        if (continuation == null) return
+        val requestId = feedRequestId.get()
         viewModelScope.launch(Dispatchers.IO) {
-            _isLoadingMore.value = true
-            val nextSections = YouTube.home(continuation).getOrNull() ?: run {
-                _isLoadingMore.value = false
-                return@launch
-            }
-
-            val nextPage = songVersionsOf(nextSections.sections)
-            homePage.value = nextSections.copy(
-                chips = homePage.value?.chips,
-                sections = (homePage.value?.sections.orEmpty() + nextPage).mapNotNull { section ->
+            if (!paginationMutex.tryLock()) return@launch
+            try {
+                val previous = homePage.value ?: return@launch
+                if (previous.continuation != continuation) return@launch
+                val prefs = context.dataStore.data.first()
+                if (prefs[OfflineModeKey] == true) return@launch
+                _isLoadingMore.value = true
+                val next = YouTube.home(continuation).getOrNull() ?: return@launch
+                val sections = songVersionsOf(next.sections).mapNotNull { section ->
                     if (isCommunityOrTrendingSection(section.title)) return@mapNotNull null
-                    val filteredItems = section.items.filterExplicit(hideExplicit).filterVideoSongs(hideVideoSongs).filterYoutubeShorts(hideYoutubeShorts)
-                        .filterAiGenerated(hideAi).distinctBy { it.id }
-                    if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
+                    val items = section.items.filterExplicit(prefs[HideExplicitKey] == true)
+                        .filterVideoSongs(prefs[HideVideoSongsKey] == true)
+                        .filterYoutubeShorts(prefs[HideYoutubeShortsKey] ?: true)
+                        .filterAiGenerated(prefs[DisableAiFilterKey] != true).distinctBy { it.id }
+                        .filterNot { it.id in NotRecommended.songs }
+                    section.copy(items = items).takeIf { items.isNotEmpty() }
                 }
-            )
-            _isLoadingMore.value = false
+                if (requestId == feedRequestId.get()) {
+                    homePage.compareAndSet(previous, next.copy(
+                        continuation = next.continuation?.takeUnless { it == continuation },
+                        chips = previous.chips,
+                        sections = previous.sections + sections,
+                    ))
+                }
+            } finally {
+                _isLoadingMore.value = false
+                paginationMutex.unlock()
+            }
         }
     }
 
     fun toggleChip(chip: HomePage.Chip?) {
+        val requestId = feedRequestId.incrementAndGet()
         if (chip == null || chip == selectedChip.value && previousHomePage.value != null) {
             homePage.value = previousHomePage.value
             previousHomePage.value = null
@@ -1064,7 +1104,7 @@ class HomeViewModel @Inject constructor(
             val hideAi = hidesAi()
             val nextSections = YouTube.home(params = chip.endpoint?.params).getOrNull() ?: return@launch
 
-            homePage.value = nextSections.copy(
+            val page = nextSections.copy(
                 chips = homePage.value?.chips,
                 sections = songVersionsOf(
                     nextSections.sections.map { section ->
@@ -1075,7 +1115,10 @@ class HomeViewModel @Inject constructor(
                     }
                 )
             )
-            selectedChip.value = chip
+            if (requestId == feedRequestId.get()) {
+                homePage.value = page
+                selectedChip.value = chip
+            }
         }
     }
 
@@ -1178,6 +1221,13 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun detachPlayer(connection: PlayerConnection) {
+        if (listeningTo !== connection) return
+        listening?.cancel()
+        listening = null
+        listeningTo = null
+    }
+
     private suspend fun loadAccountPlaylists() {
         val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, true)
         YouTube.library("FEmusic_liked_playlists").completed().onSuccess {
@@ -1216,7 +1266,7 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch(Dispatchers.IO) {
-            homeFeedCache.loadHomePage()?.let { homePage.value = it }
+            homeFeedCache.loadHomePage()?.let { homePage.compareAndSet(null, it.copy(continuation = null)) }
             homeFeedCache.loadCommunityPlaylists()?.let { communityPlaylists.value = it }
             homeFeedCache.loadAllTimeHits()?.let { allTimeHits.value = it }
             homeFeedCache.loadExplorePage()?.let { explorePage.value = it }

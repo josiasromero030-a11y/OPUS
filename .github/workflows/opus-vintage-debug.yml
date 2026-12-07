@@ -18,10 +18,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@v5
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-java@v5
         with:
@@ -31,7 +32,6 @@ jobs:
         with:
           cache-disabled: true
       - name: Verify original approved Vintage GIF and audio
-        if: github.ref != 'refs/heads/feat/opus-ia2-stability-visual-refinements'
         run: |
           echo 'fd39469148d4337463d5565d3bd9fa3f190b039926d64dfbf29f24d171685fbb  app/src/main/assets/opus_vintage_boot.gif' | sha256sum -c -
           echo '723225d8aa8c08afa13db5341431af91be5f5107c40e54e91168ea33327a593e  app/src/main/res/raw/vintage_podium_boot.ogg' | sha256sum -c -
@@ -88,7 +88,7 @@ jobs:
           build_status=0
           tests=(--tests 'app.podium.opus.*' --tests 'com.mochyy.mochymusic.ui.theme.OpusAppearanceTest')
           if [[ "$GITHUB_REF_NAME" == feat/opus-ia2-stability-visual-refinements ]]; then
-            tests=(--tests 'app.podium.opus.OpusUpdate04Test')
+            tests=(--tests 'app.podium.opus.OpusUpdate04Test' --tests 'app.podium.opus.CatalogueCacheTest' --tests 'app.podium.opus.OpusRefinementsTest')
           fi
           ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" \
             :app:testUniversalFossDebugUnitTest \
@@ -127,6 +127,78 @@ jobs:
           name: Opus-Vintage-debug
           path: artifact/
           if-no-files-found: error
+          retention-days: 14
+      - name: Assemble comparable optimized FOSS APKs
+        if: github.ref == 'refs/heads/feat/opus-ia2-stability-visual-refinements'
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline_sha=0ce3328f462147e9963a64f78944bab28a8fbe16
+          baseline_dir="$RUNNER_TEMP/opus-size-baseline"
+          mkdir -p "$baseline_dir" optimized-apks
+          git archive "$baseline_sha" | tar -x -C "$baseline_dir"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n1)"
+          build_args=(
+            -I "$RUNNER_TEMP/opus-plugin-repositories.gradle"
+            :app:assembleArm64FossProfileable :app:assembleUniversalFossProfileable
+            --no-configuration-cache --console=plain --warning-mode summary --max-workers=3
+          )
+          build_optimized() {
+            local source_dir="$1"
+            local label="$2"
+            (cd "$source_dir" && bash ./gradlew "${build_args[@]}") > "optimized-apks/$label.log" 2>&1 || {
+              tail -n 100 "optimized-apks/$label.log"
+              return 1
+            }
+          }
+          build_optimized "$GITHUB_WORKSPACE" candidate
+          mkdir -p optimized-apks/arm64 optimized-apks/universal
+          for abi in arm64 universal; do
+            mapfile -t apks < <(find "app/build/outputs/apk/${abi}Foss/profileable" -maxdepth 1 -name '*.apk' -type f)
+            test "${#apks[@]}" -eq 1
+            apk="optimized-apks/$abi/OPUS-$abi-foss-profileable.apk"
+            cp "${apks[0]}" "$apk"
+            "$apksigner" verify --verbose --print-certs "$apk" > "optimized-apks/$abi/signature.txt"
+            (cd "optimized-apks/$abi" && sha256sum "OPUS-$abi-foss-profileable.apk" > SHA256SUMS)
+          done
+          arm64_cert="$(sed -n '/certificate SHA-256 digest:/s/.*digest: //p' optimized-apks/arm64/signature.txt | sort -u)"
+          universal_cert="$(sed -n '/certificate SHA-256 digest:/s/.*digest: //p' optimized-apks/universal/signature.txt | sort -u)"
+          test -n "$arm64_cert"
+          test "$arm64_cert" = "$universal_cert"
+          build_optimized "$baseline_dir" baseline
+          {
+            printf '### FOSS Profileable (%s vs %s)\n\n' "$baseline_sha" "$GITHUB_SHA"
+            printf '| ABI | Base (bytes) | Candidato (bytes) | Delta (bytes) |\n|---|---:|---:|---:|\n'
+            for abi in arm64 universal; do
+              mapfile -t apks < <(find "$baseline_dir/app/build/outputs/apk/${abi}Foss/profileable" -maxdepth 1 -name '*.apk' -type f)
+              test "${#apks[@]}" -eq 1
+              baseline_bytes="$(stat -c %s "${apks[0]}")"
+              candidate_bytes="$(stat -c %s "optimized-apks/$abi/OPUS-$abi-foss-profileable.apk")"
+              printf '| %s | %s | %s | %s |\n' "$abi" "$baseline_bytes" "$candidate_bytes" "$((candidate_bytes - baseline_bytes))"
+            done
+          } | tee optimized-apks/size-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.ref == 'refs/heads/feat/opus-ia2-stability-visual-refinements' }}
+        with:
+          name: OPUS-ARM64-FOSS-Profileable
+          path: optimized-apks/arm64/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.ref == 'refs/heads/feat/opus-ia2-stability-visual-refinements' }}
+        with:
+          name: OPUS-Universal-FOSS-Profileable
+          path: optimized-apks/universal/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.ref == 'refs/heads/feat/opus-ia2-stability-visual-refinements' }}
+        with:
+          name: OPUS-APK-size-comparison
+          path: |
+            optimized-apks/*.md
+            optimized-apks/*.log
+          if-no-files-found: ignore
           retention-days: 14
       - name: Report existing Crossmix regression suite
         if: github.ref != 'refs/heads/feat/opus-ia2-stability-visual-refinements'

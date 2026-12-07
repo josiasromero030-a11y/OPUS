@@ -21,6 +21,7 @@ import app.podium.core.designsystem.component.MenuPreview
 import app.podium.core.designsystem.component.MenuRow
 import app.podium.core.designsystem.component.TrackRow
 import app.podium.core.designsystem.symbol.PodiumSymbol
+import app.podium.core.designsystem.i18n.uiText
 import app.podium.core.interaction.rememberFocusListState
 import app.podium.core.model.Track
 import app.podium.sources.api.ArtistSummary
@@ -156,37 +157,45 @@ fun OnlineShelfScreen(place: OnlinePlace.Shelf, repository: OnlineRepository, ac
     var state by remember(place.id) { mutableStateOf<Remote<Unit>>(Remote.Loading) }
     var exhausted by remember(place.id) { mutableStateOf(false) }
     var loading by remember(place.id) { mutableStateOf(false) }
+    var failed by remember(place.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val loadMore: () -> Unit = {
         if (!loading && !exhausted) {
             loading = true
+            failed = false
             scope.launch {
-                when (val r = repository.shelf(place.id, offset, PAGE)) {
-                    is Outcome.Success -> {
-                        val newTracks = r.value.tracks.filter { t -> tracks.none { it.id == t.id } }
-                        val newPlaylists = r.value.playlists.filter { p -> playlists.none { it.id == p.id } }
-                        val newArtists = r.value.artists.filter { a -> artists.none { it.id == a.id } }
-                        tracks += newTracks
-                        playlists += newPlaylists
-                        artists += newArtists
-                        val received = r.value.tracks.size + r.value.playlists.size + r.value.artists.size
-                        offset += received
-                        if (newTracks.isEmpty() && newPlaylists.isEmpty() && newArtists.isEmpty()) exhausted = true
-                        state = Remote.Ready(Unit)
+                try {
+                    when (val result = repository.shelf(place.id, offset, PAGE)) {
+                        is Outcome.Success -> {
+                            val page = result.value
+                            tracks += page.tracks.filter { item -> tracks.none { it.id == item.id } }
+                            playlists += page.playlists.filter { item -> playlists.none { it.id == item.id } }
+                            artists += page.artists.filter { item -> artists.none { it.id == item.id } }
+                            val received = page.tracks.size + page.playlists.size + page.artists.size
+                            offset += received
+                            exhausted = received < PAGE
+                            state = Remote.Ready(Unit)
+                        }
+                        is Outcome.Failure -> {
+                            failed = true
+                            if (offset == 0) state = Remote.Failed(result.error)
+                        }
                     }
-                    is Outcome.Failure -> if (tracks.isEmpty() && playlists.isEmpty()) state = Remote.Failed(r.error) else exhausted = true
+                } finally {
+                    loading = false
                 }
-                loading = false
             }
         }
     }
     LaunchedEffect(place.id) { loadMore() }
-    when (val s = state) {
+    val retry = if (failed) listOf(Lead(uiText("Retry"), null, action = loadMore)) else emptyList()
+    when (val result = state) {
         Remote.Loading -> LoadingScreen()
-        is Remote.Failed -> OnlineMessage(s.error)
+        is Remote.Failed -> OnlineMessage(result.error)
         is Remote.Ready -> OnlineTrackList(
             tracks, "shelf:${place.id}", place.title, repository, actions, navigate,
-            onNearEnd = loadMore, exhausted = exhausted, playlists = playlists, artists = artists,
+            onNearEnd = loadMore, exhausted = exhausted || failed, playlists = playlists, artists = artists,
+            tail = retry,
         )
     }
 }
@@ -367,13 +376,14 @@ fun OnlineTrackList(
     playlists: List<PlaylistSummary> = emptyList(),
     artists: List<ArtistSummary> = emptyList(),
     onSelectTrack: (List<Track>, Int, String) -> Unit = actions::play,
+    tail: List<Lead> = emptyList(),
 ) {
     val likedIds by repository.likedIds.collectAsStateWithLifecycle()
     val overlayHost = overlay()
     val scope = rememberCoroutineScope()
-    val rows = remember(tracks.toList(), lead, playlists.toList(), artists.toList()) {
+    val rows = remember(tracks.toList(), lead, playlists.toList(), artists.toList(), tail) {
         lead.map { Row.Action(it) } + tracks.mapIndexed { i, track -> Row.Song(track, i) } +
-            playlists.map { Row.Collection(it) } + artists.map { Row.Artist(it) }
+            playlists.map { Row.Collection(it) } + artists.map { Row.Artist(it) } + tail.map { Row.Action(it) }
     }
     val focus = rememberFocusListState(stateKey)
     val playable = remember(tracks.toList()) { tracks.filter { it.availability !is app.podium.core.model.Availability.Unavailable } }

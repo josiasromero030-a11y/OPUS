@@ -24,6 +24,8 @@ import app.podium.core.interaction.PodiumInput
 import app.podium.core.interaction.WheelContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.min
@@ -75,19 +77,23 @@ fun BootScreen(
     }
     LaunchedEffect(skip) {
         if (!skip) {
-            val movie = withContext(Dispatchers.IO) {
-                try {
-                    context.assets.open(BOOT_ASSET).use(Movie::decodeStream)
-                } catch (failure: java.io.IOException) {
-                    android.util.Log.e("OpusVintageBoot", "Cannot decode approved animation", failure)
-                    null
+            coroutineScope {
+                val audible = async { withTimeoutOrNull(350) { prepareChime() } == true }
+                val movie = withContext(Dispatchers.IO) {
+                    try {
+                        context.assets.open(BOOT_ASSET).use(Movie::decodeStream)
+                    } catch (failure: java.io.IOException) {
+                        android.util.Log.e("OpusVintageBoot", "Cannot decode approved animation", failure)
+                        null
+                    }
                 }
-            }
-            if (movie != null && movie.duration() > 0) {
-                val audible = withTimeoutOrNull(350) { prepareChime() } == true
-                val clip = BootPlayback(movie, reduced, if (audible) ({ chime() }) else null)
-                playback = clip
-                clip.complete.await()
+                if (movie != null && movie.duration() > 0) {
+                    val clip = BootPlayback(movie, reduced, if (audible.await()) ({ chime() }) else null)
+                    playback = clip
+                    clip.complete.await()
+                } else {
+                    audible.cancel()
+                }
             }
         } else {
             playback?.stopped = true

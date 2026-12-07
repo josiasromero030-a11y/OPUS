@@ -77,6 +77,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.CompositionLocalProvider
@@ -133,6 +134,7 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.models.ArtistGroup
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.mochyy.mochymusic.playback.queues.Queue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.ArtistListCard
@@ -152,11 +154,9 @@ import com.mochyy.mochymusic.ui.component.HomeHopInCard
 import com.mochyy.mochymusic.ui.component.HomeTopGlow
 import com.mochyy.mochymusic.ui.component.homeRowHeight
 import com.mochyy.mochymusic.ui.component.HomeSectionBones
-import com.mochyy.mochymusic.ui.component.HeroCarouselBones
 import com.mochyy.mochymusic.ui.launch.launchMarkTarget
 import com.mochyy.mochymusic.ui.launch.launchRise
 import com.mochyy.mochymusic.ui.launch.rememberLaunchHold
-import com.mochyy.mochymusic.ui.launch.ReportLaunchHomeComposed
 import com.mochyy.mochymusic.ui.component.HomeSectionTitle
 import com.mochyy.mochymusic.ui.component.HomeTrackRow
 import com.mochyy.mochymusic.ui.component.HomeVideoCard
@@ -514,89 +514,6 @@ private fun HomeBrand(modifier: Modifier = Modifier) {
 }
 private val HomeTopBarRise = 16.dp
 
-/**
- * Home before the player service is up: the top bar, hero and bones the real Home shows while it
- * loads, in exactly the same places, so the swap to the real thing can't be seen. On a launch the
- * intro lands on this logo when it's the first one laid out.
- */
-@Composable
-private fun HomeShell() {
-    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.HOP_IN)
-    val profilePicUri by rememberPreference(ProfilePicUriKey, "")
-    val profileImageUrl = profilePicUri
-        .takeIf { it.isNotBlank() }
-        ?.let { if (it.contains("://")) it else "file://$it" }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            if (homeStyle == HomeStyle.HOP_IN) {
-                HeroCarouselBones(modifier = Modifier.launchRise(order = 1))
-            } else {
-                Spacer(Modifier.height(WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 82.dp))
-                BonesHost(modifier = Modifier.launchRise(order = 1)) {
-                    HomeCompactTopBones(isHopIn = false)
-                }
-                Spacer(Modifier.height(34.dp))
-            }
-            BonesHost(modifier = Modifier.launchRise(order = 2)) {
-                repeat(2) {
-                    HomeSectionBones()
-                    Spacer(modifier = Modifier.height(34.dp))
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 14.dp,
-                    bottom = 16.dp,
-                    start = HomeContentInset,
-                    end = 30.dp
-                ),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            HomeBrand()
-            Box(
-                modifier = Modifier
-                    .launchRise(order = 0, distance = HomeTopBarRise)
-                    .height(44.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                if (profileImageUrl != null) {
-                    AsyncImage(
-                        model = profileImageUrl,
-                        placeholder = painterResource(R.drawable.podium_person),
-                        error = painterResource(R.drawable.podium_person),
-                        contentDescription = stringResource(R.string.profile_label),
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.podium_person),
-                            contentDescription = stringResource(R.string.profile_label),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -605,21 +522,17 @@ fun HomeScreen(
     val menuState = LocalMenuState.current
     val bottomSheetPageState = LocalBottomSheetPageState.current
     val playerBottomSheetState = com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState.current
-    // the player service comes up a beat after the first frame; Home's skeleton doesn't wait for it
-    val playerConnection = LocalPlayerConnection.current ?: run {
-        HomeShell()
-        return
-    }
+    val playerConnection = LocalPlayerConnection.current
     val viewModel: HomeViewModel = hiltViewModel()
     val haptic = LocalHapticFeedback.current
 
     // read only where they're used - inside each card, track row and the hero - never out here: a
     // play/pause or a new song used to recompose the whole of Home, every row and card on screen,
     // which landed as a hitch whenever the track changed mid-scroll
-    val isPlayingState = playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadataState = playerConnection.mediaMetadata.collectAsState()
+    val isPlayingState = playerConnection?.isEffectivelyPlaying?.collectAsState()
+    val mediaMetadataState = playerConnection?.mediaMetadata?.collectAsState()
     // handed to the cards as a lambda so only the active cover's indicator reads it
-    val isPlayingNow: () -> Boolean = remember(isPlayingState) { { isPlayingState.value } }
+    val isPlayingNow: () -> Boolean = remember(isPlayingState) { { isPlayingState?.value == true } }
 
     val forgottenFavorites by viewModel.forgottenFavorites.collectAsState()
     val keepListening by viewModel.keepListening.collectAsState()
@@ -628,7 +541,12 @@ fun HomeScreen(
     val libraryArtists by viewModel.libraryArtists.collectAsState()
     // playlists the user made (or imported), put forward in the hero; Play loads and queues them
     val heroScope = rememberCoroutineScope()
-    val playlistPicks = remember(localPlaylists) {
+    val loadingPlayer = stringResource(R.string.pc_loading)
+    val showPlayerLoading: () -> Unit = { heroScope.launch { snackbarHostState.showSnackbar(loadingPlayer) } }
+    val playQueue: (Queue) -> Unit = { queue ->
+        if (playerConnection != null) playerConnection.playQueue(queue) else showPlayerLoading()
+    }
+    val playlistPicks = remember(localPlaylists, playerConnection, loadingPlayer) {
         localPlaylists.orEmpty()
             .filter { it.playlist.isEditable && it.songCount > 0 && it.id != "liked" }
             .shuffled()
@@ -639,7 +557,7 @@ fun HomeScreen(
                     name = playlist.playlist.name,
                     thumbnailUrl = playlist.playlist.thumbnailUrl ?: playlist.thumbnails.firstOrNull(),
                 ) {
-                    heroScope.launch(Dispatchers.IO) {
+                    if (playerConnection != null) heroScope.launch(Dispatchers.IO) {
                         val songs = viewModel.database.playlistSongs(playlist.id).first()
                             .sortedBy { it.map.position }
                             .map { it.song.toMediaItem() }
@@ -719,8 +637,7 @@ fun HomeScreen(
     // before load() has flipped isLoading on
     // right after a launch Home shows its bones through the intro and reveals its content after
     val launchHold = rememberLaunchHold()
-    ReportLaunchHomeComposed()
-    val isFirstLoad = isLoading || keepListening == null || launchHold
+    val isFirstLoad = isLoading || keepListening == null
     val revealSeen = rememberRevealSeenState()
 
     // the gacha's reel: songs you play most, favourites you've drifted from, recommendations and
@@ -848,7 +765,12 @@ fun HomeScreen(
     // no pull to refresh: Home refreshes itself from what you play. the view model follows the
     // player for skips, and decides whether a refresh is due when the player is closed or Home
     // comes back into view
-    LaunchedEffect(playerConnection) { viewModel.attachPlayer(playerConnection) }
+    if (playerConnection != null) {
+        DisposableEffect(viewModel, playerConnection) {
+            viewModel.attachPlayer(playerConnection)
+            onDispose { viewModel.detachPlayer(playerConnection) }
+        }
+    }
     LaunchedEffect(playerBottomSheetState) {
         val sheet = playerBottomSheetState ?: return@LaunchedEffect
         snapshotFlow { sheet.isExpanded }
@@ -859,13 +781,17 @@ fun HomeScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onListeningBreak() }
 
     val playSong: (Song) -> Unit = { song ->
-        if (song.id == mediaMetadataState.value?.id) {
-            playerConnection.togglePlayPause()
+        if (song.id == mediaMetadataState?.value?.id) {
+            playerConnection?.togglePlayPause()
         } else {
-            playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+            playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
         }
     }
-    val showSongMenu: (Song) -> Unit = { song ->
+    val showSongMenu: (Song) -> Unit = playMenu@{ song ->
+        if (playerConnection == null) {
+            showPlayerLoading()
+            return@playMenu
+        }
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         menuState.show {
             SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss)
@@ -915,8 +841,8 @@ fun HomeScreen(
             thumbnailUrl = playlist?.thumbnails?.firstOrNull() ?: localItem.thumbnailUrl,
             circular = localItem is Artist,
             isActive = when (localItem) {
-                is Song -> localItem.id == mediaMetadataState.value?.id
-                is Album -> localItem.id == mediaMetadataState.value?.album?.id
+                is Song -> localItem.id == mediaMetadataState?.value?.id
+                is Album -> localItem.id == mediaMetadataState?.value?.album?.id
                 else -> false
             },
             isPlaying = isPlayingNow,
@@ -957,7 +883,11 @@ fun HomeScreen(
 
     // the same card for anything that came from YouTube
     // shown over whatever sheet is up, so a speed dial tile's menu goes back to the speed dial
-    val showYtItemMenu: (YTItem) -> Unit = { item ->
+    val showYtItemMenu: (YTItem) -> Unit = onlineMenu@{ item ->
+        if (item is SongItem && playerConnection == null) {
+            showPlayerLoading()
+            return@onlineMenu
+        }
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         menuState.show {
             when (item) {
@@ -1027,7 +957,7 @@ fun HomeScreen(
             },
             thumbnailUrl = item.thumbnail,
             circular = item is ArtistItem,
-            isActive = item.id in listOf(mediaMetadataState.value?.album?.id, mediaMetadataState.value?.id),
+            isActive = item.id in listOf(mediaMetadataState?.value?.album?.id, mediaMetadataState?.value?.id),
             isPlaying = isPlayingNow,
             sharedElementKey = when (item) {
                 is AlbumItem -> "album-${item.id}"
@@ -1039,7 +969,7 @@ fun HomeScreen(
                 indication = HomeCardHighlight,
                 onClick = {
                     when (item) {
-                        is SongItem -> playerConnection.playQueue(
+                        is SongItem -> playQueue(
                             YouTubeQueue.forSong(item.endpoint, item.toMediaMetadata())
                         )
                         is AlbumItem -> navController.navigate("album/${item.id}")
@@ -1066,16 +996,16 @@ fun HomeScreen(
             videoId = video.item.id,
             fallbackThumbnailUrl = video.item.thumbnail,
             width = width,
-            isActive = video.item.id == mediaMetadataState.value?.id,
+            isActive = video.item.id == mediaMetadataState?.value?.id,
             isPlaying = isPlayingNow,
             modifier = Modifier.combinedClickable(
                 interactionSource = null,
                 indication = HomeCardHighlight,
                 onClick = {
-                    if (video.item.id == mediaMetadataState.value?.id) {
-                        playerConnection.togglePlayPause()
+                    if (video.item.id == mediaMetadataState?.value?.id) {
+                        playerConnection?.togglePlayPause()
                     } else {
-                        playerConnection.playQueue(
+                        playQueue(
                             YouTubeQueue.forSong(video.item.endpoint, video.item.toMediaMetadata())
                         )
                     }
@@ -1114,7 +1044,7 @@ fun HomeScreen(
             },
             onItemClick = { item ->
                 when (item) {
-                    is SongItem -> playerConnection.playQueue(
+                    is SongItem -> playQueue(
                         YouTubeQueue.forSong(item.endpoint, item.toMediaMetadata())
                     )
                     is AlbumItem -> navController.navigate("album/${item.id}")
@@ -1133,7 +1063,7 @@ fun HomeScreen(
                 .combinedClickable(
                     onClick = {
                         when (item) {
-                            is SongItem -> playerConnection.playQueue(
+                            is SongItem -> playQueue(
                                 YouTubeQueue.forSong(item.endpoint, item.toMediaMetadata())
                             )
                             is AlbumItem -> navController.navigate("album/${item.id}")
@@ -1155,7 +1085,7 @@ fun HomeScreen(
             songId = song.id,
             title = song.song.title,
             subtitle = song.artists.joinToString(", ") { it.name },
-            isActive = song.id == mediaMetadataState.value?.id,
+            isActive = song.id == mediaMetadataState?.value?.id,
             isPlaying = isPlayingNow,
             rank = index + 1,
             onClick = { playSong(song) },
@@ -1170,7 +1100,7 @@ fun HomeScreen(
             songId = song.id,
             title = song.song.title,
             subtitle = song.artists.joinToString(", ") { it.name },
-            isActive = song.id == mediaMetadataState.value?.id,
+            isActive = song.id == mediaMetadataState?.value?.id,
             isPlaying = isPlayingNow,
             onClick = { playSong(song) },
             onLongClick = { showSongMenu(song) },
@@ -1308,8 +1238,8 @@ fun HomeScreen(
                     },
                     thumbnailUrl = playlist?.thumbnails?.firstOrNull() ?: localItem.thumbnailUrl,
                     isActive = when (localItem) {
-                        is Song -> localItem.id == mediaMetadataState.value?.id
-                        is Album -> localItem.id == mediaMetadataState.value?.album?.id
+                        is Song -> localItem.id == mediaMetadataState?.value?.id
+                        is Album -> localItem.id == mediaMetadataState?.value?.album?.id
                         else -> false
                     },
                     isPlaying = isPlayingNow,
@@ -1398,7 +1328,7 @@ fun HomeScreen(
                                 if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
                             }
                             HomeCompactTop(glowCoverUrls, topGlowVisibility) {
-                                if (launchHold || (isFirstLoad && startListeningSongs.isEmpty())) {
+                                if (isFirstLoad && startListeningSongs.isEmpty()) {
                                     BonesHost {
                                         HomeCompactTopBones(isHopIn = false)
                                     }
@@ -1420,7 +1350,7 @@ fun HomeScreen(
                 }
 
                 // nothing but bones while the launch intro plays; the rows reveal once it lands
-                if (!launchHold) homeSections.forEach { section ->
+                homeSections.forEach { section ->
                     when (section) {
                         HomeSection.Pinned -> {
                             pinnedItems.takeIf { it.isNotEmpty() }?.let { items ->
@@ -1720,12 +1650,12 @@ fun HomeScreen(
                     }
                 }
 
-                if (homeStyle == HomeStyle.HOP_IN) {
+                if (homeStyle == HomeStyle.HOP_IN && playerConnection != null) {
                     item(key = "hero", contentType = "hero") {
                         val page = OpusBackground
                         HeroCarousel(
                             keepListening = keepListening,
-                            lastPlayedSong = mediaMetadataState.value ?: lastPlayedSong,
+                            lastPlayedSong = mediaMetadataState?.value ?: lastPlayedSong,
                             dailyDiscover = dailyDiscover,
                             playerConnection = playerConnection,
                             navController = navController,
@@ -1754,7 +1684,7 @@ fun HomeScreen(
 
                 // only while something is really on its way; a page token alone used to leave
                 // these bones up forever when the next page couldn't load
-                if (launchHold || (isFirstLoad && speedDialItems.isEmpty() && keepListening.isNullOrEmpty()) || isLoadingMore) {
+                if ((isFirstLoad && speedDialItems.isEmpty() && keepListening.isNullOrEmpty()) || isLoadingMore) {
                     item(key = "loading_bones", contentType = "bones") {
                         BonesHost(
                             modifier = Modifier
