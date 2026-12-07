@@ -2,8 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
-import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.background
@@ -618,7 +616,7 @@ internal fun EndScene(
     Box(modifier = Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.rc_story_there_you_go),
-            style = recapBold(34f).copy(color = opusColor(Color.White.copy(alpha = 0.72f), OpusSecondaryForeground)),
+            style = recapBold(34f).copy(color = Color.White.copy(alpha = 0.72f)),
             modifier = Modifier.at(geo.inset, geo.top + geo.dp(112f)).lineMotion(enter, still, 0, 4, exitToDp = 0f),
         )
         val cardWidthDp = with(density) { cardWidth.toDp() }
@@ -646,12 +644,12 @@ internal fun EndScene(
         }
         Text(
             stringResource(R.string.rc_story_thats_your, data.monthName),
-            style = recapBold(44f, lineHeight = 46f),
+            style = recapBold(44f, lineHeight = 46f).copy(color = Color.White),
             modifier = Modifier.at(geo.inset, cardBottom + geo.dp(34f)).padding(end = 36.dp).lineMotion(enter, still, 1, 4, exitToDp = 0f),
         )
         Text(
             stringResource(R.string.rc_story_tap_finish),
-            style = MonoHint.copy(color = OpusForeground),
+            style = MonoHint,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()

@@ -25,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -53,6 +55,8 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.utils.resize
 import java.text.NumberFormat
 import java.util.Locale
@@ -288,6 +292,14 @@ private fun MonthMinutesScene(bundle: RecapBundle, progress: () -> Float) {
     // the circles and "Again" lead into the artist page, so they only come when there is one
     val bridge = story.heroArtist != null
     val density = LocalDensity.current
+    val dark = LocalOpusDarkTheme.current
+    val solidBackdrop by remember(progress) {
+        derivedStateOf {
+            val chapter = RecapChapter.MONTH_MINUTES
+            GreyScript.colour(chapter, progress() * chapter.durationSec) >= 0.62f
+        }
+    }
+    val introInk = if (dark || solidBackdrop) Color.White else OpusForeground
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val m = Mock(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
@@ -341,7 +353,7 @@ private fun MonthMinutesScene(bundle: RecapBundle, progress: () -> Float) {
 
         Text(
             text = stringResource(R.string.rc_new_this),
-            style = editorialText(38f),
+            style = editorialText(38f, color = introInk),
             maxLines = 1,
             softWrap = false,
             modifier = Modifier
@@ -360,7 +372,7 @@ private fun MonthMinutesScene(bundle: RecapBundle, progress: () -> Float) {
         // the month: comes in under "This", stays at the same vertical line while panning left so only its tail shows
         Text(
             text = story.monthName,
-            style = editorialText(112f, FontWeight.ExtraBold, trackingEm = -0.045f, lineHeightRatio = 0.95f),
+            style = editorialText(112f, FontWeight.ExtraBold, trackingEm = -0.045f, lineHeightRatio = 0.95f, color = introInk),
             maxLines = 1,
             softWrap = false,
             modifier = Modifier

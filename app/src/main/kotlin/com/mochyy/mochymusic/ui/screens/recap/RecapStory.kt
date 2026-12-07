@@ -671,9 +671,11 @@ private fun RecapStory(
             zoomTarget[1] = top + room / 2f
         }
 
-        val lightChapter = !dark && timeline.currentChapter.grey
-        val chapterInk = if (lightChapter) foreground else Color.White
-        SideEffect { lightBars.value = lightChapter }
+        val lightBackdrop by remember(dark, backdrop) {
+            derivedStateOf { !dark && backdrop.colour() < 0.62f }
+        }
+        val chapterInk = if (lightBackdrop) foreground else Color.White
+        SideEffect { lightBars.value = lightBackdrop }
         val cardShowing by remember { derivedStateOf { cardAlpha.value > 0.005f } }
         val hintShowing by remember { derivedStateOf { timeline.isHintOpen || hintAlpha.value > 0.005f } }
 
