@@ -29,7 +29,7 @@ jobs:
         run: |
           echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REPOSITORY" == josiasromero030-a11y/OPUS ]] &&
-            git diff --quiet "$QA_SOURCE_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' ':!app/src/androidTest/**'; then
+            git diff --quiet "$QA_SOURCE_SHA" HEAD -- . ':!.github/workflows/opus-updater-qa.yml' ':!app/src/androidTest/**' ':!scripts/release/verify_opus_update_device.py'; then
             echo "source=$QA_SOURCE_SHA" >> "$GITHUB_OUTPUT"
             echo "reuse=true" >> "$GITHUB_OUTPUT"
           fi
@@ -255,7 +255,7 @@ jobs:
           }
           stage offerDownloadAndOpenInstaller device_test offerDownloadAndOpenInstaller
           stage 'Confirm Android installer' timeout 145 python3 scripts/release/verify_opus_update_device.py opus-qa-evidence | tee opus-qa-evidence/installer.txt
-          stage verifyInstalledVersionAndPreservedPreferences device_test verifyInstalledVersionAndPreservedPreferences
+          stage 'Verify persisted QA data' timeout 90 python3 scripts/release/verify_opus_update_device.py --verify-data | tee opus-qa-evidence/preserved-data.txt
 
       - uses: actions/upload-artifact@v4
         if: always()

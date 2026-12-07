@@ -117,14 +117,6 @@ class OpusUpdateDeviceTest {
         valid.delete()
     }
 
-    @Test fun verifyInstalledVersionAndPreservedPreferences() {
-        Log.i("OpusUpdaterQA", "Checking the installed version and persisted test data")
-        assumeTrue(BuildConfig.OPUS_QA_BUILD)
-        assertEquals(1001L, ApkVerifier.installedIdentity(context).versionCode)
-        assertEquals("opus-qa", settings.getString("library_marker", null))
-        assertFalse(getAutoUpdateCheckSetting(context))
-    }
-
     private fun fixture(name: String): File = ApkVerifier.safeApkFile(context, name).apply {
         instrumentation.context.assets.open(name).use { input ->
             outputStream().use { output -> input.copyTo(output) }

@@ -23,7 +23,28 @@ def version():
     return int(match[1]) if match else None
 
 
+def verify_data():
+    # Read the persisted QA-only values after the normal Android installer
+    # completed. The preserved 1001 APK is not an instrumentation target.
+    if version() != 1001:
+        raise SystemExit("Expected installed QA 1001 before checking persisted data")
+    adb("root")
+    adb("wait-for-device")
+    if adb("shell", "id", "-u").strip() != "0":
+        raise SystemExit("The disposable QA emulator must allow readback of the test preferences")
+    directory = f"/data/user/0/{PACKAGE}/shared_prefs"
+    marker = XML.fromstring(adb("shell", "cat", f"{directory}/opus_update_qa.xml"))
+    settings = XML.fromstring(adb("shell", "cat", f"{directory}/settings.xml"))
+    if (marker.findtext("string[@name='library_marker']") != "opus-qa" or
+            settings.find("boolean[@name='auto_update_check'][@value='false']") is None):
+        raise SystemExit("QA 1001 did not preserve the seeded marker and update preference")
+    print("QA 1001 preserved the data marker and disabled automatic update preference.")
+
+
 def main():
+    if sys.argv[1:] == ["--verify-data"]:
+        verify_data()
+        return
     evidence = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     deadline = time.monotonic() + 120
     if version() != 1000:
