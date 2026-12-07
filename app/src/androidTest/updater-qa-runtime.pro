@@ -5,4 +5,7 @@
 -keep class kotlin.** { *; }
 -keep class kotlinx.coroutines.** { *; }
 -keep class kotlinx.serialization.** { *; }
--keep class com.mochyy.mochymusic.core.updater.UpdatePreferencesKt { *; }
+# The separate QA APK calls these Kotlin classes directly. Keep their members
+# too: applying the release mapping alone cannot restore R8-removed members.
+-keep class com.mochyy.mochymusic.core.updater.** { *; }
+-keep class com.mochyy.mochymusic.ui.screens.update.UpdateNotificationsKt { *; }
