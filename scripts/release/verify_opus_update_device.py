@@ -41,6 +41,18 @@ def verify_data():
     print("QA 1001 preserved the data marker and disabled automatic update preference.")
 
 
+def capture_screen(evidence, name, xml=None):
+    if evidence is None:
+        return
+    if xml is not None:
+        (evidence / f"{name}.xml").write_text(xml, encoding="utf-8")
+    try:
+        screenshot = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=10)
+        (evidence / f"{name}.png").write_bytes(screenshot)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        print(f"Could not capture the Android installer screen: {error}", flush=True)
+
+
 def main():
     if sys.argv[1:] == ["--verify-data"]:
         verify_data()
@@ -50,6 +62,8 @@ def main():
     if version() != 1000:
         raise SystemExit("Expected QA 1000 before confirming the installer")
     tapped = False
+    last_xml = None
+    last_error = None
     while time.monotonic() < deadline:
         if tapped and version() == 1001:
             print("Android installed the validated QA update through Package Installer.")
@@ -59,22 +73,25 @@ def main():
                 adb("shell", "uiautomator", "dump", "/sdcard/opus-updater.xml")
                 xml = adb("shell", "cat", "/sdcard/opus-updater.xml")
                 tree = XML.fromstring(xml)
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, XML.ParseError):
+                last_xml = xml
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, XML.ParseError) as error:
+                last_error = error
                 time.sleep(2)
                 continue
             for node in tree.iter("node"):
                 if node.get("package") not in INSTALLERS or node.get("text", "").lower() not in {"update", "install"}:
                     continue
                 left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds", "")))
-                if evidence is not None:
-                    (evidence / "installer-confirmation.xml").write_text(xml, encoding="utf-8")
-                    screenshot = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=25)
-                    (evidence / "installer-confirmation.png").write_bytes(screenshot)
+                capture_screen(evidence, "installer-confirmation", xml)
                 adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
                 print(f"Confirmed the {node.get('text')} button in {node.get('package')}.", flush=True)
                 tapped = True
                 break
         time.sleep(2)
+    capture_screen(evidence, "installer-unfinished", last_xml)
+    if last_error is not None:
+        print(f"Most recent UI inspection error: {last_error}", flush=True)
+    print(f"Installer confirmation tapped={tapped}, installed version={version()}", flush=True)
     raise SystemExit("Android Package Installer did not complete the 1000 → 1001 update")
 
 
