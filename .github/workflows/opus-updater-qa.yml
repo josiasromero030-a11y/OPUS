@@ -146,7 +146,8 @@ jobs:
           make_fixture app.opus.music.wrong 1001 wrong-package.apk
           make_fixture app.opus.music.updatertest 999 previous.apk
           # AGP compiles the tested app to generate the R8 mapping for this test APK.
-          (cd "$build_root" && bash ./gradlew :app:assembleUniversalFossRelease :app:assembleUniversalFossReleaseAndroidTest \
+          qa_runtime="$PWD/app/src/androidTest/updater-qa-runtime.gradle"
+          (cd "$build_root" && bash ./gradlew -I "$qa_runtime" :app:assembleUniversalFossRelease :app:assembleUniversalFossReleaseAndroidTest \
             "${args[@]}" -PopusVersion=1.0.0-dev.1 -PopusVersionCode=1000 -PopusQaFixtures="$qa/fixtures")
           copy_release "$build_root" "$qa/instrumented-target.apk"
           if [[ "$REUSE_QA" == true ]]; then
@@ -168,11 +169,20 @@ jobs:
               echo 'QA 1000 reused after matching DEX and resource IDs to the instrumentation build.' >> opus-qa-evidence/provenance.txt
             else
               cp "$qa/instrumented-target.apk" opus-qa-apks/OPUS-QA-1000-universal.apk
-              echo 'QA 1000 uses the instrumentation build because the DEX or resource IDs did not match the previous artifact.' >> opus-qa-evidence/provenance.txt
+              echo 'QA 1000 was rebuilt with the runtime API preserved for instrumentation. QA 1001 retains the previous application payload.' >> opus-qa-evidence/provenance.txt
             fi
           else
             cp "$qa/instrumented-target.apk" opus-qa-apks/OPUS-QA-1000-universal.apk
           fi
+          mkdir -p "$qa/dex"
+          unzip -j opus-qa-apks/OPUS-QA-1000-universal.apk 'classes*.dex' -d "$qa/dex" > /dev/null
+          for dex in "$qa/dex/"*.dex; do
+            "$tools/dexdump" "$dex" | sed -n "s/^ *Class descriptor  *: '\(.*\)'/\1/p"
+          done > "$qa/target-classes.txt"
+          for type in 'Landroidx/tracing/Trace;' 'Lkotlinx/coroutines/BuildersKt;' \
+            'Lcom/mochyy/mochymusic/core/updater/UpdatePreferencesKt;'; do
+            grep -Fx "$type" "$qa/target-classes.txt" | tee -a opus-qa-evidence/instrumentation-runtime.txt
+          done
           mapfile -t probe < <(find "$build_root/app/build/outputs/apk/androidTest" -type f -name '*.apk')
           test "${#probe[@]}" -eq 1
           cp "${probe[0]}" "$qa/probe.apk"
@@ -228,8 +238,8 @@ jobs:
           }
           stage 'Wake screen' timeout 15 adb shell input keyevent KEYCODE_WAKEUP
           stage 'Dismiss keyguard' timeout 15 adb shell wm dismiss-keyguard
-          stage 'Install QA 1000' timeout 60 adb install opus-qa-apks/OPUS-QA-1000-universal.apk
-          stage 'Install instrumentation' timeout 60 adb install "$RUNNER_TEMP/opus-qa/probe.apk"
+          stage 'Install QA 1000' timeout 60 adb install --no-incremental opus-qa-apks/OPUS-QA-1000-universal.apk
+          stage 'Install instrumentation' timeout 60 adb install --no-incremental "$RUNNER_TEMP/opus-qa/probe.apk"
           package=app.opus.music.updatertest
           stage 'Grant notifications' timeout 15 adb shell pm grant "$package" android.permission.POST_NOTIFICATIONS
           stage 'Allow installer' timeout 15 adb shell appops set "$package" REQUEST_INSTALL_PACKAGES allow

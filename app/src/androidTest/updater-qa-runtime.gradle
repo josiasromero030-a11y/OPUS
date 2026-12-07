@@ -1,0 +1,14 @@
+// The test APK references these shared libraries from the minified QA target.
+gradle.beforeProject { project ->
+    if (project.path == ':app' &&
+        project.providers.gradleProperty('opusUpdaterTest').orNull == 'true' &&
+        project.providers.gradleProperty('opusVersionCode').orNull == '1000') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                android.buildTypes.getByName('release').proguardFile(
+                    new File(initscript.sourceFile.parentFile, 'updater-qa-runtime.pro')
+                )
+            }
+        }
+    }
+}
