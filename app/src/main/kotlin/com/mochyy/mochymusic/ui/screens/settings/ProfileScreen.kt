@@ -189,7 +189,6 @@ import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
 import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
-import com.mochyy.mochymusic.ui.screens.update.UpdateHeadline
 import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
 import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
 import com.mochyy.mochymusic.ui.screens.update.showUpdateSheet
@@ -863,7 +862,7 @@ fun ProfileScreen(navController: NavController) {
                         }
                         val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
                         VersionCard(
-                            updateHeadline = if (hasUpdate) UpdateHeadline else null,
+                            updateHeadline = if (hasUpdate) stringResource(R.string.opus_update_available) else null,
                             onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
                             onPillClick = {
                                 if (hasUpdate) {

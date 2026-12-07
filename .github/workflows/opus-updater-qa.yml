@@ -1,0 +1,165 @@
+name: OPUS updater Android QA
+
+on:
+  push:
+    branches: [feat/opus-official-updates]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opus-updater-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPUS-manual-firma-oficial
+          path: docs/opus/ACTUALIZACIONES-Y-FIRMA.md
+          if-no-files-found: error
+          retention-days: 14
+      - name: Verify that the runner supports hardware acceleration
+        run: |
+          mkdir -p opus-qa-evidence
+          printf 'Source commit: %s\nPackage: app.opus.music.updatertest\nCatalog and download transport: test fixtures, with no GitHub Release request.\n' \
+            "$GITHUB_SHA" > opus-qa-evidence/provenance.txt
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Prepare Android SDK and disposable QA keys
+        run: |
+          set -euo pipefail
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --list > "$RUNNER_TEMP/opus-sdk-list.txt"
+          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/opus-sdk-list.txt")"
+          test -n "$platform"
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > /dev/null
+          set -o pipefail
+          "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1" \
+            emulator "platforms;android-34" "system-images;android-34;google_apis;x86_64"
+          mkdir -p "$HOME/.android" "$RUNNER_TEMP/opus-qa"
+          if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
+              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 365 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -genkeypair -keystore "$RUNNER_TEMP/opus-qa/different.jks" -storepass android \
+            -alias wrong -keypass android -keyalg RSA -keysize 2048 -validity 10 -dname "CN=OPUS QA wrong key"
+
+      - name: Build distinct and optimized QA versions
+        run: |
+          set -euo pipefail
+          qa="$RUNNER_TEMP/opus-qa"
+          mkdir -p "$qa/fixtures" opus-qa-apks
+          cat > "$qa/plugin-repositories.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.resolutionStrategy.eachPlugin {
+                  if (requested.id.id == 'com.google.dagger.hilt.android') {
+                      useModule("com.google.dagger:hilt-android-gradle-plugin:${requested.version}")
+                  }
+              }
+          }
+          GRADLE
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          args=(-I "$qa/plugin-repositories.gradle" -PopusUpdaterTest=true --no-daemon --no-configuration-cache --no-parallel --max-workers=1 --console=plain)
+          copy_release() {
+            mapfile -t apks < <(find app/build/outputs/apk/universalFoss/release -maxdepth 1 -type f -name '*.apk')
+            test "${#apks[@]}" -eq 1
+            cp "${apks[0]}" "$1"
+          }
+          bash ./gradlew :app:assembleUniversalFossRelease "${args[@]}" \
+            -PopusVersion=1.0.1-dev.1 -PopusVersionCode=1001
+          copy_release opus-qa-apks/OPUS-QA-1001-universal.apk
+          cp opus-qa-apks/OPUS-QA-1001-universal.apk "$qa/fixtures/next.apk"
+          "$tools/apksigner" sign --ks "$qa/different.jks" --ks-pass pass:android --ks-key-alias wrong \
+            --out "$qa/fixtures/different-key.apk" "$qa/fixtures/next.apk"
+          make_fixture() {
+            cat > "$qa/AndroidManifest.xml" <<MANIFEST
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$1"
+                    android:versionCode="$2" android:versionName="1.0.0">
+              <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+              <application android:hasCode="false"/>
+          </manifest>
+          MANIFEST
+            "$tools/aapt2" link --manifest "$qa/AndroidManifest.xml" \
+              -I "$ANDROID_HOME/platforms/android-34/android.jar" -o "$qa/unsigned.apk"
+            "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+              --ks-key-alias androiddebugkey --out "$qa/fixtures/$3" "$qa/unsigned.apk"
+          }
+          make_fixture app.opus.music.wrong 1001 wrong-package.apk
+          make_fixture app.opus.music.updatertest 999 previous.apk
+          bash ./gradlew :app:assembleUniversalFossRelease :app:assembleUniversalFossReleaseAndroidTest \
+            "${args[@]}" -PopusVersion=1.0.0-dev.1 -PopusVersionCode=1000 -PopusQaFixtures="$qa/fixtures"
+          copy_release opus-qa-apks/OPUS-QA-1000-universal.apk
+          (cd opus-qa-apks && sha256sum *.apk > SHA256SUMS && sha256sum -c SHA256SUMS)
+          cp opus-qa-apks/SHA256SUMS opus-qa-evidence/
+          for version in 1000 1001; do
+            apk="opus-qa-apks/OPUS-QA-$version-universal.apk"
+            "$tools/aapt" dump badging "$apk" | sed -n '1p; /native-code:/p' > "opus-qa-evidence/package-$version.txt"
+            "$tools/apksigner" verify --print-certs "$apk" > "opus-qa-evidence/certificate-$version.txt"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPUS-updater-optimized-QA
+          path: opus-qa-apks/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Verify update on Android with no production publication
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          "$ANDROID_HOME/emulator/emulator" -accel-check | tee opus-qa-evidence/acceleration.txt
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n OpusUpdater \
+            -k "system-images;android-34;google_apis;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -avd OpusUpdater -no-window -no-audio -no-snapshot -no-boot-anim \
+            -no-metrics -accel on -gpu swangle -feature -Vulkan -cores 4 -memory 4096 > opus-qa-evidence/emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 4; done'
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb install opus-qa-apks/OPUS-QA-1000-universal.apk
+          mapfile -t apk < <(find app/build/outputs/apk/androidTest -type f -name '*.apk')
+          test "${#apk[@]}" -eq 1
+          adb install "${apk[0]}"
+          package=app.opus.music.updatertest
+          adb shell pm grant "$package" android.permission.POST_NOTIFICATIONS
+          adb shell appops set "$package" REQUEST_INSTALL_PACKAGES allow
+          test_class=com.mochyy.mochymusic.core.updater.OpusUpdateDeviceTest
+          device_test() {
+            local screen_test="$1"
+            adb shell am instrument -w -e class "$test_class#$screen_test" \
+              "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee "opus-qa-evidence/$screen_test.log"
+            grep -Fq 'OK (1 test)' "opus-qa-evidence/$screen_test.log"
+            ! grep -Eiq 'failure|ignored|assumption_failure' "opus-qa-evidence/$screen_test.log"
+          }
+          device_test offerDownloadAndOpenInstaller
+          python3 scripts/release/verify_opus_update_device.py opus-qa-evidence | tee opus-qa-evidence/installer.txt
+          device_test verifyInstalledVersionAndPreservedPreferences
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: OPUS-updater-Android-evidence
+          path: opus-qa-evidence/
+          if-no-files-found: error
+          retention-days: 14

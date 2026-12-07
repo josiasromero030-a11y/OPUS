@@ -3,27 +3,28 @@ package com.mochyy.mochymusic.core.updater
 import android.content.Context
 import com.mochyy.mochymusic.BuildConfig
 
-// release only sees normal github releases, nightly sees the prereleases too and takes whichever is newest
-enum class UpdateChannel { Release, Nightly }
+enum class UpdateChannel(val id: String) {
+    Stable("stable"), Beta("beta"), Development("development");
 
-private const val KeyUpdateChannel = "update_channel"
-
-// a nightly is marked when it's built, or carries a fourth number in its version (8.3.2.4)
-val installedIsNightly: Boolean by lazy {
-    BuildConfig.IS_NIGHTLY || parseFullVersion(BuildConfig.VERSION_NAME).nightly > 0
+    fun includes(channel: UpdateChannel): Boolean =
+        channel == this || channel == Stable && this == Beta
 }
 
-// a nightly build starts out on the nightly channel, everything else on release, until someone switches
+private const val KeyUpdateChannel = "opus_update_channel"
+
+val installedUpdateChannel: UpdateChannel
+    get() = UpdateChannel.entries.firstOrNull { it.id == BuildConfig.OPUS_BUILD_CHANNEL }
+        ?: UpdateChannel.Development
+
 fun updateChannel(context: Context): UpdateChannel {
+    if (installedUpdateChannel == UpdateChannel.Development && BuildConfig.OPUS_QA_BUILD) {
+        return UpdateChannel.Development
+    }
     val saved = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KeyUpdateChannel, null)
-    return UpdateChannel.entries.firstOrNull { it.name == saved }
-        ?: if (installedIsNightly) UpdateChannel.Nightly else UpdateChannel.Release
+    return if (saved == UpdateChannel.Beta.id) UpdateChannel.Beta else UpdateChannel.Stable
 }
 
 fun saveUpdateChannel(context: Context, channel: UpdateChannel) {
-    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KeyUpdateChannel, channel.name).apply()
+    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .edit().putString(KeyUpdateChannel, channel.id).apply()
 }
-
-// leaving nightly would mean installing an older release over it, which can break the library, so it waits for a newer release
-fun canLeaveNightly(latestRelease: GithubRelease?): Boolean =
-    !installedIsNightly || (latestRelease != null && isNewerThanInstalled(latestRelease.version))

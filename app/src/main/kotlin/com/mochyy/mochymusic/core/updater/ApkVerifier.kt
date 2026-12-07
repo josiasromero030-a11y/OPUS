@@ -14,27 +14,15 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/**
- * Security checks for Mochy's self-updater:
- *  - Restricts APK downloads and every HTTP redirect hop to HTTPS on official GitHub release hosts.
- *  - Stores downloaded APKs strictly inside private app cache (`cacheDir/updates`), preventing
- *    world-writable external-storage TOCTOU APK swaps.
- *  - Sanitizes release asset names to prevent path traversal.
- *  - Verifies package name AND signing certificate SHA-256 digest against the installed Mochy APK
- *    before prompting Android's package installer.
- *  - The new Mochy (10.0.0 on) is the one other app it accepts, pinned to its own id and release key.
- */
 object ApkVerifier {
     const val MaxApkBytes = 250L * 1024 * 1024
     private const val MaxRedirects = 5
     private const val UpdatesFolderName = "updates"
 
     private val GithubReleaseHosts = setOf(
-        "github.com",
         "objects.githubusercontent.com",
         "release-assets.githubusercontent.com",
         "github-releases.githubusercontent.com",
-        "codeload.github.com",
     )
 
     fun updatesDir(context: Context): File = File(context.cacheDir, UpdatesFolderName).apply { mkdirs() }
@@ -54,7 +42,7 @@ object ApkVerifier {
             .trimStart('.')
             .take(120)
         val withExt = when {
-            base.isEmpty() -> "mochy-update.apk"
+            base.isEmpty() -> "opus-update.apk"
             base.endsWith(".apk", ignoreCase = true) -> base
             else -> "$base.apk"
         }
@@ -64,26 +52,17 @@ object ApkVerifier {
         return file
     }
 
-    /** True only for HTTPS URLs pointing at Mochy's official GitHub release hosts. */
-    fun isAllowedUpdateUrl(url: String, allowNightlyLink: Boolean = false): Boolean {
-        val parsed = url.trim().toHttpUrlOrNull() ?: return false
-        if (!parsed.isHttps) return false
-        if (parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) return false
-        val host = parsed.host.lowercase().trimEnd('.')
-        val repoPrefix = "/$GithubOwner/$GithubRepo/".lowercase()
-        if (host == "github.com") {
-            return parsed.encodedPath.lowercase().startsWith("${repoPrefix}releases/")
-        }
-        if (host in GithubReleaseHosts) return true
-        if (allowNightlyLink) {
-            if (host == "nightly.link") {
-                return parsed.encodedPath.lowercase().startsWith(repoPrefix)
-            }
-            if (host.endsWith(".actions.githubusercontent.com") || host.endsWith(".blob.core.windows.net")) {
-                return true
-            }
-        }
-        return false
+    internal fun isOfficialAssetUrl(url: String): Boolean {
+        val parsed = url.toHttpUrlOrNull() ?: return false
+        if (parsed.pathSegments.size != 6) return false
+        return releaseAssetUrl(parsed.pathSegments[4], parsed.pathSegments[5]) == url
+    }
+
+    internal fun isAllowedUpdateUrl(url: String): Boolean {
+        val parsed = url.toHttpUrlOrNull() ?: return false
+        if (!parsed.isHttps || parsed.port != 443 || parsed.fragment != null ||
+            parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) return false
+        return isOfficialAssetUrl(url) || parsed.host in GithubReleaseHosts
     }
 
     fun isSafeExternalWebUrl(url: String): Boolean {
@@ -94,23 +73,28 @@ object ApkVerifier {
     /** Opens an HTTPS connection following redirects manually while validating every hop. */
     fun openVerifiedConnection(
         startUrl: String,
-        allowNightlyLink: Boolean = false,
         connectTimeoutMs: Int = 15_000,
         readTimeoutMs: Int = 30_000,
     ): HttpURLConnection {
-        var current = startUrl.trim()
+        require(isOfficialAssetUrl(startUrl)) { "Update must start at an official OPUS release asset" }
+        var current = startUrl
         for (hop in 0..MaxRedirects) {
-            if (!isAllowedUpdateUrl(current, allowNightlyLink)) {
-                throw SecurityException("Blocked untrusted update URL: $current")
+            if (!isAllowedUpdateUrl(current)) {
+                throw SecurityException("Blocked untrusted OPUS update redirect")
             }
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = connectTimeoutMs
                 readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "mochy-android")
+                setRequestProperty("User-Agent", "OPUS-Android")
             }
-            val code = conn.responseCode
+            val code = try {
+                conn.responseCode
+            } catch (error: IOException) {
+                conn.disconnect()
+                throw error
+            }
             if (code in listOf(301, 302, 303, 307, 308)) {
                 val location = conn.getHeaderField("Location")
                 conn.disconnect()
@@ -127,61 +111,54 @@ object ApkVerifier {
         throw IOException("Too many redirects while downloading update")
     }
 
-    /** an app other than this one an apk may be, pinned by its id and the sha-256 of its signing certificates */
-    data class OtherApp(val packageName: String, val certDigests: Set<String>)
+    internal data class InstalledIdentity(val versionCode: Long, val certificates: Set<String>)
 
-    // the new mochy from 10.0.0 on: its own id and its own release key, the only other app this one will ever hand to the installer
-    val NewMochy = OtherApp(
-        packageName = "com.mochy.mochymusic",
-        certDigests = setOf("76660fe9afde54a5850c1ea32753d3d49e9f5667dc7af09feaa1fd823de7da6a"),
-    )
+    internal fun verifyUpdateApk(context: Context, apk: File, release: GithubRelease): Boolean = runCatching {
+        val asset = requireNotNull(release.apk)
+        val root = updatesDir(context).canonicalPath + File.separator
+        require(apk.canonicalPath.startsWith(root) && apk.isFile && apk.length() == asset.size)
+        require(asset.size in 1..MaxApkBytes && sha256(apk) == asset.sha256)
 
-    /** true when [apk] sits in the private updates folder and is this app signed with its own keys, or exactly [other] when one is given */
-    fun verifyUpdateApk(context: Context, apk: File, other: OtherApp? = null): Boolean {
-        if (!apk.isFile || apk.length() <= 0L || apk.length() > MaxApkBytes) {
-            Timber.w("Update APK missing or invalid size")
-            return false
-        }
-        val expectedRoot = runCatching { updatesDir(context).canonicalPath + File.separator }.getOrNull() ?: return false
-        val actualPath = runCatching { apk.canonicalPath }.getOrNull() ?: return false
-        if (!actualPath.startsWith(expectedRoot)) {
-            Timber.w("Refused to install update APK outside private updates directory")
-            return false
-        }
+        val installed = installedIdentity(context)
+        val archive = requireNotNull(readArchivePackageInfo(context.packageManager, apk.absolutePath))
+        require(archive.packageName == context.packageName && archive.packageName == asset.applicationId)
+        require(archive.versionCodeCompat == release.versionCode && release.versionCode > installed.versionCode)
+        require(archive.versionName == release.version)
+        require(archive.applicationInfo?.let {
+            it.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 &&
+                it.minSdkVersion == asset.minSdk && it.minSdkVersion <= Build.VERSION.SDK_INT
+        } == true)
+        require(installed.certificates == setOf(asset.certificateSha256) &&
+            signingDigestsOf(archive) == installed.certificates)
+    }.onFailure { Timber.w("Rejected APK that failed OPUS update validation") }.isSuccess
 
-        val pm = context.packageManager
-        val expectedPackage = other?.packageName ?: context.packageName
-        val expectedDigests = other?.certDigests ?: installedSigningDigests(pm, context.packageName)
-        if (expectedDigests.isEmpty()) {
-            Timber.w("Could not read installed app signing certificate")
-            return false
+    @Suppress("DEPRECATION")
+    internal fun installedIdentity(context: Context): InstalledIdentity {
+        val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
         }
-
-        val archiveInfo = readArchivePackageInfo(pm, apk.absolutePath) ?: run {
-            Timber.w("Failed to parse downloaded update APK")
-            return false
-        }
-        if (archiveInfo.packageName != expectedPackage) {
-            Timber.w("Update APK packageName mismatch: ${archiveInfo.packageName}")
-            return false
-        }
-        val archiveDigests = signingDigestsOf(archiveInfo)
-        if (archiveDigests.isEmpty() || archiveDigests != expectedDigests) {
-            Timber.w("Update APK signing certificate does not match installed app")
-            return false
-        }
-        return true
+        val info = context.packageManager.getPackageInfo(context.packageName, flag)
+        return InstalledIdentity(info.versionCodeCompat, signingDigestsOf(info))
     }
 
     @Suppress("DEPRECATION")
-    private fun installedSigningDigests(pm: PackageManager, packageName: String): Set<String> = runCatching {
-        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-        } else {
-            pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+    private val PackageInfo.versionCodeCompat: Long
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) longVersionCode else versionCode.toLong()
+
+    internal fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            var count = input.read(buffer)
+            while (count >= 0) {
+                digest.update(buffer, 0, count)
+                count = input.read(buffer)
+            }
         }
-        signingDigestsOf(info)
-    }.getOrDefault(emptySet())
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     @Suppress("DEPRECATION")
     private fun readArchivePackageInfo(pm: PackageManager, apkPath: String): PackageInfo? = runCatching {
@@ -197,7 +174,7 @@ object ApkVerifier {
     private fun signingDigestsOf(info: PackageInfo): Set<String> {
         val sigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val signingInfo = info.signingInfo ?: return emptySet()
-            if (signingInfo.hasMultipleSigners()) signingInfo.apkContentsSigners else signingInfo.signingCertificateHistory
+            signingInfo.apkContentsSigners
         } else {
             info.signatures
         } ?: return emptySet()

@@ -17,10 +17,7 @@ import androidx.core.content.ContextCompat
 import com.mochyy.mochymusic.MainActivity
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.core.updater.GithubRelease
-import com.mochyy.mochymusic.core.updater.UpdateState
-import com.mochyy.mochymusic.core.updater.getLatestRelease
-import com.mochyy.mochymusic.core.updater.updateChannel
-import com.mochyy.mochymusic.core.updater.isNewerThanInstalled
+import com.mochyy.mochymusic.core.updater.checkOpusUpdate
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 
 /** intent action the notification opens MainActivity with, it then shows the version sheet */
@@ -43,7 +40,7 @@ private const val NotificationId = 1001
 /** call after a launch-time check found release newer than what's installed, posts a notification if one of its three reminders is due */
 fun maybeNotifyUpdate(context: Context, release: GithubRelease, now: Long = System.currentTimeMillis()) {
     val prefs = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
-    val releaseKey = release.tag.ifBlank { release.version }
+    val releaseKey = "${release.tag}:${release.versionCode}"
 
     // a newer release than the one being tracked starts its own three reminders
     val sameRelease = prefs.getString(KeyRelease, null) == releaseKey
@@ -76,6 +73,11 @@ private fun postNotification(context: Context, release: GithubRelease): Boolean 
         return false
     }
 
+    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        NotificationManagerCompat.from(context).getNotificationChannel(ChannelId)?.importance == android.app.NotificationManager.IMPORTANCE_NONE
+    ) return false
+
     val intent = Intent(context, MainActivity::class.java)
         .setAction(ActionOpenUpdate)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -89,7 +91,7 @@ private fun postNotification(context: Context, release: GithubRelease): Boolean 
     val summary = changelogSummaryLine(release.body).ifBlank { context.getString(R.string.update_notice_details) }
     val notification = NotificationCompat.Builder(context, ChannelId)
         .setSmallIcon(R.drawable.mochy_notification)
-        .setContentTitle(context.getString(R.string.opus_upstream_update_notice, release.version))
+        .setContentTitle(context.getString(R.string.opus_update_notification, release.version))
         .setContentText(summary)
         .setStyle(NotificationCompat.BigTextStyle().bigText(summary))
         .setContentIntent(pending)
@@ -107,12 +109,7 @@ fun UpdateNotificationOpener(requests: Int, onOpenDevSpace: (Int) -> Unit = {}) 
     val context = LocalContext.current
     LaunchedEffect(requests) {
         if (requests == 0) return@LaunchedEffect
-        val release = getLatestRelease(updateChannel(context)).getOrNull()
-        val state = if (release != null && isNewerThanInstalled(release.version)) {
-            UpdateState.Available(release)
-        } else {
-            UpdateState.UpToDate
-        }
+        val state = checkOpusUpdate(context).state
         popup.showUpdateSheet(state, onOpenDevSpace = { index ->
             popup.dismissAll()
             onOpenDevSpace(index)

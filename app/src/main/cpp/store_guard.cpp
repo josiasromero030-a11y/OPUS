@@ -12,6 +12,7 @@ constexpr size_t kStoreKeyLen = 0;
 constexpr uint8_t kStoreMask[1] = {0};
 constexpr uint8_t kStoreData[1] = {0};
 constexpr int kRequireReleasePackage = 1;
+constexpr char kReleasePackage[] = "com.mochyy.mochymusic";
 constexpr int kHasExpectedCert = 0;
 constexpr uint8_t kExpectedCertMask[32] = {0};
 constexpr uint8_t kExpectedCertData[32] = {0};
@@ -172,11 +173,11 @@ bool clearIfException(JNIEnv* env) {
 }
 
 bool isAllowedPackage(const std::string& pkg) {
-    if (pkg == "com.mochyy.mochymusic") return true;
+    if (pkg == kReleasePackage) return true;
     if (kRequireReleasePackage == 0) {
-        return pkg == "com.mochyy.mochymusic.debug" ||
-               pkg == "com.mochyy.mochymusic.fast" ||
-               pkg == "com.mochyy.mochymusic.profileable";
+        const std::string base(kReleasePackage);
+        return pkg == base + ".debug" || pkg == base + ".fast" ||
+               pkg == base + ".profileable" || pkg == base + ".updatertest";
     }
     return false;
 }

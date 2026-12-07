@@ -9,7 +9,7 @@ internal object OpusPresentationVisibility {
     const val TutorialGestures = false
     const val TutorialMenu = false
     const val StartupUpdatePrompt = false
-    const val HomeUpdatePrompt = false
+    const val HomeUpdatePrompt = true
     const val DeveloperSupportPrompt = false
-    const val ProfileUpdateButton = false
+    const val ProfileUpdateButton = true
 }

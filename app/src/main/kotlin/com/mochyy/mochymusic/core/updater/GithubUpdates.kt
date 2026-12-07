@@ -1,369 +1,197 @@
 package com.mochyy.mochymusic.core.updater
 
 import android.content.Context
-import android.content.Intent
-import androidx.core.content.FileProvider
+import android.os.Build
+import android.os.SystemClock
 import com.mochyy.mochymusic.BuildConfig
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.time.Duration.Companion.minutes
 
+// Upstream attribution and developer profiles also use these links.
 const val GithubOwner = "realidkroo"
 const val GithubRepo = "Mochy-Music"
-
 const val GithubProfileUrl = "https://github.com/$GithubOwner"
 const val GithubRepoUrl = "https://github.com/$GithubOwner/$GithubRepo"
 const val InstagramUrl = "https://www.instagram.com/furfurrfoxx/"
-// Threads names follow the Instagram one
 const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
-// dev spaces hides the discord row while this is blank
 const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
-
-private const val ReleasesApi =
-    "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
 
 data class GithubRelease(
     val title: String,
     val tag: String,
     val version: String,
+    val versionCode: Long,
     val body: String,
     val htmlUrl: String,
-    val apkUrl: String?,
-    val apkName: String?,
-    val apkSizeBytes: Long,
     val publishedAt: String,
-    // marked as a prerelease on github, which is what makes it a nightly
-    val isNightly: Boolean = false,
-)
+    val channel: UpdateChannel,
+    val apk: OpusApk?,
+) {
+    val apkUrl: String? get() = apk?.let { releaseAssetUrl(tag, it.name) }
+    val apkSizeBytes: Long get() = apk?.size ?: 0L
+}
 
 sealed interface UpdateState {
     data object Checking : UpdateState
     data object UpToDate : UpdateState
+    data object NoCompatibleApk : UpdateState
+    data object ManagedExternally : UpdateState
     data class Available(val release: GithubRelease) : UpdateState
     data class Failed(val message: String) : UpdateState
 }
 
-// a release is x.y.z, a nightly adds a fourth number counting up from the release it was built on (8.3.2.1, 8.3.2.2, then 8.3.3)
-data class FullVersion(
-    val major: Int = 0,
-    val minor: Int = 0,
-    val patch: Int = 0,
-    val buildNumber: Int = 0,
-    val nightly: Int = 0,
-) : Comparable<FullVersion> {
-    override fun compareTo(other: FullVersion): Int {
-        if (major != other.major) return major.compareTo(other.major)
-        if (minor != other.minor) return minor.compareTo(other.minor)
-        if (patch != other.patch) return patch.compareTo(other.patch)
-        if (nightly != other.nightly) return nightly.compareTo(other.nightly)
-        return buildNumber.compareTo(other.buildNumber)
+internal data class UpdateCatalog(val installedCode: Long, val releases: List<GithubRelease>) {
+    fun latest(channel: UpdateChannel): UpdateState {
+        val newer = releases.filter { channel.includes(it.channel) && it.versionCode > installedCode }
+        val candidate = newer.filter { it.apk != null }.maxByOrNull { it.versionCode }
+        return when {
+            candidate != null -> UpdateState.Available(candidate)
+            newer.isNotEmpty() -> UpdateState.NoCompatibleApk
+            else -> UpdateState.UpToDate
+        }
     }
 
-    // what people read: 8.3.2, 8.3.2.4 for a nightly
-    val name: String get() = if (nightly > 0) "$major.$minor.$patch.$nightly" else "$major.$minor.$patch"
+    fun previous(channel: UpdateChannel): GithubRelease? = releases
+        .filter { channel.includes(it.channel) && it.versionCode < installedCode }
+        .maxByOrNull { it.versionCode }
+        ?.copy(apk = null)
 }
 
-private val VersionRegex = Regex("""(\d+)\.(\d+)(?:\.(\d+))?(?:\.(\d+))?""")
-private val BuildNumberRegex = Regex("""(?:build#|\(#|#|\()(\d+)\)?""", RegexOption.IGNORE_CASE)
+internal data class UpdateCheck(val state: UpdateState, val previous: GithubRelease? = null)
 
-fun parseFullVersion(text: String): FullVersion {
-    val version = VersionRegex.find(text)?.groupValues
-    val buildNumber = BuildNumberRegex.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-    return FullVersion(
-        major = version?.get(1)?.toIntOrNull() ?: 0,
-        minor = version?.get(2)?.toIntOrNull() ?: 0,
-        patch = version?.getOrNull(3)?.toIntOrNull() ?: 0,
-        buildNumber = buildNumber,
-        nightly = version?.getOrNull(4)?.toIntOrNull() ?: 0,
-    )
-}
-
-private const val CacheTtlMillis = 15L * 60L * 1000L
-
-// older releases in this repo are the app under its old id, so "downgrade" to one would add a second app instead
-private val FirstReleaseWithThisId = FullVersion(major = 8, minor = 2, patch = 3)
-
-// from 10.0.0 on the releases are the new mochy (byos, com.mochy.mochymusic), a separate app this one can't update into, so only the migration sheet looks at them
-private val FirstNewMochyRelease = FullVersion(major = 10, minor = 0, patch = 0)
-
-/** A release with the version it was parsed to, so it can be compared without parsing again. */
-private class ParsedRelease(val version: FullVersion, val release: GithubRelease)
-
+private val cacheTtlMs = 15.minutes.inWholeMilliseconds
 private val cacheLock = Any()
 private var cachedAt = 0L
-private var cachedResult: Result<List<ParsedRelease>>? = null
-private var inFlight: kotlinx.coroutines.Deferred<Result<List<ParsedRelease>>>? = null
+private var cachedCatalog: UpdateCatalog? = null
+private var inFlight: kotlinx.coroutines.Deferred<Result<UpdateCatalog>>? = null
+private val observed = kotlinx.coroutines.flow.MutableStateFlow<UpdateState>(UpdateState.Checking)
+internal val opusUpdateState: kotlinx.coroutines.flow.StateFlow<UpdateState> = observed
+private val updateScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-private val updateScope = kotlinx.coroutines.CoroutineScope(
-    kotlinx.coroutines.SupervisorJob() + Dispatchers.IO
+internal suspend fun checkOpusUpdate(context: Context, force: Boolean = false): UpdateCheck {
+    if (BuildConfig.OPUS_DISTRIBUTION != "foss" || updateChannel(context) == UpdateChannel.Development) {
+        return UpdateCheck(UpdateState.ManagedExternally).also { observed.value = it.state }
+    }
+    return getCatalog(context.applicationContext, force).fold(
+        onSuccess = {
+            val channel = updateChannel(context)
+            UpdateCheck(it.latest(channel), it.previous(channel))
+        },
+        onFailure = { UpdateCheck(UpdateState.Failed(it.message ?: "OPUS update check failed")) },
+    ).also { observed.value = it.state }
+}
+
+private suspend fun getCatalog(context: Context, force: Boolean): Result<UpdateCatalog> {
+    val deferred = synchronized(cacheLock) {
+        val cached = cachedCatalog
+        if (!force && cached != null && SystemClock.elapsedRealtime() - cachedAt < cacheTtlMs) {
+            return Result.success(cached)
+        }
+        inFlight ?: updateScope.async {
+            val result = runCatching { fetchCatalog(context) }
+            synchronized(cacheLock) {
+                result.getOrNull()?.let {
+                    cachedCatalog = it
+                    cachedAt = SystemClock.elapsedRealtime()
+                }
+                inFlight = null
+            }
+            result
+        }.also { inFlight = it }
+    }
+    return deferred.await()
+}
+
+private data class ReleaseEntry(
+    val tag: String,
+    val channel: UpdateChannel,
+    val title: String,
+    val body: String,
+    val publishedAt: String,
+    val assets: Map<String, Long>,
 )
 
-/** Every published release, asked for once and shared for [CacheTtlMillis] unless [force]d. */
-private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
-    val deferred = synchronized(cacheLock) {
-        if (!force) {
-            val cached = cachedResult
-            if (cached != null && System.currentTimeMillis() - cachedAt < CacheTtlMillis) {
-                return cached
-            }
-        }
-        inFlight ?: updateScope.async { fetchReleases() }.also { inFlight = it }
-    }
-
-    val result = deferred.await()
-    synchronized(cacheLock) {
-        if (inFlight === deferred) inFlight = null
-        if (result.isSuccess) {
-            cachedResult = result
-            cachedAt = System.currentTimeMillis()
-        }
-    }
-    return result
-}
-
-// release only sees releases; nightly sees the prereleases and the releases, and takes the newest of all
-private fun ParsedRelease.inChannel(channel: UpdateChannel) = channel == UpdateChannel.Nightly || !release.isNightly
-
-/** The newest release on [channel], whatever is installed. */
-suspend fun getLatestRelease(channel: UpdateChannel, force: Boolean = false): Result<GithubRelease?> =
-    getReleases(force).map { list ->
-        list.filter { it.inChannel(channel) && it.version.copy(buildNumber = 0) < FirstNewMochyRelease }.maxByOrNull { it.version }?.release
-    }
-
-/** the newest new mochy on [channel], null while there's none out yet */
-suspend fun getNewMochyRelease(channel: UpdateChannel, force: Boolean = false): Result<GithubRelease?> =
-    getReleases(force).map { list ->
-        list.filter { it.inChannel(channel) && it.version.copy(buildNumber = 0) >= FirstNewMochyRelease }.maxByOrNull { it.version }?.release
-    }
-
-/**
- * What "Downgrade to" offers, null when there's none: on release, the newest release before the
- * installed x.y.z (an older build of the same version doesn't count); on nightly, the nightly before
- * this one. A nightly never steps down to a release, that can break the library.
- */
-suspend fun getPreviousRelease(channel: UpdateChannel, force: Boolean = false): Result<GithubRelease?> {
-    val installed = parseFullVersion(BuildConfig.VERSION_NAME).copy(buildNumber = 0)
-    return getReleases(force).map { list ->
-        when {
-            channel == UpdateChannel.Release && installedIsNightly -> null
-            channel == UpdateChannel.Release -> list.filter { !it.release.isNightly && it.version.copy(buildNumber = 0) < installed }
-            !installedIsNightly -> null
-            else -> list.filter { it.release.isNightly && it.version.copy(buildNumber = 0) < installed }
-        }?.maxByOrNull { it.version }?.release
-    }
-}
-
-private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(Dispatchers.IO) {
-    runCatching {
-        val connection = (URL(ReleasesApi).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 12_000
-            readTimeout = 12_000
+private suspend fun fetchCatalog(context: Context): UpdateCatalog = coroutineScope {
+    val installed = ApkVerifier.installedIdentity(context)
+    val device = UpdateDevice(context.packageName, BuildConfig.OPUS_DISTRIBUTION, Build.SUPPORTED_ABIS.toList(),
+        Build.VERSION.SDK_INT, installed.versionCode, installed.certificates)
+    val entries = mutableListOf<ReleaseEntry>()
+    for (page in 1..3) {
+        val connection = (URL("https://api.github.com/repos/$OpusRepository/releases?per_page=20&page=$page")
+            .openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8_000
+            readTimeout = 8_000
+            instanceFollowRedirects = false
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "mochy-android")
+            setRequestProperty("User-Agent", "OPUS-Android")
         }
-        val json = connection.inputStream.bufferedReader().use { it.readText() }
-        val releases = JSONArray(json)
-        val appArch = runCatching { BuildConfig.ARCHITECTURE }.getOrDefault("universal")
-
-        buildList {
-            for (i in 0 until releases.length()) {
-                val release = releases.getJSONObject(i)
-                if (release.optBoolean("draft", false)) continue
-
-                val tag = release.optString("tag_name").orEmpty()
-                val title = release.optString("name").orEmpty().ifBlank { tag }
-                val fullVer = parseFullVersion("$title $tag")
-
-                if (fullVer.major == 0 && fullVer.minor == 0 && fullVer.patch == 0) continue
-                if (fullVer.copy(buildNumber = 0) < FirstReleaseWithThisId) continue
-
-                val displayVersion = if (fullVer.buildNumber > 0) "${fullVer.name} (${fullVer.buildNumber})" else fullVer.name
-
-                val assets = release.optJSONArray("assets")
-                var selectedUrl: String? = null
-                var selectedName: String? = null
-                var selectedSize = 0L
-
-                var universalUrl: String? = null
-                var universalName: String? = null
-                var universalSize = 0L
-
-                var fallbackUrl: String? = null
-                var fallbackName: String? = null
-                var fallbackSize = 0L
-
-                if (assets != null) {
-                    for (a in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(a)
-                        val name = asset.optString("name").orEmpty()
-                        if (!name.endsWith(".apk", ignoreCase = true)) continue
-                        val url = asset.optString("browser_download_url").orEmpty()
-                        val size = asset.optLong("size", 0L)
-
-                        if (appArch.isNotBlank() && appArch != "universal" && name.contains(appArch, ignoreCase = true)) {
-                            selectedUrl = url
-                            selectedName = name
-                            selectedSize = size
-                        } else if (name.contains("universal", ignoreCase = true)) {
-                            universalUrl = url
-                            universalName = name
-                            universalSize = size
-                        } else if (fallbackUrl == null) {
-                            fallbackUrl = url
-                            fallbackName = name
-                            fallbackSize = size
-                        }
-                    }
-                }
-
-                val apkUrl = selectedUrl ?: universalUrl ?: fallbackUrl
-                val apkName = selectedName ?: universalName ?: fallbackName
-                val apkSize = when {
-                    selectedUrl != null -> selectedSize
-                    universalUrl != null -> universalSize
-                    else -> fallbackSize
-                }
-
-                add(
-                    ParsedRelease(
-                        version = fullVer,
-                        release = GithubRelease(
-                            title = title,
-                            tag = tag,
-                            version = displayVersion,
-                            body = release.optString("body").orEmpty(),
-                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "$GithubRepoUrl/releases" },
-                            apkUrl = apkUrl,
-                            apkName = apkName,
-                            apkSizeBytes = apkSize,
-                            publishedAt = release.optString("published_at").orEmpty(),
-                            isNightly = release.optBoolean("prerelease", false),
-                        ),
-                    ),
-                )
-            }
-        }
-    }
-}
-
-fun isNewerThanInstalled(candidateVersionText: String): Boolean {
-    val candidate = parseFullVersion(candidateVersionText)
-    val installed = parseFullVersion(BuildConfig.VERSION_NAME)
-    return candidate > installed
-}
-
-suspend fun downloadApk(
-    context: Context,
-    release: GithubRelease,
-    other: ApkVerifier.OtherApp? = null,
-    onProgress: (Float) -> Unit,
-): Result<File> = withContext(Dispatchers.IO) {
-    runCatching {
-        val url = release.apkUrl ?: error("This release has no APK attached")
-        val target = apkFileFor(context, release)
-
-        if (isDownloaded(context, release, other) && ApkVerifier.verifyUpdateApk(context, target, other)) {
-            onProgress(1f)
-            return@runCatching target
-        }
-        if (target.exists()) target.delete()
-
-        val temp = File(target.parentFile, "${target.name}.part")
-        if (temp.exists()) temp.delete()
-
-        val connection = ApkVerifier.openVerifiedConnection(url, allowNightlyLink = false)
-        try {
-            val declaredTotal = release.apkSizeBytes.takeIf { it > 0 }
-                ?: connection.contentLengthLong.takeIf { it > 0 }
-                ?: -1L
-            if (declaredTotal > ApkVerifier.MaxApkBytes) {
-                error("Update APK exceeds maximum allowed size")
-            }
-
-            connection.inputStream.use { input ->
-                temp.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var written = 0L
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read == -1) break
-                        written += read
-                        if (written > ApkVerifier.MaxApkBytes) {
-                            error("Update APK exceeded maximum allowed size")
-                        }
-                        output.write(buffer, 0, read)
-                        if (declaredTotal > 0) onProgress((written.toFloat() / declaredTotal).coerceIn(0f, 1f))
+        val releases = JSONArray(connection.readBoundedText(2 * 1024 * 1024))
+        for (index in 0 until releases.length()) {
+            val release = releases.getJSONObject(index)
+            if (release.optBoolean("draft") || release.isNull("published_at")) continue
+            val tag = release.optString("tag_name")
+            val channel = channelForTag(tag) ?: continue
+            if (channel == UpdateChannel.Development ||
+                release.optBoolean("prerelease") != (channel == UpdateChannel.Beta)) continue
+            val assets = release.optJSONArray("assets") ?: continue
+            val boundAssets = buildMap {
+                for (assetIndex in 0 until assets.length()) {
+                    val asset = assets.getJSONObject(assetIndex)
+                    val name = asset.optString("name")
+                    val url = releaseAssetUrl(tag, name) ?: continue
+                    if (asset.optString("browser_download_url") == url && asset.optString("state") == "uploaded") {
+                        put(name, asset.optLong("size"))
                     }
                 }
             }
-        } finally {
-            connection.disconnect()
+            if ((boundAssets[ManifestAssetName] ?: 0L) !in 1L..MaxManifestBytes.toLong()) continue
+            entries += ReleaseEntry(tag, channel, release.optString("name").ifBlank { tag },
+                release.optString("body"), release.optString("published_at"), boundAssets)
         }
+        if (releases.length() < 20 || entries.count { it.channel == UpdateChannel.Stable } >= 6 &&
+            entries.count { it.channel == UpdateChannel.Beta } >= 6) break
+    }
+    val candidates = entries.groupBy { it.channel }.values.flatMap { it.take(6) }.distinctBy { it.tag }
+    val releases = candidates.chunked(4).flatMap { batch ->
+        batch.map { entry ->
+            async {
+                val url = requireNotNull(releaseAssetUrl(entry.tag, ManifestAssetName))
+                val body = ApkVerifier.openVerifiedConnection(url, readTimeoutMs = 8_000).readBoundedText(MaxManifestBytes)
+                // Out-of-contract publications are ignored. Transport failures surface as a retry.
+                val manifest = runCatching { readManifest(body, entry.tag, entry.channel) }.getOrNull()
+                    ?: return@async null
+                GithubRelease(entry.title, entry.tag, manifest.version, manifest.versionCode, entry.body,
+                    "$OpusReleasePage/tag/${entry.tag}", entry.publishedAt, entry.channel,
+                    selectApk(manifest, device, entry.assets))
+            }
+        }.awaitAll().filterNotNull()
+    }
+    UpdateCatalog(device.versionCode, releases)
+}
 
-        if (!temp.renameTo(target)) {
-            temp.copyTo(target, overwrite = true)
-            temp.delete()
+private const val MaxManifestBytes = 64 * 1024
+
+private fun HttpURLConnection.readBoundedText(maxBytes: Int): String = try {
+    check(responseCode == HttpURLConnection.HTTP_OK) { "GitHub returned HTTP $responseCode" }
+    inputStream.use { source ->
+        val bytes = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var count = source.read(buffer)
+        while (count >= 0) {
+            check(bytes.size() + count <= maxBytes) { "Update metadata exceeds the allowed size" }
+            bytes.write(buffer, 0, count)
+            count = source.read(buffer)
         }
-        if (!ApkVerifier.verifyUpdateApk(context, target, other)) {
-            target.delete()
-            error("Update APK signature verification failed")
-        }
-        onProgress(1f)
-        target
+        bytes.toString(Charsets.UTF_8.name())
     }
-}
-
-fun apkFileFor(context: Context, release: GithubRelease): File =
-    ApkVerifier.safeApkFile(context, release.apkName)
-
-fun isDownloaded(context: Context, release: GithubRelease, other: ApkVerifier.OtherApp? = null): Boolean {
-    val f = apkFileFor(context, release)
-    if (!f.exists() || f.length() <= 0L) return false
-    val sizeMatches = release.apkSizeBytes <= 0L || f.length() == release.apkSizeBytes
-    return sizeMatches && ApkVerifier.verifyUpdateApk(context, f, other)
-}
-
-fun canInstallPackages(context: Context): Boolean =
-    android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O ||
-        context.packageManager.canRequestPackageInstalls()
-
-fun requestInstallPermission(context: Context) {
-    // many tv boxes have no page for one app, so it falls back to the whole list, then security, then settings
-    val pages = listOf(
-        Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + context.packageName)),
-        Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
-        Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS),
-        Intent(android.provider.Settings.ACTION_SETTINGS),
-    )
-    pages.firstOrNull { page ->
-        runCatching { context.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-    }
-}
-
-fun installApk(context: Context, apk: File, other: ApkVerifier.OtherApp? = null): Boolean {
-    if (!ApkVerifier.verifyUpdateApk(context, apk, other)) {
-        runCatching { apk.delete() }
-        return false
-    }
-    if (!canInstallPackages(context)) {
-        requestInstallPermission(context)
-        return false
-    }
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", apk)
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(uri, "application/vnd.android.package-archive")
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    return runCatching { context.startActivity(intent); true }.getOrDefault(false)
-}
-
-fun formatBytes(bytes: Long): String = when {
-    bytes <= 0 -> "unknown size"
-    bytes >= 1_000_000 -> String.format("%.1f MB", bytes / 1_000_000f)
-    else -> String.format("%.0f KB", bytes / 1000f)
+} finally {
+    disconnect()
 }

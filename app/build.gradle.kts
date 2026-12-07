@@ -20,17 +20,57 @@ plugins {
     alias(libs.plugins.protobufPlugin)
 }
 
+val opusOfficialBuild = providers.gradleProperty("opusOfficialBuild").orNull == "true"
+val opusUpdaterTest = providers.gradleProperty("opusUpdaterTest").orNull == "true"
+require(!(opusOfficialBuild && opusUpdaterTest)) { "OPUS official and updater test builds must be separate" }
+val opusVersion = providers.gradleProperty("opusVersion").orNull ?: "1.0.0-dev.1"
+val opusCodeText = providers.gradleProperty("opusVersionCode").orNull ?: "1000"
+val opusCode = opusCodeText.toIntOrNull()
+require(opusCode != null && opusCode in 1..2_100_000_000) { "Invalid OPUS versionCode" }
+val opusVersionParts = Regex("""(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(beta|dev)\.([1-9]\d*))?""")
+    .matchEntire(opusVersion) ?: error("Invalid OPUS semantic version")
+val opusChannel = when {
+    !opusOfficialBuild -> "development"
+    opusVersionParts.groupValues[4] == "beta" -> "beta"
+    opusVersionParts.groupValues[4] == "dev" -> error("Use the OPUS development build for development versions")
+    else -> "stable"
+}
+val opusPackage = if (opusOfficialBuild || opusUpdaterTest) "app.opus.music" else "com.mochyy.mochymusic"
+val opusKeystore = System.getenv("OPUS_RELEASE_KEYSTORE")?.let(::file) ?: file("keystore/release.keystore")
+val opusStorePassword = System.getenv("STORE_PASSWORD")
+val opusKeyAlias = System.getenv("KEY_ALIAS")
+val opusKeyPassword = System.getenv("KEY_PASSWORD")
+val hasOpusSigning = opusKeystore.isFile && !opusStorePassword.isNullOrBlank() &&
+    !opusKeyAlias.isNullOrBlank() && !opusKeyPassword.isNullOrBlank()
+if (opusOfficialBuild) {
+    require(System.getenv("OPUS_RELEASE_KEYSTORE")?.isNotBlank() == true && hasOpusSigning) {
+        "Official OPUS builds require the protected production signing configuration"
+    }
+    val fingerprint = System.getenv("OFFICIAL_SIGNING_CERT_SHA256").orEmpty().lowercase().replace(":", "")
+    require(fingerprint.matches(Regex("[0-9a-f]{64}"))) { "Missing expected OPUS release certificate" }
+    val store = KeyStore.getInstance(opusKeystore, opusStorePassword!!.toCharArray())
+    val certificate = requireNotNull(store.getCertificate(opusKeyAlias)) { "OPUS signing alias has no certificate" }
+    val actual = MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
+    require(actual == fingerprint && store.isKeyEntry(opusKeyAlias) && opusKeyAlias != "androiddebugkey" &&
+        !certificate.toString().contains("CN=Android Debug", ignoreCase = true)) {
+        "OPUS release certificate does not match the approved production certificate"
+    }
+}
+
 extensions.configure<ApplicationExtension> {
     namespace = "com.mochyy.mochymusic"
     compileSdk = 37
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.mochyy.mochymusic"
+        // The legacy default preserves installed package identity. Production uses the new OPUS line.
+        applicationId = opusPackage
         minSdk = 24
         targetSdk = 37
-        versionCode = 74
-        versionName = "8.5.1 build#1313"
+        versionCode = opusCode
+        versionName = opusVersion
+        buildConfigField("String", "OPUS_BUILD_CHANNEL", "\"$opusChannel\"")
+        buildConfigField("boolean", "OPUS_QA_BUILD", "$opusUpdaterTest")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -44,15 +84,10 @@ extensions.configure<ApplicationExtension> {
 
         // the module store key stays out of BuildConfig/DEX and goes straight into a generated native C++ header with a per-build mask
         val storeKey = localProperties.getProperty("MODULE_STORE_KEY") ?: System.getenv("MODULE_STORE_KEY") ?: ""
-        val hasReleaseKeystore = System.getenv("STORE_PASSWORD") != null &&
-            System.getenv("KEY_ALIAS") != null &&
-            System.getenv("KEY_PASSWORD") != null &&
-            file("keystore/release.keystore").exists()
         val expectedCertBytes: ByteArray = when {
-            hasReleaseKeystore -> runCatching {
-                val ks = KeyStore.getInstance(KeyStore.getDefaultType())
-                file("keystore/release.keystore").inputStream().use { ks.load(it, System.getenv("STORE_PASSWORD").toCharArray()) }
-                val cert = ks.getCertificate(System.getenv("KEY_ALIAS"))
+            hasOpusSigning -> runCatching {
+                val ks = KeyStore.getInstance(opusKeystore, opusStorePassword!!.toCharArray())
+                val cert = ks.getCertificate(opusKeyAlias)
                 MessageDigest.getInstance("SHA-256").digest(cert.encoded)
             }.getOrDefault(ByteArray(0))
             else -> (localProperties.getProperty("OFFICIAL_SIGNING_CERT_SHA256") ?: System.getenv("OFFICIAL_SIGNING_CERT_SHA256") ?: "")
@@ -97,7 +132,8 @@ extensions.configure<ApplicationExtension> {
             appendLine("constexpr size_t kStoreKeyLen = ${storeKeyBytes.size}u;")
             appendLine("constexpr uint8_t kStoreMask[${maxOf(1, keyMask.size)}] = { ${toCArray(keyMask)} };")
             appendLine("constexpr uint8_t kStoreData[${maxOf(1, maskedKey.size)}] = { ${toCArray(maskedKey)} };")
-            appendLine("constexpr int kRequireReleasePackage = ${if (hasReleaseKeystore) 1 else 0};")
+            appendLine("constexpr int kRequireReleasePackage = ${if (hasOpusSigning && !opusUpdaterTest) 1 else 0};")
+            appendLine("constexpr char kReleasePackage[] = \"$opusPackage\";")
             appendLine("constexpr int kHasExpectedCert = ${if (expectedCertBytes.size == 32) 1 else 0};")
             appendLine("constexpr uint8_t kExpectedCertMask[32] = { ${toCArray(certMask)} };")
             appendLine("constexpr uint8_t kExpectedCertData[32] = { ${toCArray(maskedCert)} };")
@@ -140,10 +176,6 @@ extensions.configure<ApplicationExtension> {
         buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
         buildConfigField("String", "ONEDRIVE_CLIENT_ID", "\"$oneDriveClientId\"")
 
-//add nightly build label support
-        val isNightly = project.hasProperty("nightly") && project.property("nightly") == "true"
-        buildConfigField("Boolean", "IS_NIGHTLY", isNightly.toString())
-
         // When this build's code was made (its commit, not the wall clock, so it only changes with the
         // code). The Developer space counts issues, commits and releases since then.
         val buildTimeMillis = runCatching {
@@ -161,6 +193,7 @@ extensions.configure<ApplicationExtension> {
         // FOSS variant (default) - self-updating, no Google Play Services
         create("foss") {
             dimension = "variant"
+            buildConfigField("String", "OPUS_DISTRIBUTION", "\"foss\"")
             isDefault = true
             buildConfigField("Boolean", "CAST_AVAILABLE", "false")
         }
@@ -168,12 +201,14 @@ extensions.configure<ApplicationExtension> {
         // F-Droid variant - F-Droid policy compliant (strips package install permissions)
         create("fdroid") {
             dimension = "variant"
+            buildConfigField("String", "OPUS_DISTRIBUTION", "\"fdroid\"")
             buildConfigField("Boolean", "CAST_AVAILABLE", "false")
         }
 
         // GMS variant - with Google Cast support (requires Google Play Services)
         create("gms") {
             dimension = "variant"
+            buildConfigField("String", "OPUS_DISTRIBUTION", "\"gms\"")
             buildConfigField("Boolean", "CAST_AVAILABLE", "true")
         }
         
@@ -204,6 +239,13 @@ extensions.configure<ApplicationExtension> {
         }
     }
 
+    if (opusUpdaterTest) {
+        testBuildType = "release"
+        providers.gradleProperty("opusQaFixtures").orNull?.let { directory ->
+            sourceSets.getByName("androidTest").assets.srcDir(directory)
+        }
+    }
+
     sourceSets {
         getByName("fdroid") {
             java.directories.add("src/foss/kotlin")
@@ -215,11 +257,6 @@ extensions.configure<ApplicationExtension> {
     // used to make `assembleRelease` unbuildable and left debug as the only variant anyone ever
     // ran — and a debug Compose build is several times slower per frame than release, so all
     // local performance impressions were being formed against the wrong binary.
-    val hasReleaseSigning = System.getenv("STORE_PASSWORD") != null &&
-        System.getenv("KEY_ALIAS") != null &&
-        System.getenv("KEY_PASSWORD") != null &&
-        file("keystore/release.keystore").exists()
-
     signingConfigs {
         create("persistentDebug") {
             storeFile = file("persistent-debug.keystore")
@@ -227,12 +264,12 @@ extensions.configure<ApplicationExtension> {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        if (hasReleaseSigning) {
+        if (hasOpusSigning && !opusUpdaterTest) {
             create("release") {
-                storeFile = file("keystore/release.keystore")
-                storePassword = System.getenv("STORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
+                storeFile = opusKeystore
+                storePassword = opusStorePassword
+                keyAlias = opusKeyAlias
+                keyPassword = opusKeyPassword
             }
         }
         getByName("debug") {
@@ -245,6 +282,7 @@ extensions.configure<ApplicationExtension> {
 
     buildTypes {
         release {
+            if (opusUpdaterTest) applicationIdSuffix = ".updatertest"
             isMinifyEnabled = true
             isShrinkResources = true
             isCrunchPngs = true
@@ -255,7 +293,7 @@ extensions.configure<ApplicationExtension> {
             )
             // Fall back to the debug keystore locally so a release-quality build is always
             // runnable on a dev machine. CI still signs with the real key when secrets exist.
-            signingConfig = if (hasReleaseSigning) {
+            signingConfig = if (hasOpusSigning && !opusUpdaterTest) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")

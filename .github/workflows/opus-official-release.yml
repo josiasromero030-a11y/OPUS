@@ -1,0 +1,162 @@
+name: OPUS official release preparation
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'OPUS version, for example 1.0.0 or 1.1.0-beta.1'
+        required: true
+        type: string
+      version_code:
+        description: 'New Android versionCode, greater than every previous official code'
+        required: true
+        type: string
+      notes:
+        description: 'User-facing Markdown release notes'
+        required: true
+        type: string
+      create_draft:
+        description: 'Create a GitHub Release draft after verification'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opus-official-release
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.repository == 'josiasromero030-a11y/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    environment: opus-production-signing
+    env:
+      OPUS_VERSION: ${{ inputs.version }}
+      OPUS_CODE: ${{ inputs.version_code }}
+      OPUS_NOTES: ${{ inputs.notes }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate release request and version sequence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEGACY_VERSION_FLOOR: ${{ vars.OPUS_VERSION_CODE_FLOOR }}
+        run: |
+          set -euo pipefail
+          [[ "$OPUS_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta\.[1-9][0-9]*)?$ ]]
+          [[ "$OPUS_CODE" =~ ^[1-9][0-9]{0,9}$ && "$OPUS_CODE" -le 2100000000 ]]
+          [[ "$LEGACY_VERSION_FLOOR" =~ ^(0|[1-9][0-9]{0,9})$ && "$OPUS_CODE" -gt "$LEGACY_VERSION_FLOOR" ]]
+          [[ -n "$OPUS_NOTES" && "$OPUS_NOTES" != *"opus-version-code:"* ]]
+          tags="$(git ls-remote --tags origin "refs/tags/opus-v$OPUS_VERSION")"
+          test -z "$tags"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/opus-releases.jsons"
+          python3 - "$RUNNER_TEMP/opus-releases.jsons" <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          remaining = Path(sys.argv[1]).read_text().lstrip()
+          while remaining:
+              releases, end = json.JSONDecoder().raw_decode(remaining)
+              remaining = remaining[end:].lstrip()
+              for release in releases:
+                  tag = release["tag_name"]
+                  if not tag.startswith("opus-v"):
+                      continue
+                  match = re.search(r"^<!-- opus-version-code: ([1-9][0-9]*) -->$", release["body"] or "", re.M)
+                  if (tag == f'opus-v{os.environ["OPUS_VERSION"]}' or not match
+                          or int(match[1]) >= int(os.environ["OPUS_CODE"])):
+                      sys.exit(f"Conflicting release, or missing version ledger marker: {tag}")
+          PY
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Install Android build tools
+        run: |
+          set -euo pipefail
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --list > "$RUNNER_TEMP/opus-sdk-list.txt"
+          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/opus-sdk-list.txt")"
+          test -n "$platform"
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > /dev/null
+          set -o pipefail
+          "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Build signed ARM64 and Universal FOSS releases
+        env:
+          OPUS_KEYSTORE_BASE64: ${{ secrets.OPUS_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.OPUS_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.OPUS_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ vars.OPUS_KEY_ALIAS }}
+          OFFICIAL_SIGNING_CERT_SHA256: ${{ vars.OPUS_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$OPUS_KEYSTORE_BASE64"
+          export OPUS_RELEASE_KEYSTORE
+          OPUS_RELEASE_KEYSTORE="$(mktemp "$RUNNER_TEMP/opus-signing.XXXXXXXX")"
+          trap 'rm -f "$OPUS_RELEASE_KEYSTORE"' EXIT
+          printf '%s' "$OPUS_KEYSTORE_BASE64" | base64 --decode > "$OPUS_RELEASE_KEYSTORE"
+          unset OPUS_KEYSTORE_BASE64
+          bash ./gradlew :app:assembleArm64FossRelease :app:assembleUniversalFossRelease \
+            -PopusOfficialBuild=true -PopusVersion="$OPUS_VERSION" -PopusVersionCode="$OPUS_CODE" \
+            --no-daemon --no-configuration-cache --no-build-cache --no-parallel --max-workers=1 --console=plain
+      - name: Verify APKs and prepare release files
+        env:
+          CERTIFICATE: ${{ vars.OPUS_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir release
+          for abi in arm64 universal; do
+            mapfile -t apks < <(find "app/build/outputs/apk/${abi}Foss/release" -maxdepth 1 -name '*.apk' -type f)
+            test "${#apks[@]}" -eq 1
+            cp "${apks[0]}" "release/OPUS-$OPUS_VERSION-$abi-foss.apk"
+          done
+          python3 scripts/release/opus_release_manifest.py --version "$OPUS_VERSION" --code "$OPUS_CODE" \
+            --commit "$GITHUB_SHA" --fingerprint "$CERTIFICATE" --tools "$ANDROID_HOME/build-tools/37.0.0" --output release
+          printf '%s\n\n%s\n\n<!-- opus-version-code: %s -->\n' "$OPUS_NOTES" \
+            'OPUS deriva de [Mochy Music, de realidkroo](https://github.com/realidkroo/mochy-music), bajo GPL-3.0.' \
+            "$OPUS_CODE" > release/NOTES.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opus-signed-release
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  draft:
+    if: inputs.create_draft
+    needs: sign
+    runs-on: ubuntu-24.04
+    environment: opus-release-draft
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: release
+      - name: Prepare GitHub Release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPUS_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum --check SHA256SUMS)
+          tags="$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/opus-v$OPUS_VERSION")"
+          test -z "$tags"
+          flags=(--draft --target "$GITHUB_SHA" --title "OPUS $OPUS_VERSION" --notes-file release/NOTES.md)
+          if [[ "$OPUS_VERSION" == *-beta.* ]]; then flags+=(--prerelease); fi
+          gh release create "opus-v$OPUS_VERSION" release/*.apk release/opus-update.json release/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" "${flags[@]}"

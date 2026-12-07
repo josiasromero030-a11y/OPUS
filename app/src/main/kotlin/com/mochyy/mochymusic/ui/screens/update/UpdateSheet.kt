@@ -77,23 +77,19 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
+import androidx.compose.runtime.collectAsState
+import com.mochyy.mochymusic.core.updater.checkOpusUpdate
+import com.mochyy.mochymusic.core.updater.installedUpdateChannel
+import com.mochyy.mochymusic.core.updater.opusUpdateState
+import com.mochyy.mochymusic.core.updater.OpusReleasePage
 import com.mochyy.mochymusic.core.updater.GithubRelease
 import com.mochyy.mochymusic.core.updater.UpdateChannel
 import com.mochyy.mochymusic.core.updater.UpdateState
-import com.mochyy.mochymusic.core.updater.canLeaveNightly
-import com.mochyy.mochymusic.core.updater.installedIsNightly
 import com.mochyy.mochymusic.core.updater.saveUpdateChannel
 import com.mochyy.mochymusic.core.updater.updateChannel
-import com.mochyy.mochymusic.core.updater.apkFileFor
 import com.mochyy.mochymusic.core.updater.downloadApk
 import com.mochyy.mochymusic.core.updater.formatBytes
-import com.mochyy.mochymusic.core.updater.getLatestRelease
-import com.mochyy.mochymusic.core.updater.getNewMochyRelease
-import com.mochyy.mochymusic.core.updater.getPreviousRelease
 import com.mochyy.mochymusic.core.updater.installApk
-import com.mochyy.mochymusic.core.updater.isDownloaded
-import com.mochyy.mochymusic.core.updater.isNewerThanInstalled
-import com.mochyy.mochymusic.core.updater.parseFullVersion
 import com.mochyy.mochymusic.ui.component.BetaBadge
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.pressBounce
@@ -105,25 +101,7 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 @Composable
-fun rememberUpdateState(): androidx.compose.runtime.State<UpdateState> {
-    val context = LocalContext.current
-    val state = remember { mutableStateOf<UpdateState>(UpdateState.Checking) }
-    LaunchedEffect(Unit) { state.value = checkUpdate(updateChannel(context), force = false) }
-    return state
-}
-
-/** asks github (or the shared copy, unless force is set) whether a newer release is out on the channel */
-private suspend fun checkUpdate(channel: UpdateChannel, force: Boolean): UpdateState =
-    getLatestRelease(channel, force).fold(
-        onSuccess = { release ->
-            when {
-                release == null -> UpdateState.UpToDate
-                isNewerThanInstalled(release.version) -> UpdateState.Available(release)
-                else -> UpdateState.UpToDate
-            }
-        },
-        onFailure = { UpdateState.Failed(it.message ?: "Couldn't reach GitHub") },
-    )
+fun rememberUpdateState(): androidx.compose.runtime.State<UpdateState> = opusUpdateState.collectAsState()
 
 /** shows the app version sheet as a PopupSheet, see docs/popup-sheet.skill.md */
 fun PopupSheetState.showUpdateSheet(updateState: UpdateState, onOpenDevSpace: (Int) -> Unit = {}) {
@@ -180,20 +158,14 @@ private fun ColumnScope.UpdateSheetContent(
     val scope = rememberCoroutineScope()
     var channel by remember { mutableStateOf(updateChannel(context)) }
     var state by remember { mutableStateOf(initialState) }
-    // the newest plain release, which decides the badge and whether a nightly may switch back
-    var latestRelease by remember { mutableStateOf<GithubRelease?>(null) }
     var previous by remember { mutableStateOf<GithubRelease?>(null) }
-    // the new mochy (10.0.0 on) once it's out on this channel, a separate app this one moves people to
-    var newMochy by remember { mutableStateOf<GithubRelease?>(null) }
 
     suspend fun refresh(force: Boolean) {
-        state = checkUpdate(channel, force)
-        // a failed check keeps what it knew, so the rows don't vanish when offline
-        getLatestRelease(UpdateChannel.Release).onSuccess { latestRelease = it }
-        getPreviousRelease(channel).onSuccess { previous = it }
-        getNewMochyRelease(channel).onSuccess { newMochy = it }
+        val result = checkOpusUpdate(context, force)
+        state = result.state
+        if (result.state !is UpdateState.Failed) previous = result.previous
     }
-    // the shared copy answers instantly when the app already checked on launch, and again after a channel switch
+
     LaunchedEffect(channel) { refresh(force = false) }
     val checkAgain: () -> Unit = {
         if (state !is UpdateState.Checking) {
@@ -204,6 +176,7 @@ private fun ColumnScope.UpdateSheetContent(
     fun switchTo(target: UpdateChannel) {
         saveUpdateChannel(context, target)
         state = UpdateState.Checking
+        previous = null
         channel = target
     }
 
@@ -213,7 +186,7 @@ private fun ColumnScope.UpdateSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // centred just inside the sheet's top-right corner so its edge cuts the ring off, no size of its own so it never pushes content around
         VersionRing(
-            text = "MOCHY $installed",
+            text = "OPUS $installed",
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .layout { measurable, constraints ->
@@ -252,7 +225,7 @@ private fun ColumnScope.UpdateSheetContent(
                     letterSpacing = (-2).sp,
                 )
                 Spacer(Modifier.width(14.dp))
-                ChannelBadge(latestRelease)
+                ChannelBadge()
             }
 
             Spacer(Modifier.height(16.dp))
@@ -282,45 +255,17 @@ private fun ColumnScope.UpdateSheetContent(
                     previous?.let { older ->
                         ActionRow(
                             icon = R.drawable.history,
-                            label = stringResource(R.string.update_downgrade_to, shortVersion(older.version)),
+                            label = stringResource(R.string.opus_update_previous, shortVersion(older.version)),
                             onClick = { popup.showUpdateDetailSheet(older) },
                         )
                     }
                 }
-                AnimatedVisibility(
-                    visible = newMochy != null,
-                    enter = expandVertically(spring(dampingRatio = 0.85f, stiffness = 420f)) + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    newMochy?.let { release ->
-                        ActionRow(
-                            icon = R.drawable.deployed_app_update,
-                            label = stringResource(R.string.move_version_row, parseFullVersion(release.version).major),
-                            onClick = { popup.showNewMochySheet(release) },
-                        )
-                    }
-                }
-                if (channel == UpdateChannel.Release) {
-                    ActionRow(
-                        icon = R.drawable.bedtime,
-                        label = stringResource(R.string.channel_switch_to_nightly),
-                        onClick = { popup.showPathChangeSheet(toNightly = true) { switchTo(UpdateChannel.Nightly) } },
-                    )
-                } else {
-                    val canLeave = canLeaveNightly(latestRelease)
+                if (channel != UpdateChannel.Development && BuildConfig.OPUS_DISTRIBUTION == "foss") {
+                    val target = if (channel == UpdateChannel.Stable) UpdateChannel.Beta else UpdateChannel.Stable
                     ActionRow(
                         icon = R.drawable.update,
-                        label = stringResource(R.string.channel_switch_to_release),
-                        hint = if (canLeave) null else stringResource(R.string.channel_release_waits),
-                        enabled = canLeave,
-                        onClick = {
-                            // nothing nightly installed yet, so there's nothing to warn about
-                            if (installedIsNightly) {
-                                popup.showPathChangeSheet(toNightly = false) { switchTo(UpdateChannel.Release) }
-                            } else {
-                                switchTo(UpdateChannel.Release)
-                            }
-                        },
+                        label = stringResource(if (target == UpdateChannel.Beta) R.string.opus_update_join_beta else R.string.opus_update_join_stable),
+                        onClick = { switchTo(target) },
                     )
                 }
                 ActionRow(
@@ -339,15 +284,12 @@ private fun ColumnScope.UpdateSheetContent(
     }
 }
 
-/** which channel this build is: nightly says so, newer than any release is beta, the rest is stable */
 @Composable
-private fun ChannelBadge(latestRelease: GithubRelease?) {
-    val aheadOfReleases = latestRelease != null &&
-        parseFullVersion(latestRelease.version).copy(buildNumber = 0) < parseFullVersion(BuildConfig.VERSION_NAME).copy(buildNumber = 0)
-    val label = when {
-        installedIsNightly -> "NIGHTLY"
-        aheadOfReleases -> "BETA"
-        else -> StableLabel
+private fun ChannelBadge() {
+    val label = when (installedUpdateChannel) {
+        UpdateChannel.Stable -> StableLabel
+        UpdateChannel.Beta -> "BETA"
+        UpdateChannel.Development -> "DEV"
     }
     AnimatedContent(
         targetState = label,
@@ -369,6 +311,7 @@ private fun UpdateStatusCard(
     onUpdate: (GithubRelease) -> Unit,
     onRetry: () -> Unit,
 ) {
+    val context = LocalContext.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -395,6 +338,13 @@ private fun UpdateStatusCard(
                 )
                 UpdateState.Checking -> StatusRow(title = stringResource(R.string.update_status_looking), big = "…", pulsing = true)
                 UpdateState.UpToDate -> StatusRow(title = stringResource(R.string.update_status_latest), big = stringResource(R.string.update_status_all_good))
+                UpdateState.NoCompatibleApk -> StatusRow(
+                    title = stringResource(R.string.opus_update_no_compatible),
+                    big = "—",
+                    action = stringResource(R.string.update_open_web),
+                    onAction = { context.openUrl(OpusReleasePage) },
+                )
+                UpdateState.ManagedExternally -> StatusRow(title = stringResource(R.string.opus_update_managed), big = "—")
                 is UpdateState.Failed -> StatusRow(
                     title = stringResource(R.string.update_status_failed),
                     big = stringResource(R.string.update_status_offline),
@@ -525,8 +475,6 @@ private fun ActionRow(
     }
 }
 
-const val UpdateHeadline = "Theres an update~!"
-
 @Composable
 private fun ColumnScope.UpdateDetailContent(
     release: GithubRelease,
@@ -545,12 +493,6 @@ private fun ColumnScope.UpdateDetailContent(
     val remote = LocalInputModeManager.current.inputMode == InputMode.Keyboard
     LaunchedEffect(Unit) {
         if (remote && release.apkUrl != null) runCatching { installFocus.requestFocus() }
-    }
-
-    val startInstall: (java.io.File) -> Unit = { file ->
-        if (!installApk(context, file)) {
-            error = context.getString(R.string.update_allow_unknown_apps)
-        }
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = sheetHandleRoom())) {
@@ -609,39 +551,41 @@ private fun ColumnScope.UpdateDetailContent(
 
     Spacer(modifier = Modifier.height(18.dp))
 
-    Text(
-        text = stringResource(R.string.update_to_be_installed),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.SemiBold,
-    )
-    Spacer(modifier = Modifier.height(8.dp))
+    release.apk?.let { asset ->
+        Text(
+            text = stringResource(R.string.update_to_be_installed),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(MenuRowSurface)
-            .padding(14.dp)
-    ) {
-        AppIconImage(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = release.apkName ?: "mochy.apk",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = "${BuildConfig.APPLICATION_ID} · ${formatBytes(release.apkSizeBytes)}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(MenuRowSurface)
+                .padding(14.dp)
+        ) {
+            AppIconImage(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = asset.name,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${asset.applicationId} · ${formatBytes(asset.size)}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 
@@ -673,20 +617,18 @@ private fun ColumnScope.UpdateDetailContent(
                 onClick = {
                     if (downloading) return@clickable
                     error = null
-                    if (isDownloaded(context, release)) {
-                        startInstall(apkFileFor(context, release))
-                    } else {
-                        downloading = true
-                        onLocked(true)
-                        progress.floatValue = 0f
-                        scope.launch {
-                            val result = downloadApk(context, release) { progress.floatValue = it }
-                            downloading = false
-                            onLocked(false)
-                            result.fold(
-                                onSuccess = { startInstall(it) },
+                    downloading = true
+                    onLocked(true)
+                    progress.floatValue = 0f
+                    scope.launch {
+                        try {
+                            downloadApk(context, release) { progress.floatValue = it }.fold(
+                                onSuccess = { file -> error = installApk(context, file, release)?.let(context::getString) },
                                 onFailure = { error = it.message ?: context.getString(R.string.update_download_failed) },
                             )
+                        } finally {
+                            downloading = false
+                            onLocked(false)
                         }
                     }
                 },

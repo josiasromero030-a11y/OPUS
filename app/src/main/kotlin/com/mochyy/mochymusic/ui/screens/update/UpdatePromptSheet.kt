@@ -73,23 +73,7 @@ fun UpdatePromptSheet(
     var error by remember { mutableStateOf<String?>(null) }
     val progress = remember { mutableFloatStateOf(0f) }
 
-    var readyToInstall by remember(release.apkName) {
-        mutableStateOf(com.mochyy.mochymusic.core.updater.isDownloaded(context, release))
-    }
-
-    var needsPermission by remember { mutableStateOf(false) }
-    val installPermissionMessage = stringResource(R.string.supplemental_install_permission)
     val downloadFailedMessage = stringResource(R.string.download_failed)
-
-    val startInstall: (java.io.File) -> Unit = { file ->
-        if (installApk(context, file)) {
-            needsPermission = false
-        } else {
-            needsPermission = true
-            readyToInstall = true
-            error = installPermissionMessage
-        }
-    }
 
     MenuSheetSurface(
         onDismiss = onDismiss,
@@ -183,7 +167,7 @@ fun UpdatePromptSheet(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = release.apkName ?: "mochy.apk",
+                        text = release.apk?.name.orEmpty(),
                         color = Color.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
@@ -218,27 +202,21 @@ fun UpdatePromptSheet(
                 label = when {
                     downloading -> stringResource(R.string.supplemental_update_downloading, (animatedProgress * 100).toInt())
                     release.apkUrl == null -> stringResource(R.string.supplemental_update_no_apk)
-                    needsPermission -> stringResource(R.string.supplemental_install_here)
-                    readyToInstall -> stringResource(R.string.supplemental_install_here)
                     else -> stringResource(R.string.supplemental_install_here)
                 },
                 dimmed = release.apkUrl == null,
                 onClick = {
                     error = null
-                    val existing = com.mochyy.mochymusic.core.updater.apkFileFor(context, release)
-                    if (com.mochyy.mochymusic.core.updater.isDownloaded(context, release)) {
-
-                        startInstall(existing)
-                    } else {
-                        downloading = true
-                        progress.floatValue = 0f
-                        scope.launch {
-                            val result = downloadApk(context, release) { progress.floatValue = it }
-                            downloading = false
-                            result.fold(
-                                onSuccess = { startInstall(it) },
+                    downloading = true
+                    progress.floatValue = 0f
+                    scope.launch {
+                        try {
+                            downloadApk(context, release) { progress.floatValue = it }.fold(
+                                onSuccess = { file -> error = installApk(context, file, release)?.let(context::getString) },
                                 onFailure = { error = it.message ?: downloadFailedMessage },
                             )
+                        } finally {
+                            downloading = false
                         }
                     }
                 },

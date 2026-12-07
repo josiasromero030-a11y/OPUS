@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_update_notification">OPUS %1$s está disponible</string>
+    <string name="opus_update_available">Actualización de OPUS disponible</string>
+    <string name="opus_update_no_compatible">No hay un APK compatible con esta instalación</string>
+    <string name="opus_update_managed">Las actualizaciones provienen del distribuidor de esta versión</string>
+    <string name="opus_update_invalid_apk">OPUS no pudo verificar el APK de esta actualización</string>
+    <string name="opus_update_installer_unavailable">Android no pudo abrir el instalador de paquetes</string>
+    <string name="opus_update_previous">Notas de la versión %1$s</string>
+    <string name="opus_update_join_beta">Cambiar a actualizaciones Beta</string>
+    <string name="opus_update_join_stable">Cambiar a actualizaciones Estables</string>
+</resources>

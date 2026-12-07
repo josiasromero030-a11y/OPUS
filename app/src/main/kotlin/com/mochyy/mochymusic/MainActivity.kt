@@ -164,8 +164,8 @@ import com.mochyy.mochymusic.constants.SlimNavBarKey
 import com.mochyy.mochymusic.constants.StopMusicOnTaskClearKey
 
 import com.mochyy.mochymusic.core.updater.getAutoUpdateCheckSetting
-import com.mochyy.mochymusic.core.updater.isNewerVersion
-import com.mochyy.mochymusic.core.updater.saveUpdateAvailableState
+import com.mochyy.mochymusic.core.updater.checkOpusUpdate
+import com.mochyy.mochymusic.core.updater.UpdateState
 import com.mochyy.mochymusic.core.updater.getUpdateNotificationsSetting
 import android.util.Log
 import androidx.compose.ui.platform.LocalContext
@@ -535,18 +535,9 @@ class MainActivity : ComponentActivity() {
             if (getAutoUpdateCheckSetting(context)) {
 
                 delay(2000L)
-                // Same cached lookup the version sheet and home prompt use (this app's own
-                // releases - the old checker here queried another project's repo). Launch-time
-                // only: nothing about updates runs in the background.
-                val channel = com.mochyy.mochymusic.core.updater.updateChannel(context)
-                val release = com.mochyy.mochymusic.core.updater.getLatestRelease(channel).getOrNull()
-                val isAvailable = release != null &&
-                    com.mochyy.mochymusic.core.updater.isNewerThanInstalled(release.version)
-                saveUpdateAvailableState(context, isAvailable)
-
-                if (release != null && isAvailable && getUpdateNotificationsSetting(context)) {
-                    // At most three reminders per release (now, +2 weeks, +3 months).
-                    com.mochyy.mochymusic.ui.screens.update.maybeNotifyUpdate(context, release)
+                val result = checkOpusUpdate(context).state
+                if (result is UpdateState.Available && getUpdateNotificationsSetting(context)) {
+                    com.mochyy.mochymusic.ui.screens.update.maybeNotifyUpdate(context, result.release)
                 }
             }
         }
@@ -1809,13 +1800,8 @@ private fun HomeUpdatePrompt(currentRoute: String?) {
     if (noticeHidden) return
 
     val updateState by com.mochyy.mochymusic.ui.screens.update.rememberUpdateState()
-    // once the new mochy is out its migration sheet asks first; waiting for that answer keeps this app's update sheet from flashing up before it
-    val newMochyState by com.mochyy.mochymusic.ui.screens.update.rememberNewMochyState()
-    if (newMochyState is com.mochyy.mochymusic.core.updater.UpdateState.Checking) return
-    if (com.mochyy.mochymusic.ui.screens.update.HomeNewMochyPrompt(newMochyState)) return
-
     val (snoozedAt, setSnoozedAt) = rememberPreference(
-        com.mochyy.mochymusic.constants.UpdatePromptSnoozedAtKey,
+        com.mochyy.mochymusic.constants.OpusUpdatePromptSnoozedAtKey,
         defaultValue = 0L,
     )
     val (userName) = rememberPreference(com.mochyy.mochymusic.constants.UsernameKey, "")
