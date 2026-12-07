@@ -6,7 +6,7 @@ permissions:
   actions: read
 jobs:
   android-smoke:
-    name: Android (OPUS 03 appearance)
+    name: Android (OPUS 04 appearance)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -26,7 +26,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
-      - name: Check OPUS 03 appearance on Android
+      - name: Check OPUS 04 appearance on Android
         shell: bash
         run: |
           set -euo pipefail
@@ -62,11 +62,11 @@ jobs:
           adb shell wm dismiss-keyguard
           adb shell wm size "${width}x${height}"
           adb shell wm density "$density"
-          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate u03-appearance
+          python3 scripts/opus-android-smoke.py apk/Opus-Vintage-universal-foss-debug.apk android-evidence candidate u04-appearance
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Opus-Android-U03-appearance
+          name: Opus-Android-U04-appearance
           path: android-evidence/
           if-no-files-found: error
           retention-days: 14

@@ -368,12 +368,87 @@ def check_update03(apk, directory):
     return captures
 
 
+def check_update04(apk, directory):
+    directory.mkdir(parents=True, exist_ok=True)
+    media = directory / "u04-cover.flac"
+    title, artist, album = "U04 Contrast", "OPUS QA Artist", "U04 Album"
+    subprocess.run([
+        "ffmpeg", "-loglevel", "error", "-y",
+        "-f", "lavfi", "-i", "sine=frequency=330:duration=240",
+        "-f", "lavfi", "-i", "color=c=red:s=128x128:r=1:d=1,drawbox=x=64:y=0:w=64:h=128:color=cyan:t=fill",
+        "-map", "0:a", "-map", "1:v", "-c:a", "flac", "-c:v", "mjpeg", "-disposition:v", "attached_pic",
+        "-metadata", f"title={title}", "-metadata", f"artist={artist}",
+        "-metadata", f"album={album}", "-metadata", f"album_artist={artist}", str(media),
+    ], check=True, timeout=45)
+
+    def open_label(labels, evidence, screen):
+        if not scroll_to(set(labels), evidence, activate=True):
+            raise RuntimeError(f"No se abrió {screen}")
+
+    captures = {}
+    for theme, mode in (("light", b"OFF"), ("dark", b"ON")):
+        evidence = directory / theme
+        prepare_apk(apk, evidence, mode, username=b"OPUS QA")
+        launch(evidence, "modern-home")
+        adb("shell", "mkdir", "-p", "/sdcard/Music")
+        adb("push", str(media), FIXTURE)
+        save_log(evidence, "import-intent.txt", "shell", "am", "start", "-W", "-n", ACTIVITY,
+                 "-a", "android.intent.action.SEND", "-t", "audio/flac",
+                 "--eu", "android.intent.extra.STREAM", "file://" + FIXTURE)
+        time.sleep(5)
+
+        open_label(["Your Library", "Tu biblioteca"], evidence, "Biblioteca")
+        open_label(["Albums", "Álbumes"], evidence, "Álbumes")
+        open_label([album], evidence, "álbum de prueba")
+        time.sleep(2)
+        if not scroll_to({title}, evidence):
+            raise RuntimeError(f"El álbum de prueba no contiene la pista ({theme})")
+        capture(evidence, "album")
+        if not click({title}, evidence):
+            raise RuntimeError(f"No se pudo reproducir el álbum ({theme})")
+        time.sleep(3)
+        liked = click({"Like", "Me gusta"}, evidence, attempts=1)
+
+        open_label(["Home", "Inicio"], evidence, "Inicio")
+        time.sleep(1)
+        if not has_text({title}, evidence) or not has_text({artist}, evidence):
+            raise RuntimeError(f"El minirreproductor no muestra título y artista ({theme})")
+        if has_text({f"{artist} — {album}"}, evidence):
+            raise RuntimeError(f"El minirreproductor aún muestra el álbum ({theme})")
+        capture(evidence, "mini-player")
+        if not click({title}, evidence):
+            raise RuntimeError(f"No se abrió el reproductor desde el minirreproductor ({theme})")
+        time.sleep(2)
+        capture(evidence, "now-playing")
+        captures[theme] = ["album", "mini-player", "now-playing"]
+
+        if click({title}, evidence, attempts=1) and click({"Stream info", "Formato e información"}, evidence, attempts=1):
+            time.sleep(1)
+            if scroll_to({"Decoder", "Decodificador"}, evidence):
+                capture(evidence, "stream-info")
+                captures[theme].append("stream-info")
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
+        if liked and click({"Liked", "Me gusta"}, evidence, attempts=2):
+            time.sleep(1)
+            if (has_text({"Your likes", "Tus me gusta"}, evidence)
+                    and scroll_to({"END OF YOUR FAVORITES", "FIN DE TUS FAVORITOS"}, evidence)):
+                capture(evidence, "favorites")
+                captures[theme].append("favorites")
+        (evidence / "checks.txt").write_text("\n".join(captures[theme]) + "\n")
+        if log_errors(evidence):
+            raise RuntimeError(f"Cierre inesperado durante la prueba de apariencia ({theme})")
+    media.unlink()
+    return captures
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("apk", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("variant", choices=("base", "candidate"))
-    parser.add_argument("scenario", choices=("lyrics", "navigation", "light", "dark", "u03-appearance"))
+    parser.add_argument("scenario", choices=("lyrics", "navigation", "light", "dark", "u03-appearance", "u04-appearance"))
     parser.add_argument("--settings-screens", nargs="+", choices=SETTINGS_SCREENS, default=SETTINGS_SCREENS)
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
@@ -381,9 +456,11 @@ def main():
     scenario = options.scenario
     outcomes = {}
     try:
-        if scenario != "u03-appearance":
+        if scenario not in {"u03-appearance", "u04-appearance"}:
             prepare_apk(options.apk, directory, b"OFF" if scenario == "light" else b"ON")
-        if scenario == "u03-appearance":
+        if scenario == "u04-appearance":
+            outcomes[scenario] = check_update04(options.apk, directory)
+        elif scenario == "u03-appearance":
             outcomes[scenario] = check_update03(options.apk, directory)
         elif scenario == "lyrics":
             media = options.output / "fixture.flac"
@@ -418,6 +495,12 @@ def main():
         completed = outcomes[scenario] == "Letras abiertas dos veces"
     elif scenario == "navigation":
         completed = outcomes[scenario] == "Inicio, Buscar, Biblioteca y Ajustes recorridos"
+    elif scenario == "u04-appearance":
+        captured = outcomes[scenario]
+        completed = isinstance(captured, dict) and all(
+            {"album", "mini-player", "now-playing"}.issubset(captured.get(theme, []))
+            for theme in ("light", "dark")
+        )
     elif scenario == "u03-appearance":
         completed = outcomes[scenario] == ["light", "dark"]
     else:

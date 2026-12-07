@@ -270,6 +270,8 @@
         <item quantity="many">%1$d importaciones previas requieren sus enlaces.</item>
         <item quantity="other">%1$d importaciones previas requieren sus enlaces.</item>
     </plurals>
+    <string name="pc_liked_collection_title">Tus me gusta</string>
+    <string name="pc_end_of_favorites">FIN DE TUS FAVORITOS</string>
     <string name="pc_end_of_album">FIN DE ÁLBUM</string>
     <string name="pc_end_of_playlist">FIN DE PLAYLIST</string>
     <string name="pc_guest_artists">Artistas invitados</string>

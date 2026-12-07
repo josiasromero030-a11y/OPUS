@@ -382,7 +382,7 @@ fun AlbumScreen(
         }
 
         item(key = "end_of_line") {
-            CollectionEndOfLine(songCount = filteredSongs.size, totalSeconds = totalSeconds, isAlbum = true)
+            CollectionEndOfLine(songCount = filteredSongs.size, totalSeconds = totalSeconds, label = R.string.pc_end_of_album)
         }
 
         if (featuredArtists.isNotEmpty()) {

@@ -32,7 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -135,7 +135,7 @@ private fun ProviderRow(service: MusicService, from: PlayingFrom?, onForce: () -
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = from.name,
-                color = Color.White,
+                color = OpusForeground,
                 fontSize = 18.sp,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
@@ -172,7 +172,7 @@ private fun StatCardView(card: StatCard) {
     InfoCard(modifier = Modifier.animateContentSize(spring(stiffness = 500f))) {
         Text(
             text = card.title,
-            color = Color.White,
+            color = OpusForeground,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.02).em,

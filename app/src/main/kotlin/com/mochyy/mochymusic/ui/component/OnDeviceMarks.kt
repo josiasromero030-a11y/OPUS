@@ -99,7 +99,7 @@ fun TitleWithMarks(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (explicit) com.mochyy.mochymusic.ui.component.Icon.Explicit()
+        if (explicit) Icon.Explicit(color = color)
         OnDeviceMarks(songId, iconSize = 14.dp, badgeHeight = 13.dp, modifier = Modifier.padding(start = 6.dp))
     }
 }

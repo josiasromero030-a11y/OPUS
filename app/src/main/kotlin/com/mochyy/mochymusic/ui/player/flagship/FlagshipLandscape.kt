@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.flagship
 
+import app.podium.NowPlayingBackdrop
 import android.graphics.Bitmap
 import android.graphics.ComposeShader
 import android.graphics.LinearGradient
@@ -132,11 +133,9 @@ import com.mochyy.mochymusic.ui.player.QueueScreen
 import com.mochyy.mochymusic.ui.player.ReflectionBlurPx
 import com.mochyy.mochymusic.ui.player.ReflectionPx
 import com.mochyy.mochymusic.ui.player.carouselText
-import com.mochyy.mochymusic.ui.player.customize.CoverGradientBackdrop
 import com.mochyy.mochymusic.ui.player.customize.DiscCoverStack
 import com.mochyy.mochymusic.ui.player.customize.PlayerBackgroundContent
 import com.mochyy.mochymusic.ui.player.customize.isDisc
-import com.mochyy.mochymusic.ui.player.customize.rememberWarpShader
 import com.mochyy.mochymusic.ui.player.letTouchesThroughWhenHidden
 import com.mochyy.mochymusic.ui.player.likeButtonTarget
 import com.mochyy.mochymusic.ui.player.rememberTextSlots
@@ -762,9 +761,9 @@ private fun BoxScope.LandscapeBackdrop(
         CarouselCrossfade(carousel = carousel, fallbackUrl = thumbnailUrl, modifier = Modifier.fillMaxSize()) { url ->
             BlurredCoverPicture(url = url, modifier = Modifier.fillMaxSize())
         }
-    } else if (ambient != null) {
+    } else if (backgroundStyle == PlayerBackgroundStyle.AMBIENT && ambient?.isLive == true) {
         AmbientBackdrop(colors = ambient, time = warpTime, modifier = Modifier.fillMaxSize())
-    } else if (backgroundStyle != PlayerBackgroundStyle.COVER_GRADIENT) {
+    } else if (backgroundStyle == PlayerBackgroundStyle.SOLID || backgroundStyle == PlayerBackgroundStyle.DARK_GRADIENT) {
         PlayerBackgroundContent(
             style = backgroundStyle,
             thumbnailUrl = thumbnailUrl,
@@ -773,20 +772,8 @@ private fun BoxScope.LandscapeBackdrop(
             animate = animate,
         )
     } else {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val bgWidth = maxWidth
-            val bgHeight = maxHeight
-            val warpShader = rememberWarpShader()
-            CarouselCrossfade(carousel = carousel, fallbackUrl = thumbnailUrl, modifier = Modifier.fillMaxSize()) { url ->
-                CoverGradientBackdrop(
-                    thumbnailUrl = url,
-                    width = bgWidth,
-                    height = bgHeight,
-                    animate = false,
-                    shader = warpShader,
-                    timeProvider = warpTime,
-                )
-            }
+        CarouselCrossfade(carousel = carousel, fallbackUrl = thumbnailUrl, modifier = Modifier.fillMaxSize()) { url ->
+            NowPlayingBackdrop(url, Modifier.fillMaxSize())
         }
     }
 

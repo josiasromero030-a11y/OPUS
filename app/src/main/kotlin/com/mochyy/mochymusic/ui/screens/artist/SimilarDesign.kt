@@ -6,15 +6,16 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
-import com.mochyy.mochymusic.ui.theme.lightArtworkTint
+import androidx.compose.runtime.rememberUpdatedState
+import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
+import androidx.compose.runtime.CompositionLocalProvider
+import app.podium.rememberModernPalette
+import app.podium.NowPlayingBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -113,7 +114,6 @@ import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import com.mochyy.mochymusic.ui.utils.SnapLayoutInfoProvider
 import com.mochyy.mochymusic.ui.utils.SoftBlurTransformation
 import com.mochyy.mochymusic.ui.utils.backToMain
@@ -165,14 +165,10 @@ internal fun SimilarPage(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
-    val themeColor by rememberCoverThemeColor(bandImageUrl)
     val surface = MaterialTheme.colorScheme.background
-    val darkTheme = LocalOpusDarkTheme.current
-    val background = androidx.compose.runtime.key(darkTheme) { animateColorAsState(
-        targetValue = themeColor?.let { if (darkTheme) it else lightArtworkTint(it, surface) } ?: surface,
-        animationSpec = tween(600),
-        label = "similarTheme",
-    ) }
+    val hasArtwork = !bandImageUrl.isNullOrBlank()
+    val color = if (hasArtwork) rememberModernPalette(bandImageUrl).side else surface
+    val background = rememberUpdatedState(color)
 
     val bandHeight = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
     val bandHeightPx = with(LocalDensity.current) { bandHeight.toPx() }
@@ -221,11 +217,10 @@ internal fun SimilarPage(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .drawBehind { drawRect(background.value) }
-    ) {
+    val ink = if (hasArtwork) Color.White else LocalArtworkForeground.current
+    CompositionLocalProvider(LocalArtworkForeground provides ink) {
+    Box(Modifier.fillMaxSize().background(surface)) {
+        if (hasArtwork) NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize())
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -390,6 +385,7 @@ internal fun SimilarPage(
             onBackLongClick = { navController.backToMain() },
             onProfileClick = { navController.navigateToTab("settings") },
         )
+    }
     }
 }
 

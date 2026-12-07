@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import app.podium.NowPlayingBackdrop
 import com.mochyy.mochymusic.ui.theme.OpusPlayerTheme
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.animation.AnimatedContent
@@ -128,7 +129,6 @@ import com.mochyy.mochymusic.constants.PlayerCoverZoomKey
 import com.mochyy.mochymusic.ui.player.customize.ZoomedCover
 import com.mochyy.mochymusic.ui.player.customize.DiscCoverStack
 import com.mochyy.mochymusic.ui.player.customize.PlayerBackgroundContent
-import com.mochyy.mochymusic.ui.player.customize.CoverGradientBackdrop
 import com.mochyy.mochymusic.ui.player.flagship.AmbientBackdrop
 import com.mochyy.mochymusic.ui.player.flagship.AmbientColors
 import com.mochyy.mochymusic.ui.player.flagship.BlurredCoverPicture
@@ -142,7 +142,6 @@ import com.mochyy.mochymusic.ui.player.customize.isDisc
 import com.mochyy.mochymusic.ui.component.ChromeHighlightColor
 import com.mochyy.mochymusic.ui.component.FrostedChromeGlass
 import com.mochyy.mochymusic.ui.component.agslRenderEffect
-import com.mochyy.mochymusic.ui.player.customize.rememberWarpShader
 import com.mochyy.mochymusic.ui.component.setAgslUniform
 import com.mochyy.mochymusic.ui.component.drawGlassNode
 import com.mochyy.mochymusic.ui.component.glassNodeHasContent
@@ -637,18 +636,15 @@ fun MorphingCover(
     val swipesDisc by androidx.compose.runtime.rememberUpdatedState(isDiscStyle)
     val currentCoverStyle by androidx.compose.runtime.rememberUpdatedState(coverStyle)
 
-    // the backdrop draws its own shared warp, this only tells it whether the warp can run here
-    val warpShader = rememberWarpShader()
-
     val warpTimeState = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     // Started and stopped from a flow, not keyed on a derived state: read in composition, its flip
     // recomposed all of this in the first frames of every open.
     // the new flagship's open player hides the backdrop completely under its cover and mirror, so nothing there needs to move
     val backdropHidden = frostedCover && coverBlur && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE
     val appObscured = com.mochyy.mochymusic.LocalAppContentObscured.current
-    LaunchedEffect(editMode, alternateStyle, backdropHidden) {
+    LaunchedEffect(editMode, alternateStyle, backdropHidden, ambient) {
         snapshotFlow {
-            !alternateStyle && !editMode && !appObscured.value && progressProvider() > 0.02f && lyricsProgressProvider() < 0.6f &&
+            ambient?.isLive == true && !alternateStyle && !editMode && !appObscured.value && progressProvider() > 0.02f && lyricsProgressProvider() < 0.6f &&
                 !(backdropHidden && progressProvider() >= 0.999f && lyricsProgressProvider() <= 0.001f)
         }
             .collectLatest { active ->
@@ -770,7 +766,6 @@ fun MorphingCover(
                 canvasMirrorAlpha = canvasMirrorAlpha,
                 maxWidth = maxWidth,
                 maxHeight = maxHeight,
-                warpShader = warpShader,
                 warpTimeState = warpTimeState,
                 lyricsProgressProvider = lyricsProgressProvider,
             )
@@ -1393,11 +1388,11 @@ private fun MiniSongInfo(
     ) {
         // the leaving and arriving songs' lines ride the row with the cover
         if (carousel == null) {
-            MiniSongLines(trackInfo.title, trackInfo.artist, trackInfo.album, Modifier)
+            MiniSongLines(trackInfo.title, trackInfo.artist, Modifier)
         } else {
             for (slot in rememberTextSlots(carousel)) {
                 key(slot.uid) {
-                    MiniSongLines(slot.title, slot.artist, slot.album, Modifier.carouselText(carousel, slot))
+                    MiniSongLines(slot.title, slot.artist, Modifier.carouselText(carousel, slot))
                 }
             }
         }
@@ -1405,7 +1400,7 @@ private fun MiniSongInfo(
 }
 
 @Composable
-private fun MiniSongLines(title: String, artist: String, album: String, modifier: Modifier) {
+private fun MiniSongLines(title: String, artist: String, modifier: Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -1420,14 +1415,11 @@ private fun MiniSongLines(title: String, artist: String, album: String, modifier
             maxLines = 1,
             softWrap = false,
         )
-        val subtitle = listOf(artist, album)
-            .filter { it.isNotBlank() }
-            .joinToString(" — ")
-        if (subtitle.isNotBlank()) {
+        if (artist.isNotBlank()) {
             Text(
-                text = subtitle,
+                text = artist,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = com.mochyy.mochymusic.ui.theme.opusColor(Color(0xFFB7B7B7), Color(0xFF494949)),
                 maxLines = 1,
                 softWrap = false,
             )
@@ -1475,7 +1467,6 @@ private fun PlayerBackdropCrossfade(
     canvasMirrorAlpha: () -> Float,
     maxWidth: Dp,
     maxHeight: Dp,
-    warpShader: Any?,
     warpTimeState: androidx.compose.runtime.MutableFloatState,
     lyricsProgressProvider: () -> Float = { 0f },
     // false while the sheet is collapsed: the backdrop is invisible then, but its blurs still re-rendered on every video frame
@@ -1501,46 +1492,37 @@ private fun PlayerBackdropCrossfade(
     val currentCanvasAlpha = androidx.compose.runtime.rememberUpdatedState(canvasMirrorAlpha)
     val effectiveCanvasAlpha = { (currentCanvasAlpha.value() * (1f - currentLyricsProgress.value())).coerceIn(0f, 1f) }
     val canvasShown by remember { derivedStateOf { effectiveCanvasAlpha() > 0.005f && currentSheetShown.value() } }
-    val appObscured = com.mochyy.mochymusic.LocalAppContentObscured.current
-    val backdropAnimate by remember {
-        derivedStateOf {
-            currentSheetShown.value() && !appObscured.value &&
-                (1f - effectiveVideoAlpha()) * (1f - effectiveCanvasAlpha()) > 0.005f
-        }
-    }
-
     Box(modifier = modifier) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = (1f - effectiveVideoAlpha()) * (1f - effectiveCanvasAlpha()) }
         ) {
-            if (ambient != null) {
-                // one for every song: its colours drift to the next song's by themselves, on the player's clock
-                AmbientBackdrop(
-                    colors = ambient,
-                    time = { warpTimeState.floatValue },
-                    modifier = Modifier.requiredSize(maxWidth, maxHeight),
-                )
-            } else if (backgroundStyle != PlayerBackgroundStyle.COVER_GRADIENT) {
-                // One instance for every song: these styles ease between songs themselves (the
-                // Apple Music blobs glide to the new colours), and a second copy built from scratch
-                // for the outgoing song has no colours yet - it showed as a dark flash.
-                PlayerBackgroundContent(
-                    style = backgroundStyle,
-                    thumbnailUrl = trackInfo.thumbnailUrl,
-                    pureBlack = pureBlack,
-                    modifier = Modifier.requiredSize(maxWidth, maxHeight),
-                    animate = backdropAnimate,
-                )
-            } else {
-                CoverBackdropFade(
-                    thumbnailUrl = trackInfo.thumbnailUrl,
-                    width = maxWidth,
-                    height = maxHeight,
-                    warpShader = warpShader,
-                    warpTimeState = warpTimeState,
-                )
+            when {
+                backgroundStyle == PlayerBackgroundStyle.AMBIENT && ambient?.isLive == true -> {
+                    AmbientBackdrop(
+                        colors = ambient,
+                        time = { warpTimeState.floatValue },
+                        modifier = Modifier.requiredSize(maxWidth, maxHeight),
+                    )
+                }
+                backgroundStyle == PlayerBackgroundStyle.SOLID || backgroundStyle == PlayerBackgroundStyle.DARK_GRADIENT -> {
+                    PlayerBackgroundContent(
+                        style = backgroundStyle,
+                        thumbnailUrl = trackInfo.thumbnailUrl,
+                        pureBlack = pureBlack,
+                        modifier = Modifier.requiredSize(maxWidth, maxHeight),
+                    )
+                }
+                else -> {
+                    CarouselCrossfade(
+                        carousel = LocalSongCarousel.current,
+                        fallbackUrl = trackInfo.thumbnailUrl,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { url ->
+                        NowPlayingBackdrop(url, Modifier.requiredSize(maxWidth, maxHeight))
+                    }
+                }
             }
         }
 
@@ -1569,37 +1551,6 @@ private fun PlayerBackdropCrossfade(
                     .graphicsLayer { alpha = effectiveVideoAlpha() }
             )
         }
-    }
-}
-
-/**
- * The cover-gradient backdrop, one per song in the player's row, crossfading along it: a swipe
- * toward the next song fades its backdrop in by exactly how far the finger has gone, and a skip
- * from anywhere fades it over as the row slides. The song before and after are kept built, their
- * pictures loaded, so a fade never waits on one or starts from nothing.
- */
-@Composable
-private fun CoverBackdropFade(
-    thumbnailUrl: String?,
-    width: Dp,
-    height: Dp,
-    warpShader: Any?,
-    warpTimeState: androidx.compose.runtime.MutableFloatState,
-) {
-    CarouselCrossfade(
-        carousel = LocalSongCarousel.current,
-        fallbackUrl = thumbnailUrl,
-        modifier = Modifier.fillMaxSize(),
-    ) { url ->
-        CoverGradientBackdrop(
-            thumbnailUrl = url,
-            width = width,
-            height = height,
-            // the clock is the player's (timeProvider), so this one never runs
-            animate = false,
-            shader = warpShader,
-            timeProvider = { warpTimeState.floatValue },
-        )
     }
 }
 
@@ -1945,7 +1896,6 @@ private fun SheetBackdrop(
     canvasMirrorAlpha: () -> Float,
     maxWidth: Dp,
     maxHeight: Dp,
-    warpShader: Any?,
     warpTimeState: androidx.compose.runtime.MutableFloatState,
     lyricsProgressProvider: () -> Float,
 ) {
@@ -1994,7 +1944,6 @@ private fun SheetBackdrop(
                 canvasMirrorAlpha = canvasMirrorAlpha,
                 maxWidth = maxWidth,
                 maxHeight = maxHeight,
-                warpShader = warpShader,
                 warpTimeState = warpTimeState,
                 lyricsProgressProvider = lyricsProgressProvider,
                 // the collapsed mini player keeps playing the video, and this full-screen blur of it sat at alpha 0 re-blurring every frame

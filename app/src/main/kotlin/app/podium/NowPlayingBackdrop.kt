@@ -34,7 +34,7 @@ private val fields = object : LinkedHashMap<PlaybackFieldKey, ImageBitmap>(32, .
 }
 private val analysis = Dispatchers.Default.limitedParallelism(2)
 
-/** The playback wash is shared across the two modes; other views use their own palettes. */
+/** The same rendered artwork and reveal state for every playback backdrop. */
 internal data class PlaybackBackdropFrame(val image: ImageBitmap?, val opacity: Float)
 
 @Composable
@@ -66,12 +66,17 @@ internal fun NowPlayingBackdrop(artworkUri: String?, modifier: Modifier = Modifi
 
 @Composable
 internal fun NowPlayingBackdrop(frame: PlaybackBackdropFrame, modifier: Modifier = Modifier, lyrics: Boolean = false) {
+    Spacer(modifier.playbackBackdrop(frame, lyrics))
+}
+
+@Composable
+internal fun Modifier.playbackBackdrop(frame: PlaybackBackdropFrame, lyrics: Boolean = false): Modifier {
     val field = frame.image
     val strength = frame.opacity
     val shade = animateFloatAsState(
         if (lyrics) 1f else 0f, tween(if (PodiumTheme.motion.reduced) 0 else 240), label = "lyrics shade",
     )
-    Spacer(modifier.drawWithCache {
+    return drawWithCache {
         if (size.width <= 0f || size.height <= 0f) return@drawWithCache onDrawBehind { }
 
         val neutral = ModernPalette.Neutral
@@ -104,7 +109,7 @@ internal fun NowPlayingBackdrop(frame: PlaybackBackdropFrame, modifier: Modifier
             val opacity = shade.value
             if (opacity > 0f) drawRect(shading, alpha = opacity)
         }
-    })
+    }
 }
 
 internal fun analysePlaybackField(bitmap: Bitmap): ImageBitmap? {

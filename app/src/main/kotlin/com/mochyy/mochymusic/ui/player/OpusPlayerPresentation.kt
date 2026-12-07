@@ -1,12 +1,9 @@
 package com.mochyy.mochymusic.ui.player
 
-import androidx.compose.runtime.remember
-import com.mochyy.mochymusic.ui.theme.lightArtworkTint
-import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import app.podium.rememberPlaybackBackdrop
+import app.podium.playbackBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +29,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
@@ -54,30 +50,11 @@ import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.ui.screens.equalizer.builtInPresetName
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
-import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 
 @Composable
-internal fun opusTrackGradient(artwork: String?): Brush {
-    val artworkTone by rememberCoverThemeColor(artwork)
-    val dark = LocalOpusDarkTheme.current
-    val base = opusColor(Color(0xFF141315), Color(0xFFF8FAFE))
-    val tint = if (dark) artworkTone else artworkTone?.let { lightArtworkTint(it, base) }
-    val tone by androidx.compose.runtime.key(dark) {
-        animateColorAsState(
-            targetValue = tint ?: opusColor(Color(0xFF282729), base),
-            animationSpec = tween(520),
-            label = "trackBackdrop",
-        )
-    }
-    return remember(tone, base) {
-        Brush.verticalGradient(
-            0f to tone,
-            0.63f to androidx.compose.ui.graphics.lerp(tone, base, 0.48f),
-            1f to base,
-        )
-    }
-}
+internal fun Modifier.opusTrackBackdrop(artwork: String?, lyrics: Boolean = false): Modifier =
+    playbackBackdrop(rememberPlaybackBackdrop(artwork), lyrics)
 
 @Composable
 internal fun OpusPlayerHeading(title: String, onBack: () -> Unit, subtitle: String = "", modifier: Modifier = Modifier) {

@@ -3,6 +3,11 @@
 package com.mochyy.mochymusic.ui.theme
 
 import android.graphics.Bitmap
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.platform.LocalContext
+import app.podium.opusArtworkLoader
+import app.podium.core.designsystem.artwork.LocalArtworkLoader
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -31,8 +36,7 @@ private val OpusInk = Color(0xFF0B0F1A)
 internal val OpusAccent = Color(0xFF65B9F2)
 
 internal val OpusAccentForeground: Color
-    @Composable @ReadOnlyComposable get() = if (LocalOpusDarkTheme.current) OpusAccent
-        else readableArtworkColor(OpusAccent, OpusInk, Color.White)
+    get() = OpusAccent
 
 internal val DarkOpusScheme = darkColorScheme(
     primary = OpusAccent,
@@ -95,20 +99,26 @@ internal val LightOpusScheme = lightColorScheme(
 internal fun opusColor(dark: Color, light: Color): Color =
     if (LocalOpusDarkTheme.current) dark else light
 
-internal val LocalArtworkForeground = androidx.compose.runtime.compositionLocalOf<Color?> { null }
+internal val LocalArtworkForeground = compositionLocalOf<Color?> { null }
+private val LocalOpusSecondaryInk = compositionLocalOf { Color(0xFFAAAAAE) }
 
 /** Readable foreground chosen from the actual artwork, not the app's theme. */
+internal fun transitioningArtworkForeground(backdrop: Color, lightInk: Color = OpusInk): Color {
+    val mix = ((backdrop.luminance() - 0.145f) / 0.068f).coerceIn(0f, 1f)
+    return lerp(Color.White, lightInk, mix * mix * (3f - 2f * mix))
+}
+
 internal fun artworkForeground(color: Color): Color =
     if (color.luminance() > 0.179f) Color.Black else Color.White
 
 internal val OpusForeground: Color
-    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current ?: opusColor(Color.White, OpusInk)
+    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current ?: MaterialTheme.colorScheme.onSurface
 
 internal val OpusBackground: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color.Black, Color.White)
+    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.background
 
 internal val OpusSecondaryForeground: Color
-    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current?.copy(alpha = 0.78f) ?: opusColor(Color(0xFFAAAAAE), MaterialTheme.colorScheme.onSurfaceVariant)
+    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current?.copy(alpha = 0.78f) ?: LocalOpusSecondaryInk.current
 
 internal val OpusPage: Color
     @Composable @ReadOnlyComposable get() = OpusBackground
@@ -165,6 +175,7 @@ internal fun ProvideOpusColors(scheme: ColorScheme, darkTheme: Boolean, content:
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
             LocalContentColor provides scheme.onSurface,
+            LocalOpusSecondaryInk provides (if (darkTheme) Color(0xFFAAAAAE) else scheme.onSurfaceVariant),
             content = content,
         )
     }
@@ -176,9 +187,24 @@ fun MochyTheme(
     pureBlack: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = remember(pureBlack, darkTheme) {
+    val target = remember(pureBlack, darkTheme) {
         if (darkTheme) DarkOpusScheme.pureBlack(pureBlack) else LightOpusScheme
     }
+    val transition = tween<Color>(180)
+    val page = animateColorAsState(target.background, transition, label = "Theme background").value
+    val surface = animateColorAsState(target.surface, transition, label = "Theme surface").value
+    val secondary = animateColorAsState(
+        if (darkTheme) Color(0xFFAAAAAE) else target.onSurfaceVariant,
+        transition,
+        label = "Theme secondary text",
+    ).value
+    val ink = transitioningArtworkForeground(surface, LightOpusScheme.onSurface)
+    val variantInk = if (darkTheme) target.onSurfaceVariant else secondary
+    val colorScheme = remember(target, page, surface, ink, variantInk) {
+        target.copy(background = page, surface = surface, onBackground = ink, onSurface = ink, onSurfaceVariant = variantInk)
+    }
+    val context = LocalContext.current.applicationContext
+    val loader = remember(context) { opusArtworkLoader(context) }
 
     val resolvedFonts = AppFonts.resolvedFonts()
     val typography = remember(resolvedFonts) { appTypography(resolvedFonts) }
@@ -190,6 +216,8 @@ fun MochyTheme(
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
             LocalContentColor provides colorScheme.onSurface,
+            LocalArtworkLoader provides loader,
+            LocalOpusSecondaryInk provides secondary,
         ) {
             ProvideTextStyle(value = typography.bodyLarge, content = content)
         }

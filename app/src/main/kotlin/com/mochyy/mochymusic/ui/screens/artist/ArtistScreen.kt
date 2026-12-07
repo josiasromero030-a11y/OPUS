@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawWithCache
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
@@ -17,12 +18,10 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -68,7 +67,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import com.mochyy.mochymusic.ui.component.detail.ambientArtworkBackdrop
+import app.podium.NowPlayingBackdrop
+import app.podium.rememberModernPalette
+import com.mochyy.mochymusic.ui.theme.transitioningArtworkForeground
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -212,15 +213,10 @@ fun ArtistScreen(
     val bio = page?.description?.takeIf { it.isNotBlank() } ?: apple?.bio?.takeIf { it.isNotBlank() }
     val isLocalArtist = libraryArtist?.artist?.isLocal == true
 
-    // The banner and its ambient palette use the artist's own profile photograph.
     val darkTheme = LocalOpusDarkTheme.current
     val surfaceColor = MaterialTheme.colorScheme.background
-    val ambientColors = com.mochyy.mochymusic.ui.theme.rememberArtworkAmbientColors(photo?.resize(544, 544))
-    val artworkBackground = animateColorAsState(
-        targetValue = ambientColors.value.firstOrNull() ?: surfaceColor,
-        animationSpec = tween(600),
-        label = "artistTheme",
-    )
+    val artwork = photo?.takeIf { it.isNotBlank() }
+    val chromeTone = if (artwork != null) rememberModernPalette(artwork).side else surfaceColor
 
     // the shelves are built outside composition, so their titles are read here first
     val shelfTitles = ArtistShelfTitles(
@@ -264,15 +260,11 @@ fun ArtistScreen(
             smoothstep(0.18f, 1f, progress)
         }
     }
-    val background = remember(artworkBackground, fade, surfaceColor) {
-        derivedStateOf { androidx.compose.ui.graphics.lerp(artworkBackground.value, surfaceColor, fade.value) }
+    val background = remember(chromeTone, fade, surfaceColor) {
+        derivedStateOf { androidx.compose.ui.graphics.lerp(chromeTone, surfaceColor, fade.value) }
     }
-    val artworkText by remember(ambientColors, background) {
-        derivedStateOf {
-            ambientColors.value.firstOrNull()?.let {
-                com.mochyy.mochymusic.ui.theme.artworkForeground(background.value)
-            }
-        }
+    val artworkText by remember(artwork != null, background) {
+        derivedStateOf { if (artwork == null) null else transitioningArtworkForeground(background.value) }
     }
 
 
@@ -366,8 +358,11 @@ fun ArtistScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .ambientArtworkBackdrop(artworkBackground, ambientColors, surfaceColor, strength = { 1f - fade.value })
+            .background(surfaceColor)
     ) {
+        if (artwork != null) {
+            NowPlayingBackdrop(artwork, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()

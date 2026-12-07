@@ -9,6 +9,7 @@ on:
       - 'docs/opus-vintage/REFINAMIENTOS-R01-R09.md'
       - 'docs/opus-vintage/U02_*.md'
       - 'docs/opus-vintage/U03_*.md'
+      - 'docs/opus-vintage/U04_*.md'
 permissions:
   contents: read
 concurrency:
@@ -87,7 +88,7 @@ jobs:
           build_status=0
           tests=(--tests 'app.podium.opus.*' --tests 'com.mochyy.mochymusic.ui.theme.OpusAppearanceTest')
           if [[ "$GITHUB_REF_NAME" == feat/opus-ia2-stability-visual-refinements ]]; then
-            tests=(--tests 'app.podium.opus.OpusUpdate03Test')
+            tests=(--tests 'app.podium.opus.OpusUpdate04Test')
           fi
           ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" \
             :app:testUniversalFossDebugUnitTest \

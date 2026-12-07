@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
+import androidx.compose.runtime.CompositionLocalProvider
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -261,7 +263,9 @@ fun QueueScreen(
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
 
-    val pageModifier = if (opusPresentation) modifier.background(opusTrackGradient(trackInfo.thumbnailUrl)) else modifier
+    val pageModifier = if (opusPresentation) modifier.opusTrackBackdrop(trackInfo.thumbnailUrl) else modifier
+    val pageInk = if (opusPresentation) Color.White else LocalArtworkForeground.current
+    CompositionLocalProvider(LocalArtworkForeground provides pageInk) {
     Column(modifier = pageModifier.fillMaxSize()) {
         if (showHeader && opusPresentation) {
             OpusPlayerHeading(
@@ -518,6 +522,7 @@ fun QueueScreen(
 
         }
     }
+}
 }
 
 private enum class QueueSection(val reorderable: Boolean) {

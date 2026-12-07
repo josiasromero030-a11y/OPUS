@@ -111,12 +111,7 @@ internal class AppGraph(
     val audioPulse: AudioPulse = OpusAudioPulse(connection)
     val sleepTimer: SleepTimer = OpusSleepTimer(connection.service.sleepTimer, appScope)
 
-    val artworkLoader = ArtworkLoader { uri, size ->
-        val data = PlaylistCovers.assetPath(uri)?.let { "file:///android_asset/$it" }
-            ?: ArtworkRef.parse(uri)?.key ?: uri
-        val request = ImageRequest.Builder(context).data(data).size(size).allowHardware(false).build()
-        context.imageLoader.execute(request).image?.toBitmap()?.asImageBitmap()
-    }
+    val artworkLoader = opusArtworkLoader(context)
 
     val onlineService = object : OnlineServiceSettings {
         private val offline = context.dataStore.data.map { it[OfflineModeKey] ?: false }.distinctUntilChanged()
@@ -332,4 +327,11 @@ private class OpusSleepTimer(
         timer.isRunning -> (timer.triggerTime - System.currentTimeMillis()).coerceAtLeast(0)
         else -> null
     }
+}
+
+internal fun opusArtworkLoader(context: android.content.Context) = ArtworkLoader { uri, size ->
+    val data = PlaylistCovers.assetPath(uri)?.let { "file:///android_asset/$it" }
+        ?: ArtworkRef.parse(uri)?.key ?: uri
+    val request = ImageRequest.Builder(context).data(data).size(size).allowHardware(false).build()
+    context.imageLoader.execute(request).image?.toBitmap()?.asImageBitmap()
 }

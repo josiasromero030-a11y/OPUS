@@ -43,11 +43,8 @@ import com.mochyy.mochymusic.constants.FlagshipBackgroundStyleKey
 import com.mochyy.mochymusic.constants.FlagshipBottomBarStyleKey
 import com.mochyy.mochymusic.constants.FlagshipTransportLayout
 import com.mochyy.mochymusic.constants.FlagshipTransportLayoutKey
-import com.mochyy.mochymusic.ui.player.flagship.AmbientBackdrop
 import com.mochyy.mochymusic.ui.player.flagship.FlagshipBottomBar
 import com.mochyy.mochymusic.ui.player.flagship.FlagshipTransportRow
-import com.mochyy.mochymusic.ui.player.flagship.FollowPicture
-import com.mochyy.mochymusic.ui.player.flagship.rememberAmbientColors
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import com.mochyy.mochymusic.ui.player.PlayerProgressSlider
@@ -144,8 +141,6 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
     val backgroundStyle by rememberEnumPreference(FlagshipBackgroundStyleKey, PlayerBackgroundStyle.AMBIENT)
     val barStyle by rememberEnumPreference(FlagshipBottomBarStyleKey, PlayerBottomBarStyle.STACK)
     val transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.SHUFFLE_REPEAT)
-    val ambient = rememberAmbientColors()
-    if (backgroundStyle == PlayerBackgroundStyle.AMBIENT) FollowPicture(ambient, track.thumbnailUrl)
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val fontScale = LocalDensity.current.fontScale
@@ -160,14 +155,10 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
             )
         } else coverArtBox(coverStyle, maxWidth, maxHeight, statusTop)
 
-        if (backgroundStyle == PlayerBackgroundStyle.AMBIENT) {
-            AmbientBackdrop(ambient, time = { 0f }, modifier = Modifier.fillMaxSize())
-        } else {
-            PlayerBackgroundPreview(
-                style = backgroundStyle, thumbnailUrl = track.thumbnailUrl, width = maxWidth,
-                height = maxHeight, animate = false, warp = false, modifier = Modifier.fillMaxSize(),
-            )
-        }
+        PlayerBackgroundPreview(
+            style = backgroundStyle, thumbnailUrl = track.thumbnailUrl, width = maxWidth,
+            height = maxHeight, animate = false, warp = false, modifier = Modifier.fillMaxSize(),
+        )
         Box(Modifier.offset(cover.x, cover.y).size(cover.width, cover.height)) {
             CoverArt(coverStyle, track, transport.isPlaying, queue.currentIndex, fadeBottom = coverStyle == PlayerCoverStyle.EDGE_TO_EDGE)
         }

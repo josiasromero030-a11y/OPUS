@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithCache
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -1720,6 +1722,7 @@ fun HomeScreen(
 
                 if (homeStyle == HomeStyle.HOP_IN) {
                     item(key = "hero", contentType = "hero") {
+                        val page = OpusBackground
                         HeroCarousel(
                             keepListening = keepListening,
                             lastPlayedSong = mediaMetadataState.value ?: lastPlayedSong,
@@ -1744,7 +1747,7 @@ fun HomeScreen(
                             rewrap = rewrapCard,
                             onOpenRewrap = { showRewrap = true },
                             onShareRewrap = { card -> menuState.showRewrapCard(card.bundle) },
-                            modifier = Modifier.launchRise(order = 1),
+                            modifier = Modifier.launchRise(order = 1).homeFooterFade(page),
                         )
                     }
                 }
@@ -1942,5 +1945,22 @@ private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit) {
                 )
             }
         }
+    }
+}
+
+/** Joins the existing bottom carousel to the Home surface at both edges. */
+private fun Modifier.homeFooterFade(page: Color): Modifier = drawWithCache {
+    val top = 34.dp.toPx().coerceAtMost(size.height / 2f)
+    val bottom = 42.dp.toPx().coerceAtMost(size.height / 2f)
+    val upper = Brush.verticalGradient(listOf(page, page.copy(alpha = 0f)), endY = top)
+    val lower = Brush.verticalGradient(
+        listOf(page.copy(alpha = 0f), page),
+        startY = size.height - bottom,
+        endY = size.height,
+    )
+    onDrawWithContent {
+        drawContent()
+        if (top > 0f) drawRect(upper, size = Size(size.width, top))
+        if (bottom > 0f) drawRect(lower, topLeft = Offset(0f, size.height - bottom), size = Size(size.width, bottom))
     }
 }

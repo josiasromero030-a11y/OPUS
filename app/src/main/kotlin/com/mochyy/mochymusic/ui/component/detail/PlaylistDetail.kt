@@ -5,7 +5,8 @@ package com.mochyy.mochymusic.ui.component.detail
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
-import com.mochyy.mochymusic.ui.theme.rememberArtworkAmbientColors
+import app.podium.NowPlayingBackdrop
+import app.podium.rememberModernPalette
 import com.mochyy.mochymusic.LocalPlayerConnection
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -387,14 +388,14 @@ fun PlaylistDetailScaffold(
 
     val darkTheme = LocalOpusDarkTheme.current
     val pageSurface = MaterialTheme.colorScheme.background
-    val imageColors = rememberArtworkAmbientColors(if (coverPalette != null) null else coverUrl)
-    val ambientColors = remember(imageColors, coverPalette) {
-        derivedStateOf { coverPalette?.takeIf { it.isNotEmpty() } ?: imageColors.value }
-    }
+    // Liked collections already supply their own palette and drawing rules.
+    val fieldUrl = coverUrl.takeUnless { coverPalette != null }
+    val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).side else null
+    val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
     val artworkBase = animateColorAsState(
         targetValue = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface,
         animationSpec = tween(600),
-        label = "playlistArtwork",
+        label = "likedArtwork",
     )
 
     val coverHeight = playlistCoverHeight()
@@ -423,13 +424,19 @@ fun PlaylistDetailScaffold(
     }
 
     val fade = remember(scrollProgress) { derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) } }
-    val background = remember(artworkBase, fade, pageSurface) {
-        derivedStateOf { androidx.compose.ui.graphics.lerp(artworkBase.value, pageSurface, fade.value) }
-    }
-    val artworkText by remember(background, ambientColors, coverThemeColor) {
+    val background = remember(artworkBase, fade, pageSurface, vintageChrome) {
         derivedStateOf {
-            if (ambientColors.value.isNotEmpty() || coverThemeColor != null)
-                com.mochyy.mochymusic.ui.theme.artworkForeground(background.value) else null
+            vintageChrome ?: androidx.compose.ui.graphics.lerp(artworkBase.value, pageSurface, fade.value)
+        }
+    }
+    val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl) {
+        derivedStateOf {
+            when {
+                fieldUrl != null -> Color.White
+                ambientColors.value.isNotEmpty() || coverThemeColor != null ->
+                    com.mochyy.mochymusic.ui.theme.artworkForeground(background.value)
+                else -> null
+            }
         }
     }
 
@@ -458,6 +465,7 @@ fun PlaylistDetailScaffold(
             background = background,
             artworkBase = artworkBase,
             ambientColors = ambientColors,
+            fieldUrl = fieldUrl,
             fade = fade,
             artworkText = artworkText,
             lazyListState = lazyListState,
@@ -494,10 +502,10 @@ fun PlaylistDetailScaffold(
             .then(
                 if (coverFillsViewport) {
                     Modifier.background(surfaceColor)
-                } else if (collectionTitle != null || coverUrl != null) {
+                } else if (coverPalette != null) {
                     Modifier.ambientArtworkBackdrop(artworkBase, ambientColors, surfaceColor, strength = { 1f - fade.value })
                 } else {
-                    Modifier.drawBehind { drawRect(background.value) }
+                    Modifier.background(surfaceColor)
                 }
             )
             .then(modifier)
@@ -509,6 +517,7 @@ fun PlaylistDetailScaffold(
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { pillNeedsGlass.value })
         ) {
+            if (fieldUrl != null) NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize())
             if (coverFillsViewport && cover != null) {
                 cover(Modifier.matchParentSize())
             } else if (effectiveShowCover) {
@@ -1659,7 +1668,11 @@ fun PlaylistTrackBones(rows: Int = 7) {
 
 /** The two rules mark the end of the songs, above the existing collection totals. */
 @Composable
-fun CollectionEndOfLine(songCount: Int, totalSeconds: Int, isAlbum: Boolean = false) {
+fun CollectionEndOfLine(
+    songCount: Int,
+    totalSeconds: Int,
+    @androidx.annotation.StringRes label: Int = R.string.pc_end_of_playlist,
+) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = PlaylistInset).padding(top = 18.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1671,7 +1684,7 @@ fun CollectionEndOfLine(songCount: Int, totalSeconds: Int, isAlbum: Boolean = fa
         ) {
             ReceiptRule(Modifier.weight(1f))
             Text(
-                text = stringResource(if (isAlbum) R.string.pc_end_of_album else R.string.pc_end_of_playlist),
+                text = stringResource(label),
                 style = ReceiptCenterStyle,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,

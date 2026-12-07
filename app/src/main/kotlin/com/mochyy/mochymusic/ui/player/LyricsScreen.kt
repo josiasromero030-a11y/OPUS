@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
+import androidx.compose.runtime.CompositionLocalProvider
 import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.animateFloatAsState
@@ -570,9 +572,9 @@ fun LyricsScreen(
     val provider = lyricsEntity?.provider?.takeUnless {
         it == "Unknown" || it == com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider
     }
-    val pageModifier = if (header != null) {
-        modifier.background(opusTrackGradient(mediaMetadata?.thumbnailUrl))
-    } else modifier
+    val pageModifier = if (header != null) modifier.opusTrackBackdrop(mediaMetadata?.thumbnailUrl, lyrics = true) else modifier
+    val pageInk = if (header != null) Color.White else LocalArtworkForeground.current
+    CompositionLocalProvider(LocalArtworkForeground provides pageInk) {
     Column(modifier = pageModifier.fillMaxSize()) {
         if (header != null) {
             header()
@@ -881,6 +883,8 @@ fun LyricsScreen(
             // Repeat and like used to float here at the top right; they now sit under the playback
             // timestamps in BottomSheetPlayer, where the song info row's own pair lives.
         }
+
+    }
 
     }
 

@@ -1519,11 +1519,11 @@ object Icon {
     }
 
     @Composable
-    fun Explicit() {
+    fun Explicit(color: Color = LocalContentColor.current.copy(alpha = 0.65f)) {
         Icon(
             painter = painterResource(R.drawable.explicit),
             contentDescription = stringResource(R.string.album_explicit_tag),
-            tint = LocalContentColor.current.copy(alpha = 0.65f),
+            tint = color,
             modifier = Modifier.padding(start = 3.dp, end = 2.dp).size(13.dp)
         )
     }

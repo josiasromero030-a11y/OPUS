@@ -1,5 +1,10 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import app.podium.NowPlayingBackdrop
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,6 +69,7 @@ internal fun PlaylistSideBySide(
     background: State<Color>,
     artworkBase: State<Color>,
     ambientColors: State<List<Color>>,
+    fieldUrl: String?,
     fade: State<Float>,
     artworkText: Color?,
     lazyListState: LazyListState,
@@ -102,7 +108,11 @@ internal fun PlaylistSideBySide(
             modifier = Modifier
                 .fillMaxSize()
                 .containerTransformTarget(sharedElementKey)
-                .ambientArtworkBackdrop(artworkBase, ambientColors, surface, strength = { 1f - fade.value })
+                .then(
+                    if (fieldUrl == null) {
+                        Modifier.ambientArtworkBackdrop(artworkBase, ambientColors, surface, strength = { 1f - fade.value })
+                    } else Modifier.background(surface)
+                )
                 .then(modifier),
         ) {
             val coverWidth = (maxWidth * SideCoverShare).coerceIn(SideCoverMin, SideCoverMax)
@@ -111,11 +121,12 @@ internal fun PlaylistSideBySide(
                     .fillMaxSize()
                     .glassRoot(glassState, isActive = { modeBar != null }),
             ) {
+                if (fieldUrl != null) NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize())
                 if (coverFillsViewport && cover != null) {
                     cover(Modifier.matchParentSize())
                 } else {
                     Box(modifier = Modifier.width(coverWidth).fillMaxHeight().padding(top = albumHeaderInset)) {
-                        SideCover(coverUrl = coverUrl, cover = cover, background = background)
+                        SideCover(coverUrl = coverUrl, cover = cover, background = background, vintageField = fieldUrl != null)
                     }
                 }
                 LazyColumn(
@@ -170,6 +181,7 @@ private fun SideCover(
     coverUrl: String?,
     cover: (@Composable (Modifier) -> Unit)?,
     background: State<Color>,
+    vintageField: Boolean,
 ) {
     val context = LocalContext.current
     // the card already holds the 544px copy in memory, so that shows at once while the sharp one loads
@@ -179,7 +191,22 @@ private fun SideCover(
             .placeholderMemoryCacheKey(coverUrl?.resize(544, 544))
             .build()
     }
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier.fillMaxSize().then(
+            if (vintageField) Modifier
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithCache {
+                    val edge = Brush.horizontalGradient(0.55f to Color.Black, 1f to Color.Transparent)
+                    val foot = Brush.verticalGradient(0.4f to Color.Black, 1f to Color.Transparent)
+                    onDrawWithContent {
+                        drawContent()
+                        drawRect(edge, blendMode = BlendMode.DstIn)
+                        drawRect(foot, blendMode = BlendMode.DstIn)
+                    }
+                }
+            else Modifier,
+        ),
+    ) {
         when {
             cover != null -> cover(Modifier.fillMaxSize())
             !coverUrl.isNullOrEmpty() -> AsyncImage(
@@ -192,7 +219,7 @@ private fun SideCover(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .drawWithCache {
+                .then(if (vintageField) Modifier else Modifier.drawWithCache {
                     val bg = background.value
                     val top = Brush.verticalGradient(
                         0f to Color.Black.copy(alpha = 0.34f),
@@ -216,7 +243,7 @@ private fun SideCover(
                         drawRect(foot)
                         drawRect(edge)
                     }
-                },
+                }),
         )
     }
 }

@@ -138,7 +138,7 @@ fun AutoPlaylistScreen(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
     val playlist = when (viewModel.playlist) {
-        "liked" -> stringResource(R.string.liked)
+        "liked" -> stringResource(R.string.pc_liked_collection_title)
         "uploaded" -> stringResource(R.string.uploaded_playlist)
         "downloaded" -> stringResource(R.string.offline)
         "local" -> stringResource(R.string.library_tab_local)
@@ -583,8 +583,11 @@ fun AutoPlaylistScreen(
 
         if (!isSearching) {
             item(key = "end_of_line") {
-                if (hasLikedCover) PlaylistEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
-                else CollectionEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
+                when {
+                    isLiked -> CollectionEndOfLine(current.size, totalSeconds, label = R.string.pc_end_of_favorites)
+                    hasLikedCover -> PlaylistEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
+                    else -> CollectionEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
+                }
             }
             if (featuredArtists.isNotEmpty()) {
                 item(key = "featured_artists") {
