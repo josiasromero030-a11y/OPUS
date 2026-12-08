@@ -3,7 +3,7 @@ package com.mochyy.mochymusic.core.updater
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-internal const val OpusRepository = "josiasromero030-a11y/OPUS"
+internal const val OpusRepository = "josiwav/OPUS"
 internal const val OpusReleasePage = "https://github.com/$OpusRepository/releases"
 internal const val ManifestAssetName = "opus-update.json"
 internal val Sha256Pattern = Regex("[0-9a-f]{64}")

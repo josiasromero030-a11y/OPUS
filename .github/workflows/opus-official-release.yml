@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   sign:
-    if: github.repository == 'josiasromero030-a11y/OPUS' && github.ref == 'refs/heads/main'
+    if: github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     environment: opus-production-signing
