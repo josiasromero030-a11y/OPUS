@@ -9,4 +9,5 @@
     <string name="opus_update_previous">Notas de la versión %1$s</string>
     <string name="opus_update_join_beta">Cambiar a actualizaciones Beta</string>
     <string name="opus_update_join_stable">Cambiar a actualizaciones Estables</string>
+    <string name="opus_about_github">GitHub de OPUS</string>
 </resources>

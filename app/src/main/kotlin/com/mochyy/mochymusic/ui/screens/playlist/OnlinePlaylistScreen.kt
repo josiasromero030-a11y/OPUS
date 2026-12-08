@@ -121,6 +121,7 @@ fun OnlinePlaylistScreen(
     val queueTitle by playerConnection.queueTitle.collectAsState()
 
     val playlist by viewModel.playlist.collectAsState()
+    val description by viewModel.playlistDescription.collectAsState()
     val songs by viewModel.playlistSongs.collectAsState()
     val dbPlaylist by viewModel.dbPlaylist.collectAsState()
     val relatedItems by viewModel.relatedItems.collectAsState()
@@ -185,6 +186,7 @@ fun OnlinePlaylistScreen(
     val featuredArtists = rememberFeaturedArtists(songs, { songs.flatMap { it.artists } }, id = { it.id }, name = { it.name })
 
     PlaylistDetailScaffold(
+        artworkFadeStart = 0.50f,
         sharedElementKey = "playlist-${viewModel.playlistId}",
         coverUrl = coverUrl,
         collectionTitle = playlist?.title.orEmpty(),
@@ -252,7 +254,7 @@ fun OnlinePlaylistScreen(
         },
     ) {
         val currentPlaylist = playlist
-        if (currentPlaylist == null || songs.isEmpty()) {
+        if (currentPlaylist == null || (songs.isEmpty() && description.isNullOrBlank())) {
             if (isLoading) {
                 item(key = "loading_header") {
                     Spacer(Modifier.height(com.mochyy.mochymusic.ui.component.detail.playlistCoverHeight() * 0.975f))
@@ -270,6 +272,8 @@ fun OnlinePlaylistScreen(
                 val isThisQueue = queueTitle == currentPlaylist.title
                 val isEditableRemote = currentPlaylist.id == "LM" || currentPlaylist.isEditable
                 PlaylistHeader(
+                    actionOpacity = 0.88f,
+                    description = description,
                     onSearchClick = { isSearching = true },
                     title = currentPlaylist.title,
                     creators = listOfNotNull(

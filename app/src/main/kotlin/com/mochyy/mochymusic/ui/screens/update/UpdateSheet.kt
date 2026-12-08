@@ -104,10 +104,10 @@ import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 fun rememberUpdateState(): androidx.compose.runtime.State<UpdateState> = opusUpdateState.collectAsState()
 
 /** shows the app version sheet as a PopupSheet, see docs/popup-sheet.skill.md */
-fun PopupSheetState.showUpdateSheet(updateState: UpdateState, onOpenDevSpace: (Int) -> Unit = {}) {
+fun PopupSheetState.showUpdateSheet(updateState: UpdateState) {
     val popup = this
     show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        UpdateSheetContent(initialState = updateState, popup = popup, onOpenDevSpace = onOpenDevSpace)
+        UpdateSheetContent(initialState = updateState, popup = popup)
     }
 }
 
@@ -152,7 +152,6 @@ internal fun shortVersion(version: String): String = version.substringBefore(' '
 private fun ColumnScope.UpdateSheetContent(
     initialState: UpdateState,
     popup: PopupSheetState,
-    onOpenDevSpace: (Int) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -271,7 +270,7 @@ private fun ColumnScope.UpdateSheetContent(
                 ActionRow(
                     icon = R.drawable.podium_credits,
                     label = stringResource(R.string.about_app),
-                    onClick = { popup.showAboutSheet(onOpenDevSpace = onOpenDevSpace) },
+                    onClick = { popup.showAboutSheet() },
                 )
                 ActionRow(
                     icon = R.drawable.podium_favorite_filled,
@@ -417,7 +416,9 @@ private fun ActionRow(
     spinning: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val contentAlpha = if (enabled) 1f else 0.4f
+    val contentAlpha = if (enabled) 1f else 0.55f
+    val contentColor = MaterialTheme.colorScheme.onSurface
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
     val spin = remember { Animatable(0f) }
     LaunchedEffect(spinning) {
         if (spinning) {
@@ -464,13 +465,13 @@ private fun ActionRow(
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.5).sp,
-            color = Color.White.copy(alpha = contentAlpha),
+            color = contentColor.copy(alpha = contentAlpha),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (hint != null) {
-            Text(hint, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.4f))
+            Text(hint, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = hintColor.copy(alpha = contentAlpha))
         }
     }
 }

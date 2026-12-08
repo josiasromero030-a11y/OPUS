@@ -629,7 +629,12 @@ object YouTube {
             songsContinuation = playlistShelf?.contents?.getContinuation()
                 ?: playlistShelf?.continuations?.getContinuation(),
             continuation = secondarySectionList?.continuations?.getContinuation(),
-            related = related?.ifEmpty { null }
+            related = related?.ifEmpty { null },
+            description = (header?.description?.runs
+                ?: response.header?.musicDetailHeaderRenderer?.description?.runs
+                ?: response.header?.musicEditablePlaylistDetailHeaderRenderer?.header?.musicDetailHeaderRenderer?.description?.runs)
+                ?.joinToString(separator = "") { it.text }
+                ?.takeIf { it.isNotBlank() },
         )
     }
 

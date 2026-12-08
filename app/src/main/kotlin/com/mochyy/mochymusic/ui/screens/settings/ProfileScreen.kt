@@ -183,10 +183,6 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
-import com.mochyy.mochymusic.core.updater.DiscordUrl
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
 import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
@@ -725,7 +721,6 @@ fun ProfileScreen(navController: NavController) {
                                     opusCredential = true,
                                     anchors = profile.card,
                                     partsAlpha = { if (profile.coversCard) 0f else 1f },
-                                    marqueeRunning = { !profile.holdsPage && !profileSheet.isOpen && !obscured.value },
                                     showEditHint = true,
                                     pressed = { cardPressed && stage == HeaderStage.Collapsed && !profileSheet.isOpen },
                                 )
@@ -741,7 +736,7 @@ fun ProfileScreen(navController: NavController) {
                                     scan = { scan.value },
                                     verdict = { verdict },
                                     onScratchProgress = { if (it >= 0.55f) onScratched() },
-                                    marqueeRunning = { !profile.holdsPage && !obscured.value },
+                                    opusCredential = true,
                                     modifier = Modifier.graphicsLayer { rotationY = 180f },
                                 )
                             }
@@ -856,26 +851,18 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(12.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
                         Spacer(Modifier.height(16.dp))
-                        val openDevSpace: (Int) -> Unit = { personIndex ->
-                            zoomOutState.dismissAll()
-                            navController.navigate("developer_space?person=$personIndex")
-                        }
                         val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
                         VersionCard(
                             updateHeadline = if (hasUpdate) stringResource(R.string.opus_update_available) else null,
-                            onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
+                            onCardClick = { zoomOutState.showUpdateSheet(updateState) },
                             onPillClick = {
                                 if (hasUpdate) {
-                                    zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace)
+                                    zoomOutState.showUpdateSheet(updateState)
                                 } else {
-                                    zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpace)
+                                    zoomOutState.showAboutSheet()
                                 }
                             },
                         )
-                        Spacer(Modifier.height(9.dp))
-                        DeveloperCard(onClick = { navController.navigate("developer_space") })
-                        Spacer(Modifier.height(8.dp))
-                        DiscordCard(onClick = { context.openDevUrl(DiscordUrl) })
                         Spacer(Modifier.height(13.dp))
                         Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp))
@@ -1242,84 +1229,6 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
                 softWrap = false,
             )
         }
-    }
-}
-
-@Composable
-private fun DeveloperCard(onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val spread by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 420f),
-        label = "devCardSpread",
-    )
-    val face = 30.dp
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(17.dp))
-            .background(PageCard)
-            .border(1.dp, OpusDivider, RoundedCornerShape(17.dp))
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
-    ) {
-        // room for every face at rest, 40% of a face apart; pressed they spill to the right
-        Box(Modifier.size(width = face + face * 0.4f * (DevPeople.size - 1), height = face)) {
-            DevPeople.forEachIndexed { i, person ->
-                DevAvatar(
-                    person,
-                    Modifier
-                        .size(face)
-                        .graphicsLayer { translationX = i * face.toPx() * (0.4f + 0.35f * spread) }
-                        .border(1.5.dp, PageCard, CircleShape),
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            stringResource(R.string.profile_meet_dev_contributors),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = opusColor(Color(0xFF9A9A9A), Color(0xFF475366))),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        ProfileRowChevron()
-    }
-}
-
-@Composable
-private fun DiscordCard(onClick: () -> Unit) {
-    val face = 30.dp
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(17.dp))
-            .background(PageCard)
-            .border(1.dp, OpusDivider, RoundedCornerShape(17.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
-    ) {
-        Image(
-            painter = rememberResourcePainter(R.drawable.mochy_discord),
-            contentDescription = stringResource(R.string.profile_discord_cd),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(face)
-                .clip(CircleShape)
-                .background(Color.White),
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-            stringResource(R.string.profile_join_discord),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = OpusForeground),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        ProfileRowChevron()
     }
 }
 

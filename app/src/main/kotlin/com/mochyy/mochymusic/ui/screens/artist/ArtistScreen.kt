@@ -85,6 +85,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
+import com.mochyy.mochymusic.constants.ArtistPlaybackShuffleKey
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.canvas.appleArtworkUrl
@@ -296,17 +297,37 @@ fun ArtistScreen(
 
     val liked = libraryArtist?.artist?.bookmarkedAt != null
 
-    fun playTopSongs() {
+    // Selecting the next play mode must not change the queue already playing.
+    var shuffleSelected by rememberPreference(ArtistPlaybackShuffleKey, false)
+
+    fun playTopSongs(shuffle: Boolean) {
         coroutineScope.launch {
             val top = if (page != null) viewModel.topSongs() else emptyList()
             when {
                 top.isNotEmpty() -> playerConnection.playQueue(
-                    ListQueue(title = name, items = top.map { it.toMediaItem() })
+                    ListQueue(
+                        title = name,
+                        items = top.map { it.toMediaItem() },
+                        startIndex = if (shuffle) top.indices.random() else 0,
+                        initialShuffle = shuffle,
+                    )
                 )
                 librarySongs.isNotEmpty() -> playerConnection.playQueue(
-                    ListQueue(title = name, items = librarySongs.map { it.toMediaItem() })
+                    ListQueue(
+                        title = name,
+                        items = librarySongs.map { it.toMediaItem() },
+                        startIndex = if (shuffle) librarySongs.indices.random() else 0,
+                        initialShuffle = shuffle,
+                    )
                 )
-                else -> page?.artist?.shuffleEndpoint?.let { playerConnection.playQueue(YouTubeQueue(it)) }
+                else -> {
+                    val artist = page?.artist
+                    val endpoint = if (shuffle) artist?.shuffleEndpoint ?: artist?.playEndpoint else artist?.playEndpoint
+                    endpoint?.let {
+                        playerConnection.player.shuffleModeEnabled = shuffle
+                        playerConnection.playQueue(YouTubeQueue(it))
+                    }
+                }
             }
         }
     }
@@ -421,7 +442,16 @@ fun ArtistScreen(
                                 liked = liked,
                                 subscribed = subscribed,
                                 showSubscribe = signedIn && page?.artist?.channelId != null,
-                                onPlay = { if (isThisQueue) playerConnection.togglePlayPause() else playTopSongs() },
+                                shuffleSelected = shuffleSelected,
+                                onShuffle = { shuffleSelected = !shuffleSelected },
+                                onPlay = {
+                                    if (isThisQueue) {
+                                        if (!isPlayingState.value) playerConnection.player.shuffleModeEnabled = shuffleSelected
+                                        playerConnection.togglePlayPause()
+                                    } else {
+                                        playTopSongs(shuffleSelected)
+                                    }
+                                },
                                 onLike = viewModel::toggleLike,
                                 onSubscribe = viewModel::toggleSubscribe,
                             )

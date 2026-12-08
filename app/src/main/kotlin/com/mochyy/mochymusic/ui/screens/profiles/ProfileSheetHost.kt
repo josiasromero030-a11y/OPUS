@@ -62,10 +62,11 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.screens.recap.lerpF
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.MarqueeStrip
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialShape
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialStripe
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialStripeUnits
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardName
 import kotlin.math.roundToInt
 
 /** the id card as the Mochy page draws it, for the morph copy that flies into the profile sheet */
@@ -169,9 +170,7 @@ val LocalProfileSheet = staticCompositionLocalOf { ProfileSheetController() }
 
 // the id card's own grey, which the sheet's rows share so the flying card never changes colour
 internal val ProfileRowSurface = Color(0xFF2F2F2F)
-private val CardStripColor = Color(0xFF1B1B1B)
 private val RowStripColor = Color(0xFF4F4F4F)
-private val CardCorner = 22.dp
 
 /**
  * Overlay drawn above [PopupSheetHost] while the profile sheet opens or closes: morphs the Mochy
@@ -205,7 +204,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
     val fromWidthDp = with(density) { from.width.toDp() }
     val fromHeightDp = with(density) { from.height.toDp() }
     val unitDp = fromWidthDp / 332f
-    val cardStripWidthPx = with(density) { (unitDp * 40f).toPx() }
+    val cardStripWidthPx = with(density) { (unitDp * OpusCredentialStripeUnits).toPx() }
     val rowStripWidthPx = with(density) { 22.dp.toPx() }
     val rowPhotoSizePx = with(density) { 50.dp.toPx() }
     val rowPhotoLeftPx = with(density) { 16.dp.toPx() }
@@ -213,9 +212,9 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
 
     val cardPhotoFallback = remember(from, density) {
         with(density) {
-            val s = (unitDp * 96f).toPx()
+            val s = (unitDp * 80f).toPx()
             Rect(
-                offset = Offset((unitDp * 22f).toPx(), (from.height - s) / 2f + (unitDp * 6f).toPx()),
+                offset = Offset((unitDp * 18f).toPx(), (from.height - s) / 2f + (unitDp * 6f).toPx()),
                 size = Size(s, s),
             )
         }
@@ -226,7 +225,6 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
     }
     val cardNameScale = (unitDp.value * 21f / 16f).coerceIn(0.85f, 2f)
     val displayName = active?.name?.ifBlank { look.username } ?: look.username
-    val cardDisplayName = idCardName(displayName)
     val rowDisplayName = displayName.ifBlank { stringResource(R.string.profiles_unnamed) }
     val rowIdText = (active?.cardNumber?.ifBlank { active.id } ?: look.cardNumber).uppercase()
 
@@ -264,7 +262,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                 val liftScale = lerpF(controller.startScale, 1f, (p * 4f).coerceIn(0f, 1f))
                 scaleX = liftScale
                 scaleY = liftScale
-                shape = RoundedCornerShape(CardCorner)
+                shape = OpusCredentialShape
                 clip = true
             }
             .background(ProfileRowSurface),
@@ -288,12 +286,12 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                 showIdCardOf = true,
                 photoAlpha = { 0f },
                 nameAlpha = { 0f },
-                marqueeRunning = { false },
+                opusCredential = true,
                 showEditHint = true,
             )
         }
 
-        // 2) Right-hand vertical strip: slims from the card's 40*unit dark marquee bar into the row's 22dp grey strip
+        // 2) The credential's brand stripe narrows and fades into the profile row.
         Box(
             Modifier
                 .align(Alignment.CenterEnd)
@@ -307,23 +305,14 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
             Box(
                 Modifier
                     .fillMaxSize()
-                    .drawBehind {
-                        drawRect(lerpColor(CardStripColor, RowStripColor, progress()))
-                    },
+                    .background(RowStripColor),
             )
             Box(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer { alpha = (1f - progress() * 2.3f).coerceIn(0f, 1f) },
             ) {
-                MarqueeStrip(
-                    text = stringResource(R.string.onb_card_of_name, cardDisplayName),
-                    color = Color(0xFF8A8A8A),
-                    background = Color.Transparent,
-                    fontSizeSp = unitDp.value * 17f,
-                    running = { false },
-                    modifier = Modifier.fillMaxSize(),
-                )
+                OpusCredentialStripe(Modifier.fillMaxSize())
             }
         }
 

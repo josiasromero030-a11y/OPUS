@@ -276,4 +276,5 @@
     <string name="pc_end_of_playlist">FIN DE PLAYLIST</string>
     <string name="pc_guest_artists">Artistas invitados</string>
     <string name="pc_appearing_artists">Artistas que aparecen</string>
+    <string name="opus_end_of_artist_top">FIN DEL TOP</string>
 </resources>

@@ -439,7 +439,6 @@ fun SetupWizardScreen(
                             Step.Welcome -> WelcomeStep(isHiding = isLeavingWelcome, onNext = ::leaveWelcome)
 
                             Step.Terms -> TermsPage(
-                                entrance = { if (wiping) (wipe.value - CurtainSpan).coerceIn(0f, 1f) else 1f },
                                 onAgree = {
                                     vm.acceptTerms(AppTermsVersion)
                                     go(if (resumed) VisibleTutorialSteps.firstOrNull() ?: Step.Done else Step.BeforeThat)

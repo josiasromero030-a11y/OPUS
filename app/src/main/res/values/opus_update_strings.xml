@@ -9,4 +9,5 @@
     <string name="opus_update_previous">Release notes for %1$s</string>
     <string name="opus_update_join_beta">Switch to Beta updates</string>
     <string name="opus_update_join_stable">Switch to Stable updates</string>
+    <string name="opus_about_github">OPUS on GitHub</string>
 </resources>

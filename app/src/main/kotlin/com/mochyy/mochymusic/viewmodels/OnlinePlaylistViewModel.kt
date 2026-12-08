@@ -37,6 +37,8 @@ class OnlinePlaylistViewModel @Inject constructor(
     val playlistId = savedStateHandle.get<String>("playlistId")!!
 
     val playlist = MutableStateFlow<PlaylistItem?>(null)
+    private val _playlistDescription = MutableStateFlow<String?>(null)
+    val playlistDescription = _playlistDescription.asStateFlow()
     val playlistSongs = MutableStateFlow<List<SongItem>>(emptyList())
     val relatedItems = MutableStateFlow<List<YTItem>>(emptyList())
 
@@ -70,6 +72,7 @@ class OnlinePlaylistViewModel @Inject constructor(
 
             YouTube.playlist(playlistId)
                 .onSuccess { playlistPage ->
+                    _playlistDescription.value = playlistPage.description
                     playlist.value = playlistPage.playlist
                     playlistSongs.value = applySongFilters(playlistPage.songs)
                     relatedItems.value = playlistPage.related ?: emptyList()

@@ -210,6 +210,7 @@ fun AlbumScreen(
     }
 
     PlaylistDetailScaffold(
+        artworkFadeStart = 0.50f,
         sharedElementKey = "album-${viewModel.albumId}",
         coverUrl = album?.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
             ?: album?.songs?.firstOrNull { !it.song.thumbnailUrl.isNullOrBlank() }?.song?.thumbnailUrl,
@@ -278,10 +279,10 @@ fun AlbumScreen(
             // read here, not at the top of the screen: a track change then only redraws the header
             val isThisAlbum = mediaMetadata?.album?.id == album.album.id
             PlaylistHeader(
+                actionOpacity = 0.88f,
                 onSearchClick = { isSearching = true },
                 title = album.album.title,
                 creators = album.artists.map { CreatorUi(name = it.name, avatarUrl = it.thumbnailUrl, artistId = it.id) },
-                // the description takes the stats' place, and the stats move under it
                 description = description?.takeIf { it.isNotBlank() },
                 stats = albumStats(
                     year = album.album.year,

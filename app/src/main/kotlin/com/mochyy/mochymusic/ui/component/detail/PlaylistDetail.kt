@@ -21,6 +21,11 @@ import androidx.compose.ui.draw.clipToBounds
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.transitioningArtworkForeground
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -176,6 +181,7 @@ internal val PlaylistTracking = (-0.06).em
 internal val PillContent = Color(0xFF2F2F2F)
 internal val PillFill: Color
     @Composable get() = opusColor(Color.White.copy(alpha = 0.64f), OpusPanel)
+internal val LocalCollectionInterpolatesForeground = staticCompositionLocalOf { false }
 internal val TrackShape = RoundedCornerShape(9.dp)
 
 // a pressed track lights a pill from one side of the screen to the other, like the swipe slab
@@ -292,6 +298,18 @@ fun playlistCoverHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.6
  * going soft as you scroll, then fading out), and runs the top bar where a small copy of the cover
  * springs out of the back button once the header has scrolled away.
  */
+/** Lazy lists expose a whole-list pixel estimate, with exact start and end bounds. */
+private fun LazyListState.collectionTravelProgress(): Float {
+    if (!canScrollBackward) return 0f
+    if (!canScrollForward) return 1f
+    val indicator = scrollIndicatorState ?: return 0f
+    val content = indicator.contentSize
+    val viewport = indicator.viewportSize
+    val offset = indicator.scrollOffset
+    if (content == Int.MAX_VALUE || offset == Int.MAX_VALUE || viewport <= 0 || content <= viewport) return 0f
+    return (offset.toFloat() / (content - viewport)).coerceIn(0f, 1f)
+}
+
 @Composable
 fun PlaylistDetailScaffold(
     sharedElementKey: String?,
@@ -329,6 +347,9 @@ fun PlaylistDetailScaffold(
     collectionTitle: String? = null,
     isAlbum: Boolean = false,
     shareText: String? = null,
+    // Optional full-list threshold for the artwork only. Header collapse still uses header travel.
+    artworkFadeStart: Float? = null,
+    interpolateLikedForeground: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     // A bar that replaces the top bar (the list's own song search) sits over the list rather than
@@ -425,18 +446,29 @@ fun PlaylistDetailScaffold(
         }
     }
 
-    val fade = remember(scrollProgress) { derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) } }
-    val background = remember(artworkBase, fade, pageSurface, vintageChrome) {
+    val fade = remember(scrollProgress, lazyListState, artworkFadeStart) {
         derivedStateOf {
-            vintageChrome ?: androidx.compose.ui.graphics.lerp(artworkBase.value, pageSurface, fade.value)
+            if (artworkFadeStart == null) smoothstep(0.18f, 1f, scrollProgress.value)
+            else smoothstep(artworkFadeStart, 1f, lazyListState.collectionTravelProgress())
         }
     }
-    val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl) {
+    val fieldShade = if (artworkFadeStart != null) 0.82f else 0f
+    val background = remember(artworkBase, fade, pageSurface, vintageChrome, fieldShade) {
+        derivedStateOf {
+            if (vintageChrome != null) androidx.compose.ui.graphics.lerp(vintageChrome, pageSurface, fade.value * fieldShade)
+            else androidx.compose.ui.graphics.lerp(artworkBase.value, pageSurface, fade.value)
+        }
+    }
+    val interpolateForeground = interpolateLikedForeground || artworkFadeStart != null
+    val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
         derivedStateOf {
             when {
-                fieldUrl != null -> Color.White
-                ambientColors.value.isNotEmpty() || coverThemeColor != null ->
-                    com.mochyy.mochymusic.ui.theme.artworkForeground(background.value)
+                fieldUrl != null && (!interpolateForeground || darkTheme) -> Color.White
+                fieldUrl != null -> transitioningArtworkForeground(background.value)
+                ambientColors.value.isNotEmpty() || coverThemeColor != null -> {
+                    if (interpolateForeground) transitioningArtworkForeground(background.value)
+                    else com.mochyy.mochymusic.ui.theme.artworkForeground(background.value)
+                }
                 else -> null
             }
         }
@@ -469,7 +501,9 @@ fun PlaylistDetailScaffold(
             ambientColors = ambientColors,
             fieldUrl = fieldUrl,
             fade = fade,
+            fieldShade = fieldShade,
             artworkText = artworkText,
+            interpolateForeground = interpolateForeground,
             lazyListState = lazyListState,
             contentPadding = contentPadding,
             onBackClick = onBackClick,
@@ -491,6 +525,7 @@ fun PlaylistDetailScaffold(
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistFramedCover provides framedCover,
+        LocalCollectionInterpolatesForeground provides interpolateForeground,
         LocalOpusCollection provides opusCollection,
         LocalCollectionCoverVisible provides (showCover && collectionTitle != null && !roundCapsule),
         LocalAlbumArtwork provides isAlbum,
@@ -519,7 +554,9 @@ fun PlaylistDetailScaffold(
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { pillNeedsGlass.value })
         ) {
-            if (fieldUrl != null) NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize())
+            if (fieldUrl != null) {
+                NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
+            }
             if (coverFillsViewport && cover != null) {
                 cover(Modifier.matchParentSize())
             } else if (effectiveShowCover) {
@@ -527,7 +564,7 @@ fun PlaylistDetailScaffold(
                     coverUrl = coverUrl,
                     cover = cover,
                     coverHeight = coverHeight,
-                    scrollProgress = { maxOf(scrollProgress.value, searchSoftness) },
+                    scrollProgress = { maxOf(if (artworkFadeStart == null) scrollProgress.value else fade.value, searchSoftness) },
                     background = background,
                     bottomColor = surfaceColor.takeUnless { darkTheme },
                 )
@@ -536,7 +573,7 @@ fun PlaylistDetailScaffold(
                     coverUrl = coverUrl,
                     cover = cover,
                     height = classicHeaderHeight,
-                    scrollProgress = { maxOf(scrollProgress.value, searchSoftness) },
+                    scrollProgress = { maxOf(if (artworkFadeStart == null) scrollProgress.value else fade.value, searchSoftness) },
                     background = background,
                 )
             }
@@ -1046,8 +1083,8 @@ private fun BoxScope.BackPillGlass(glassState: GlassState, tint: State<Color>, s
 /**
  * title, who made it, a stats line, then Play / shuffle (sf) / add to library (rn).
  *
- * with a [description] (albums) the line under the creator is the description and the stats move
- * below it. [compact] is for the pages with no cover of their own: the block sits at the top under
+ * [description] is kept below the controls. [compact] is for the pages with no cover of their own:
+ * the block sits at the top under
  * the bar instead of at the foot of a cover band, with a bigger title, and [below] can hang a search
  * capsule under the buttons.
  */
@@ -1072,12 +1109,14 @@ fun PlaylistHeader(
     onSearchClick: (() -> Unit)? = null,
     // sits at the far end of the button row, like the library pages' grid and list switch
     actionsEnd: (@Composable () -> Unit)? = null,
+    shuffleSelected: Boolean? = null,
+    actionOpacity: Float = 1f,
 ) {
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
     val framedCover = LocalPlaylistFramedCover.current
     val isAlbum = LocalAlbumArtwork.current
     val onAlbumTitlePosition = LocalAlbumTitlePosition.current
-    val shuffleEnabled = LocalPlayerConnection.current?.shuffleModeEnabled?.collectAsState()?.value == true
+    val shuffleEnabled = shuffleSelected ?: (LocalPlayerConnection.current?.shuffleModeEnabled?.collectAsState()?.value == true)
     // on its side the cover is already at the left, so the block heads the songs without a band or a framed cover of its own
     val sideBySide = LocalPlaylistSideBySide.current
     val useMinimal = compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL)
@@ -1127,36 +1166,38 @@ fun PlaylistHeader(
                 Spacer(Modifier.height(3.dp))
                 CreatorRow(creators, onCreatorClick)
             }
-            if (!description.isNullOrBlank()) {
-                Spacer(Modifier.height(5.dp))
-                PlaylistDescription(description)
-            }
             if (stats.isNotEmpty()) {
-                Spacer(Modifier.height(if (description.isNullOrBlank()) 3.dp else 6.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     text = stats,
                     style = PlaylistStatsStyle,
-                    color = if (LocalAlbumArtwork.current) OpusForeground.copy(alpha = 0.9f)
-                    else opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground),
+                    color = when {
+                        isAlbum -> OpusForeground.copy(alpha = 0.9f)
+                        LocalCollectionInterpolatesForeground.current -> OpusForeground.copy(alpha = 0.78f)
+                        else -> opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(16.dp))
             val actions: @Composable () -> Unit = {
-                PlayPill(isPlaying = isPlaying, onClick = onPlayClick)
+                PlayPill(isPlaying = isPlaying, onClick = onPlayClick, fillOpacity = actionOpacity)
                 CircleAction(
                     icon = R.drawable.podium_shuffle,
                     contentDescription = stringResource(if (shuffleEnabled) R.string.action_shuffle_off else R.string.action_shuffle_on),
                     onClick = onShuffleClick,
                     spinOnClick = true,
                     selected = shuffleEnabled,
+                    isToggle = shuffleSelected != null,
+                    fillOpacity = actionOpacity,
                 )
                 if (onSearchClick != null) {
                     CircleAction(
                         icon = R.drawable.podium_search,
                         contentDescription = stringResource(R.string.search_this_list),
                         onClick = onSearchClick,
+                        fillOpacity = actionOpacity,
                     )
                 }
                 if (isSaved != null) {
@@ -1164,6 +1205,7 @@ fun PlaylistHeader(
                         icon = if (isSaved) R.drawable.library_add_check else R.drawable.library_add,
                         contentDescription = stringResource(if (isSaved) R.string.pc_in_library else R.string.add_to_library),
                         onClick = onSaveClick,
+                        fillOpacity = actionOpacity,
                     )
                 }
             }
@@ -1192,6 +1234,16 @@ fun PlaylistHeader(
             if (sortControl != null) {
                 Spacer(Modifier.height(12.dp))
                 sortControl()
+            }
+            if (!description.isNullOrBlank()) {
+                Spacer(Modifier.height(12.dp))
+                val divider = OpusForeground.copy(alpha = 0.16f)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
+                PlaylistDescription(
+                    description,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                )
+                Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
             }
         }
         if (below != null) {
@@ -1248,7 +1300,7 @@ private val PlaylistCompactTitleStyleCache = com.mochyy.mochymusic.ui.theme.head
 internal val PlaylistCompactTitleStyle: TextStyle get() = PlaylistCompactTitleStyleCache.current()
 
 /**
- * an album's description where the stats line used to be: two lines, and a tap opens the rest in
+ * Two lines of collection description; a tap opens the rest in
  * place. the height eases with the text so the rows below glide down instead of jumping.
  */
 @Composable
@@ -1276,7 +1328,8 @@ internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
 
 /** play and pause swap with a little pop, and the pill eases to the new label's width */
 @Composable
-internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
+internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Float = 1f) {
+    val fill = PillFill
     val interaction = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1284,7 +1337,7 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
             .pressBounce(interaction)
             .height(33.dp)
             .clip(RoundedCornerShape(50))
-            .background(PillFill)
+            .background(fill.copy(alpha = fill.alpha * fillOpacity))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .animateContentSize(spring(dampingRatio = 0.7f, stiffness = 500f))
             .padding(start = 21.dp, end = 17.dp)
@@ -1324,8 +1377,11 @@ internal fun CircleAction(
     onClick: () -> Unit,
     spinOnClick: Boolean = false,
     selected: Boolean = false,
+    isToggle: Boolean = false,
+    fillOpacity: Float = 1f,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val fill = if (selected) opusColor(Color(0xFF70BFFF), OpusAccent) else PillFill
     val spin = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     Box(
@@ -1334,7 +1390,11 @@ internal fun CircleAction(
             .pressBounce(interaction)
             .size(33.dp)
             .clip(CircleShape)
-            .background(if (selected) opusColor(Color(0xFF70BFFF), OpusAccent) else PillFill)
+            .background(fill.copy(alpha = fill.alpha * fillOpacity))
+            .then(if (isToggle) Modifier.semantics {
+                role = Role.Switch
+                toggleableState = ToggleableState(selected)
+            } else Modifier)
             .clickable(interactionSource = interaction, indication = RemoteFocus) {
                 if (spinOnClick) {
                     scope.launch {
@@ -1619,9 +1679,9 @@ fun PlaylistTrackRow(
                     .clickable(role = Role.Button, onClick = onLikeClick),
             ) {
                 Icon(
-                    painter = painterResource(if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
+                    painter = painterResource(if (liked) R.drawable.opus_collection_heart_filled else R.drawable.opus_collection_heart),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) MaterialTheme.colorScheme.error else OpusForeground.copy(alpha = 0.65f),
+                    tint = Color.Unspecified,
                     modifier = Modifier.size(20.dp),
                 )
             }

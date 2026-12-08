@@ -271,4 +271,5 @@
     <string name="pc_end_of_playlist">END OF PLAYLIST</string>
     <string name="pc_guest_artists">Guest artists</string>
     <string name="pc_appearing_artists">Artists featured</string>
+    <string name="opus_end_of_artist_top">END OF TOP SONGS</string>
 </resources>

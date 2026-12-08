@@ -104,15 +104,12 @@ private fun postNotification(context: Context, release: GithubRelease): Boolean 
 
 /** opens the version sheet each time requests goes up (MainActivity bumps it when launched from the notification), place inside PopupSheetHost's content */
 @Composable
-fun UpdateNotificationOpener(requests: Int, onOpenDevSpace: (Int) -> Unit = {}) {
+fun UpdateNotificationOpener(requests: Int) {
     val popup = LocalZoomOutOverlayState.current
     val context = LocalContext.current
     LaunchedEffect(requests) {
         if (requests == 0) return@LaunchedEffect
         val state = checkOpusUpdate(context).state
-        popup.showUpdateSheet(state, onOpenDevSpace = { index ->
-            popup.dismissAll()
-            onOpenDevSpace(index)
-        })
+        popup.showUpdateSheet(state)
     }
 }

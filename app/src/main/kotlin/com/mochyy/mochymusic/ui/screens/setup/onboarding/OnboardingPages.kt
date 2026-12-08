@@ -516,6 +516,7 @@ internal fun ProfilePage(
             cardNumber = cardNumber,
             joinedText = joinedText,
             onPhotoClick = onPhotoClick,
+            opusCredential = true,
             modifier = Modifier.graphicsLayer {
                 rotationX = deviceTilt.rotationX
                 rotationY = deviceTilt.rotationY

@@ -317,6 +317,7 @@ fun AutoPlaylistScreen(
         } else null,
         coverThemeColor = likedCoverColors?.let(LikedCoverColors::theme),
         coverPalette = likedCoverColors,
+        interpolateLikedForeground = isLiked,
         coverFillsViewport = emptyLiked,
         lazyListState = state,
         onBackClick = { navController.navigateUp() },

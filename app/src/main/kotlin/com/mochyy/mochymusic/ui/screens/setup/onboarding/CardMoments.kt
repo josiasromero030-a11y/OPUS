@@ -176,10 +176,11 @@ internal fun HelloCardStep(
             cardNumber = card.cardNumber,
             joinedText = card.joinedText,
             silver = true,
+            opusCredential = true,
             sheen = { 0.5f + (tiltY.value + deviceTilt.rotationY + cos(time * 1.4f) * 7f) / 45f },
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = (maxHeight * cardCenterFromTop - (cardWidth / IdCardAspect) / 2).coerceAtLeast(0.dp))
+                .padding(top = (maxHeight * cardCenterFromTop - (cardWidth / OpusCredentialAspect) / 2).coerceAtLeast(0.dp))
                 .width(cardWidth)
                 .graphicsLayer {
                     val enter = easeOutBack((time / 0.75f).coerceIn(0f, 1f))
@@ -276,6 +277,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
                 cardNumber = card.cardNumber,
                 joinedText = card.joinedText,
                 silver = true,
+                opusCredential = true,
                 sheen = { 0.3f + time / 3f + deviceTilt.rotationY / 45f },
                 modifier = Modifier
                     .width(cardWidth)

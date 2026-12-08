@@ -49,6 +49,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
+import com.mochyy.mochymusic.constants.ArtistPlaybackShuffleKey
+import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
@@ -61,7 +63,7 @@ import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
-import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
+import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
@@ -166,15 +168,18 @@ fun ArtistItemsScreen(
 
     val songs = remember(items) { items.filterIsInstance<SongItem>() }
     val isThisQueue = heading.isNotBlank() && queueTitle == heading
+    var shuffleSelected by rememberPreference(ArtistPlaybackShuffleKey, false)
+    val totalSeconds = remember(songs) { songs.sumOf { it.duration ?: 0 } }
 
-    fun playSongs(start: SongItem? = null, shuffled: Boolean = false) {
+    fun playSongs(start: SongItem? = null, shuffle: Boolean? = null) {
         if (songs.isEmpty()) return
-        val list = if (shuffled) songs.shuffled() else songs
         playerConnection.playQueue(
             ListQueue(
                 title = heading,
-                items = list.map { it.toMediaItem() },
-                startIndex = start?.let { list.indexOf(it).coerceAtLeast(0) } ?: 0,
+                items = songs.map { it.toMediaItem() },
+                startIndex = start?.let { songs.indexOf(it).coerceAtLeast(0) }
+                    ?: if (shuffle == true) songs.indices.random() else 0,
+                initialShuffle = shuffle,
             )
         )
     }
@@ -230,6 +235,7 @@ fun ArtistItemsScreen(
     PlaylistDetailScaffold(
         sharedElementKey = null,
         coverUrl = coverUrl,
+        artworkFadeStart = if (kind == ItemsKind.Songs) 0.10f else null,
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
@@ -267,8 +273,16 @@ fun ArtistItemsScreen(
                     ),
                     stats = pluralStringResource(R.plurals.supplemental_song_count, songs.size, songs.size),
                     isPlaying = isThisQueue && isPlaying,
-                    onPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else playSongs() },
-                    onShuffleClick = { playSongs(shuffled = true) },
+                    onPlayClick = {
+                        if (isThisQueue) {
+                            if (!isPlaying) playerConnection.player.shuffleModeEnabled = shuffleSelected
+                            playerConnection.togglePlayPause()
+                        } else {
+                            playSongs(shuffle = shuffleSelected)
+                        }
+                    },
+                    onShuffleClick = { shuffleSelected = !shuffleSelected },
+                    shuffleSelected = shuffleSelected,
                     onCreatorClick = { creator -> creator.artistId?.let { navController.navigate("artist/$it") } },
                 )
             } else {
@@ -409,7 +423,7 @@ fun ArtistItemsScreen(
             }
         } else if (kind == ItemsKind.Songs && songs.isNotEmpty()) {
             item(key = "end_of_line") {
-                PlaylistEndOfLine(songCount = songs.size, totalSeconds = songs.sumOf { it.duration ?: 0 })
+                CollectionEndOfLine(songs.size, totalSeconds, label = R.string.opus_end_of_artist_top)
             }
         }
 

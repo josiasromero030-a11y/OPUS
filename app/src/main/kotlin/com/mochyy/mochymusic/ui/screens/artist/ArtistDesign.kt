@@ -399,6 +399,8 @@ internal fun ArtistActions(
     onLike: () -> Unit,
     onSubscribe: () -> Unit,
     modifier: Modifier = Modifier,
+    shuffleSelected: Boolean = false,
+    onShuffle: (() -> Unit)? = null,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         if (showSubscribe) {
@@ -411,6 +413,17 @@ internal fun ArtistActions(
             PlayPill(isPlaying = isPlaying, onClick = onPlay)
         }
         Spacer(Modifier.width(if (showSubscribe) 4.dp else 9.dp))
+        if (onShuffle != null) {
+            CircleAction(
+                icon = R.drawable.podium_shuffle,
+                contentDescription = stringResource(if (shuffleSelected) R.string.action_shuffle_off else R.string.action_shuffle_on),
+                onClick = onShuffle,
+                spinOnClick = true,
+                selected = shuffleSelected,
+                isToggle = true,
+            )
+            Spacer(Modifier.width(if (showSubscribe) 4.dp else 9.dp))
+        }
         CircleAction(
             icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
             contentDescription = stringResource(if (liked) R.string.liked else R.string.like),

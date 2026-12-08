@@ -71,7 +71,9 @@ internal fun PlaylistSideBySide(
     ambientColors: State<List<Color>>,
     fieldUrl: String?,
     fade: State<Float>,
+    fieldShade: Float,
     artworkText: Color?,
+    interpolateForeground: Boolean,
     lazyListState: LazyListState,
     contentPadding: PaddingValues,
     onBackClick: () -> Unit,
@@ -102,6 +104,7 @@ internal fun PlaylistSideBySide(
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistSideBySide provides true,
+        LocalCollectionInterpolatesForeground provides interpolateForeground,
         LocalAlbumArtwork provides (title != null),
     ) {
         BoxWithConstraints(
@@ -121,7 +124,9 @@ internal fun PlaylistSideBySide(
                     .fillMaxSize()
                     .glassRoot(glassState, isActive = { modeBar != null }),
             ) {
-                if (fieldUrl != null) NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize())
+                if (fieldUrl != null) {
+                    NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
+                }
                 if (coverFillsViewport && cover != null) {
                     cover(Modifier.matchParentSize())
                 } else {

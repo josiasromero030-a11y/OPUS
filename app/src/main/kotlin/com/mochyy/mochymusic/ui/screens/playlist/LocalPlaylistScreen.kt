@@ -569,6 +569,7 @@ fun LocalPlaylistScreen(
     }
 
     PlaylistDetailScaffold(
+        artworkFadeStart = 0.50f,
         sharedElementKey = "playlist-${viewModel.playlistId}",
         coverUrl = coverUrl,
         lazyListState = lazyListState,
@@ -692,6 +693,8 @@ fun LocalPlaylistScreen(
                 val savedRemote = currentPlaylist.playlist.browseId != null && !currentPlaylist.playlist.isEditable
                 Column(modifier = Modifier.fillMaxWidth()) {
                     PlaylistHeader(
+                        actionOpacity = 0.88f,
+                        description = currentPlaylist.playlist.description,
                         onSearchClick = { isSearching = true },
                         title = currentPlaylist.playlist.name,
                         creators = creators,

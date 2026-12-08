@@ -57,6 +57,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.MarqueeStrip
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialAspect
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialShape
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialStripe
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialStripeUnits
+import com.mochyy.mochymusic.ui.theme.opusColor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -176,6 +181,7 @@ internal fun IdCardBack(
     verdict: () -> ScanVerdict? = { null },
     onScratchProgress: (Float) -> Unit = {},
     marqueeRunning: () -> Boolean = { true },
+    opusCredential: Boolean = false,
 ) {
     val name = username.trim().ifEmpty { "{username}" }
     val modules = remember(payload) { Code128.encode(payload) }
@@ -184,18 +190,20 @@ internal fun IdCardBack(
     val verifiedLabel = stringResource(R.string.recap_stamp_verified)
     val invalidLabel = stringResource(R.string.recap_stamp_invalid)
 
+    val surface = if (opusCredential) opusColor(Color(0xFF17181A), Color(0xFFF3F3F4)) else Color(0xFF303030)
+    val ink = if (opusCredential) opusColor(Color(0xFFD9D9D9), Color(0xFF303038)) else Color(0xFFD9D9D9)
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(IdCardAspect)
-            .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF303030)),
+            .aspectRatio(if (opusCredential) OpusCredentialAspect else IdCardAspect)
+            .clip(if (opusCredential) OpusCredentialShape else RoundedCornerShape(22.dp))
+            .background(surface),
     ) {
         val unit = maxWidth / 332f
         Row(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                val captionStyle = remember(unit) {
-                    TextStyle(color = Color(0xFFD9D9D9), fontFamily = FontFamily.Monospace, fontSize = (unit.value * 8.6f).sp)
+                val captionStyle = remember(unit, ink) {
+                    TextStyle(color = ink, fontFamily = FontFamily.Monospace, fontSize = (unit.value * 8.6f).sp)
                 }
                 val stampStyle = remember(unit) {
                     TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = (unit.value * 22f).sp, letterSpacing = (unit.value * 3f).sp)
@@ -206,7 +214,7 @@ internal fun IdCardBack(
                     val bars = Rect(30f * u, 46f * u, size.width - 30f * u, 118f * u)
                     val s = scan()
                     val v = verdict()
-                    drawBarcode(modules, bars, Color(0xFFD9D9D9))
+                    drawBarcode(modules, bars, ink)
                     val captionLayout = measurer.measure(caption, captionStyle, softWrap = false, maxLines = 1)
                     drawText(captionLayout, topLeft = Offset((size.width - captionLayout.size.width) / 2f, bars.bottom + 6f * u))
                     if (s > 0f) drawScanner(modules, bars, s, v, u)
@@ -240,16 +248,20 @@ internal fun IdCardBack(
                     )
                 }
             }
-            MarqueeStrip(
-                text = "${name}`s CARD",
-                color = Color(0xFF4B4B4B),
-                background = Color(0xFF131313),
-                modifier = Modifier
-                    .width(unit * 40f)
-                    .fillMaxHeight(),
-                fontSizeSp = unit.value * 17f,
-                running = marqueeRunning,
-            )
+            if (opusCredential) {
+                OpusCredentialStripe(Modifier.width(unit * OpusCredentialStripeUnits).fillMaxHeight())
+            } else {
+                MarqueeStrip(
+                    text = "${name}`s CARD",
+                    color = Color(0xFF4B4B4B),
+                    background = Color(0xFF131313),
+                    modifier = Modifier
+                        .width(unit * 40f)
+                        .fillMaxHeight(),
+                    fontSizeSp = unit.value * 17f,
+                    running = marqueeRunning,
+                )
+            }
         }
     }
 }
