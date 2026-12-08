@@ -66,14 +66,20 @@ private fun rememberFileFormat(songId: String): String? {
 
 /** The marks for [songId], or nothing when it doesn't play from this device. */
 @Composable
-fun OnDeviceMarks(songId: String?, modifier: Modifier = Modifier, iconSize: Dp = 17.dp, badgeHeight: Dp = 15.dp) {
+fun OnDeviceMarks(
+    songId: String?,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 17.dp,
+    badgeHeight: Dp = 15.dp,
+    showFileFormat: Boolean = true,
+) {
     if (songId == null || !rememberOnDevice(songId)) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         modifier = modifier,
     ) {
-        if (isImportedFile(songId)) {
+        if (showFileFormat && isImportedFile(songId)) {
             rememberFileFormat(songId)?.let { StreamFormatBadge(text = it, height = badgeHeight) }
         }
         OnDeviceIcon(size = iconSize)
@@ -89,6 +95,7 @@ fun TitleWithMarks(
     color: Color,
     modifier: Modifier = Modifier,
     explicit: Boolean = false,
+    showFileFormat: Boolean = true,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         Text(
@@ -100,7 +107,13 @@ fun TitleWithMarks(
             modifier = Modifier.weight(1f, fill = false),
         )
         if (explicit) Icon.Explicit(color = color)
-        OnDeviceMarks(songId, iconSize = 14.dp, badgeHeight = 13.dp, modifier = Modifier.padding(start = 6.dp))
+        OnDeviceMarks(
+            songId,
+            iconSize = 14.dp,
+            badgeHeight = 13.dp,
+            modifier = Modifier.padding(start = 6.dp),
+            showFileFormat = showFileFormat,
+        )
     }
 }
 

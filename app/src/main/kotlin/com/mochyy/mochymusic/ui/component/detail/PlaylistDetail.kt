@@ -1722,6 +1722,7 @@ fun PlaylistTrackRow(
                 style = TrackTitleStyle,
                 explicit = explicit,
                 color = OpusForeground.copy(alpha = if (isActive) 1f else 0.94f),
+                showFileFormat = !LocalAlbumArtwork.current,
             )
             Text(
                 text = subtitle,
