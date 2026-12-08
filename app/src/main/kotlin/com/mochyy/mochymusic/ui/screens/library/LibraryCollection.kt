@@ -167,8 +167,7 @@ private fun <T> layoutOf(
 }
 
 /**
- * the page itself. [onOpen] and [onPlay] get the items in the order shown, so a tap or Play queues
- * what's on screen. [pageKey] remembers this page's list or grid choice on its own.
+ * [onOpen] receives items in display order. [pageKey] remembers the layout for pages with a grid.
  */
 @Composable
 fun <T> LibraryCollectionPage(
@@ -180,8 +179,8 @@ fun <T> LibraryCollectionPage(
     searchPlaceholder: String,
     onOpen: (item: T, ordered: List<T>) -> Unit,
     onMenu: (T) -> Unit,
-    onPlay: (ordered: List<T>, shuffle: Boolean) -> Unit,
     navController: NavController,
+    allowGrid: Boolean = true,
     roundCovers: Boolean = false,
     secondsOf: ((T) -> Int)? = null,
     rowWrapper: @Composable (item: T, row: @Composable () -> Unit) -> Unit = { _, row -> row() },
@@ -191,9 +190,8 @@ fun <T> LibraryCollectionPage(
     // states, read inside the rows and the header only, so a play or pause never recomposes the page
     val nowPlaying = (playerConnection?.mediaMetadata ?: idle).collectAsState()
     val isPlaying = (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
-    val queueTitle = (playerConnection?.queueTitle ?: remember { MutableStateFlow<String?>(null) }).collectAsState()
-
-    var grid by rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = false)
+    val (savedGrid, setGrid) = rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = false)
+    val grid = allowGrid && savedGrid
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by remember { mutableStateOf(TextFieldValue()) }
     val searchFocus = remember { FocusRequester() }
@@ -248,16 +246,12 @@ fun <T> LibraryCollectionPage(
         },
     ) {
         item(key = "collection_header", contentType = "header") {
-            val thisQueue = queueTitle.value == title
             PlaylistHeader(
                 title = title,
                 creators = emptyList(),
                 stats = stats,
-                isPlaying = thisQueue && isPlaying.value,
-                onPlayClick = {
-                    if (thisQueue) playerConnection?.togglePlayPause() else shown?.let { onPlay(it.ordered, false) }
-                },
-                onShuffleClick = { shown?.let { onPlay(it.ordered, true) } },
+                isPlaying = false,
+                compact = true,
                 onSearchClick = {
                     searching = true
                     scope.launch {
@@ -265,7 +259,7 @@ fun <T> LibraryCollectionPage(
                         runCatching { searchFocus.requestFocus() }
                     }
                 },
-                actionsEnd = { ViewSwitch(grid = grid, onChange = { grid = it }) },
+                actionsEnd = if (allowGrid) ({ ViewSwitch(grid = grid, onChange = setGrid) }) else null,
                 below = if (searching) {
                     {
                         GeneratedSearchCapsule(

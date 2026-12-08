@@ -106,6 +106,7 @@ fun LikedCover(
     heartSize: Float = 0.4f,
     heartAlignment: Alignment = Alignment.Center,
     fadeToPage: Boolean = false,
+    showHeart: Boolean = !fadeToPage,
 ) {
     val page = com.mochyy.mochymusic.ui.theme.OpusBackground
     val topVeil = com.mochyy.mochymusic.ui.theme.opusColor(
@@ -138,7 +139,7 @@ fun LikedCover(
             }
         },
     ) {
-        if (!fadeToPage) Icon(
+        if (showHeart) Icon(
             painter = painterResource(R.drawable.podium_favorite),
             contentDescription = null,
             tint = Color.White,

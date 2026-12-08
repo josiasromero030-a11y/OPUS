@@ -172,6 +172,7 @@ internal fun PlaylistSideBySide(
                     mode = modeBar,
                     title = title,
                     shareText = shareText,
+                    albumActions = title != null,
                 )
             }
 

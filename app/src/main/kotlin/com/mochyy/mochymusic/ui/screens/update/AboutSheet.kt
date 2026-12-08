@@ -6,6 +6,7 @@ import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import androidx.compose.material3.MaterialTheme
+import app.podium.ORIGINAL_PROJECT_URL
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -333,13 +334,6 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                     letterSpacing = (-0.4).sp,
                     color = com.mochyy.mochymusic.ui.theme.OpusForeground.copy(alpha = 0.9f),
                 )
-                Text(
-                    text = stringResource(R.string.opus_upstream_credit),
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clickable { context.openUrl("https://github.com/realidkroo/mochy-music") }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                )
             }
 
             Spacer(Modifier.height(18.dp))
@@ -367,6 +361,19 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                 text = stringResource(R.string.opus_about_github),
                 onClick = { context.openUrl(OpusRepositoryUrl) },
             )
+            Spacer(Modifier.height(18.dp))
+            SectionHeader(stringResource(R.string.opus_origin_credits))
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AboutPillRow(
+                    text = "Mochy Music — realidkroo",
+                    onClick = { context.openUrl("https://github.com/realidkroo/mochy-music") },
+                )
+                AboutPillRow(
+                    text = "PODIUM — GHOSTxASR",
+                    onClick = { context.openUrl(ORIGINAL_PROJECT_URL) },
+                )
+            }
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_license))
             Spacer(Modifier.height(8.dp))

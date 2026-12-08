@@ -42,6 +42,13 @@ sealed class Screens(
         route = "settings"
     )
 
+    object Vintage : Screens(
+        titleId = R.string.opus_vintage_mode,
+        iconIdInactive = R.drawable.opus_vintage_navigation,
+        iconIdActive = R.drawable.opus_vintage_navigation,
+        route = "vintage",
+    )
+
     companion object {
         val MainScreens = listOf(Home, Search, Library, Settings)
     }

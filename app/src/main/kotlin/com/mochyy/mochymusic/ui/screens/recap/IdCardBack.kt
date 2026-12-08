@@ -201,6 +201,9 @@ internal fun IdCardBack(
     ) {
         val unit = maxWidth / 332f
         Row(modifier = Modifier.fillMaxSize()) {
+            if (opusCredential) {
+                OpusCredentialStripe(Modifier.width(unit * OpusCredentialStripeUnits).fillMaxHeight())
+            }
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 val captionStyle = remember(unit, ink) {
                     TextStyle(color = ink, fontFamily = FontFamily.Monospace, fontSize = (unit.value * 8.6f).sp)
@@ -248,9 +251,7 @@ internal fun IdCardBack(
                     )
                 }
             }
-            if (opusCredential) {
-                OpusCredentialStripe(Modifier.width(unit * OpusCredentialStripeUnits).fillMaxHeight())
-            } else {
+            if (!opusCredential) {
                 MarqueeStrip(
                     text = "${name}`s CARD",
                     color = Color(0xFF4B4B4B),

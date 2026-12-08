@@ -96,6 +96,7 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 /** set on the search page's entry to open its field with the keyboard up */
 internal const val SearchFocusKey = "focusSearch"
+internal const val SearchResetKey = "resetSearchOnReturn"
 
 /** opens the search page's field, ready to type (the Search tab's double tap) */
 fun NavController.requestSearchFocus() {
@@ -210,6 +211,17 @@ fun SearchScreen(
     // entry, the one the tab flags, so other pages opening don't recompose the search page
     val backStackEntry = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current
         as? androidx.navigation.NavBackStackEntry
+    val resetAsked = remember(backStackEntry) {
+        backStackEntry?.savedStateHandle?.getStateFlow(SearchResetKey, false)
+    }?.collectAsState()
+    LaunchedEffect(resetAsked?.value) {
+        if (resetAsked?.value == true) {
+            query = TextFieldValue()
+            active = false
+            suggestionViewModel.query.value = ""
+            backStackEntry?.savedStateHandle?.set(SearchResetKey, false)
+        }
+    }
     val focusAsked = remember(backStackEntry) {
         backStackEntry?.savedStateHandle?.getStateFlow(SearchFocusKey, false)
     }?.collectAsState()

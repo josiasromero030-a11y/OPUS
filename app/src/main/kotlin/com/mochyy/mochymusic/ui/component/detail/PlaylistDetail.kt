@@ -92,12 +92,15 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -311,6 +314,29 @@ private fun LazyListState.collectionTravelProgress(): Float {
 }
 
 @Composable
+private fun rememberScrollArtworkFade(listState: LazyListState, threshold: Float): State<Float> {
+    val target = remember(listState, threshold) {
+        derivedStateOf { smoothstep(threshold, 1f, listState.collectionTravelProgress()) }
+    }
+    val fade = remember(target) { mutableFloatStateOf(target.value) }
+    LaunchedEffect(target) {
+        snapshotFlow { target.value }.collect {
+            var previousFrame = withFrameNanos { it }
+            while (kotlin.math.abs(target.value - fade.floatValue) > 0.0005f) {
+                val frame = withFrameNanos { it }
+                // Lazy lists revise the estimated total when differently sized rows enter view.
+                // Follow the live target without restarting an animation on each scroll event.
+                val fraction = 1f - kotlin.math.exp(-(frame - previousFrame) / 40_000_000f)
+                fade.floatValue += (target.value - fade.floatValue) * fraction
+                previousFrame = frame
+            }
+            fade.floatValue = target.value
+        }
+    }
+    return fade
+}
+
+@Composable
 fun PlaylistDetailScaffold(
     sharedElementKey: String?,
     coverUrl: String?,
@@ -412,7 +438,6 @@ fun PlaylistDetailScaffold(
     val pageSurface = MaterialTheme.colorScheme.background
     // Liked collections already supply their own palette and drawing rules.
     val fieldUrl = coverUrl.takeUnless { coverPalette != null }
-    DarkArtworkSystemBars(fieldUrl != null)
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).side else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
     val artworkBase = animateColorAsState(
@@ -446,19 +471,20 @@ fun PlaylistDetailScaffold(
         }
     }
 
-    val fade = remember(scrollProgress, lazyListState, artworkFadeStart) {
-        derivedStateOf {
-            if (artworkFadeStart == null) smoothstep(0.18f, 1f, scrollProgress.value)
-            else smoothstep(artworkFadeStart, 1f, lazyListState.collectionTravelProgress())
-        }
+    val fade = if (artworkFadeStart != null) {
+        rememberScrollArtworkFade(lazyListState, artworkFadeStart)
+    } else {
+        remember(scrollProgress) { derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) } }
     }
-    val fieldShade = if (artworkFadeStart != null) 0.82f else 0f
+    val fieldShade = if (artworkFadeStart != null) 1f else 0f
     val background = remember(artworkBase, fade, pageSurface, vintageChrome, fieldShade) {
         derivedStateOf {
             if (vintageChrome != null) androidx.compose.ui.graphics.lerp(vintageChrome, pageSurface, fade.value * fieldShade)
             else androidx.compose.ui.graphics.lerp(artworkBase.value, pageSurface, fade.value)
         }
     }
+    val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
+    DarkArtworkSystemBars(fieldUrl != null && (artworkFadeStart == null || darkTheme || darkStatusSurface))
     val interpolateForeground = interpolateLikedForeground || artworkFadeStart != null
     val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
         derivedStateOf {
@@ -567,6 +593,7 @@ fun PlaylistDetailScaffold(
                     scrollProgress = { maxOf(if (artworkFadeStart == null) scrollProgress.value else fade.value, searchSoftness) },
                     background = background,
                     bottomColor = surfaceColor.takeUnless { darkTheme },
+                    continuousFade = artworkFadeStart != null,
                 )
             } else if (classicBackdrop) {
                 PlaylistClassicBackdrop(
@@ -575,6 +602,7 @@ fun PlaylistDetailScaffold(
                     height = classicHeaderHeight,
                     scrollProgress = { maxOf(if (artworkFadeStart == null) scrollProgress.value else fade.value, searchSoftness) },
                     background = background,
+                    continuousFade = artworkFadeStart != null,
                 )
             }
 
@@ -608,6 +636,7 @@ fun PlaylistDetailScaffold(
                 mode = modeBar,
                 title = collectionTitle.takeIf { !isAlbum || showAlbumBarTitle },
                 shareText = shareText,
+                albumActions = isAlbum,
             )
         }
 
@@ -650,6 +679,7 @@ private fun PlaylistCoverBackdrop(
     scrollProgress: () -> Float,
     background: State<Color>,
     bottomColor: Color?,
+    continuousFade: Boolean,
 ) {
     val context = LocalContext.current
     // the card already holds the 544px copy in memory, so that shows instantly while the sharp one loads
@@ -683,44 +713,46 @@ private fun PlaylistCoverBackdrop(
             .fillMaxWidth()
             .height(coverHeight),
     ) {
-        Box(Modifier.fillMaxSize().artworkEdgeFade { 1f - smoothstep(0.1f, 0.95f, scrollProgress()) }) {
-        if (cover != null) {
-            cover(Modifier.fillMaxSize())
-        } else {
-            if (softRequest != null) {
+        Box(Modifier.fillMaxSize().artworkEdgeFade(continuousFade) { 1f - smoothstep(0.1f, 0.95f, scrollProgress()) }) {
+            if (cover != null) {
+                cover(Modifier.fillMaxSize())
+            } else {
+                if (softRequest != null && !continuousFade) {
+                    AsyncImage(
+                        model = softRequest,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (scrollProgress() > 0f) 1f else 0f },
+                    )
+                }
                 AsyncImage(
-                    model = softRequest,
+                    model = request,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        // skipped entirely until the scroll starts revealing it
-                        .graphicsLayer { alpha = if (scrollProgress() > 0f) 1f else 0f },
-                )
-            }
-            AsyncImage(
-                model = request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (softRequest != null) {
+                    modifier = Modifier.fillMaxSize().then(
+                        if (softRequest != null && !continuousFade) {
                             Modifier.graphicsLayer {
                                 alpha = 1f - smoothstep(0f, CoverSoftBy, scrollProgress())
                                 compositingStrategy = CompositingStrategy.ModulateAlpha
                             }
-                        } else {
-                            Modifier
-                        }
+                        } else Modifier,
                     ),
-            )
-        }
+                )
+                if (softRequest != null && continuousFade) {
+                    AsyncImage(
+                        model = softRequest,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().graphicsLayer {
+                            alpha = smoothstep(0f, CoverSoftBy, scrollProgress())
+                        },
+                    )
+                }
+            }
         }
     }
 }
 
-// a little closer when the page opens, settling back as it lands
 private const val ClassicBackdropOpenZoom = 1.12f
 private const val ClassicBackdropScrollZoom = 0.22f
 
@@ -732,6 +764,7 @@ private fun PlaylistClassicBackdrop(
     height: Dp,
     scrollProgress: () -> Float,
     background: State<Color>,
+    continuousFade: Boolean,
 ) {
     val context = LocalContext.current
     // blurred once, tiny and off the main thread; stretched over the band it's a heavy blur for almost nothing, on every android version
@@ -757,7 +790,7 @@ private fun PlaylistClassicBackdrop(
                 scaleY = zoom
                 transformOrigin = TransformOrigin(0.5f, 0.35f)
             }
-            .artworkEdgeFade { 1f - smoothstep(0.12f, 0.95f, scrollProgress()) },
+            .artworkEdgeFade(continuousFade) { 1f - smoothstep(0.12f, 0.95f, scrollProgress()) },
     ) {
         if (cover != null) {
             cover(Modifier.fillMaxSize())
@@ -788,6 +821,7 @@ internal fun PlaylistTopBar(
     mode: PlaylistModeBar? = null,
     title: String? = null,
     shareText: String? = null,
+    albumActions: Boolean = false,
 ) {
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val safeInsets = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
@@ -855,6 +889,7 @@ internal fun PlaylistTopBar(
                     roundCapsule = roundCapsule,
                     title = title,
                     shareText = shareText,
+                    albumActions = albumActions,
                 )
             }
         }
@@ -877,6 +912,7 @@ private fun PlaylistNormalBarRow(
     roundCapsule: Boolean,
     title: String?,
     shareText: String?,
+    albumActions: Boolean,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Box(modifier = modifier) {
@@ -891,6 +927,7 @@ private fun PlaylistNormalBarRow(
                 onBackLongClick = onBackLongClick,
                 onMiniCoverClick = onMiniCoverClick,
                 round = roundCapsule,
+                albumActions = albumActions,
             )
         }
         if (title != null) {
@@ -917,15 +954,20 @@ private fun PlaylistNormalBarRow(
                     }
                     context.startActivity(Intent.createChooser(intent, null))
                 }) {
-                    Icon(
-                        painter = painterResource(R.drawable.podium_share),
-                        contentDescription = stringResource(R.string.share),
-                        tint = actionTint,
-                        modifier = Modifier
-                            .background(shareFill, CircleShape)
-                            .padding(7.dp)
-                            .size(18.dp),
-                    )
+                    Box(
+                        modifier = Modifier.size(30.dp).then(
+                            if (albumActions) Modifier.albumHeaderActionFill(isDark, actionFill, morph)
+                            else Modifier.background(shareFill, CircleShape),
+                        ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.podium_share),
+                            contentDescription = stringResource(R.string.share),
+                            tint = actionTint,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
             if (onMoreClick != null) {
@@ -934,15 +976,7 @@ private fun PlaylistNormalBarRow(
                     modifier = Modifier
                         .size(30.dp)
                         .clip(CircleShape)
-                        .drawBehind {
-                            if (isDark) {
-                                val m = morph().coerceIn(0f, 1f)
-                                drawCircle(Color.Black.copy(alpha = 0.28f * (1f - m)))
-                                drawCircle(Color.White.copy(alpha = 0.18f * m))
-                            } else {
-                                drawCircle(actionFill)
-                            }
-                        }
+                        .albumHeaderActionFill(isDark, actionFill, morph)
                         .clickable(onClick = onMoreClick)
                 ) {
                     Icon(
@@ -956,6 +990,17 @@ private fun PlaylistNormalBarRow(
         }
     }
 }
+
+private fun Modifier.albumHeaderActionFill(dark: Boolean, lightFill: Color, morph: () -> Float): Modifier =
+    drawBehind {
+        if (dark) {
+            val progress = morph().coerceIn(0f, 1f)
+            drawCircle(Color.Black.copy(alpha = 0.28f * (1f - progress)))
+            drawCircle(Color.White.copy(alpha = 0.18f * progress))
+        } else {
+            drawCircle(lightFill)
+        }
+    }
 
 /**
  * expanded it's only the back button. collapsed it's the 99x47 glass pill from the Figma, with a
@@ -973,6 +1018,7 @@ private fun BackPill(
     onBackLongClick: () -> Unit,
     onMiniCoverClick: () -> Unit,
     round: Boolean = false,
+    albumActions: Boolean = false,
 ) {
     val lightActions = !LocalOpusDarkTheme.current
     val actionFill = OpusPanel
@@ -1013,10 +1059,10 @@ private fun BackPill(
                 .graphicsLayer { translationX = with(density) { 11.dp.toPx() } * morph() }
                 .size(30.dp)
                 .clip(CircleShape)
-                .drawBehind {
+                .then(if (albumActions) Modifier.albumHeaderActionFill(!lightActions, actionFill, morph) else Modifier.drawBehind {
                     val m = morph().coerceIn(0f, 1f)
                     drawCircle(if (lightActions) actionFill else Color.Black.copy(alpha = 0.28f + 0.17f * m))
-                }
+                })
                 .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)
         ) {
             Icon(
@@ -1025,7 +1071,7 @@ private fun BackPill(
                 tint = actionTint,
                 modifier = Modifier
                     .size(16.dp)
-                    .offset(x = 2.dp),
+                    .offset(x = if (albumActions) 0.dp else 2.dp),
             )
         }
 
@@ -1095,8 +1141,8 @@ fun PlaylistHeader(
     creators: List<CreatorUi>,
     stats: String,
     isPlaying: Boolean,
-    onPlayClick: () -> Unit,
-    onShuffleClick: () -> Unit,
+    onPlayClick: (() -> Unit)? = null,
+    onShuffleClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     isSaved: Boolean? = null,
     onSaveClick: () -> Unit = {},
@@ -1116,7 +1162,8 @@ fun PlaylistHeader(
     val framedCover = LocalPlaylistFramedCover.current
     val isAlbum = LocalAlbumArtwork.current
     val onAlbumTitlePosition = LocalAlbumTitlePosition.current
-    val shuffleEnabled = shuffleSelected ?: (LocalPlayerConnection.current?.shuffleModeEnabled?.collectAsState()?.value == true)
+    val shuffleEnabled = onShuffleClick != null &&
+        (shuffleSelected ?: (LocalPlayerConnection.current?.shuffleModeEnabled?.collectAsState()?.value == true))
     // on its side the cover is already at the left, so the block heads the songs without a band or a framed cover of its own
     val sideBySide = LocalPlaylistSideBySide.current
     val useMinimal = compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL)
@@ -1182,16 +1229,20 @@ fun PlaylistHeader(
             }
             Spacer(Modifier.height(16.dp))
             val actions: @Composable () -> Unit = {
-                PlayPill(isPlaying = isPlaying, onClick = onPlayClick, fillOpacity = actionOpacity)
-                CircleAction(
-                    icon = R.drawable.podium_shuffle,
-                    contentDescription = stringResource(if (shuffleEnabled) R.string.action_shuffle_off else R.string.action_shuffle_on),
-                    onClick = onShuffleClick,
-                    spinOnClick = true,
-                    selected = shuffleEnabled,
-                    isToggle = shuffleSelected != null,
-                    fillOpacity = actionOpacity,
-                )
+                if (onPlayClick != null) {
+                    PlayPill(isPlaying = isPlaying, onClick = onPlayClick, fillOpacity = actionOpacity)
+                }
+                if (onShuffleClick != null) {
+                    CircleAction(
+                        icon = R.drawable.podium_shuffle,
+                        contentDescription = stringResource(if (shuffleEnabled) R.string.action_shuffle_off else R.string.action_shuffle_on),
+                        onClick = onShuffleClick,
+                        spinOnClick = true,
+                        selected = shuffleEnabled,
+                        isToggle = shuffleSelected != null,
+                        fillOpacity = actionOpacity,
+                    )
+                }
                 if (onSearchClick != null) {
                     CircleAction(
                         icon = R.drawable.podium_search,
@@ -1606,6 +1657,7 @@ fun PlaylistTrackRow(
     liked: Boolean? = null,
     onLikeClick: (() -> Unit)? = null,
     explicit: Boolean = false,
+    showCover: Boolean = true,
 ) {
     // starts only when picking begins, so the rows of a long playlist mount without a coroutine each
     val opusCollection = LocalOpusCollection.current
@@ -1635,7 +1687,7 @@ fun PlaylistTrackRow(
             )
             .padding(start = PlaylistInset, end = 24.dp, top = verticalPadding, bottom = verticalPadding)
     ) {
-        Box(
+        if (showCover) Box(
             modifier = Modifier
                 .size(if (opusCollection) 48.dp else 39.dp)
                 .then(coverModifier)
@@ -1649,11 +1701,20 @@ fun PlaylistTrackRow(
                 imageSizePx = 256,
                 modifier = Modifier.fillMaxSize(),
             )
+        } else {
+            Box(Modifier.size(width = 24.dp, height = 39.dp), contentAlignment = Alignment.Center) {
+                if (isActive && isPlaying) {
+                    com.mochyy.mochymusic.ui.component.PlayingIndicator(
+                        color = OpusForeground,
+                        modifier = Modifier.height(18.dp),
+                    )
+                }
+            }
         }
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 11.dp)
+                .padding(start = if (showCover) 11.dp else 5.dp, end = 11.dp)
         ) {
             com.mochyy.mochymusic.ui.component.TitleWithMarks(
                 text = title,
@@ -1681,7 +1742,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.opus_collection_heart_filled else R.drawable.opus_collection_heart),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = Color.Unspecified,
+                    tint = if (liked) OpusAccent else Color.Unspecified,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -2006,8 +2067,11 @@ internal fun Modifier.ambientArtworkBackdrop(
 }
 
 /** Mask the entire header layer, including its blurred edges, into the shared field. */
-internal fun Modifier.artworkEdgeFade(strength: () -> Float = { 1f }): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+internal fun Modifier.artworkEdgeFade(continuous: Boolean = false, strength: () -> Float = { 1f }): Modifier =
+    graphicsLayer {
+        compositingStrategy = CompositingStrategy.Offscreen
+        if (continuous) alpha = strength().coerceIn(0f, 1f)
+    }
         .drawWithCache {
             val mask = Brush.verticalGradient(
                 0f to Color.White, 0.36f to Color.White,
@@ -2017,6 +2081,10 @@ internal fun Modifier.artworkEdgeFade(strength: () -> Float = { 1f }): Modifier 
             )
             onDrawWithContent {
                 drawContent()
-                drawRect(mask, alpha = strength().coerceIn(0f, 1f), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                drawRect(
+                    mask,
+                    alpha = if (continuous) 1f else strength().coerceIn(0f, 1f),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
             }
         }

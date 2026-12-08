@@ -461,7 +461,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         launchingVintage = getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE)
-            .getBoolean("vintage", false)
+            .getBoolean("vintage", true)
         introRequested = savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && !launchingVintage
         if (introRequested) LaunchGate.begin() else LaunchGate.skip()
         // kept in step with the icon in use, in case it was switched some way other than customisation
@@ -606,7 +606,6 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(modePrefs) {
             val saved = dataStore.data.first()
             val style = com.mochyy.mochymusic.constants.PlayerStyle.fromStored(saved[com.mochyy.mochymusic.constants.PlayerStyleKey])
-            if (style == com.mochyy.mochymusic.constants.PlayerStyle.IPOD) setVintageMode(true)
             val homeNeedsMigration = saved[com.mochyy.mochymusic.constants.HomeStyleKey] == "MOCHYY"
             if (homeNeedsMigration || style != null && style.modernStyle.name != saved[com.mochyy.mochymusic.constants.PlayerStyleKey]) {
                 dataStore.edit { preferences ->
@@ -663,7 +662,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
-                val openVintage: () -> Unit = { setVintageMode(true) }
+                val openVintage: () -> Unit = remember(modePrefs) { { setVintageMode(true) } }
                 val artistStatusBackdrop = remember { mutableStateOf(false) }
                 val darkArtworkEntries = remember { mutableStateMapOf<String, Unit>() }
                 val focusManager = LocalFocusManager.current
@@ -687,7 +686,7 @@ class MainActivity : ComponentActivity() {
                 val (previousTab, setPreviousTab) = rememberSaveable { mutableStateOf("home") }
 
                 val navigationItems = remember {
-                        Screens.MainScreens
+                        listOf(Screens.Home, Screens.Search, Screens.Library, Screens.Vintage)
                 }
                 val (slimNav) = rememberPreference(SlimNavBarKey, defaultValue = false)
                 // flipped in Experimental while the app is open: it starts (or stops) turning right away
@@ -759,9 +758,11 @@ class MainActivity : ComponentActivity() {
                 val tabOwnership = remember(navigationItems) {
                     com.mochyy.mochymusic.ui.component.TabOwnership(navigationItems)
                 }
-                // every page's tab is noted while it's on the stack, so the slide still knows it
-                // after a tab switch has saved the page away
+                // Keep the outgoing page's tab until its slide finishes.
                 SideEffect { tabOwnership.update(backStack) }
+                LaunchedEffect(selectedTabRoute) {
+                    if (selectedTabRoute != Screens.Search.route) queryState.value = TextFieldValue()
+                }
 
                 val inSearchScreen by remember {
                     derivedStateOf {
@@ -1108,14 +1109,18 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             bottomBar = {
-                                val onNavItemClick: (Screens, Boolean) -> Unit = remember(navController, coroutineScope, topAppBarScrollBehavior, playerBottomSheetState) {
+                                val onNavItemClick: (Screens, Boolean) -> Unit = remember(navController, coroutineScope, topAppBarScrollBehavior, playerBottomSheetState, openVintage) {
                                     { screen: Screens, isSelected: Boolean ->
                                         if (playerBottomSheetState.isExpanded) {
                                             playerBottomSheetState.collapseSoft()
                                         }
-                                        navController.onTabTapped(screen, isSelected) {
-                                            coroutineScope.launch {
-                                                topAppBarScrollBehavior.state.resetHeightOffset()
+                                        if (screen == Screens.Vintage) {
+                                            openVintage()
+                                        } else {
+                                            navController.onTabTapped(screen, isSelected) {
+                                                coroutineScope.launch {
+                                                    topAppBarScrollBehavior.state.resetHeightOffset()
+                                                }
                                             }
                                         }
                                     }

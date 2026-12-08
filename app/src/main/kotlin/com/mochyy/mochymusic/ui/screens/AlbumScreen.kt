@@ -176,11 +176,6 @@ fun AlbumScreen(
         }
     }
 
-    val representativeSongId = filteredSongs.firstOrNull()?.id
-    val format by remember(representativeSongId) {
-        representativeSongId?.let { database.format(it) } ?: kotlinx.coroutines.flow.flowOf(null)
-    }.collectAsState(initial = null)
-
     val lazyListState = rememberLazyListState()
     val revealSeen = rememberRevealSeenState()
     val album = albumWithSongs
@@ -210,7 +205,7 @@ fun AlbumScreen(
     }
 
     PlaylistDetailScaffold(
-        artworkFadeStart = 0.50f,
+        artworkFadeStart = 0.20f,
         sharedElementKey = "album-${viewModel.albumId}",
         coverUrl = album?.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
             ?: album?.songs?.firstOrNull { !it.song.thumbnailUrl.isNullOrBlank() }?.song?.thumbnailUrl,
@@ -290,10 +285,6 @@ fun AlbumScreen(
                     totalSeconds = totalSeconds,
                     explicit = album.album.explicit,
                     explicitTag = stringResource(R.string.album_explicit_tag),
-                    format = format?.let { f ->
-                        val codec = f.codecs.substringBefore('.').uppercase().ifBlank { null }
-                        listOfNotNull(codec, (f.bitrate / 1000).takeIf { it > 0 }?.let { "$it kbps" }).joinToString(" ")
-                    },
                 ),
                 isPlaying = isThisAlbum && isPlaying,
                 onPlayClick = {
@@ -326,7 +317,8 @@ fun AlbumScreen(
             ) {
                 val active = song.id == mediaMetadata?.id
                 PlaylistTrackRow(
-                    thumbnailUrl = song.song.thumbnailUrl,
+                    thumbnailUrl = null,
+                    showCover = false,
                     songId = song.id,
                     title = song.song.title,
                     explicit = song.song.explicit,
@@ -443,8 +435,8 @@ fun AlbumScreen(
     }
 }
 
-/** "2016 · 14 songs · 52m · Explicit · OPUS 160 kbps" */
-private fun albumStats(year: Int?, songCountText: String, totalSeconds: Int, explicit: Boolean, explicitTag: String, format: String?): String {
+/** "2016 · 14 songs · 52m · Explicit" */
+private fun albumStats(year: Int?, songCountText: String, totalSeconds: Int, explicit: Boolean, explicitTag: String): String {
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     return listOfNotNull(
@@ -452,7 +444,6 @@ private fun albumStats(year: Int?, songCountText: String, totalSeconds: Int, exp
         songCountText,
         (if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m").takeIf { totalSeconds > 0 },
         explicitTag.takeIf { explicit },
-        format?.ifBlank { null },
     ).joinToString(" · ")
 }
 

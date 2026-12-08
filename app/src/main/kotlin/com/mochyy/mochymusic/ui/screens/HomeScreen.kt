@@ -84,9 +84,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -167,6 +165,7 @@ import com.mochyy.mochymusic.viewmodels.HomeCategory
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.flow.drop
+import com.mochyy.mochymusic.ui.component.LikedCover
 import com.mochyy.mochymusic.ui.component.LikedSongsThumbnail
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
 import com.mochyy.mochymusic.ui.component.LocalMenuState
@@ -186,6 +185,7 @@ import com.mochyy.mochymusic.ui.utils.SnapLayoutInfoProvider
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.joinByBullet
 import com.mochyy.mochymusic.utils.rememberPreference
+import com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute
 import com.mochyy.mochymusic.viewmodels.CommunityPlaylistItem
 import com.mochyy.mochymusic.viewmodels.HomeViewModel
 import kotlin.math.min
@@ -195,7 +195,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.mochyy.mochymusic.ui.component.navigateToTab
 
 sealed class HomeSection(val id: String) {
     data object RecentlyPlayed : HomeSection("recently_played")
@@ -310,7 +309,7 @@ private fun <T> HomeTrackGrid(
     }
 }
 
-/** the listen now and hop in tops: room for the top bar, then the section over a glow of its own covers' colours */
+/** The Listen now section over a glow from its own covers. */
 @Composable
 private fun HomeCompactTop(
     glowCoverUrls: List<String>,
@@ -327,7 +326,6 @@ private fun HomeCompactTop(
             modifier = Modifier.matchParentSize(),
         )
         Column(modifier = Modifier.launchRise(order = 1)) {
-            Spacer(Modifier.height(topInset + 78.dp))
             content()
             Spacer(Modifier.height(34.dp))
         }
@@ -535,9 +533,15 @@ fun HomeScreen(
     val isPlayingNow: () -> Boolean = remember(isPlayingState) { { isPlayingState?.value == true } }
 
     val forgottenFavorites by viewModel.forgottenFavorites.collectAsState()
-    val keepListening by viewModel.keepListening.collectAsState()
+    val keepListeningItems by viewModel.keepListening.collectAsState()
+    val keepListening = remember(keepListeningItems) {
+        keepListeningItems?.filterNot { it is Playlist && it.id == "liked" }
+    }
     val accountPlaylists by viewModel.accountPlaylists.collectAsState()
-    val localPlaylists by viewModel.localPlaylists.collectAsState()
+    val allLocalPlaylists by viewModel.localPlaylists.collectAsState()
+    val localPlaylists = remember(allLocalPlaylists) {
+        allLocalPlaylists?.filterNot { it.id == "liked" }
+    }
     val libraryArtists by viewModel.libraryArtists.collectAsState()
     // playlists the user made (or imported), put forward in the hero; Play loads and queues them
     val heroScope = rememberCoroutineScope()
@@ -548,7 +552,7 @@ fun HomeScreen(
     }
     val playlistPicks = remember(localPlaylists, playerConnection, loadingPlayer) {
         localPlaylists.orEmpty()
-            .filter { it.playlist.isEditable && it.songCount > 0 && it.id != "liked" }
+            .filter { it.playlist.isEditable && it.songCount > 0 }
             .shuffled()
             .take(2)
             .map { playlist ->
@@ -581,7 +585,7 @@ fun HomeScreen(
     val starterSongs by viewModel.starterSongs.collectAsState()
     val starterItems = remember(localPlaylists, libraryArtists, starterSongs) {
         val imported = localPlaylists.orEmpty()
-            .filter { it.songCount > 0 && it.id != "liked" }
+            .filter { it.songCount > 0 }
             .take(5)
             .map {
                 com.mochyy.mochymusic.ui.component.StarterItem(
@@ -616,7 +620,10 @@ fun HomeScreen(
     val dailyDiscover by viewModel.dailyDiscover.collectAsState()
     val similarRecommendations by viewModel.similarRecommendations.collectAsState()
     val communityPlaylists by viewModel.communityPlaylists.collectAsState()
-    val recentlyPlayed by viewModel.recentlyPlayed.collectAsState()
+    val recentItems by viewModel.recentlyPlayed.collectAsState()
+    val recentlyPlayed = remember(recentItems) {
+        recentItems?.filterNot { it is Playlist && it.id == "liked" }
+    }
     val mostPlayedSongsForHome by viewModel.mostPlayedSongsForHome.collectAsState()
     val recentHistorySongs by viewModel.recentHistorySongs.collectAsState()
     val artistListItems by viewModel.artistListItems.collectAsState()
@@ -1292,30 +1299,37 @@ fun HomeScreen(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
+                item(key = "opus_home_favorites", contentType = "hero_compact") {
+                    val database = com.mochyy.mochymusic.LocalDatabase.current
+                    val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
+                    OpusFavoritesBanner(
+                        count = count,
+                        onClick = { openLocalPlaylist("liked") },
+                        modifier = Modifier.padding(
+                            start = HomeContentInset,
+                            end = HomeContentInset,
+                            top = bannerTop,
+                            bottom = 10.dp,
+                        ),
+                    )
+                }
                 when (homeStyle) {
                     HomeStyle.HOP_IN -> {
-                        item(key = "opus_home_shortcuts", contentType = "hero_compact") {
-                            val database = com.mochyy.mochymusic.LocalDatabase.current
-                            val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        start = HomeContentInset,
-                                        end = HomeContentInset,
-                                        top = bannerTop,
-                                        bottom = 14.dp,
-                                    ),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                OpusFavoritesBanner(count = count, onClick = { openLocalPlaylist("liked") })
-                                hopInLocalItems.take(4).chunked(2).forEach { rowItems ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        rowItems.forEach { item -> hopInCard(item, Modifier.weight(1f)) }
-                                        if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                        if (hopInLocalItems.isNotEmpty()) {
+                            item(key = "opus_home_shortcuts", contentType = "hero_compact") {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .padding(start = HomeContentInset, end = HomeContentInset, bottom = 14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    hopInLocalItems.take(4).chunked(2).forEach { rowItems ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            rowItems.forEach { item -> hopInCard(item, Modifier.weight(1f)) }
+                                            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                                        }
                                     }
                                 }
                             }
@@ -1766,52 +1780,45 @@ fun HomeScreen(
                         )
                     }
 
-                    Box(
+                    Row(
                         modifier = Modifier
                             .launchRise(order = 0, distance = HomeTopBarRise)
                             .graphicsLayer {
-                                val scale = 1f - (topBarProgress * 0.1f)
+                                val scale = 1f - topBarProgress * 0.1f
                                 scaleX = scale
                                 scaleY = scale
                                 transformOrigin = TransformOrigin(1f, 0.5f)
-                            }
-                            .height(44.dp)
-                            .clip(RoundedCornerShape(50))
-                            .clickable { navController.navigateToTab("settings") },
-                        contentAlignment = Alignment.CenterEnd
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(vertical = 4.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .clickable { navController.navigate("settings") },
+                            contentAlignment = Alignment.Center,
                         ) {
-            val avatarBoundsModifier = Modifier
                             if (profileImageUrl != null) {
                                 AsyncImage(
                                     model = profileImageRequest,
                                     placeholder = painterResource(R.drawable.podium_person),
                                     error = painterResource(R.drawable.podium_person),
                                     contentDescription = stringResource(R.string.profile_label),
-                                    modifier = avatarBoundsModifier
-                                        .size(36.dp)
-                                        .clip(CircleShape),
-                                    contentScale = ContentScale.Crop
+                                    modifier = Modifier.size(36.dp).clip(CircleShape),
+                                    contentScale = ContentScale.Crop,
                                 )
                             } else {
-                                Box(
-                                    modifier = avatarBoundsModifier
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.podium_person),
-                                        contentDescription = stringResource(R.string.profile_label),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                HomeHeaderIcon(R.drawable.podium_person, R.string.profile_label)
                             }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .clickable { navController.navigate(SettingsListRoute) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            HomeHeaderIcon(R.drawable.podium_more, R.string.settings)
                         }
                     }
                 }
@@ -1826,53 +1833,60 @@ fun HomeScreen(
 
 
 @Composable
-private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
+private fun HomeHeaderIcon(icon: Int, label: Int) {
+    Box(
+        modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = stringResource(label),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .drawBehind {
-                drawRect(Brush.horizontalGradient(listOf(Color(0xFF0D1A30), Color(0xFF163455))))
-                val center = Offset(size.width - 45.dp.toPx(), size.height * 0.73f)
-                for (ring in 1..25) {
-                    drawCircle(
-                        color = Color(0xFF78B9F0).copy(alpha = 0.095f),
-                        radius = (19 + ring * 2).dp.toPx(),
-                        center = center,
-                        style = Stroke(width = 0.65.dp.toPx()),
+            .clickable(onClick = onClick),
+    ) {
+        LikedCover(modifier = Modifier.matchParentSize(), showHeart = false)
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .background(Color.Black.copy(alpha = 0.31f))
+                .padding(horizontal = 12.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.size(42.dp)
+                    .background(Color.Black.copy(alpha = 0.24f), RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.podium_favorite),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(23.dp),
+                )
+            }
+            Column(modifier = Modifier.padding(start = 12.dp)) {
+                Text(
+                    text = stringResource(R.string.liked),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                )
+                if (count != null) {
+                    Text(
+                        text = pluralStringResource(R.plurals.n_song, count, count),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.88f),
                     )
                 }
-            }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .background(Color(0xFF245786), RoundedCornerShape(10.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.podium_favorite),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(23.dp),
-            )
-        }
-        Column(modifier = Modifier.padding(start = 12.dp)) {
-            Text(
-                text = stringResource(R.string.liked),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-            )
-            if (count != null) {
-                Text(
-                    text = pluralStringResource(R.plurals.n_song, count, count),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.79f),
-                )
             }
         }
     }

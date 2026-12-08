@@ -569,7 +569,7 @@ fun LocalPlaylistScreen(
     }
 
     PlaylistDetailScaffold(
-        artworkFadeStart = 0.50f,
+        artworkFadeStart = 0.20f,
         sharedElementKey = "playlist-${viewModel.playlistId}",
         coverUrl = coverUrl,
         lazyListState = lazyListState,

@@ -10,4 +10,5 @@
     <string name="opus_update_join_beta">Switch to Beta updates</string>
     <string name="opus_update_join_stable">Switch to Stable updates</string>
     <string name="opus_about_github">OPUS on GitHub</string>
+    <string name="opus_origin_credits">Credits and original projects</string>
 </resources>

@@ -186,7 +186,7 @@ fun OnlinePlaylistScreen(
     val featuredArtists = rememberFeaturedArtists(songs, { songs.flatMap { it.artists } }, id = { it.id }, name = { it.name })
 
     PlaylistDetailScaffold(
-        artworkFadeStart = 0.50f,
+        artworkFadeStart = 0.20f,
         sharedElementKey = "playlist-${viewModel.playlistId}",
         coverUrl = coverUrl,
         collectionTitle = playlist?.title.orEmpty(),

@@ -45,6 +45,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.mochyy.mochymusic.ui.screens.Screens
+import com.mochyy.mochymusic.ui.screens.search.SearchResetKey
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,35 +64,26 @@ private data class NavItemState(
     val iconRes: Int
 )
 
-/**
- * Navigates to a top-level tab exactly the way the navigation bar does.
- *
- * Anything that jumps to a tab from inside another tab MUST use this rather than a plain
- * `navigate(route)`, and the reason is subtle enough to be worth spelling out.
- *
- * A plain `navigate("settings")` from the profile menu pushes Settings on top of the *Home* tab's
- * stack, because that is where you were standing. Tapping Home in the bar then runs
- * `popUpTo(startDestination) { saveState = true }`, which sweeps that pushed Settings entry into
- * the state saved *for Home* — and `restoreState = true` on the very same call immediately puts it
- * back. The result is that tapping Home lands you on Settings, which is precisely the bug this
- * fixes, and it looks like the bar is ignoring you when in fact it is faithfully restoring a stack
- * that Settings should never have been part of.
- *
- * Going through here instead means a tab is always entered *as* a tab, so it never becomes a child
- * of whichever tab happened to be on screen when you left.
- */
+/** Enter a tab at its root. The launch destination remains the back target of other tabs. */
 fun NavController.navigateToTab(route: String) {
+    val start = graph.findStartDestination()
+    if (start.route == Screens.Search.route && route != start.route) {
+        // System Back can also reveal the launch entry when it remains below another tab.
+        currentBackStack.value.firstOrNull { it.destination.id == start.id }
+            ?.savedStateHandle?.set(SearchResetKey, true)
+    }
     navigate(route) {
-        popUpTo(graph.findStartDestination().id) {
-            saveState = true
+        popUpTo(start.id) {
+            // Search can be the launch destination. Replace its entry when returning so
+            // its saved query and focus state are discarded just like any other tab's.
+            inclusive = route == Screens.Search.route && start.route == route
         }
         launchSingleTop = true
-        restoreState = true
     }
 }
 
 /**
- * a tap on a tab. another tab: switch to it, back on the page you left it on. the tab you're in:
+ * A tap on another tab starts it at its root. A tap on the tab you're in:
  * from one of its pages, back to the tab's own page (as every tab bar does); already there, the
  * page scrolls to its top.
  */
@@ -159,12 +151,7 @@ private fun owningTabRoute(currentRoute: String?, navigationItems: List<Screens>
 /**
  * the tab the page on screen belongs to: the nearest tab page under it in the back stack.
  *
- * the bar used to remember the last tab it could name from the current route alone, and keep it
- * for routes no tab claims (albums, playlists, artists). that went wrong two ways: switching back
- * to a tab restores the page you left it on, so coming back to the Library's album kept Home lit;
- * and the remembered value was dropped whenever the bar left the screen (the player's full view,
- * the recap), so it came back as Home. the back stack always knows: a tab is entered with
- * [navigateToTab], so every page sits above the tab page it was opened from.
+ * A detail can be opened from several tabs. Its route alone cannot identify the active tab.
  */
 fun owningTab(backStack: List<NavBackStackEntry>, navigationItems: List<Screens>): String {
     val tabRoutes = navigationItems.mapTo(HashSet()) { it.route }
@@ -177,8 +164,7 @@ fun owningTab(backStack: List<NavBackStackEntry>, navigationItems: List<Screens>
 }
 
 /**
- * which tab each page belongs to, kept by entry so a page that has already left the stack (the
- * one a tab switch saved away) can still be placed. the tab slide reads this: an album open in
+ * Which tab each page belongs to, kept by entry for its outgoing animation. An album open in
  * the Library slides like the Library, not like a page no tab owns.
  */
 class TabOwnership(private val navigationItems: List<Screens>) {
@@ -192,7 +178,7 @@ class TabOwnership(private val navigationItems: List<Screens>) {
             if (route != null && route in tabRoutes) owner = route
             owner?.let { owners[entry.id] = it }
         }
-        // saved tab stacks keep their entries' ids, so only trim when it has clearly grown stale
+        // Keep recently removed entries for their outgoing animations.
         if (owners.size > 400) {
             val live = backStack.mapTo(HashSet()) { it.id }
             owners.keys.retainAll(live)
