@@ -172,7 +172,7 @@ internal data class Shot(
     companion object {
         fun of(step: GuideStep): Shot = when (step) {
             GuideStep.OFFER, GuideStep.WELCOME,
-            GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> Shot(MODEL_CENTER.x, MODEL_CENTER.y, 1f, 0f, 100f, 190f, 160f, 0f)
+            GuideStep.CONTROLS, GuideStep.DISPLAY_OFF, GuideStep.DESIGN, GuideStep.INTERFACES -> Shot(MODEL_CENTER.x, MODEL_CENTER.y, 1f, 0f, 100f, 190f, 160f, 0f)
             GuideStep.CONTEXT -> Shot(100f, 235f, 1f, 0f, WHEEL.x, WHEEL.y, 32f, 0.55f)
             GuideStep.TURN -> Shot(100f, 224f, 1.22f, 0f, WHEEL.x, WHEEL.y, 84f, 1f)
             GuideStep.CENTER -> Shot(100f, 258f, 1.45f, 0f, WHEEL.x, WHEEL.y, 31f, 1f)
@@ -300,7 +300,7 @@ internal class Scene(
 internal object Demo {
     fun period(step: GuideStep): Float = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> 8f
-        GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
+        GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DISPLAY_OFF, GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
         GuideStep.TURN -> 3.4f
         GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> 3.2f
         GuideStep.PINCH -> 3.8f
@@ -310,7 +310,7 @@ internal object Demo {
     /** With reduced motion: one telling frame, held. */
     fun stillFrame(step: GuideStep): Float = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> 0f
-        GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> 1.6f
+        GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DISPLAY_OFF, GuideStep.DESIGN, GuideStep.INTERFACES -> 1.6f
         GuideStep.TURN -> 1.6f
         GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> 1.6f
         GuideStep.PINCH -> 2.4f
@@ -346,6 +346,7 @@ internal object Demo {
             )
         }
         GuideStep.CONTEXT -> Scene(playerPreview = true, contextBar = u > 1f, option = if (u > 2.5f) 1 else 0)
+        GuideStep.DISPLAY_OFF -> Scene(displayOff = u > 2f)
         GuideStep.CONTROLS -> Scene(volume = 0.4f + 0.3f * sin(u), controls = if (u > 2f) 1 else 0)
         GuideStep.DESIGN -> Scene(playerPreview = true, layoutPreview = if (u > 2f) 1 else 0)
         GuideStep.INTERFACES -> Scene(modernTab = if (u > 1.7f) 0 else null)
@@ -724,7 +725,7 @@ internal suspend fun PointerInputScope.tourGestures(step: GuideStep, user: TourU
                         done()
                     }
                 }
-                GuideStep.OFFER, GuideStep.WELCOME -> Unit
+                GuideStep.OFFER, GuideStep.WELCOME, GuideStep.DISPLAY_OFF -> Unit
             }
         } finally {
             if (user.down) user.touched(now())

@@ -146,6 +146,7 @@ fun StickerEditor(
     modifier: Modifier = Modifier,
     surface: ShellSurface? = null,
     freezeGeometry: Boolean = false,
+    accessibilityDescription: String? = null,
 ) {
     val copyLanguage = LocalAppLanguage.current
     val placements by store.placements.collectAsStateWithLifecycle()
@@ -158,7 +159,7 @@ fun StickerEditor(
     Canvas(
         modifier
             .fillMaxSize()
-            .semantics { contentDescription = copyLanguage.text("Your Podium's stickers. Drag one to move it; two fingers resize and turn it.") }
+            .semantics { contentDescription = accessibilityDescription ?: copyLanguage.text("Your Podium's stickers. Drag one to move it; two fingers resize and turn it.") }
             .pointerInput(store, editor, surface, minTouch, reduced, freezeGeometry) {
                 var settle: Job? = null
                 awaitEachGesture {

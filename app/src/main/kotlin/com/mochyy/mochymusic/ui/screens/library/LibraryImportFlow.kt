@@ -45,6 +45,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.importer.PlaylistFileFormat
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButtonStyle
 import com.mochyy.mochymusic.importer.account.AccountImportState
 import com.mochyy.mochymusic.importer.account.AccountService
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
@@ -80,12 +83,12 @@ private enum class ImportStep { Providers, ProviderSetup, WhatToSync, SyncOption
 fun PopupSheetState.showLibraryImportSheet() {
     var sheet: PopupSheetHandle? = null
     sheet = showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
-        LibraryImportFlow(onClose = { sheet?.dismiss() })
+        LibraryImportFlow(onClose = { sheet?.dismiss() }, onFile = { showPlaylistFileSheet(it) })
     }
 }
 
 @Composable
-private fun LibraryImportFlow(onClose: () -> Unit) {
+private fun LibraryImportFlow(onClose: () -> Unit, onFile: (PlaylistFileFormat) -> Unit) {
     val vm: OnboardingViewModel = hiltViewModel()
     val scope = rememberCoroutineScope()
 
@@ -241,6 +244,15 @@ private fun LibraryImportFlow(onClose: () -> Unit) {
                         },
                         onBack = ::back,
                         onPasteLink = { go(ImportStep.Link) },
+                        fileImports = {
+                            PlaylistFileFormat.entries.forEach { format ->
+                                OnbButton(
+                                    stringResource(format.buttonText),
+                                    onClick = { onFile(format) },
+                                    style = OnbButtonStyle.Secondary,
+                                )
+                            }
+                        },
                     )
 
                     ImportStep.Link -> LinkImportPage(

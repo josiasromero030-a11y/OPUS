@@ -132,6 +132,7 @@ internal fun ProviderListPage(
     title: String = stringResource(R.string.onb_select_provider),
     subtitle: String? = null,
     error: String? = null,
+    fileImports: (@Composable () -> Unit)? = null,
 ) {
     OnboardingPage(
         badge = { PageBadge(painterResource(R.drawable.podium_library)) },
@@ -194,6 +195,7 @@ internal fun ProviderListPage(
                     }
                 }
             }
+            fileImports?.invoke()
             if (error != null) {
                 Text(error, color = OnbError, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }

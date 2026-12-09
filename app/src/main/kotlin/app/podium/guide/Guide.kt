@@ -23,6 +23,12 @@ internal class GuideStore(
         return GuideStep.OFFER
     }
 
+    fun hasTriedModes(): Boolean = prefs.getBoolean("tried_modes", false)
+
+    fun triedModes(tried: Boolean) {
+        prefs.edit().putBoolean("tried_modes", tried).apply()
+    }
+
     fun checkpoint(step: GuideStep) {
         prefs.edit().putInt("version", VERSION).putString("step", step.name).apply()
     }
@@ -55,22 +61,22 @@ internal enum class GuideStep(val station: Int, val title: String, val line: Str
     OFFER(0, "Explore the updated tutorial", "Try the current Podium controls whenever you like. You can also open Tutorial from System."),
     WELCOME(0, "Welcome to Podium", "Discover the Wheel, the controls and both interfaces in six steps.", "A model of your Podium."),
     TURN(1, "Turn the Wheel", "Slide a finger around the Wheel to move the focus. Try it on the model.", "The Wheel moves the focus through a menu."),
-    CENTER(1, "Press the center", "Press the center to open the highlighted item.", "The center opens the highlighted item."),
-    MENU(1, "Press Menu to go back", "Press Menu to go back, or hold it to return Home.", "Menu goes back. Holding Menu returns Home."),
-    PLAY(2, "Playback controls", "Press Play/Pause. Use the sides of the Wheel to skip, or hold them to scan in a seekable track.", "Practice Play/Pause and skip on the Wheel."),
-    CONTEXT(2, "Spectrum shortcuts", "In Now Playing with Spectrum active, double-tap the center to reveal and focus the controls. Then turn the Wheel and confirm a choice.", "The center reveals the contextual controls."),
-    CONTROLS(3, "Volume, devices and power", "Change the volume and open Devices. Paired devices, connected devices and the actual or estimated output are shown separately. Hold Play/Pause to switch off the Podium display. Any Wheel press wakes it. Locking Android can leave audio playing. Turn off Podium in System closes the app.", "Practice changing the volume, viewing the output and switching the display off."),
-    DESIGN(4, "Personalize Podium", "Try the available finishes, display and playback layouts. Spectrum and the controls bar keep their existing behavior."),
-    PINCH(5, "Step outside", "Pinch two fingers together on the shell to open Space. You can also open Stickers from Vintage Design.", "Two fingers pinch together to open Space."),
-    STICKERS(5, "Make it yours", "Choose a sticker, then move it. Use two fingers to rotate or resize it. It settles in a free part of the shell. You can use your own photos in Podium.", "Choose and position a demo sticker."),
-    INTERFACES(6, "Two modes", "Press the upper side button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings.", "Switch modes and try the Modern Mode tabs."),
+    CENTER(2, "Press the center", "Press the center to open the highlighted item.", "The center opens the highlighted item."),
+    MENU(3, "Press Menu to go back", "Press Menu to go back, or hold it to return Home.", "Menu goes back. Holding Menu returns Home."),
+    PLAY(4, "Playback controls", "Press Play/Pause. Use the sides of the Wheel to skip, or hold them to scan in a seekable track.", "Practice Play/Pause and skip on the Wheel."),
+    CONTEXT(5, "Spectrum shortcuts", "In Now Playing with Spectrum active, double-tap the center to reveal and focus the controls. Then turn the Wheel and confirm a choice.", "The center reveals the contextual controls."),
+    CONTROLS(6, "Volume, devices and power", "Change the volume and open Devices. Paired devices, connected devices and the actual or estimated output are shown separately. Hold Play/Pause to switch off the Podium display. Any Wheel press wakes it. Locking Android can leave audio playing. Turn off Podium in System closes the app.", "Practice changing the volume, viewing the output and switching the display off."),
+    DISPLAY_OFF(7, "Display", "Hold Play/Pause to switch off the display."),
+    DESIGN(8, "Personalize Podium", "Try the available finishes, display and playback layouts. Spectrum and the controls bar keep their existing behavior."),
+    PINCH(9, "Step outside", "Pinch two fingers together on the shell to open Space. You can also open Stickers from Vintage Design.", "Two fingers pinch together to open Space."),
+    STICKERS(10, "Make it yours", "Choose a sticker, then move it. Use two fingers to rotate or resize it. It settles in a free part of the shell. You can use your own photos in Podium.", "Choose and position a demo sticker."),
+    INTERFACES(11, "Two modes", "Press the upper side button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings.", "Switch modes and try the Modern Mode tabs."),
     ;
 
     val isCheckpoint: Boolean get() = station != 0
-    val counter: String? get() = if (isCheckpoint) "Step $station of 6" else null
 
     companion object {
-        const val CHECKPOINTS = 6
+        const val CHECKPOINTS = 11
     }
 }
 
@@ -89,11 +95,13 @@ internal class GuideState(
         val savedReplay = store.replayStep()
         replaying = savedReplay != null
         step = savedReplay ?: store.initialStep()?.also(store::checkpoint)
+        if (step == GuideStep.INTERFACES && store.hasTriedModes()) passed = passed + GuideStep.INTERFACES
     }
 
     /** A welcome starts onboarding. System and Help open the same tour as a replay. */
     fun begin() {
         replaying = step != GuideStep.WELCOME && step != GuideStep.OFFER
+        store.triedModes(false)
         passed = emptySet()
         if (step == GuideStep.OFFER) {
             show(GuideStep.WELCOME)
@@ -123,6 +131,12 @@ internal class GuideState(
         if (step == current && current.isCheckpoint) passed = passed + current
     }
 
+    fun tryModern(onOpen: () -> Unit) {
+        if (step != GuideStep.INTERFACES) return
+        store.triedModes(true)
+        onOpen()
+    }
+
     fun skip() = close(skipped = true)
 
     private fun show(next: GuideStep) {
@@ -132,6 +146,7 @@ internal class GuideState(
 
     private fun close(skipped: Boolean) {
         step = null
+        store.triedModes(false)
         if (replaying) store.replay(null) else store.finish(skipped)
         replaying = false
     }

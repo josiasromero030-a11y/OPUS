@@ -50,6 +50,7 @@ internal fun OpusVintage(
     database: MusicDatabase,
     connection: PlayerConnection,
     onClose: () -> Unit,
+    onGuideModern: () -> Unit,
     onModernRoute: (String) -> Unit,
 ) {
     val navigate = rememberUpdatedState(onModernRoute)
@@ -74,5 +75,5 @@ internal fun OpusVintage(
             controller.isAppearanceLightNavigationBars = originalNavigation
         }
     }
-    PodiumApp(graph, onSourceAction = {}, onTurnOff = onClose, onReturn = onClose)
+    PodiumApp(graph, onSourceAction = {}, onTurnOff = onClose, onReturn = onClose, onGuideModern = onGuideModern)
 }

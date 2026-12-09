@@ -57,6 +57,7 @@ class StickerStore(
     private val io: Executor = Executors.newSingleThreadExecutor { r -> Thread(r, "podium-stickers").apply { isDaemon = true } },
     private val now: () -> Long = System::currentTimeMillis,
     private val assets: AssetManager? = null,
+    private val transient: Boolean = false,
 ) {
     private val _stickers = MutableStateFlow(if (assets == null) emptyList() else Bundled)
     val stickers: StateFlow<List<Sticker>> = _stickers.asStateFlow()
@@ -79,7 +80,7 @@ class StickerStore(
 
     init {
         directory.mkdirs()
-        load()
+        if (!transient) load()
     }
 
     fun imageFile(id: String) = File(directory, "$id.png")
@@ -206,6 +207,10 @@ class StickerStore(
     }
 
     private fun persist(after: () -> Unit = {}) {
+        if (transient) {
+            after()
+            return
+        }
         val stickers = _stickers.value.filterNot { isBundled(it.id) }
         val selection = selectedPlacement
         val placements = _placements.value

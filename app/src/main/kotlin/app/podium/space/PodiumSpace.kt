@@ -208,6 +208,7 @@ fun PodiumSpace(
     stickerEditor: @Composable BoxScope.() -> Unit = {},
     panel: @Composable BoxScope.() -> Unit = {},
     faceModifier: Modifier = Modifier,
+    pinchEnabled: Boolean = true,
     podium: @Composable BoxScope.() -> Unit,
 ) {
     val copyLanguage = LocalAppLanguage.current
@@ -218,7 +219,7 @@ fun PodiumSpace(
     BoxWithConstraints(
         modifier
             .fillMaxSize()
-            .pointerInput(state) { pinchGestures(state, pinchThreshold) },
+            .then(if (pinchEnabled) Modifier.pointerInput(state) { pinchGestures(state, pinchThreshold) } else Modifier),
     ) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()

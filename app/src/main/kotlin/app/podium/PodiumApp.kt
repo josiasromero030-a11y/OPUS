@@ -54,8 +54,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -208,9 +206,13 @@ import app.podium.stickers.StickerEditorState
 import app.podium.stickers.StickerLayer
 import app.podium.core.designsystem.shell.ShellSurface
 import app.podium.stickers.StickerMaker
-import app.podium.guide.GuideTour
+import app.podium.guide.GuideDisplay
+import app.podium.guide.GuideStep
+import app.podium.guide.guideControlHighlight
+import app.podium.guide.guideWheelHighlight
+import app.podium.guide.rememberGuidePractice
+import app.podium.guide.rememberGuideStickers
 import app.podium.guide.GuideState
-import app.podium.guide.LocalGuideVisible
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -470,17 +472,29 @@ internal fun titleOf(dest: Dest, graph: AppGraph): String = when (dest) {
  * through to the global handlers here.
  */
 @Composable
-internal fun PodiumApp(graph: AppGraph, onSourceAction: (CapabilityAction) -> Unit, onTurnOff: () -> Unit, onReturn: () -> Unit) {
+internal fun PodiumApp(
+    graph: AppGraph,
+    onSourceAction: (CapabilityAction) -> Unit,
+    onTurnOff: () -> Unit,
+    onReturn: () -> Unit,
+    onGuideModern: () -> Unit,
+) {
     val language by graph.deviceSettings.language.collectAsStateWithLifecycle()
     val shellOpaque by graph.deviceSettings.shellReduceTransparency.collectAsStateWithLifecycle()
     val traySession = rememberSaveable(saver = NostalgicTraySession.Saver) { NostalgicTraySession() }
     CompositionLocalProvider(LocalNostalgicTraySession provides traySession, LocalAppLanguage provides language, LocalShellRendering provides ShellRendering.REALISTIC, app.podium.core.designsystem.glass.LocalShellMiniOpaque provides shellOpaque) {
-        PodiumAppContent(graph, onSourceAction, onTurnOff, onReturn)
+        PodiumAppContent(graph, onSourceAction, onTurnOff, onReturn, onGuideModern)
     }
 }
 
 @Composable
-private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction) -> Unit, onTurnOff: () -> Unit, onReturn: () -> Unit) {
+private fun PodiumAppContent(
+    graph: AppGraph,
+    onSourceAction: (CapabilityAction) -> Unit,
+    onTurnOff: () -> Unit,
+    onReturn: () -> Unit,
+    onGuideModern: () -> Unit,
+) {
     val copyLanguage = LocalAppLanguage.current
     val appearance by graph.deviceSettings.appearance.collectAsStateWithLifecycle()
     val preview by graph.deviceSettings.preview.collectAsStateWithLifecycle()
@@ -516,7 +530,13 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
 
         val backStack = rememberSaveable(saver = VintageBackStackSaver) { mutableStateListOf<Dest>(Dest.Home) }
         val navigator = remember(backStack) { Navigator(backStack) }
-        val palette = effective.palette(colors.isDark)
+        val guide = remember(graph) { GuideState(graph.guide) }
+        val guideStep = guide.step
+        val practice = rememberGuidePractice(guideStep)
+        val practiceFinish = guideStep == GuideStep.DESIGN && practice?.alternateLayout == true
+        val guideStickers = rememberGuideStickers(guideStep == GuideStep.STICKERS)
+        val palette = (if (practiceFinish) effective.copy(preset = app.podium.core.designsystem.shell.FinishPreset.ANODIZED_BLUE)
+            else effective).palette(colors.isDark)
         val outputState by graph.audioOutput.state.collectAsStateWithLifecycle()
         val mediaVolume by graph.volume.state.collectAsStateWithLifecycle()
         val volumeVisibility = rememberVolumeVisibility(mediaVolume.level)
@@ -543,12 +563,11 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
         val playlistPicker = remember(navigator, haptics) { PlaylistPicker(graph.playlists, haptics, graph.appScope) { navigator.push(Dest.NamePlaylist()) } }
         val scope = rememberCoroutineScope()
 
-        val guide = remember(graph) { GuideState(graph.guide) }
-        val guideVisible = guide.step != null
-        BackHandler {
+        val guideVisible = guideStep != null
+        BackHandler(enabled = !guideVisible) {
             if (!navigator.pop()) onReturn()
         }
-        SystemBarIcons(darkIcons = palette.isLight && !guideVisible)
+        SystemBarIcons(darkIcons = palette.isLight)
         GlobalInput(router, navigator, overlay, haptics, controller, graph) { direction ->
             scope.launch {
                 // Hold ⏮/⏭ to scan: 5 s steps, 5 per second (interaction-model.md §3).
@@ -581,6 +600,18 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
             }
         }
         val stickerEditor = remember(graph.stickers) { StickerEditorState(graph.stickers) }
+        val practiceEditor = remember(guideStickers) { guideStickers?.let(::StickerEditorState) }
+        var guidePhoto by remember(guideStickers) { mutableStateOf<android.net.Uri?>(null) }
+        val pickGuidePhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            guidePhoto = uri
+        }
+        fun placeGuideSticker(id: String) {
+            val item = guideStickers?.place(id, x = 0.13f, y = 0.72f) ?: return
+            practiceEditor?.select(item.id)
+        }
+        LaunchedEffect(guideStep, space.phase) {
+            if (guideVisible && guideStep != GuideStep.PINCH && space.phase == SpacePhase.PHYSICAL) space.leave()
+        }
         LaunchedEffect(space.phase) {
             if (space.phase == SpacePhase.NORMAL) {
                 spacePage = SpacePage.MAIN
@@ -620,11 +651,10 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                 turnOff = { controller.pause(); turningOff = true },
                 tutorial = guide::begin,
             ),
-            LocalGuideVisible provides guideVisible,
             LocalVolumeActivity provides volumeVisibility::adjusted,
         ) {
          Box(Modifier.fillMaxSize()) {
-         Box(if (guideVisible) Modifier.clearAndSetSemantics { hideFromAccessibility() } else Modifier) {
+         Box {
          val displayLight by graph.deviceSettings.displayLight.collectAsStateWithLifecycle()
          val image = displayImage.image?.takeIf { displayImage.uri == effective.screen.imageUri }
          val displayColors = remember(effective.display, effective.screen, displayLight, image) {
@@ -662,9 +692,17 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
             edgeColor = if (palette.isGlass) GlassEdge else palette.bodyBottom,
             spaceTint = androidx.compose.ui.graphics.lerp(if (palette.isGlass) GlassEdge else palette.bodyBottom, Color.Black, 0.94f),
             faceModifier = stickerSurface.face(),
-            stickers = { StickerLayer(graph.stickers, editor = stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling) },
-            stickerEditor = { StickerEditor(graph.stickers, stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling) },
+            pinchEnabled = !guideVisible || guideStep == GuideStep.PINCH,
+            stickers = {
+                if (!guideVisible) StickerLayer(graph.stickers, editor = stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
+            },
+            stickerEditor = {
+                if (!guideVisible) StickerEditor(graph.stickers, stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
+            },
             panel = {
+                if (guideVisible) {
+                    BackHandler(enabled = space.phase == SpacePhase.PHYSICAL) { space.leave() }
+                } else {
                 BackHandler {
                     when {
                         space.phase == SpacePhase.STICKER_EDITING -> {
@@ -724,6 +762,7 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                         onCancel = { makingFrom = null },
                     )
                 }
+                }
             },
           ) {
             // One structure for every finish, so trying finishes on never rebuilds the screen.
@@ -732,6 +771,15 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                 // The Glass body keeps its own neutral light: the album colours only the display (D-101).
                 content = { Body(palette, remember(colors.isDark) { Atmosphere.neutral(colors) }, art = null) },
                 functional = {
+                    if (guideStickers != null && practiceEditor != null) {
+                        StickerLayer(guideStickers, editor = practiceEditor, surface = stickerSurface)
+                        if (practiceEditor.selected != null) {
+                            StickerEditor(
+                                guideStickers, practiceEditor, surface = stickerSurface,
+                                accessibilityDescription = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_stickers_help),
+                            )
+                        }
+                    }
                     DeviceLayout(
                         modifier = Modifier.fillMaxSize(),
                         compact = navigator.current == Dest.NowPlaying || navigator.current.usesMenuFrame(),
@@ -741,24 +789,46 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                         volumePosition = volumeControlSettings.position,
                         connectivityButton = {
                             PowerButton(true, palette, onToggle = {
-                                graph.audioOutput.refresh()
-                                if (navigator.current != Dest.AudioDevices) navigator.push(Dest.AudioDevices)
-                            }, description = copyLanguage.text("Audio output"), symbol = PodiumSymbol.AudioOutput)
+                                if (practice != null) {
+                                    if (guideStep == GuideStep.CONTROLS) practice.devices = !practice.devices
+                                } else {
+                                    graph.audioOutput.refresh()
+                                    if (navigator.current != Dest.AudioDevices) navigator.push(Dest.AudioDevices)
+                                }
+                            }, modifier = Modifier.guideControlHighlight(guideStep == GuideStep.CONTROLS, round = true),
+                                description = if (guideStep == GuideStep.CONTROLS) {
+                                    androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_volume)
+                                } else copyLanguage.text("Audio output"), symbol = PodiumSymbol.AudioOutput)
                         },
                         volumeControl = {
-                            MediaVolumeControl(mediaVolume.fraction, enabled = !mediaVolume.isFixed, palette = palette,
-                                modifier = stickerSurface.bounds(ShellSurface.Part.VOLUME),
+                            val demoVolume = practice?.volume?.state?.collectAsStateWithLifecycle()?.value
+                            MediaVolumeControl((demoVolume ?: mediaVolume).fraction,
+                                enabled = if (practice != null) guideStep == GuideStep.CONTROLS else !mediaVolume.isFixed,
+                                palette = palette,
+                                modifier = stickerSurface.bounds(ShellSurface.Part.VOLUME)
+                                    .guideControlHighlight(guideStep == GuideStep.CONTROLS, round = false),
                                 design = volumeControlSettings.design, active = volumeVisibility.visible,
                                 digitalStyle = volumeControlSettings.digitalStyle, indicatorArgb = volumeControlSettings.indicatorArgb,
                                 illumination = volumeControlSettings.illumination, idleOpacity = volumeControlSettings.idleOpacity,
                                 accent = hardwareAccent, onInteraction = volumeVisibility::interaction, onChange = { fraction ->
                                 volumeVisibility.adjusted()
-                                val current = graph.volume.state.value
-                                graph.volume.step((fraction * current.max).roundToInt() - current.level)
+                                if (practice != null) {
+                                    practice.volume.set(fraction)
+                                } else {
+                                    val current = graph.volume.state.value
+                                    graph.volume.step((fraction * current.max).roundToInt() - current.level)
+                                }
                             })
                         },
                         screen = {
-                          CompositionLocalProvider(LocalAlbumTone provides displayTone) {
+                          if (practice != null) {
+                            GuideDisplay(
+                                guide, practice, graph.library, guideStickers, practiceEditor,
+                                onSticker = ::placeGuideSticker,
+                                onPinchDemo = { if (space.phase == SpacePhase.NORMAL) space.enter() else space.leave() },
+                                onPhoto = { pickGuidePhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            )
+                          } else CompositionLocalProvider(LocalAlbumTone provides displayTone) {
                             // Booting and on are one screen (D-102): the menu is there behind the boot, which
                             // dives through its mark into it, so the hand-over is one continuous move.
                             AnimatedContent(
@@ -799,16 +869,25 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                         wheel = { diameter ->
                             WheelKeyboard(keyboard, diameter, palette, surface = stickerSurface) {
                                 PodWheel(
-                                    onInput = { router.dispatch(it) },
+                                    onInput = { input ->
+                                        if (guideStep == GuideStep.PINCH && space.phase == SpacePhase.PHYSICAL &&
+                                            input == PodiumInput.Press(WheelButton.MENU)
+                                        ) space.leave()
+                                        else if (practice != null) practice.input(input)
+                                        else router.dispatch(input)
+                                    },
+                                    modifier = Modifier.guideWheelHighlight(guideStep),
                                     diameter = diameter,
-                                    isPlaying = snapshot.intent == PlayIntent.PLAY,
+                                    isPlaying = (practice?.player?.snapshot?.collectAsStateWithLifecycle()?.value ?: snapshot).intent == PlayIntent.PLAY,
                                     palette = palette,
                                     centerDoubleTapTarget = {
-                                        if (navigator.current == Dest.NowPlaying && overlay.menu == null) router.centerDoubleTap
+                                        if (practice != null) practice.router.centerDoubleTap.takeIf { guideStep == GuideStep.CONTEXT }
+                                        else if (navigator.current == Dest.NowPlaying && overlay.menu == null) router.centerDoubleTap
                                         else null
                                     },
                                     onCenterContact = {
-                                        if (navigator.current == Dest.NowPlaying && overlay.menu == null) router.contactCenter()
+                                        if (practice != null) practice.router.contactCenter()
+                                        else if (navigator.current == Dest.NowPlaying && overlay.menu == null) router.contactCenter()
                                     },
                                 )
                             }
@@ -816,13 +895,30 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
                         keyboardOpen = keyboard.isOpen,
                         immersive = graph.deviceSettings.immersive.collectAsStateWithLifecycle().value,
                         powerButton = {
-                            PowerButton(on = power != Power.OFF, palette = palette, onToggle = onReturn, description = uiText("Open Modern Mode"))
+                            PowerButton(
+                                on = power != Power.OFF && practice?.displayOff != true,
+                                palette = palette,
+                                onToggle = { if (guideVisible) guide.tryModern(onGuideModern) else onReturn() },
+                                modifier = Modifier.guideControlHighlight(guideStep == GuideStep.INTERFACES, round = true),
+                                description = if (guideStep == GuideStep.INTERFACES) {
+                                    androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_modes)
+                                } else uiText("Open Modern Mode"),
+                            )
                         },
                         indicators = {
                             val battery by graph.battery.collectAsStateWithLifecycle()
                             StatusLeds(battery, DiskActivity.pulses, palette)
                         },
                     )
+                    if (guideStickers != null && practiceEditor != null) {
+                        guidePhoto?.let { uri ->
+                            StickerMaker(
+                                source = uri, cutter = graph.cutter, store = guideStickers,
+                                onSaved = { guidePhoto = null; placeGuideSticker(it.id) },
+                                onCancel = { guidePhoto = null },
+                            )
+                        }
+                    }
                 },
             )
           }
@@ -831,7 +927,6 @@ private fun PodiumAppContent(graph: AppGraph, onSourceAction: (CapabilityAction)
          }
          }
          }
-          GuideTour(guide, palette)
          }
         }
     }

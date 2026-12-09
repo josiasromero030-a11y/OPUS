@@ -19,6 +19,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.importer.LinkSource
+import com.mochyy.mochymusic.importer.PlaylistFileFormat
+import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.ui.screens.library.buttonText
+import com.mochyy.mochymusic.ui.screens.library.showPlaylistFileSheet
 import com.mochyy.mochymusic.importer.account.AccountService
 import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
@@ -32,6 +36,7 @@ fun ImportProvidersScreen(
     viewModel: ImportSyncViewModel = hiltViewModel(),
 ) {
     var linkSource by rememberSaveable { mutableStateOf<LinkSource?>(null) }
+    val popup = LocalMenuState.current
 
     // some file managers label .csv as text/plain or octet-stream, so don't filter too hard
     val backupPicker =
@@ -117,6 +122,18 @@ fun ImportProvidersScreen(
                         onClick = { navController.navigate(ImportTuneMyMusicRoute) },
                     ),
                 ),
+        )
+
+        SettingsGroup(
+            style = SettingsGroupStyle.Grouped,
+            items = PlaylistFileFormat.entries.map { format ->
+                SettingsItem(
+                    title = { Text(stringResource(format.buttonText)) },
+                    icon = painterResource(R.drawable.library_music),
+                    iconShape = CircleShape,
+                    onClick = { popup.showPlaylistFileSheet(format) },
+                )
+            },
         )
 
         Spacer(Modifier.height(16.dp))

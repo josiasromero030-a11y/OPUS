@@ -1481,6 +1481,8 @@ class MainActivity : ComponentActivity() {
                                 database = database,
                                 connection = connection,
                                 onClose = { setVintageMode(false) },
+                                // Practice retains the chosen launch interface if the user leaves the tour in Modern.
+                                onGuideModern = { vintageOpen = false },
                                 onModernRoute = { route ->
                                     pendingModernRoute = route
                                     setVintageMode(false)
