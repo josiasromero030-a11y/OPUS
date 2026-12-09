@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Bertsioaren oharrak</string>
+    <string name="opus_installed_notes_unpublished">Bertsio hau ez da GitHuben argitaratu.</string>
+    <string name="opus_installed_notes_empty">Argitalpen honek ez du oharrik.</string>
+    <string name="opus_new_playlist">Erreprodukzio-zerrenda berria</string>
+    <string name="opus_choose_playlist_cover">Aukeratu azala</string>
+</resources>

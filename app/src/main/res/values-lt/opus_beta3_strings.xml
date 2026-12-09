@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Laidos pastabos</string>
+    <string name="opus_installed_notes_unpublished">Ši versija nepaskelbta „GitHub“.</string>
+    <string name="opus_installed_notes_empty">Ši laida neturi pastabų.</string>
+    <string name="opus_new_playlist">Naujas grojaraštis</string>
+    <string name="opus_choose_playlist_cover">Pasirinkti viršelį</string>
+</resources>

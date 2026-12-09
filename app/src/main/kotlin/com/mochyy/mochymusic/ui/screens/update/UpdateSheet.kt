@@ -78,6 +78,8 @@ import androidx.core.graphics.drawable.toBitmap
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
 import androidx.compose.runtime.collectAsState
+import com.mochyy.mochymusic.core.updater.InstalledReleaseNotes
+import com.mochyy.mochymusic.core.updater.fetchInstalledReleaseNotes
 import com.mochyy.mochymusic.core.updater.checkOpusUpdate
 import com.mochyy.mochymusic.core.updater.installedUpdateChannel
 import com.mochyy.mochymusic.core.updater.opusUpdateState
@@ -96,6 +98,7 @@ import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.player.menu.MenuSurface
 import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
@@ -232,6 +235,13 @@ private fun ColumnScope.UpdateSheetContent(
                 state = state,
                 onUpdate = { popup.showUpdateDetailSheet(it) },
                 onRetry = checkAgain,
+            )
+
+            Spacer(Modifier.height(8.dp))
+            ActionRow(
+                icon = R.drawable.podium_note,
+                label = stringResource(R.string.opus_installed_notes),
+                onClick = { popup.show { InstalledNotesContent(onBack = popup::dismiss) } },
             )
 
             Spacer(Modifier.height(22.dp))
@@ -472,6 +482,96 @@ private fun ActionRow(
         )
         if (hint != null) {
             Text(hint, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = hintColor.copy(alpha = contentAlpha))
+        }
+    }
+}
+
+private sealed interface NotesState {
+    data object Loading : NotesState
+    data object Unpublished : NotesState
+    data object Failed : NotesState
+    data class Published(val notes: InstalledReleaseNotes) : NotesState
+}
+
+@Composable
+private fun InstalledNotesContent(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val installed = BuildConfig.VERSION_NAME
+    var attempt by remember { mutableStateOf(0) }
+    var state by remember { mutableStateOf<NotesState>(NotesState.Loading) }
+    LaunchedEffect(attempt) {
+        state = NotesState.Loading
+        state = try {
+            fetchInstalledReleaseNotes(installed)?.let { NotesState.Published(it) } ?: NotesState.Unpublished
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            NotesState.Failed
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(top = sheetHandleRoom(), bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onBack).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(painterResource(R.drawable.arrow_back), stringResource(R.string.update_back_desc))
+            Text(
+                "${stringResource(R.string.app_name)} $installed",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            ChannelBadge()
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .background(MenuRowSurface).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                stringResource(R.string.update_changelog),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            val shown = state
+            if (shown is NotesState.Published && shown.notes.markdown.isNotBlank()) {
+                ChangelogMarkdown(
+                    markdown = shown.notes.markdown,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    strongColor = MaterialTheme.colorScheme.onSurface,
+                )
+            } else {
+                Text(
+                    stringResource(
+                        when (shown) {
+                            NotesState.Loading -> R.string.loading_changelog
+                            NotesState.Unpublished -> R.string.opus_installed_notes_unpublished
+                            NotesState.Failed -> R.string.error_loading_changelog
+                            is NotesState.Published -> R.string.opus_installed_notes_empty
+                        },
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        when (val shown = state) {
+            is NotesState.Published -> ActionRow(
+                icon = R.drawable.web_link,
+                label = stringResource(R.string.update_open_web),
+                onClick = { context.openUrl(shown.notes.url) },
+            )
+            NotesState.Unpublished, NotesState.Failed -> ActionRow(
+                icon = R.drawable.podium_retry,
+                label = stringResource(R.string.update_action_try_again),
+                onClick = { attempt++ },
+            )
+            NotesState.Loading -> Unit
         }
     }
 }

@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">הערות גרסה</string>
+    <string name="opus_installed_notes_unpublished">גרסה זו טרם פורסמה ב-GitHub.</string>
+    <string name="opus_installed_notes_empty">אין הערות לגרסה זו.</string>
+    <string name="opus_new_playlist">פלייליסט חדש</string>
+    <string name="opus_choose_playlist_cover">בחירת תמונת שער</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">릴리스 노트</string>
+    <string name="opus_installed_notes_unpublished">이 버전은 GitHub에 게시되지 않았습니다.</string>
+    <string name="opus_installed_notes_empty">이 릴리스에는 노트가 없습니다.</string>
+    <string name="opus_new_playlist">새 재생목록</string>
+    <string name="opus_choose_playlist_cover">표지 선택</string>
+</resources>

@@ -5,6 +5,7 @@ import com.mochyy.mochymusic.R
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.media.SoundPool
 import android.os.SystemClock
 import app.podium.core.interaction.Clicker
@@ -19,19 +20,16 @@ import kotlinx.coroutines.CompletableDeferred
 class DeviceSounds(context: Context) : Clicker {
 
     private val audio = context.getSystemService(AudioManager::class.java)
-    private val pool = SoundPool.Builder()
-        .setMaxStreams(4)
-        .setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build(),
-        )
+    private val attributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+    private val pool = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(attributes)
         .build()
 
     private val loaded = HashSet<Int>()
     private val chordReady = CompletableDeferred<Boolean>()
-    private val chord: Int
+    private var chord: MediaPlayer? = null
     private val click: Int
     private val press: Int
     private var lastTickAt = 0L
@@ -39,17 +37,44 @@ class DeviceSounds(context: Context) : Clicker {
     init {
         pool.setOnLoadCompleteListener { _, id, status ->
             if (status == 0) synchronized(loaded) { loaded += id }
-            if (id == chord) chordReady.complete(status == 0)
         }
-        chord = pool.load(context, R.raw.vintage_podium_boot, 1)
         click = pool.load(context, R.raw.vintage_podium_click, 1)
         press = pool.load(context, R.raw.vintage_podium_press, 1)
+        // Keep the five-second recording independent of the wheel's short, competing streams.
+        val player = MediaPlayer()
+        chord = player
+        try {
+            player.setAudioAttributes(attributes)
+            context.resources.openRawResourceFd(R.raw.vintage_podium_boot).use { file ->
+                player.setDataSource(file.fileDescriptor, file.startOffset, file.length)
+            }
+            player.setOnPreparedListener { chordReady.complete(true) }
+            player.setOnCompletionListener { releaseChord() }
+            player.setOnErrorListener { _, _, _ ->
+                releaseChord()
+                true
+            }
+            player.prepareAsync()
+        } catch (failure: java.io.IOException) {
+            android.util.Log.w("OpusVintageBoot", "Cannot prepare startup sound", failure)
+            releaseChord()
+        } catch (failure: IllegalStateException) {
+            android.util.Log.w("OpusVintageBoot", "Cannot prepare startup sound", failure)
+            releaseChord()
+        }
     }
 
     suspend fun prepareChord(): Boolean = audible() && chordReady.await()
 
     fun playChord() {
-        if (audible() && isLoaded(chord)) play(chord, CHORD_VOLUME)
+        if (audible()) {
+            try {
+                chord?.start()
+            } catch (failure: IllegalStateException) {
+                android.util.Log.w("OpusVintageBoot", "Cannot play startup sound", failure)
+                releaseChord()
+            }
+        }
     }
 
     /** A detent. Rate-limited: a fast spin is a purr, not a pile-up. */
@@ -64,7 +89,16 @@ class DeviceSounds(context: Context) : Clicker {
         if (audible() && isLoaded(press)) play(press, PRESS_VOLUME)
     }
 
-    fun close() = pool.release()
+    fun close() {
+        releaseChord()
+        pool.release()
+    }
+
+    private fun releaseChord() {
+        chord?.release()
+        chord = null
+        chordReady.complete(false)
+    }
 
     private fun audible() = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL
 
@@ -75,7 +109,6 @@ class DeviceSounds(context: Context) : Clicker {
     }
 
     private companion object {
-        const val CHORD_VOLUME = 1f
         const val CLICK_VOLUME = 0.45f
         const val PRESS_VOLUME = 0.55f
         const val MIN_TICK_INTERVAL_MS = 24L

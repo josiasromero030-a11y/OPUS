@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Ghi chú phát hành</string>
+    <string name="opus_installed_notes_unpublished">Phiên bản này chưa được phát hành trên GitHub.</string>
+    <string name="opus_installed_notes_empty">Bản phát hành này không có ghi chú.</string>
+    <string name="opus_new_playlist">Danh sách phát mới</string>
+    <string name="opus_choose_playlist_cover">Chọn ảnh bìa</string>
+</resources>

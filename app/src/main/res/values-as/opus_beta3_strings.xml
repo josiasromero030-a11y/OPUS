@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">সংস্কৰণৰ টোকা</string>
+    <string name="opus_installed_notes_unpublished">এই সংস্কৰণটো GitHub-ত প্ৰকাশ কৰা হোৱা নাই।</string>
+    <string name="opus_installed_notes_empty">এই সংস্কৰণৰ কোনো টোকা নাই।</string>
+    <string name="opus_new_playlist">নতুন প্লেলিষ্ট</string>
+    <string name="opus_choose_playlist_cover">বেটুপাত বাছক</string>
+</resources>

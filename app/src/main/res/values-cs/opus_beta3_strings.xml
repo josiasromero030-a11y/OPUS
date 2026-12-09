@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Poznámky k vydání</string>
+    <string name="opus_installed_notes_unpublished">Tato verze nebyla vydána na GitHubu.</string>
+    <string name="opus_installed_notes_empty">Toto vydání nemá žádné poznámky.</string>
+    <string name="opus_new_playlist">Nový seznam skladeb</string>
+    <string name="opus_choose_playlist_cover">Vybrat obal</string>
+</resources>

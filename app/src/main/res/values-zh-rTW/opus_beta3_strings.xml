@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">版本說明</string>
+    <string name="opus_installed_notes_unpublished">此版本尚未在 GitHub 上發布。</string>
+    <string name="opus_installed_notes_empty">此版本沒有發行說明。</string>
+    <string name="opus_new_playlist">新增播放清單</string>
+    <string name="opus_choose_playlist_cover">選擇封面</string>
+</resources>

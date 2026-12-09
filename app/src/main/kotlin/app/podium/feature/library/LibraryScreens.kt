@@ -95,6 +95,8 @@ fun MusicScreen(
     repository: LibraryRepository,
     onCoverFlow: () -> Unit,
     onAlbums: () -> Unit,
+    onArtists: () -> Unit,
+    onPlaylists: () -> Unit,
     onSongs: () -> Unit,
     onSourceAction: (CapabilityAction) -> Unit,
 ) {
@@ -108,6 +110,8 @@ fun MusicScreen(
         actions.forEach { add(MenuEntry(it.note, MenuPreview.None, { onSourceAction(it.action) }, leading = PodiumSymbol.Lock, chevron = false)) }
         add(MenuEntry("Cover Flow", MenuPreview.Carousel(albumArt), onCoverFlow))
         add(MenuEntry("Collections", MenuPreview.Artwork(albumArt), onAlbums))
+        add(MenuEntry("Artists", MenuPreview.None, onArtists))
+        add(MenuEntry("Playlists", MenuPreview.None, onPlaylists))
         add(MenuEntry("Songs", MenuPreview.Artwork(songArt), onSongs))
     }
     PaperMenu(entries, "music")

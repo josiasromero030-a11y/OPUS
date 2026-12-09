@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">வெளியீட்டுக் குறிப்புகள்</string>
+    <string name="opus_installed_notes_unpublished">இந்தப் பதிப்பு GitHub இல் வெளியிடப்படவில்லை.</string>
+    <string name="opus_installed_notes_empty">இந்த வெளியீட்டிற்கான குறிப்புகள் இல்லை.</string>
+    <string name="opus_new_playlist">புதிய பாடல் பட்டியல்</string>
+    <string name="opus_choose_playlist_cover">அட்டைப் படத்தைத் தேர்ந்தெடு</string>
+</resources>

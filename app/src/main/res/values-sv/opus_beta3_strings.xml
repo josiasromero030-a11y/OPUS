@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Versionsinformation</string>
+    <string name="opus_installed_notes_unpublished">Den här versionen har inte publicerats på GitHub.</string>
+    <string name="opus_installed_notes_empty">Det finns inga anteckningar för den här versionen.</string>
+    <string name="opus_new_playlist">Ny spellista</string>
+    <string name="opus_choose_playlist_cover">Välj omslag</string>
+</resources>

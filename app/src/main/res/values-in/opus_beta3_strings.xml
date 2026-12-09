@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Catatan rilis</string>
+    <string name="opus_installed_notes_unpublished">Versi ini belum dipublikasikan di GitHub.</string>
+    <string name="opus_installed_notes_empty">Rilis ini tidak memiliki catatan.</string>
+    <string name="opus_new_playlist">Playlist baru</string>
+    <string name="opus_choose_playlist_cover">Pilih sampul</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Julkaisutiedot</string>
+    <string name="opus_installed_notes_unpublished">Tätä versiota ei ole julkaistu GitHubissa.</string>
+    <string name="opus_installed_notes_empty">Tällä versiolla ei ole julkaisutietoja.</string>
+    <string name="opus_new_playlist">Uusi soittolista</string>
+    <string name="opus_choose_playlist_cover">Valitse kansikuva</string>
+</resources>

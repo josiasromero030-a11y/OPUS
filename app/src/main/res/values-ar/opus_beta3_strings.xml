@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">ملاحظات الإصدار</string>
+    <string name="opus_installed_notes_unpublished">لم يُنشر هذا الإصدار على GitHub.</string>
+    <string name="opus_installed_notes_empty">لا توجد ملاحظات لهذا الإصدار.</string>
+    <string name="opus_new_playlist">قائمة تشغيل جديدة</string>
+    <string name="opus_choose_playlist_cover">اختيار الغلاف</string>
+</resources>

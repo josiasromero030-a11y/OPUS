@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">সংস্করণের নোট</string>
+    <string name="opus_installed_notes_unpublished">এই সংস্করণটি GitHub-এ প্রকাশিত হয়নি।</string>
+    <string name="opus_installed_notes_empty">এই সংস্করণের কোনো নোট নেই।</string>
+    <string name="opus_new_playlist">নতুন প্লেলিস্ট</string>
+    <string name="opus_choose_playlist_cover">প্রচ্ছদ বেছে নিন</string>
+</resources>

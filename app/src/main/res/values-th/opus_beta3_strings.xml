@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">บันทึกประจำรุ่น</string>
+    <string name="opus_installed_notes_unpublished">รุ่นนี้ยังไม่ได้เผยแพร่บน GitHub</string>
+    <string name="opus_installed_notes_empty">รุ่นนี้ไม่มีบันทึก</string>
+    <string name="opus_new_playlist">เพลย์ลิสต์ใหม่</string>
+    <string name="opus_choose_playlist_cover">เลือกภาพปก</string>
+</resources>

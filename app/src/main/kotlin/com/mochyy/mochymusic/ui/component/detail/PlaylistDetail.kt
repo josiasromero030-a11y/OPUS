@@ -92,15 +92,12 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -301,41 +298,6 @@ fun playlistCoverHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.6
  * going soft as you scroll, then fading out), and runs the top bar where a small copy of the cover
  * springs out of the back button once the header has scrolled away.
  */
-/** Lazy lists expose a whole-list pixel estimate, with exact start and end bounds. */
-private fun LazyListState.collectionTravelProgress(): Float {
-    if (!canScrollBackward) return 0f
-    if (!canScrollForward) return 1f
-    val indicator = scrollIndicatorState ?: return 0f
-    val content = indicator.contentSize
-    val viewport = indicator.viewportSize
-    val offset = indicator.scrollOffset
-    if (content == Int.MAX_VALUE || offset == Int.MAX_VALUE || viewport <= 0 || content <= viewport) return 0f
-    return (offset.toFloat() / (content - viewport)).coerceIn(0f, 1f)
-}
-
-@Composable
-private fun rememberScrollArtworkFade(listState: LazyListState, threshold: Float): State<Float> {
-    val target = remember(listState, threshold) {
-        derivedStateOf { smoothstep(threshold, 1f, listState.collectionTravelProgress()) }
-    }
-    val fade = remember(target) { mutableFloatStateOf(target.value) }
-    LaunchedEffect(target) {
-        snapshotFlow { target.value }.collect {
-            var previousFrame = withFrameNanos { it }
-            while (kotlin.math.abs(target.value - fade.floatValue) > 0.0005f) {
-                val frame = withFrameNanos { it }
-                // Lazy lists revise the estimated total when differently sized rows enter view.
-                // Follow the live target without restarting an animation on each scroll event.
-                val fraction = 1f - kotlin.math.exp(-(frame - previousFrame) / 40_000_000f)
-                fade.floatValue += (target.value - fade.floatValue) * fraction
-                previousFrame = frame
-            }
-            fade.floatValue = target.value
-        }
-    }
-    return fade
-}
-
 @Composable
 fun PlaylistDetailScaffold(
     sharedElementKey: String?,
@@ -373,8 +335,8 @@ fun PlaylistDetailScaffold(
     collectionTitle: String? = null,
     isAlbum: Boolean = false,
     shareText: String? = null,
-    // Optional full-list threshold for the artwork only. Header collapse still uses header travel.
-    artworkFadeStart: Float? = null,
+    // Fade the artwork field with the same header travel used by Liked Songs.
+    fadeArtworkToSurface: Boolean = false,
     interpolateLikedForeground: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
@@ -471,12 +433,10 @@ fun PlaylistDetailScaffold(
         }
     }
 
-    val fade = if (artworkFadeStart != null) {
-        rememberScrollArtworkFade(lazyListState, artworkFadeStart)
-    } else {
-        remember(scrollProgress) { derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) } }
+    val fade = remember(scrollProgress) {
+        derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) }
     }
-    val fieldShade = if (artworkFadeStart != null) 1f else 0f
+    val fieldShade = if (fadeArtworkToSurface) 1f else 0f
     val background = remember(artworkBase, fade, pageSurface, vintageChrome, fieldShade) {
         derivedStateOf {
             if (vintageChrome != null) androidx.compose.ui.graphics.lerp(vintageChrome, pageSurface, fade.value * fieldShade)
@@ -484,8 +444,8 @@ fun PlaylistDetailScaffold(
         }
     }
     val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
-    DarkArtworkSystemBars(fieldUrl != null && (artworkFadeStart == null || darkTheme || darkStatusSurface))
-    val interpolateForeground = interpolateLikedForeground || artworkFadeStart != null
+    DarkArtworkSystemBars(fieldUrl != null && (!fadeArtworkToSurface || darkTheme || darkStatusSurface))
+    val interpolateForeground = interpolateLikedForeground || fadeArtworkToSurface
     val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
         derivedStateOf {
             when {
@@ -590,19 +550,19 @@ fun PlaylistDetailScaffold(
                     coverUrl = coverUrl,
                     cover = cover,
                     coverHeight = coverHeight,
-                    scrollProgress = { maxOf(if (artworkFadeStart == null) scrollProgress.value else fade.value, searchSoftness) },
+                    scrollProgress = { maxOf(if (!fadeArtworkToSurface) scrollProgress.value else fade.value, searchSoftness) },
                     background = background,
                     bottomColor = surfaceColor.takeUnless { darkTheme },
-                    continuousFade = artworkFadeStart != null,
+                    continuousFade = fadeArtworkToSurface,
                 )
             } else if (classicBackdrop) {
                 PlaylistClassicBackdrop(
                     coverUrl = coverUrl,
                     cover = cover,
                     height = classicHeaderHeight,
-                    scrollProgress = { maxOf(if (artworkFadeStart == null) scrollProgress.value else fade.value, searchSoftness) },
+                    scrollProgress = { maxOf(if (!fadeArtworkToSurface) scrollProgress.value else fade.value, searchSoftness) },
                     background = background,
-                    continuousFade = artworkFadeStart != null,
+                    continuousFade = fadeArtworkToSurface,
                 )
             }
 
@@ -1157,6 +1117,7 @@ fun PlaylistHeader(
     actionsEnd: (@Composable () -> Unit)? = null,
     shuffleSelected: Boolean? = null,
     actionOpacity: Float = 1f,
+    aboveActions: (@Composable () -> Unit)? = null,
 ) {
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
     val framedCover = LocalPlaylistFramedCover.current
@@ -1228,6 +1189,10 @@ fun PlaylistHeader(
                 )
             }
             Spacer(Modifier.height(16.dp))
+            if (aboveActions != null) {
+                aboveActions()
+                Spacer(Modifier.height(10.dp))
+            }
             val actions: @Composable () -> Unit = {
                 if (onPlayClick != null) {
                     PlayPill(isPlaying = isPlaying, onClick = onPlayClick, fillOpacity = actionOpacity)

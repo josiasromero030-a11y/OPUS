@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">یادداشت‌های انتشار</string>
+    <string name="opus_installed_notes_unpublished">این نسخه در GitHub منتشر نشده است.</string>
+    <string name="opus_installed_notes_empty">این انتشار یادداشتی ندارد.</string>
+    <string name="opus_new_playlist">فهرست پخش جدید</string>
+    <string name="opus_choose_playlist_cover">انتخاب جلد</string>
+</resources>

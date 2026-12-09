@@ -233,6 +233,10 @@ interface DatabaseDao {
     fun albumSongs(albumId: String): Flow<List<Song>>
 
     @Transaction
+    @Query("SELECT * FROM song WHERE albumId = :albumId AND inLibrary IS NOT NULL ORDER BY rowId")
+    fun librarySongsWithAlbum(albumId: String): Flow<List<Song>>
+
+    @Transaction
     @Query("SELECT * FROM playlist_song_map WHERE playlistId = :playlistId ORDER BY position")
     fun playlistSongs(playlistId: String): Flow<List<PlaylistSong>>
 
@@ -1835,7 +1839,7 @@ interface DatabaseDao {
     @Query(
         "SELECT imported_song.source AS source, album.thumbnailUrl AS thumbnailUrl FROM imported_song " +
             "JOIN song ON song.id = imported_song.songId JOIN album ON album.id = song.albumId " +
-            "WHERE song.inLibrary IS NOT NULL OR song.liked " +
+            "WHERE album.bookmarkedAt IS NOT NULL AND (song.inLibrary IS NOT NULL OR song.liked) " +
             "GROUP BY imported_song.source, album.id ORDER BY MAX(imported_song.importedAt) DESC"
     )
     fun importedAlbumRows(): Flow<List<ImportedAlbumRow>>
@@ -1843,7 +1847,8 @@ interface DatabaseDao {
     @Transaction
     @SuppressWarnings(RoomWarnings.QUERY_MISMATCH)
     @Query(
-        "SELECT * FROM album WHERE EXISTS(SELECT 1 FROM song JOIN imported_song ON imported_song.songId = song.id " +
+        "SELECT * FROM album WHERE bookmarkedAt IS NOT NULL " +
+            "AND EXISTS(SELECT 1 FROM song JOIN imported_song ON imported_song.songId = song.id " +
             "WHERE song.albumId = album.id AND imported_song.source = :source " +
             "AND (song.inLibrary IS NOT NULL OR song.liked)) ORDER BY title"
     )

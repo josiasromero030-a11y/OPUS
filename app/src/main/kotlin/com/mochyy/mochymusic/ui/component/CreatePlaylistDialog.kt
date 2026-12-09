@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.component
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +48,7 @@ fun CreatePlaylistDialog(
     onPlaylistCreated: ((String) -> Unit)? = null,
     topSongId: String? = null,
     topSongArtworkUrl: String? = null,
+    compact: Boolean = false,
 ) {
     val menuState = LocalMenuState.current
     val database = LocalDatabase.current
@@ -81,13 +83,14 @@ fun CreatePlaylistDialog(
                 SheetPillButton(
                     text = stringResource(if (form.busy) R.string.pc_creating else R.string.pc_create_playlist),
                     enabled = form.name.isNotBlank() && !form.busy,
-                    onClick = {
+                    onClick = create@{
+                        val name = form.name.trim()
+                        if (form.busy || name.isEmpty()) return@create
                         form.busy = true
                         // Nothing may close the sheet under the work below.
                         sheet?.setLocked(true)
                         scope.launch(Dispatchers.IO) {
                             try {
-                                val name = form.name.trim()
                                 val browseId = when {
                                     form.sync && signedIn ->
                                         // a failed YouTube create still leaves the user a local playlist
@@ -120,7 +123,7 @@ fun CreatePlaylistDialog(
                                     thumbnailUrl = cover,
                                     description = form.description.trim().ifBlank { null },
                                 )
-                                database.query { insert(playlist) }
+                                database.withTransaction { insert(playlist) }
 
                                 withContext(Dispatchers.Main) {
                                     currentOnCreated?.invoke(playlistId)
@@ -143,44 +146,51 @@ fun CreatePlaylistDialog(
                 currentOnDismiss()
             },
         ) {
-            PlaylistFormContent(
-                form = form,
-                seed = playlistId,
-                artworkUrl = topSongArtworkUrl,
-                startPage = 0,
-                existingImage = null,
-                keepAllowed = false,
-                extra = if (allowSyncing) {
-                    {
-                        val ctx = LocalContext.current
-                        SheetOptionRow(
-                            title = stringResource(R.string.sync_playlist),
-                            subtitle = stringResource(R.string.allows_for_sync_witch_youtube),
-                            leading = { SheetIcon(R.drawable.sync) },
-                            trailing = {
-                                AppSwitch(
-                                    checked = form.sync,
-                                    onCheckedChange = null,
-                                )
-                            },
-                            onClick = {
-                                if (form.sync) {
-                                    // switching off is always allowed
-                                    form.sync = false
-                                } else if (!signedIn) {
-                                    Toast.makeText(ctx, ctx.getString(R.string.not_logged_in_youtube), Toast.LENGTH_SHORT).show()
-                                } else if (!ctx.isSyncEnabled()) {
-                                    Toast.makeText(ctx, ctx.getString(R.string.sync_disabled), Toast.LENGTH_SHORT).show()
-                                } else {
-                                    form.sync = true
-                                }
-                            },
-                        )
-                    }
-                } else {
-                    null
-                },
-            )
+            val syncOption: (@Composable ColumnScope.() -> Unit)? = if (allowSyncing && (!compact || signedIn)) {
+                {
+                    val ctx = LocalContext.current
+                    SheetOptionRow(
+                        title = stringResource(R.string.sync_playlist),
+                        subtitle = stringResource(R.string.allows_for_sync_witch_youtube),
+                        leading = { SheetIcon(R.drawable.sync) },
+                        trailing = { AppSwitch(checked = form.sync, onCheckedChange = null) },
+                        enabled = !form.busy,
+                        onClick = {
+                            if (form.sync) {
+                                form.sync = false
+                            } else if (!signedIn) {
+                                Toast.makeText(ctx, ctx.getString(R.string.not_logged_in_youtube), Toast.LENGTH_SHORT).show()
+                            } else if (!ctx.isSyncEnabled()) {
+                                Toast.makeText(ctx, ctx.getString(R.string.sync_disabled), Toast.LENGTH_SHORT).show()
+                            } else {
+                                form.sync = true
+                            }
+                        },
+                    )
+                }
+            } else {
+                null
+            }
+            if (compact) {
+                CompactPlaylistForm(
+                    form = form,
+                    seed = playlistId,
+                    artworkUrl = topSongArtworkUrl,
+                    popup = menuState,
+                    onBack = { if (!form.busy) sheet?.dismiss() },
+                    extra = syncOption,
+                )
+            } else {
+                PlaylistFormContent(
+                    form = form,
+                    seed = playlistId,
+                    artworkUrl = topSongArtworkUrl,
+                    startPage = 0,
+                    existingImage = null,
+                    keepAllowed = false,
+                    extra = syncOption,
+                )
+            }
         }
         // The caller took the dialog away with the sheet still up: take the sheet away with it.
         onDispose { if (!closed) sheet?.dismiss() }

@@ -198,7 +198,7 @@ internal class OpusOnline(
     override fun setLiked(track: Track, liked: Boolean) = favorites.setLiked(track.id, liked)
 
     override val playlists = localPlaylists.playlists.map { rows ->
-        rows.orEmpty().map { OnlinePlaylist(it.id, it.name, it.trackCount, it.coverKey) }
+        rows.orEmpty().filter { it.editable }.map { OnlinePlaylist(it.id, it.name, it.trackCount, it.coverKey) }
     }
     override fun playlist(id: String) = localPlaylists.playlist(id).map { detail ->
         detail?.let {

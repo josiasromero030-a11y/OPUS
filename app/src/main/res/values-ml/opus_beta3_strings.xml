@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">പതിപ്പ് കുറിപ്പുകൾ</string>
+    <string name="opus_installed_notes_unpublished">ഈ പതിപ്പ് GitHub-ൽ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</string>
+    <string name="opus_installed_notes_empty">ഈ പതിപ്പിന് കുറിപ്പുകളില്ല.</string>
+    <string name="opus_new_playlist">പുതിയ പ്ലേലിസ്റ്റ്</string>
+    <string name="opus_choose_playlist_cover">കവർ തിരഞ്ഞെടുക്കുക</string>
+</resources>

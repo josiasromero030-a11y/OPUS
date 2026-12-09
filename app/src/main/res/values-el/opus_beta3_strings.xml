@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Σημειώσεις έκδοσης</string>
+    <string name="opus_installed_notes_unpublished">Αυτή η έκδοση δεν έχει δημοσιευτεί στο GitHub.</string>
+    <string name="opus_installed_notes_empty">Δεν υπάρχουν σημειώσεις για αυτή την έκδοση.</string>
+    <string name="opus_new_playlist">Νέα λίστα αναπαραγωγής</string>
+    <string name="opus_choose_playlist_cover">Επιλογή εξωφύλλου</string>
+</resources>

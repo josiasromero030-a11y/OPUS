@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Not lor version</string>
+    <string name="opus_installed_notes_unpublished">Sa version-la pankor pibliye lor GitHub.</string>
+    <string name="opus_installed_notes_empty">Pena not pou sa version-la.</string>
+    <string name="opus_new_playlist">Nouvo playlist</string>
+    <string name="opus_choose_playlist_cover">Swazir kouvertir</string>
+</resources>

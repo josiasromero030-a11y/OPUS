@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Buraxılış qeydləri</string>
+    <string name="opus_installed_notes_unpublished">Bu versiya GitHub-da yayımlanmayıb.</string>
+    <string name="opus_installed_notes_empty">Bu buraxılışın qeydləri yoxdur.</string>
+    <string name="opus_new_playlist">Yeni pleylist</string>
+    <string name="opus_choose_playlist_cover">Üz qabığını seç</string>
+</resources>

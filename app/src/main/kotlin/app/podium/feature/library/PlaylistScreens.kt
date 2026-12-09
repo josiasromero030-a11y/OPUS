@@ -147,6 +147,7 @@ fun PlaylistScreen(
     val loaded = rememberLoaded(repository, playlistId) { repository.playlist(playlistId) }
     val detail = loaded?.value
     val title = detail?.playlist?.name ?: name
+    val editable = detail?.playlist?.editable == true
     val stored = detail?.entries.orEmpty()
     // What the list shows: the stored order, or a move just made until the stored order catches up.
     var placed by remember(stored) { mutableStateOf(stored) }
@@ -169,9 +170,11 @@ fun PlaylistScreen(
             add(PlaylistRow.Play)
             add(PlaylistRow.Shuffle)
         }
-        add(PlaylistRow.AddSongs)
-        add(PlaylistRow.Rename)
-        add(PlaylistRow.Delete)
+        if (editable) {
+            add(PlaylistRow.AddSongs)
+            add(PlaylistRow.Rename)
+            add(PlaylistRow.Delete)
+        }
         entries.forEachIndexed { i, e -> add(PlaylistRow.Song(e, i)) }
     }
     val place: (Long, Int) -> Unit = { entryId, to ->
@@ -216,20 +219,22 @@ fun PlaylistScreen(
                 MenuSpec(
                     track.title,
                     buildList {
-                        add(
-                            MenuAction("Move", enabled = entries.size > 1) {
-                                // Picked up (D-105).
-                                haptics.dragStart()
-                                moving = row.entry.entryId
-                                moveTo = row.index
-                            },
-                        )
-                        add(
-                            MenuAction("Remove from playlist") {
-                                placed = latest.filterNot { it.entryId == row.entry.entryId }
-                                repository.remove(playlistId, row.entry.entryId)
-                            },
-                        )
+                        if (editable) {
+                            add(
+                                MenuAction("Move", enabled = entries.size > 1) {
+                                    // Picked up (D-105).
+                                    haptics.dragStart()
+                                    moving = row.entry.entryId
+                                    moveTo = row.index
+                                },
+                            )
+                            add(
+                                MenuAction("Remove from playlist") {
+                                    placed = latest.filterNot { it.entryId == row.entry.entryId }
+                                    repository.remove(playlistId, row.entry.entryId)
+                                },
+                            )
+                        }
                         add(MenuAction("Play next") { onPlayNext(track) })
                         add(MenuAction("Add to Up Next") { onAddToQueue(track) })
                         if (picker != null) add(MenuAction("Add to playlist") { picker.show(overlay, listOf(track.id)) })

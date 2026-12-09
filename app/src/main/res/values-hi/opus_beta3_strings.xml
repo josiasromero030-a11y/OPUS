@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">रिलीज़ नोट्स</string>
+    <string name="opus_installed_notes_unpublished">यह संस्करण GitHub पर प्रकाशित नहीं हुआ है।</string>
+    <string name="opus_installed_notes_empty">इस रिलीज़ के लिए कोई नोट नहीं है।</string>
+    <string name="opus_new_playlist">नई प्लेलिस्ट</string>
+    <string name="opus_choose_playlist_cover">कवर चुनें</string>
+</resources>

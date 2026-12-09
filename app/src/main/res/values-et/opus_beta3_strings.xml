@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Versioonimärkmed</string>
+    <string name="opus_installed_notes_unpublished">Seda versiooni pole GitHubis avaldatud.</string>
+    <string name="opus_installed_notes_empty">Selle versiooni kohta pole märkmeid.</string>
+    <string name="opus_new_playlist">Uus esitusloend</string>
+    <string name="opus_choose_playlist_cover">Vali kaanepilt</string>
+</resources>

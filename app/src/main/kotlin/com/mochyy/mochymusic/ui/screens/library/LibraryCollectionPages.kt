@@ -4,17 +4,44 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.CreatePlaylistDialog
 import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.menu.AlbumMenu
 import com.mochyy.mochymusic.ui.menu.ArtistMenu
 import com.mochyy.mochymusic.ui.menu.PlaylistMenu
@@ -90,6 +117,10 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
     val title = stringResource(R.string.playlists)
+    var creating by rememberSaveable { mutableStateOf(false) }
+    if (creating) {
+        CreatePlaylistDialog(onDismiss = { creating = false }, compact = true)
+    }
 
     LibraryCollectionPage(
         title = title,
@@ -114,6 +145,53 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
             }
         },
         navController = navController,
-        allowGrid = false,
+        fixedGridColumns = 2,
+        headerActions = {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlaylistAction(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(R.string.create_playlist),
+                    icon = R.drawable.podium_add,
+                    primary = true,
+                    onClick = { creating = true },
+                )
+                PlaylistAction(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(R.string.import_playlist),
+                    icon = R.drawable.library_music,
+                    onClick = { menuState.showLibraryImportSheet() },
+                )
+            }
+        },
     )
+}
+
+
+@Composable
+private fun PlaylistAction(
+    modifier: Modifier,
+    title: String,
+    icon: Int,
+    primary: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val foreground = when {
+        primary -> Color.White
+        LocalOpusDarkTheme.current -> OpusAccent
+        else -> Color(0xFF074975)
+    }
+    Row(
+        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
+            .then(
+                if (primary) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF116AB3), Color(0xFF0B528F))))
+                else Modifier.background(MenuRowSurface),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = foreground, modifier = Modifier.size(17.dp))
+        Text(title, color = foreground, fontSize = 13.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
+    }
 }

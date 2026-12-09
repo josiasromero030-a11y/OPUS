@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Informacje o wydaniu</string>
+    <string name="opus_installed_notes_unpublished">Ta wersja nie została opublikowana w serwisie GitHub.</string>
+    <string name="opus_installed_notes_empty">To wydanie nie zawiera informacji o zmianach.</string>
+    <string name="opus_new_playlist">Nowa playlista</string>
+    <string name="opus_choose_playlist_cover">Wybierz okładkę</string>
+</resources>

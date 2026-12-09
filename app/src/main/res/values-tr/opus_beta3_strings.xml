@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Sürüm notları</string>
+    <string name="opus_installed_notes_unpublished">Bu sürüm GitHub’da yayımlanmadı.</string>
+    <string name="opus_installed_notes_empty">Bu sürüm için not yok.</string>
+    <string name="opus_new_playlist">Yeni oynatma listesi</string>
+    <string name="opus_choose_playlist_cover">Kapak seç</string>
+</resources>

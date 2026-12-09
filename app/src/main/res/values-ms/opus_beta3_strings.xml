@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Nota keluaran</string>
+    <string name="opus_installed_notes_unpublished">Versi ini belum diterbitkan di GitHub.</string>
+    <string name="opus_installed_notes_empty">Keluaran ini tiada nota.</string>
+    <string name="opus_new_playlist">Senarai main baharu</string>
+    <string name="opus_choose_playlist_cover">Pilih kulit</string>
+</resources>

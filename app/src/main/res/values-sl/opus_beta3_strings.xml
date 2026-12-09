@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Opombe ob izdaji</string>
+    <string name="opus_installed_notes_unpublished">Ta različica ni bila objavljena na GitHubu.</string>
+    <string name="opus_installed_notes_empty">Za to izdajo ni opomb.</string>
+    <string name="opus_new_playlist">Nov seznam predvajanja</string>
+    <string name="opus_choose_playlist_cover">Izberi naslovnico</string>
+</resources>

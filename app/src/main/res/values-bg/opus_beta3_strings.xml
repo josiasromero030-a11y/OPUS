@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Бележки за версията</string>
+    <string name="opus_installed_notes_unpublished">Тази версия не е публикувана в GitHub.</string>
+    <string name="opus_installed_notes_empty">Няма бележки за тази версия.</string>
+    <string name="opus_new_playlist">Нов плейлист</string>
+    <string name="opus_choose_playlist_cover">Избор на обложка</string>
+</resources>

@@ -99,6 +99,7 @@ internal fun PlaylistCoverCarousel(
     keepAllowed: Boolean,
     onChoice: (CoverChoice?) -> Unit,
     modifier: Modifier = Modifier,
+    initialImage: Uri? = null,
 ) {
     // The picture card comes first, at the far left, with the generated styles after it. The
     // carousel still opens on the card asked for ([startPage] is a style's ordinal, or the number
@@ -109,7 +110,7 @@ internal fun PlaylistCoverCarousel(
     val firstPage = (if (startPage >= styles.size) imagePage else startPage + 1).coerceIn(0, pageCount - 1)
 
     val scope = rememberCoroutineScope()
-    var picked by remember { mutableStateOf<Uri?>(null) }
+    var picked by remember { mutableStateOf(initialImage) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) picked = uri
     }

@@ -205,7 +205,7 @@ fun AlbumScreen(
     }
 
     PlaylistDetailScaffold(
-        artworkFadeStart = 0.20f,
+        fadeArtworkToSurface = true,
         sharedElementKey = "album-${viewModel.albumId}",
         coverUrl = album?.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
             ?: album?.songs?.firstOrNull { !it.song.thumbnailUrl.isNullOrBlank() }?.song?.thumbnailUrl,

@@ -20,6 +20,7 @@ data class LibraryPlaylist(
     val trackCount: Int,
     val covers: List<String> = emptyList(),
     val coverKey: String? = null,
+    val editable: Boolean = true,
 ) {
     val customArtworkUri: String? get() = PlaylistCovers.uri(coverKey)
     val artworkUris: List<String> get() = customArtworkUri?.let(::listOf) ?: covers
@@ -84,7 +85,7 @@ class PlaylistPicker(
         scope.launch {
             // One indexed read before the menu opens, so each playlist can say whether it has them.
             val holding = repository.playlistsHoldingAll(songs)
-            val playlists = repository.playlists.value.orEmpty()
+            val playlists = repository.playlists.value.orEmpty().filter { it.editable }
             overlay.show(
                 MenuSpec(
                     if (songs.size == 1) "Add to playlist" else "Add ${songs.size} songs to a playlist",

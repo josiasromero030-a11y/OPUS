@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Releaseopmerkingen</string>
+    <string name="opus_installed_notes_unpublished">Deze versie is nog niet gepubliceerd op GitHub.</string>
+    <string name="opus_installed_notes_empty">Deze release bevat geen opmerkingen.</string>
+    <string name="opus_new_playlist">Nieuwe afspeellijst</string>
+    <string name="opus_choose_playlist_cover">Omslag kiezen</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">កំណត់ចំណាំកំណែ</string>
+    <string name="opus_installed_notes_unpublished">កំណែនេះមិនទាន់ត្រូវបានផ្សព្វផ្សាយនៅលើ GitHub ទេ។</string>
+    <string name="opus_installed_notes_empty">កំណែនេះមិនមានកំណត់ចំណាំទេ។</string>
+    <string name="opus_new_playlist">បញ្ជីចាក់ថ្មី</string>
+    <string name="opus_choose_playlist_cover">ជ្រើសរើសគម្រប</string>
+</resources>

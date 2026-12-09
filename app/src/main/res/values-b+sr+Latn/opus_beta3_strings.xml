@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Napomene o izdanju</string>
+    <string name="opus_installed_notes_unpublished">Ova verzija nije objavljena na GitHub-u.</string>
+    <string name="opus_installed_notes_empty">Ovo izdanje nema napomene.</string>
+    <string name="opus_new_playlist">Nova plejlista</string>
+    <string name="opus_choose_playlist_cover">Izaberi naslovnu sliku</string>
+</resources>

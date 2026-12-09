@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -133,7 +134,8 @@ private fun <T> layoutOf(
     items: List<T>,
     toEntry: (T) -> CollectionEntry,
     query: String,
-    grid: Boolean,
+    gridColumns: Int?,
+    continuousGrid: Boolean,
     secondsOf: ((T) -> Int)?,
 ): CollectionLayout<T> {
     val pairs = items.map { it to toEntry(it) }
@@ -146,19 +148,27 @@ private fun <T> layoutOf(
     val sections = indexSections(visible) { it.second.title }
     val rows = ArrayList<CollectionRow<T>>(visible.size + sections.size)
     val firstRowOf = HashMap<String, Int>()
-    sections.forEach { (section, entries) ->
-        firstRowOf[section.key] = rows.size
-        rows += CollectionRow.Letter(section)
-        if (grid) {
-            entries.chunked(GridColumns).forEachIndexed { i, chunk -> rows += CollectionRow.Tiles("t_${section.key}_$i", chunk) }
-        } else {
-            entries.forEach { (item, entry) -> rows += CollectionRow.Single(item, entry) }
+    if (continuousGrid && gridColumns != null) {
+        sections.flatMap { it.second }.chunked(gridColumns).forEach { chunk ->
+            rows += CollectionRow.Tiles("t_${chunk.first().second.id}", chunk)
+        }
+    } else {
+        sections.forEach { (section, entries) ->
+            firstRowOf[section.key] = rows.size
+            rows += CollectionRow.Letter(section)
+            if (gridColumns != null) {
+                entries.chunked(gridColumns).forEachIndexed { i, chunk ->
+                    rows += CollectionRow.Tiles("t_${section.key}_$i", chunk)
+                }
+            } else {
+                entries.forEach { (item, entry) -> rows += CollectionRow.Single(item, entry) }
+            }
         }
     }
     return CollectionLayout(
         rows = rows,
         ordered = sections.flatMap { (_, entries) -> entries.map { it.first } },
-        sections = sections.map { it.first },
+        sections = if (continuousGrid) emptyList() else sections.map { it.first },
         firstRowOf = firstRowOf,
         count = items.size,
         totalSeconds = secondsOf?.let { seconds -> items.sumOf(seconds) } ?: 0,
@@ -180,7 +190,8 @@ fun <T> LibraryCollectionPage(
     onOpen: (item: T, ordered: List<T>) -> Unit,
     onMenu: (T) -> Unit,
     navController: NavController,
-    allowGrid: Boolean = true,
+    fixedGridColumns: Int? = null,
+    headerActions: (@Composable () -> Unit)? = null,
     roundCovers: Boolean = false,
     secondsOf: ((T) -> Int)? = null,
     rowWrapper: @Composable (item: T, row: @Composable () -> Unit) -> Unit = { _, row -> row() },
@@ -191,7 +202,7 @@ fun <T> LibraryCollectionPage(
     val nowPlaying = (playerConnection?.mediaMetadata ?: idle).collectAsState()
     val isPlaying = (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
     val (savedGrid, setGrid) = rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = false)
-    val grid = allowGrid && savedGrid
+    val gridColumns = fixedGridColumns ?: GridColumns.takeIf { savedGrid }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by remember { mutableStateOf(TextFieldValue()) }
     val searchFocus = remember { FocusRequester() }
@@ -200,8 +211,10 @@ fun <T> LibraryCollectionPage(
     // a letter picked on the rail glides in just under the collapsed bar instead of hiding behind it
     val glide = rememberIndexGlide(listState, landing = indexLandingUnderBar())
 
-    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, grid) {
-        value = withContext(Dispatchers.Default) { layoutOf(items, toEntry, query.text, grid, secondsOf) }
+    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, fixedGridColumns) {
+        value = withContext(Dispatchers.Default) {
+            layoutOf(items, toEntry, query.text, gridColumns, fixedGridColumns != null, secondsOf)
+        }
     }
 
     if (searching) {
@@ -259,7 +272,8 @@ fun <T> LibraryCollectionPage(
                         runCatching { searchFocus.requestFocus() }
                     }
                 },
-                actionsEnd = if (allowGrid) ({ ViewSwitch(grid = grid, onChange = setGrid) }) else null,
+                aboveActions = headerActions,
+                actionsEnd = if (fixedGridColumns == null) ({ ViewSwitch(grid = savedGrid, onChange = setGrid) }) else null,
                 below = if (searching) {
                     {
                         GeneratedSearchCapsule(
@@ -317,7 +331,9 @@ fun <T> LibraryCollectionPage(
                 }
                 is CollectionRow.Tiles -> Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp, bottom = 16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = if (fixedGridColumns != null) 20.dp else 30.dp)
+                        .padding(bottom = 16.dp),
                 ) {
                     row.tiles.forEach { (item, entry) ->
                         CollectionTile(
@@ -325,11 +341,12 @@ fun <T> LibraryCollectionPage(
                             round = roundCovers,
                             onClick = { onOpen(item, shown.ordered) },
                             onLongClick = { onMenu(item) },
+                            showMenuButton = fixedGridColumns != null,
                             modifier = Modifier.weight(1f),
                         )
                     }
                     // the last row's tiles stay the size of a full row's
-                    repeat(GridColumns - row.tiles.size) { Spacer(Modifier.weight(1f)) }
+                    repeat((gridColumns ?: GridColumns) - row.tiles.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -382,7 +399,7 @@ private fun ViewSwitchButton(icon: Int, description: String, selected: Boolean, 
     }
 }
 
-// a cover with its name under it, three to a row in the grid
+// A square title card, with the options button when shown in the playlists grid.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CollectionTile(
@@ -391,6 +408,7 @@ internal fun CollectionTile(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showMenuButton: Boolean = false,
 ) {
     val shape = if (round) CircleShape else TileShape
     Column(
@@ -410,12 +428,36 @@ internal fun CollectionTile(
                 .clip(shape)
                 .background(BoneColor),
         ) {
-            AsyncImage(
-                model = entry.thumbnailUrl?.resize(300, 300),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (entry.thumbnailUrl == null && showMenuButton) {
+                Icon(
+                    painterResource(R.drawable.podium_playlist_play),
+                    contentDescription = null,
+                    tint = OpusSecondaryForeground,
+                    modifier = Modifier.align(Alignment.Center).size(38.dp),
+                )
+            } else {
+                AsyncImage(
+                    model = entry.thumbnailUrl?.resize(if (showMenuButton) 480 else 300, if (showMenuButton) 480 else 300),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            if (showMenuButton) {
+                IconButton(onClick = onLongClick, modifier = Modifier.align(Alignment.TopEnd)) {
+                    Box(
+                        modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.72f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.podium_more),
+                            contentDescription = stringResource(R.string.more_options),
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
         }
         Spacer(Modifier.height(6.dp))
         Text(

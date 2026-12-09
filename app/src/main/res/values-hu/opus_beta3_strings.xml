@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Kiadási megjegyzések</string>
+    <string name="opus_installed_notes_unpublished">Ez a verzió még nem jelent meg a GitHubon.</string>
+    <string name="opus_installed_notes_empty">Ehhez a kiadáshoz nincsenek megjegyzések.</string>
+    <string name="opus_new_playlist">Új lejátszási lista</string>
+    <string name="opus_choose_playlist_cover">Borító választása</string>
+</resources>

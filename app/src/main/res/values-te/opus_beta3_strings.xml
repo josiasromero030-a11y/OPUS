@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">విడుదల గమనికలు</string>
+    <string name="opus_installed_notes_unpublished">ఈ వెర్షన్ GitHubలో ప్రచురించబడలేదు.</string>
+    <string name="opus_installed_notes_empty">ఈ విడుదలకు గమనికలు లేవు.</string>
+    <string name="opus_new_playlist">కొత్త ప్లేలిస్ట్</string>
+    <string name="opus_choose_playlist_cover">కవర్ ఎంచుకోండి</string>
+</resources>

@@ -78,7 +78,9 @@ fun BootScreen(
     LaunchedEffect(skip) {
         if (!skip) {
             coroutineScope {
-                val audible = async { withTimeoutOrNull(350) { prepareChime() } == true }
+                // Prepare alongside GIF decoding. Bound only a stalled media service; start the
+                // recording from the first drawn frame, including on a cold start.
+                val audible = async { withTimeoutOrNull(2_000) { prepareChime() } == true }
                 val movie = withContext(Dispatchers.IO) {
                     try {
                         context.assets.open(BOOT_ASSET).use(Movie::decodeStream)

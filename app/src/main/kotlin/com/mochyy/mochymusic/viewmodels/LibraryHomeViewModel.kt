@@ -72,20 +72,12 @@ constructor(
     val songs = database.songs(SongSortType.CREATE_DATE, true)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val artists = combine(
-        database.artistsBookmarked(ArtistSortType.CREATE_DATE, true),
-        database.artists(ArtistSortType.CREATE_DATE, true),
-    ) { saved, library ->
-        (saved + library).distinctBy { it.id }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val artists = database.artistsBookmarked(ArtistSortType.CREATE_DATE, true)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // Keep explicit bookmarks and group the local or explicitly added tracks below them.
-    val albums = combine(
-        database.albumsLiked(AlbumSortType.CREATE_DATE, true),
-        database.albumsFromLibrarySongs(),
-    ) { saved, library ->
-        (saved.sortedByDescending { it.album.bookmarkedAt } + library).distinctBy { it.id }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val albums = database.albumsLiked(AlbumSortType.CREATE_DATE, true)
+        .map { saved -> saved.sortedByDescending { it.album.bookmarkedAt } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val playlists = database.playlists(PlaylistSortType.CREATE_DATE, true)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -122,7 +114,7 @@ constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // how many albums each service's songs come from, with the newest few covers, for the imported tab
+    // Saved albums that contain songs imported from each service.
     val importedAlbums: StateFlow<Map<ImportSource, ImportedAlbums>> = database.importedAlbumRows()
         .map { rows ->
             rows.groupBy { it.source }
@@ -177,7 +169,7 @@ constructor(
                 .onFailure { timber.log.Timber.w(it, "Repairing earlier imports failed") }
         }
 
-        // a song's album is only stored once opened, so this makes sure every library song's album has a row to show
+        // Keep the album metadata for tracks that have not had their album opened yet.
         viewModelScope.launch(Dispatchers.IO) {
             database.librarySongCount().distinctUntilChanged().collect { database.addMissingLibraryAlbums() }
         }

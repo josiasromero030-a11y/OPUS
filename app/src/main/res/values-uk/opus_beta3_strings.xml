@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Примітки до випуску</string>
+    <string name="opus_installed_notes_unpublished">Цю версію ще не опубліковано на GitHub.</string>
+    <string name="opus_installed_notes_empty">Для цього випуску немає приміток.</string>
+    <string name="opus_new_playlist">Новий список відтворення</string>
+    <string name="opus_choose_playlist_cover">Вибрати обкладинку</string>
+</resources>

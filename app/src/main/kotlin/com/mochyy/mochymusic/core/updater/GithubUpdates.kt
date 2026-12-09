@@ -10,7 +10,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.time.Duration.Companion.minutes
@@ -125,14 +127,7 @@ private suspend fun fetchCatalog(context: Context): UpdateCatalog = coroutineSco
         Build.VERSION.SDK_INT, installed.versionCode, installed.certificates)
     val entries = mutableListOf<ReleaseEntry>()
     for (page in 1..3) {
-        val connection = (URL("https://api.github.com/repos/$OpusRepository/releases?per_page=20&page=$page")
-            .openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000
-            readTimeout = 8_000
-            instanceFollowRedirects = false
-            setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "OPUS-Android")
-        }
+        val connection = releaseApiConnection("releases?per_page=20&page=$page")
         val releases = JSONArray(connection.readBoundedText(2 * 1024 * 1024))
         for (index in 0 until releases.length()) {
             val release = releases.getJSONObject(index)
@@ -176,6 +171,49 @@ private suspend fun fetchCatalog(context: Context): UpdateCatalog = coroutineSco
     }
     UpdateCatalog(device.versionCode, releases)
 }
+
+internal data class InstalledReleaseNotes(val markdown: String, val url: String)
+
+private val versionCodeComment = Regex("""^<!-- opus-version-code: [0-9]+ -->[ 	]*?$""", RegexOption.MULTILINE)
+
+internal suspend fun fetchInstalledReleaseNotes(version: String): InstalledReleaseNotes? = withContext(Dispatchers.IO) {
+    val tag = "opus-v$version"
+    val channel = channelForTag(tag) ?: return@withContext null
+    if (channel == UpdateChannel.Development) return@withContext null
+
+    val connection = releaseApiConnection("releases/tags/$tag")
+    try {
+        if (connection.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return@withContext null
+        readInstalledReleaseNotes(connection.readBoundedText(2 * 1024 * 1024), tag)
+    } finally {
+        connection.disconnect()
+    }
+}
+
+internal fun readInstalledReleaseNotes(body: String, tag: String): InstalledReleaseNotes? {
+    val channel = channelForTag(tag) ?: return null
+    if (channel == UpdateChannel.Development) return null
+    val release = JSONObject(body)
+    if (release.optString("tag_name") != tag || release.optBoolean("draft") ||
+        release.isNull("published_at") || release.optString("published_at").isBlank() ||
+        release.optBoolean("prerelease") != (channel == UpdateChannel.Beta)
+    ) return null
+
+    val markdown = if (release.isNull("body")) "" else release.optString("body")
+    return InstalledReleaseNotes(
+        markdown = versionCodeComment.replace(markdown, "").trim(),
+        url = "$OpusReleasePage/tag/$tag",
+    )
+}
+
+private fun releaseApiConnection(path: String): HttpURLConnection =
+    (URL("https://api.github.com/repos/$OpusRepository/$path").openConnection() as HttpURLConnection).apply {
+        connectTimeout = 8_000
+        readTimeout = 8_000
+        instanceFollowRedirects = false
+        setRequestProperty("Accept", "application/vnd.github+json")
+        setRequestProperty("User-Agent", "OPUS-Android")
+    }
 
 private const val MaxManifestBytes = 64 * 1024
 

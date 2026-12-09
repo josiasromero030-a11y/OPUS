@@ -377,7 +377,7 @@ internal fun restoreBackStack(names: List<String>, modern: Boolean): List<Dest> 
             return listOf(Dest.Home, Dest.Favorites)
         }
         val retired = if (modern) previous == Dest.ModernOffline && destination in setOf(Dest.Playlists, Dest.Artists)
-        else (previous == Dest.Music && destination in setOf(Dest.Playlists, Dest.Artists, Dest.Favorites)) ||
+        else (previous == Dest.Music && destination == Dest.Favorites) ||
             (previous == Dest.Online(OnlinePlace.Menu) && destination in setOf(Dest.Online(OnlinePlace.Library), Dest.Online(OnlinePlace.History)))
         if (retired) {
             if (!modern && destination == Dest.Favorites) return listOf(Dest.Home, Dest.Favorites)
@@ -1157,6 +1157,8 @@ internal fun ScreenContent(
             repository = graph.library,
             onCoverFlow = { navigator.push(Dest.CoverFlow) },
             onAlbums = { navigator.push(Dest.Albums) },
+            onArtists = { navigator.push(Dest.Artists) },
+            onPlaylists = { navigator.push(Dest.Playlists) },
             onSongs = { navigator.push(Dest.Songs) },
             onSourceAction = onSourceAction,
         )

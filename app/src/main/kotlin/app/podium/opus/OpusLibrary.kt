@@ -1,8 +1,17 @@
 package app.podium.opus
 
+import app.podium.core.model.AlbumId
+import app.podium.core.model.ArtistId
+import app.podium.core.model.LibraryGrouping
 import app.podium.core.model.PlaylistCovers
+import app.podium.core.model.SourceId
 import app.podium.core.model.Track
 import app.podium.core.model.TrackId
+import app.podium.feature.library.AlbumDetail
+import app.podium.feature.library.ArtistDetail
+import app.podium.feature.library.LibraryAlbum
+import app.podium.feature.library.LibraryArtist
+import app.podium.feature.library.LibraryIndex
 import app.podium.feature.library.LibraryPlaylist
 import app.podium.feature.library.LibraryPlaylistEntry
 import app.podium.feature.library.LibraryRepository
@@ -12,6 +21,8 @@ import app.podium.feature.library.PlaylistRepository
 import app.podium.feature.library.SourceAction
 import app.podium.player.api.FavoritesRepository
 import com.mochyy.mochymusic.db.MusicDatabase
+import com.mochyy.mochymusic.db.entities.Album
+import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.Playlist
 import com.mochyy.mochymusic.db.entities.PlaylistEntity
 import com.mochyy.mochymusic.db.entities.PlaylistSongMap
@@ -31,14 +42,79 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class OpusLocalLibrary(
-    database: MusicDatabase, scope: CoroutineScope, index: OpusTrackIndex, folders: OpusFolders,
+    private val database: MusicDatabase,
+    scope: CoroutineScope,
+    private val index: OpusTrackIndex,
+    folders: OpusFolders,
 ) : LibraryRepository {
     override val pendingActions = MutableStateFlow<List<SourceAction>>(emptyList())
-    override val songs = combine(database.localSongsByCreateDateAsc(), folders.paths, folders.selection) { songs, paths, selection ->
-        LibraryState.Ready(songs.filter { paths[it.id]?.let(selection::includes) ?: true }
+    override val songs = combine(
+        database.songsByCreateDateAsc(),
+        database.localSongsByCreateDateAsc(),
+        folders.paths,
+        folders.selection,
+    ) { saved, local, paths, selection ->
+        LibraryState.Ready((local + saved).distinctBy { it.id }
+            .filter { !it.song.isLocal || paths[it.id]?.let(selection::includes) != false }
             .map { song -> index.remember(song.toMediaMetadata()) })
     }.flowOn(Dispatchers.Default).stateIn<LibraryState>(scope, SharingStarted.WhileSubscribed(5_000), LibraryState.Loading)
+
+    override fun albums() = database.albumsLikedByNameAsc().map { albums ->
+        albums.map { it.toVintageAlbum() }.sortedBy { LibraryGrouping.sortKey(it.title) }
+    }.flowOn(Dispatchers.Default)
+
+    override fun album(id: AlbumId) = id.value.substringAfter('|').let { key ->
+        combine(database.albumWithSongs(key), database.librarySongsWithAlbum(key)) { details, related ->
+            val tracks = (details?.songs.orEmpty() + related).distinctBy { it.id }
+                .map { index.remember(it.toMediaMetadata()) }
+            if (details == null) {
+                LibraryIndex.album(tracks, id)
+            } else {
+                AlbumDetail(Album(details.album, details.artists).toVintageAlbum().copy(id = id), tracks)
+            }
+        }.flowOn(Dispatchers.Default)
+    }
+
+    override fun artists() = database.artistsBookmarkedByNameAsc().map { artists ->
+        artists.map { it.toVintageArtist() }.sortedBy { LibraryGrouping.sortKey(it.name) }
+    }.flowOn(Dispatchers.Default)
+
+    override fun artist(id: ArtistId) = id.value.substringAfter('|').let { key ->
+        combine(database.artist(key), database.artistSongsByNameAsc(key)) { artist, songs ->
+            val tracks = songs.map { index.remember(it.toMediaMetadata()) }
+            artist?.let {
+                val albums = LibraryIndex.albums(tracks)
+                val summary = it.toVintageArtist().copy(
+                    id = id,
+                    albumCount = albums.size,
+                    covers = albums.mapNotNull(LibraryAlbum::artworkUri).distinct().take(6),
+                )
+                ArtistDetail(summary, albums, tracks)
+            }
+        }.flowOn(Dispatchers.Default)
+    }
 }
+
+private fun collectionSource(local: Boolean): SourceId = if (local) OpusLocal else OpusCatalogueSource
+
+private fun Album.toVintageAlbum() = LibraryAlbum(
+    id = AlbumId.of(collectionSource(album.isLocal), id),
+    title = title,
+    artist = artists.joinToString { it.name },
+    artistId = ArtistId.of(collectionSource(artists.firstOrNull()?.isLocal == true), artists.firstOrNull()?.id.orEmpty()),
+    artworkUri = thumbnailUrl,
+    year = album.year,
+    trackCount = album.songCount,
+)
+
+private fun Artist.toVintageArtist() = LibraryArtist(
+    id = ArtistId.of(collectionSource(artist.isLocal), id),
+    name = title,
+    artworkUri = thumbnailUrl,
+    albumCount = 0,
+    trackCount = songCount,
+    covers = emptyList(),
+)
 
 internal class OpusFavorites(
     private val database: MusicDatabase,
@@ -88,6 +164,7 @@ private fun Playlist.toVintagePlaylist() = LibraryPlaylist(
     name = playlist.name,
     trackCount = songCount,
     covers = thumbnails,
+    editable = playlist.isEditable && playlist.browseId == null,
     coverKey = playlist.thumbnailUrl?.takeIf { it.startsWith(CoverPath) }?.removePrefix(CoverPath)?.removeSuffix(".jpg"),
 )
 
@@ -96,8 +173,11 @@ internal class OpusPlaylists(
     private val scope: CoroutineScope,
     private val index: OpusTrackIndex,
 ) : PlaylistRepository {
-    override val playlists = database.playlistsByCreateDateAsc()
-        .map { rows -> rows.filter { it.playlist.browseId == null && it.playlist.isEditable }.map { it.toVintagePlaylist() } }
+    override val playlists = combine(database.playlistsByCreateDateAsc(), database.importedPlaylists()) { rows, imported ->
+        val importedIds = imported.mapTo(hashSetOf()) { it.playlistId }
+        rows.filter { it.id in importedIds || (it.playlist.browseId == null && it.playlist.isEditable) }
+            .map { it.toVintagePlaylist() }
+    }
         .flowOn(Dispatchers.Default)
         .stateIn<List<LibraryPlaylist>?>(scope, SharingStarted.WhileSubscribed(5_000), null)
 

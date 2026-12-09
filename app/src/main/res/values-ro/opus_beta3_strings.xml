@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Note de lansare</string>
+    <string name="opus_installed_notes_unpublished">Această versiune nu a fost publicată pe GitHub.</string>
+    <string name="opus_installed_notes_empty">Această versiune nu are note de lansare.</string>
+    <string name="opus_new_playlist">Listă de redare nouă</string>
+    <string name="opus_choose_playlist_cover">Alege coperta</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_installed_notes">Mga tala ng bersyon</string>
+    <string name="opus_installed_notes_unpublished">Hindi pa nailalathala ang bersyong ito sa GitHub.</string>
+    <string name="opus_installed_notes_empty">Walang tala para sa bersyong ito.</string>
+    <string name="opus_new_playlist">Bagong playlist</string>
+    <string name="opus_choose_playlist_cover">Pumili ng pabalat</string>
+</resources>
