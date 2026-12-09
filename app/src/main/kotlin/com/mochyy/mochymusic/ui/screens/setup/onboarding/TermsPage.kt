@@ -69,7 +69,7 @@ import java.time.format.FormatStyle
 /** This presentation update preserves the existing onboarding acceptance. */
 internal const val AppTermsVersion = 1
 
-private val TermsUpdatedOn: LocalDate = LocalDate.of(2026, 12, 8)
+private val TermsUpdatedOn: LocalDate = LocalDate.of(2026, 12, 9)
 // only the top is rounded: the card carries on off the bottom of the screen under the fade
 private val TermsShape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)
 // the card's bottom, where the tick and the button float over the words as they darken away

@@ -238,6 +238,29 @@ fun PopupSheetState.showAboutSheet() {
     }
 }
 
+private fun PopupSheetState.showTermsSheet() {
+    val popup = this
+    show(buttonBar = { SheetPrimaryButton(stringResource(R.string.done), onClick = popup::dismiss) }) {
+        Column(
+            Modifier.fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(top = sheetHandleRoom() + 8.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                stringResource(R.string.terms_of_use_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                stringResource(R.string.terms_of_use_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
 private fun PopupSheetState.showLicenseSheet() {
     val popup = this
     show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
@@ -360,6 +383,11 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
             AboutPillRow(
                 text = stringResource(R.string.opus_about_github),
                 onClick = { context.openUrl(OpusRepositoryUrl) },
+            )
+            Spacer(Modifier.height(8.dp))
+            AboutPillRow(
+                text = stringResource(R.string.terms_of_use_title),
+                onClick = { popup.showTermsSheet() },
             )
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.opus_origin_credits))

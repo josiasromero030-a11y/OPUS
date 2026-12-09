@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="terms_of_use_title">OPUS 使用条款</string>
-    <string name="terms_of_use_body">OPUS 是 Android 的免费开源软件，基于 realidkroo 的 Mochy Music 并在 GNU General Public License v3.0 下分发。您可以根据该许可证阅读、修改和共享该软件。现代和复古是使用同一音乐播放器的两种方式。\n\nOPUS 播放设备上文件和外部服务（包括可用的 YouTube Music）中的音频。该应用程序还可以连接到第三方服务以实现歌词、库同步或状态共享等功能。这些服务独立于 OPUS，并应用自己的条款和隐私政策。连接可以发送请求、搜索或播放信息，以及在您登录时发送该集成所需的信息。内容和商标属于其各自所有者。根据适用法律和这些服务的条款使用 OPUS 和连接服务。\n\nOPUS 在您的设备上存储设置、库信息、收听历史记录、缓存和下载（如果适用）。某些功能允许您导入、导出或同步数据，或授予对本地文件的访问权限。模块可以添加功能或更改 OPUS 的工作方式，包括它连接到外部服务的方式。仅安装您信任的模块。\n\n更新检查器可以联系 GitHub 上的官方 OPUS 存储库。它检查所选的更新通道。当您通过 OPUS 安装更新时，Android 会要求确认。\n\nOPUS 按原样提供，无保修，如 GPL-3.0 中所述。功能和外部服务可能会发生变化或变得不可用。继续即表示您承认这些条款。</string>
+    <string name="terms_of_use_body">使用该应用程序。 OPUS 是一款适用于 Android 的免费音乐播放器。您可以从您的设备或支持的服务收听音乐、保存您的最爱以及创建或导入播放列表。继续操作即表示您同意以尊重他人权利的方式使用该应用程序。仅在您获得许可的情况下导入、下载或共享内容。\n\n第三方服务和内容。当您使用 YouTube Music 等外部服务时，其自身的条款也适用。每项服务都决定其提供哪些歌曲以及何时提供这些歌曲。音乐、歌词、封面艺术和商标均属于其各自所有者。\n\n开源。 OPUS 基于 realidkroo 的 Mochy Music，其 Vintage 模式基于 GHOSTxASR 的 PODIUM。您可以在 GPL‑3.0 许可证下使用、研究、修改和共享 OPUS 源代码。\n\n可用性。某些功能需要互联网连接、文件访问权限或外部服务访问权限。 OPUS 按原样提供。您保留法律赋予您的权利和保证。</string>
     <string name="terms_of_use_accept">我明白了</string>
     <string name="search_in_playlist">在此播放列表中搜索...</string>
     <string name="search_in_album">在此专辑中搜索...</string>
