@@ -1,5 +1,11 @@
 package com.mochyy.mochymusic.ui.screens.setup
 
+import androidx.compose.material3.Text
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
+import com.mochyy.mochymusic.ui.screens.settings.AppLanguagePicker
+import com.mochyy.mochymusic.i18n.activityOrNull
+import com.mochyy.mochymusic.i18n.SetupLanguageConfirmedKey
+import com.mochyy.mochymusic.i18n.AppLanguage
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,6 +26,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -97,7 +106,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private enum class Step {
-    Welcome, Terms, BeforeThat,
+    Language, Welcome, Terms, BeforeThat,
     ImportAsk, Providers, ProviderSetup, WhatToSync, SyncOptions,
     WelcomeBack, Restoring,
     Profile, Hello, BlurWarning,
@@ -157,15 +166,32 @@ fun SetupWizardScreen(
     var isLeavingWelcome by remember { mutableStateOf(false) }
     // after a restore the profile came back with the backup, and the card at the end shows it as it was
     var resumed by remember { mutableStateOf(false) }
-    var nextAfterWelcome by remember { mutableStateOf(Step.Terms) }
+    val nextAfterWelcome = Step.BeforeThat
+    var language by rememberSaveable { mutableStateOf<String?>(null) }
+    var applyingLanguage by remember { mutableStateOf(false) }
+    var languageError by remember { mutableStateOf(false) }
     var restoredCard by remember { mutableStateOf<CardInfo?>(null) }
 
     LaunchedEffect(Unit) {
         vm.reset()
-        val accepted = (context.dataStore.data.first()[AppTermsAcceptedKey] ?: 0) >= AppTermsVersion
+        val prefs = context.dataStore.data.first()
+        val accepted = (prefs[AppTermsAcceptedKey] ?: 0) >= AppTermsVersion
         if (!vm.resumingAfterRestore()) {
-            nextAfterWelcome = if (accepted && !OpusPresentationVisibility.RepeatAcceptedTerms) Step.BeforeThat else Step.Terms
-            history.add(if (OpusPresentationVisibility.Welcome) Step.Welcome else nextAfterWelcome)
+            val skipTerms = accepted && !OpusPresentationVisibility.RepeatAcceptedTerms
+            if (!skipTerms && !accepted && prefs[SetupLanguageConfirmedKey] != true) {
+                if (language == null) {
+                    language = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AppLanguage.selection(context) }
+                }
+                history.add(Step.Language)
+            } else {
+                history.add(
+                    when {
+                        !skipTerms -> Step.Terms
+                        OpusPresentationVisibility.Welcome -> Step.Welcome
+                        else -> Step.BeforeThat
+                    }
+                )
+            }
             return@LaunchedEffect
         }
         resumed = true
@@ -435,13 +461,55 @@ fun SetupWizardScreen(
                         modifier = Modifier.fillMaxSize(),
                     ) { current ->
                         when (current) {
+                            Step.Language -> Column(
+                                Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 20.dp),
+                            ) {
+                                AppLanguagePicker(
+                                    selected = language.orEmpty(),
+                                    modifier = Modifier.weight(1f),
+                                    setup = true,
+                                    onPick = { if (!applyingLanguage) language = it },
+                                )
+                                if (languageError) Text(
+                                    stringResource(R.string.app_language_update_failed),
+                                    color = androidx.compose.ui.graphics.Color.White,
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                )
+                                OnbButton(
+                                    text = stringResource(R.string.onb_continue_button),
+                                    enabled = !applyingLanguage && language != null,
+                                    onClick = {
+                                        val activity = context.activityOrNull()
+                                        val tag = language
+                                        if (activity != null && tag != null && !applyingLanguage) {
+                                            applyingLanguage = true
+                                            languageError = false
+                                            scope.launch {
+                                                try {
+                                                    if (AppLanguage.confirmSetupLanguage(activity, tag)) go(Step.Terms)
+                                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                                    throw cancelled
+                                                } catch (_: Exception) {
+                                                    languageError = true
+                                                    applyingLanguage = false
+                                                }
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+
                             // the welcome page runs to the top of the sheet under the handle, a tap anywhere on it moves on
                             Step.Welcome -> WelcomeStep(isHiding = isLeavingWelcome, onNext = ::leaveWelcome)
 
                             Step.Terms -> TermsPage(
                                 onAgree = {
                                     vm.acceptTerms(AppTermsVersion)
-                                    go(if (resumed) VisibleTutorialSteps.firstOrNull() ?: Step.Done else Step.BeforeThat)
+                                    go(when {
+                                        resumed -> VisibleTutorialSteps.firstOrNull() ?: Step.Done
+                                        OpusPresentationVisibility.Welcome -> Step.Welcome
+                                        else -> Step.BeforeThat
+                                    }, replaceCurrent = true)
                                 },
                             )
 

@@ -1671,6 +1671,7 @@ fun HomeScreen(
                 if (homeStyle == HomeStyle.HOP_IN && playerConnection != null) {
                     item(key = "hero", contentType = "hero") {
                         val page = OpusBackground
+                        val dark = LocalOpusDarkTheme.current
                         HeroCarousel(
                             keepListening = keepListening,
                             lastPlayedSong = mediaMetadataState?.value ?: lastPlayedSong,
@@ -1695,7 +1696,9 @@ fun HomeScreen(
                             rewrap = rewrapCard,
                             onOpenRewrap = { showRewrap = true },
                             onShareRewrap = { card -> menuState.showRewrapCard(card.bundle) },
-                            modifier = Modifier.launchRise(order = 1).homeFooterFade(page),
+                            modifier = Modifier.launchRise(order = 1)
+                                .then(if (dark) Modifier.homeFooterFade(page) else Modifier),
+                            lightPageColor = page.takeUnless { dark },
                         )
                     }
                 }

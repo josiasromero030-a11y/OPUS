@@ -44,7 +44,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusPanel
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
@@ -75,9 +74,9 @@ fun PlaylistSearchBar(
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     val fill = opusColor(BarFill, OpusPanel)
-    val foreground = OpusForeground
-    val placeholderColor = opusColor(Color.White, OpusSecondaryForeground)
-    val focusColor = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
+    val foreground = opusColor(OpusForeground, MaterialTheme.colorScheme.onSurface)
+    val placeholderColor = opusColor(Color.White, MaterialTheme.colorScheme.onSurfaceVariant)
+    val focusColor = opusColor(Color.Transparent, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f))
     val fieldShape = RoundedCornerShape(50)
     // the keyboard comes up with the bar, so typing can start straight away
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }

@@ -15,6 +15,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class VintageCorrectionsTest {
+    @Test fun activePlaybackConsumesTheFirstBootForTheEntireSession() {
+        val session = VintageSessionGate()
+        assertFalse(session.claimBoot(playbackStartingOrActive = true))
+        assertFalse(session.claimBoot(playbackStartingOrActive = false))
+        assertTrue(VintageSessionGate().claimBoot(playbackStartingOrActive = false))
+    }
+
     @Test fun lyricProviderFailureDoesNotEscape() = runBlocking {
         val gateway = object : LyricsGateway {
             override val attribution = LyricsAttribution("Test", "")

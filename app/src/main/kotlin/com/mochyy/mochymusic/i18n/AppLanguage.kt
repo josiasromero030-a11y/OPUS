@@ -15,9 +15,13 @@ import com.mochyy.mochymusic.constants.AppLanguageKey
 import com.mochyy.mochymusic.constants.SYSTEM_DEFAULT
 import com.mochyy.mochymusic.utils.dataStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.util.Locale
+
+internal val SetupLanguageConfirmedKey = booleanPreferencesKey("setupLanguageConfirmed")
 
 private val migratedToPlatformKey = booleanPreferencesKey("appLanguageMigratedToPlatform")
 
@@ -97,6 +101,37 @@ object AppLanguage {
     fun refreshApplicationResources(context: Context) {
         val app = context.applicationContext
         app.resources.updateConfiguration(configuration(app), app.resources.displayMetrics)
+    }
+
+    /**
+     * Finish the first setup step using the same language authority as Settings.
+     * Returns true when the current Activity can show the next step without recreating.
+     */
+    suspend fun confirmSetupLanguage(activity: Activity, tag: String): Boolean {
+        val store = activity.applicationContext.dataStore
+        if (withContext(Dispatchers.IO) { selection(activity) } == tag) {
+            store.edit { it[SetupLanguageConfirmedKey] = true }
+            return true
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            store.edit {
+                it[AppLanguageKey] = tag
+                it[SetupLanguageConfirmedKey] = true
+            }
+            refreshApplicationResources(activity.applicationContext)
+            activity.recreate()
+        } else {
+            withContext(NonCancellable) {
+                store.edit { it[SetupLanguageConfirmedKey] = true }
+                try {
+                    select(activity, tag)
+                } catch (failure: Exception) {
+                    store.edit { it.remove(SetupLanguageConfirmedKey) }
+                    throw failure
+                }
+            }
+        }
+        return false
     }
 
     /** Persist before recreating, so the first frame and a process restart use the same choice. */

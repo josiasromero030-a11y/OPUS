@@ -129,8 +129,11 @@ internal class OpusVintageSettings(
         scope.launch { activity.dataStore.edit { it[DisableBlurKey] = !enabled } }
     }
 
-    override val language = MutableStateFlow(AppLanguage.restore(activity.resources.configuration.locales[0]?.language))
-    fun updateLanguage(tag: String?) { language.value = AppLanguage.restore(tag) }
+    override val language = MutableStateFlow(AppLanguage.fromResources(activity.resources))
+    fun updateLanguage(resources: android.content.res.Resources) {
+        val tag = resources.configuration.locales[0]?.toLanguageTag()
+        if (tag != language.value.tag) language.value = AppLanguage.fromResources(resources)
+    }
 
     override fun setLanguage(language: AppLanguage) {
         scope.launch { OpusLanguage.select(activity, language.tag) }

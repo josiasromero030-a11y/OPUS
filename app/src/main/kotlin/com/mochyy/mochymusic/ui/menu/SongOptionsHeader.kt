@@ -18,10 +18,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.models.MediaMetadata
+import com.mochyy.mochymusic.ui.component.SheetHeaderButton
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 
 @Composable
-internal fun SongOptionsHeader(song: MediaMetadata) {
+internal fun SongOptionsHeader(song: MediaMetadata, liked: Boolean, onLike: () -> Unit) {
+    val likeLabel = stringResource(if (liked) R.string.action_remove_like else R.string.action_like)
     val artist = remember(song.artists) { song.artists.joinToString(", ") { it.name } }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -43,5 +52,14 @@ internal fun SongOptionsHeader(song: MediaMetadata) {
                 Text(album, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        SheetHeaderButton(
+            icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
+            tint = if (liked) OpusAccent else androidx.compose.material3.LocalContentColor.current,
+            modifier = Modifier.semantics {
+                contentDescription = likeLabel
+                role = Role.Button
+            },
+            onClick = onLike,
+        )
     }
 }

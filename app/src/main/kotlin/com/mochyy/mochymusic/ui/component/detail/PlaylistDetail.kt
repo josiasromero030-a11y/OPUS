@@ -1630,6 +1630,7 @@ fun PlaylistTrackRow(
     val band by com.mochyy.mochymusic.ui.utils.animateFloatOnChange(if (selected) 1f else 0f, tween(180))
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
+    val titleColor = OpusForeground.copy(alpha = if (isActive) 1f else 0.94f)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -1686,7 +1687,7 @@ fun PlaylistTrackRow(
                 songId = songId,
                 style = TrackTitleStyle,
                 explicit = explicit,
-                color = OpusForeground.copy(alpha = if (isActive) 1f else 0.94f),
+                color = titleColor,
                 showFileFormat = !LocalAlbumArtwork.current,
             )
             Text(
@@ -1708,7 +1709,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.opus_collection_heart_filled else R.drawable.opus_collection_heart),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) OpusAccent else Color.Unspecified,
+                    tint = if (liked) OpusAccent else opusColor(Color.Unspecified, titleColor),
                     modifier = Modifier.size(20.dp),
                 )
             }

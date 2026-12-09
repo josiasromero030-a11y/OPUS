@@ -60,7 +60,12 @@ fun PopupSheetState.showAppLanguageSheet(selected: String, onSelect: (String) ->
 }
 
 @Composable
-private fun AppLanguagePicker(selected: String, onPick: (String) -> Unit) {
+internal fun AppLanguagePicker(
+    selected: String,
+    modifier: Modifier = Modifier,
+    setup: Boolean = false,
+    onPick: (String) -> Unit,
+) {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     // every language named in its own words, worked out off the main thread so the sheet opens without a hitch
@@ -73,7 +78,10 @@ private fun AppLanguagePicker(selected: String, onPick: (String) -> Unit) {
     }
     val chosen = remember(selected) { Locale.forLanguageTag(selected).toLanguageTag() }
     val systemDefault = stringResource(R.string.system_default)
-    val followDevice = stringResource(R.string.app_language_follow_device)
+    val followDevice = if (setup) {
+        val device = com.mochyy.mochymusic.i18n.AppLanguage.systemLocale(context)
+        device.getDisplayName(device)
+    } else stringResource(R.string.app_language_follow_device)
     val needle = query.trim()
     val filtered = remember(options, needle) {
         options.filter {
@@ -86,9 +94,9 @@ private fun AppLanguagePicker(selected: String, onPick: (String) -> Unit) {
     // the list runs to the screen's bottom edge, so its last row clears the gesture bar
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
 
-    Column(Modifier.fillMaxWidth().fillMaxHeight()) {
+    Column(modifier.fillMaxWidth().fillMaxHeight()) {
         SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
-        Text(
+        if (!setup) Text(
             text = stringResource(R.string.app_language_incomplete),
             color = Color.White.copy(alpha = 0.55f),
             fontSize = 13.sp,
@@ -114,7 +122,7 @@ private fun AppLanguagePicker(selected: String, onPick: (String) -> Unit) {
             items(filtered, key = { it.tag }, contentType = { "language" }) { option ->
                 SheetOptionRow(
                     title = option.nativeName,
-                    subtitle = option.englishName.takeIf { !it.equals(option.nativeName, ignoreCase = true) },
+                    subtitle = option.englishName.takeUnless { setup || it.equals(option.nativeName, ignoreCase = true) },
                     onClick = { onPick(option.tag) },
                     leading = { ChoiceMark(selected != SYSTEM_DEFAULT && option.normalized == chosen) },
                 )

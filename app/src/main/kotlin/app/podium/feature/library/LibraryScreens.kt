@@ -86,7 +86,7 @@ fun HomeScreen(
 
 @Composable
 fun vintageRecentlyPlayedLabel(): String =
-    if (app.podium.core.designsystem.i18n.LocalAppLanguage.current == app.podium.core.designsystem.i18n.AppLanguage.SPANISH)
+    if (app.podium.core.designsystem.i18n.LocalAppLanguage.current.isSpanish)
         "Escuchado reciente" else "Recently played"
 
 /** The Music menu. Sources that need the user (e.g. permission) offer their action first. */

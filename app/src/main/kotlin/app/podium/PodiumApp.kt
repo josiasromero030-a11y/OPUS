@@ -402,7 +402,7 @@ private val VintageBackStackSaver = backStackSaver(modern = false)
 @Composable
 internal fun titleOf(dest: Dest, graph: AppGraph): String = when (dest) {
     Dest.Home -> if (app.podium.core.designsystem.component.LocalModernInterface.current) uiText("Podium")
-        else if (app.podium.core.designsystem.i18n.LocalAppLanguage.current == app.podium.core.designsystem.i18n.AppLanguage.SPANISH) "Menú" else "Menu"
+        else if (app.podium.core.designsystem.i18n.LocalAppLanguage.current.isSpanish) "Menú" else "Menu"
     Dest.Music -> app.podium.feature.library.localMusicLabel()
     Dest.CoverFlow -> uiText("Cover Flow")
     Dest.Albums -> uiText(if (app.podium.core.designsystem.component.LocalModernInterface.current) "Albums" else "Collections")

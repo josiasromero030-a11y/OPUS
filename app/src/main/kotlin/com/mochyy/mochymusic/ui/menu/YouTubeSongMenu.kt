@@ -2,12 +2,9 @@
 
 package com.mochyy.mochymusic.ui.menu
 
-import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.component.SheetDownloadCard
-import com.mochyy.mochymusic.ui.component.SheetHeaderGap
-import com.mochyy.mochymusic.ui.component.SheetHeaderButton
 import com.mochyy.mochymusic.ui.component.SheetHeader
 import android.annotation.SuppressLint
 import android.content.res.Configuration
@@ -178,38 +175,6 @@ fun YouTubeSongMenu(
     }
 
     // The sheet's header, as in the song-menu mock: cover, title, the artists, and like.
-    SheetHeader(
-        thumbnailUrl = song.thumbnail,
-        title = song.title,
-        subtitle = joinByBullet(
-            song.artists.joinToString { it.name },
-            song.duration?.let { makeTimeString(it * 1000L) },
-        ),
-        trailing = {
-            SheetHeaderButton(
-                icon = if (librarySong?.song?.liked == true) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                tint = if (librarySong?.song?.liked == true) MaterialTheme.colorScheme.error else OpusForeground,
-                onClick = {
-                    database.transaction {
-                        librarySong.let { librarySong ->
-                            val s: SongEntity
-                            if (librarySong == null) {
-                                insert(song.toMediaMetadata(), SongEntity::toggleLike)
-                                s = song.toMediaMetadata().toSongEntity().let(SongEntity::toggleLike)
-                            } else {
-                                s = librarySong.song.toggleLike()
-                                update(s)
-                            }
-                            syncUtils.likeSong(s)
-                        }
-                    }
-                },
-            )
-        },
-    )
-
-    Spacer(Modifier.height(SheetHeaderGap))
-
     val bottomSheetPageState = LocalBottomSheetPageState.current
     val configuration = LocalConfiguration.current
     val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -225,7 +190,21 @@ fun YouTubeSongMenu(
         ),
     ) {
         item {
-            SongOptionsHeader(headerMetadata)
+            SongOptionsHeader(headerMetadata, liked = librarySong?.song?.liked == true, onLike = {
+                database.transaction {
+                    librarySong.let { librarySong ->
+                        val s: SongEntity
+                        if (librarySong == null) {
+                            insert(song.toMediaMetadata(), SongEntity::toggleLike)
+                            s = song.toMediaMetadata().toSongEntity().let(SongEntity::toggleLike)
+                        } else {
+                            s = librarySong.song.toggleLike()
+                            update(s)
+                        }
+                        syncUtils.likeSong(s)
+                    }
+                }
+            })
             Spacer(Modifier.height(12.dp))
         }
         item {

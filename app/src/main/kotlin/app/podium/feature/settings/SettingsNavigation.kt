@@ -1,5 +1,7 @@
 package app.podium.feature.settings
 
+import androidx.compose.ui.platform.LocalContext
+import com.mochyy.mochymusic.R
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,13 +53,14 @@ internal fun SettingsGroupsScreen(onGroup: (SettingsGroup) -> Unit) {
 @Composable
 fun LanguageScreen(repository: DeviceSettingsRepository) {
     val selected by repository.language.collectAsStateWithLifecycle()
-    val rows = AppLanguage.entries
-    val focus = remember { FocusListState(initialIndex = rows.indexOf(selected)) }
+    val resources = LocalContext.current.resources
+    val rows = remember(resources) { resources.getStringArray(R.array.app_language_tags).map(AppLanguage::restore) }
+    val focus = remember { FocusListState(initialIndex = rows.indexOfFirst { it.tag == selected.tag }.coerceAtLeast(0)) }
     val activate: (Int) -> Unit = { rows.getOrNull(it)?.let(repository::setLanguage) }
     ListInputEffect(focus, onActivate = activate)
     FocusList(rows, focus, key = { it.tag }, contentPadding = LocalScreenInsets.current.listPadding(),
         onActivate = activate, modifier = Modifier.fillMaxSize()) { language, _, focused ->
-        MenuRow(language.nativeName, focused, selected = language == selected, showChevron = false,
-            localizeLabel = false, modifier = Modifier.semantics { this.selected = language == selected })
+        MenuRow(language.nativeName, focused, selected = language.tag == selected.tag, showChevron = false,
+            localizeLabel = false, modifier = Modifier.semantics { this.selected = language.tag == selected.tag })
     }
 }

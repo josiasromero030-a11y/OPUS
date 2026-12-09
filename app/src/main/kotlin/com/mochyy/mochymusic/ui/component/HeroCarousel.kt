@@ -73,6 +73,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -605,6 +606,7 @@ fun HeroCarousel(
     rewrap: RewrapHeroCard? = null,
     onOpenRewrap: () -> Unit = {},
     onShareRewrap: (RewrapHeroCard) -> Unit = {},
+    lightPageColor: Color? = null,
 ) {
     val showGacha = gachaPool.size >= GachaMinPool
     val speedDial = remember(speedDialCovers) { speedDialCovers.takeIf { it.isNotEmpty() }?.let(::SpeedDialHeroItem) }
@@ -629,9 +631,10 @@ fun HeroCarousel(
         follow = 0.2f,
         softFrom = HeroStillFrom,
         modifier = modifier
-            .heroTuck()
+            .then(if (lightPageColor == null) Modifier.heroTuck() else Modifier)
             .fillMaxWidth()
-            .height(heroHeight),
+            .height(heroHeight)
+            .then(if (lightPageColor != null) Modifier.heroLightEdges(lightPageColor) else Modifier),
     ) {
         // null while the first load is still out, so the bones get their reveal; an empty list
         // after loading means there's nothing at all to put forward yet
@@ -1373,6 +1376,25 @@ private fun <S> AnimatedContentTransitionScope<S>.heroLabelSwap(): ContentTransf
     (slideInVertically(spring(dampingRatio = 0.8f, stiffness = 420f)) { it / 3 } + fadeIn(tween(220)))
         .togetherWith(slideOutVertically(tween(160)) { -it / 3 } + fadeOut(tween(140)))
         .using(SizeTransform(clip = false))
+
+/** Fade the measured carousel edges into Home, leaving the contrast scrim under the controls. */
+private fun Modifier.heroLightEdges(page: Color): Modifier = clipToBounds().drawWithCache {
+    val clear = page.copy(alpha = 0f)
+    val fade = Brush.verticalGradient(
+        0f to page,
+        0.04f to page.copy(alpha = 0.85f),
+        0.11f to page.copy(alpha = 0.15f),
+        0.16f to clear,
+        0.86f to clear,
+        0.92f to page.copy(alpha = 0.26f),
+        0.97f to page.copy(alpha = 0.89f),
+        1f to page,
+    )
+    onDrawWithContent {
+        drawContent()
+        drawRect(fade)
+    }
+}
 
 /** drawn full height, but the list only makes room for all but the tuck */
 private fun Modifier.heroTuck(): Modifier = layout { measurable, constraints ->

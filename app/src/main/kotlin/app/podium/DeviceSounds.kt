@@ -17,7 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
  * synthesized for Podium. They're UI sounds: system-sounds volume, quiet on silent or vibrate.
  * Loaded at startup so they're ready by the first boot.
  */
-class DeviceSounds(context: Context) : Clicker {
+class DeviceSounds(context: Context, prepareStartup: Boolean) : Clicker {
 
     private val audio = context.getSystemService(AudioManager::class.java)
     private val attributes = AudioAttributes.Builder()
@@ -40,6 +40,10 @@ class DeviceSounds(context: Context) : Clicker {
         }
         click = pool.load(context, R.raw.vintage_podium_click, 1)
         press = pool.load(context, R.raw.vintage_podium_press, 1)
+        if (prepareStartup) prepareStartupSound(context) else chordReady.complete(false)
+    }
+
+    private fun prepareStartupSound(context: Context) {
         // Keep the five-second recording independent of the wheel's short, competing streams.
         val player = MediaPlayer()
         chord = player
@@ -88,6 +92,8 @@ class DeviceSounds(context: Context) : Clicker {
     override fun press() {
         if (audible() && isLoaded(press)) play(press, PRESS_VOLUME)
     }
+
+    fun cancelStartup() = releaseChord()
 
     fun close() {
         releaseChord()

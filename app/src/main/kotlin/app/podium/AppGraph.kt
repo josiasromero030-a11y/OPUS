@@ -30,7 +30,6 @@ import app.podium.opus.OpusVintagePlayback
 import app.podium.opus.OpusVintageSettings
 import app.podium.opus.OpusCatalogueSource
 import app.podium.player.api.AudioPulse
-import app.podium.player.api.PlayIntent
 import app.podium.player.api.SleepTimer
 import app.podium.player.api.SleepTimerState
 import app.podium.player.service.AudioOutputMonitor
@@ -101,7 +100,7 @@ internal class AppGraph(
     val audioOutput = AudioOutputMonitor(context, connection.service, volume, appScope)
     val displayImages = DisplayImages(context, appScope)
     val battery = BatteryMonitor.levels(context).stateIn(appScope, SharingStarted.WhileSubscribed(5_000), null)
-    val sounds = DeviceSounds(context)
+    val sounds = DeviceSounds(context, prepareStartup = initialBoot)
     val power = MutableStateFlow(if (initialBoot) Power.BOOTING else Power.ON)
     val stickers by lazy { StickerStoreOwner.store(context) }
     private val cutterDelegate = lazy { app.podium.stickers.SubjectCutter(context) }
@@ -205,11 +204,29 @@ internal class AppGraph(
         if (power.value == Power.OFF) power.value = Power.ON
     }
 
+    init {
+        if (initialBoot) appScope.launch {
+            combine(connection.isEffectivelyPlaying, connection.effectivePlaybackState) { _, _ ->
+                connection.blocksVintageBoot()
+            }.collect { active ->
+                if (active) {
+                    sounds.cancelStartup()
+                    onBootFinished()
+                }
+            }
+        }
+    }
+
     suspend fun prepareBootChime(): Boolean =
-        deviceSettings.startupSound.value && playbackController.snapshot.value.intent != PlayIntent.PLAY && sounds.prepareChord()
+        deviceSettings.startupSound.value && !connection.blocksVintageBoot() && sounds.prepareChord()
 
     fun onBootChime() {
-        if (deviceSettings.startupSound.value && playbackController.snapshot.value.intent != PlayIntent.PLAY) sounds.playChord()
+        if (connection.blocksVintageBoot()) {
+            sounds.cancelStartup()
+            onBootFinished()
+        } else if (deviceSettings.startupSound.value) {
+            sounds.playChord()
+        }
     }
 
     fun onBootFinished() {

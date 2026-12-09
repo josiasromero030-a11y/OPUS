@@ -996,7 +996,11 @@ internal object UiCatalog {
     )
     fun text(language: AppLanguage, copy: String): String {
         val canonical = legacySpanish[copy] ?: if (copy.startsWith("Salida de audio: ")) "Audio output: " + copy.removePrefix("Salida de audio: ") else copy
-        val translated = if (language == AppLanguage.ENGLISH) canonical else spanish[canonical] ?: dynamic(canonical) ?: canonical
+        val translated = if (language.isSpanish) {
+            spanish[canonical] ?: dynamic(canonical) ?: language.sharedCopy[canonical] ?: canonical
+        } else {
+            language.sharedCopy[canonical] ?: canonical
+        }
         // Never rewrite the name of a song, artist, account, or connected device.
         if (metadataPrefixes.any { canonical.startsWith(it) } || delete.matches(canonical)) return translated
         return translated.replace(Regex("""\b(?:PODIUM|Podium|podium)\b""")) { match ->

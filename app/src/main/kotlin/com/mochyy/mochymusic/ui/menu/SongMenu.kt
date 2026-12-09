@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.menu
 
-import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -87,9 +86,7 @@ import com.mochyy.mochymusic.ui.component.NewActionGrid
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.component.SheetDownloadCard
-import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeader
-import com.mochyy.mochymusic.ui.component.SheetHeaderButton
 import com.mochyy.mochymusic.ui.component.SongListItem
 import com.mochyy.mochymusic.ui.menu.songedit.SongEditSheet
 import com.mochyy.mochymusic.utils.listItemShape
@@ -258,27 +255,6 @@ fun SongMenu(
         }
     }
 
-    SheetHeader(
-        thumbnailUrl = song.song.thumbnailUrl,
-        title = song.song.title,
-        subtitle = song.artists.joinToString(", ") { it.name },
-        trailing = {
-            SheetHeaderButton(
-                icon = if (song.song.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                tint = if (song.song.liked) MaterialTheme.colorScheme.error else OpusForeground,
-                onClick = {
-                    val s = song.song.toggleLike()
-                    database.query {
-                        update(s)
-                    }
-                    syncUtils.likeSong(s)
-                },
-            )
-        },
-    )
-
-    Spacer(Modifier.height(SheetHeaderGap))
-
     val bottomSheetPageState = LocalBottomSheetPageState.current
     val configuration = LocalConfiguration.current
     val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -293,7 +269,13 @@ fun SongMenu(
         ),
     ) {
         item {
-            SongOptionsHeader(headerMetadata)
+            SongOptionsHeader(headerMetadata, liked = song.song.liked, onLike = {
+                val s = song.song.toggleLike()
+                database.query {
+                    update(s)
+                }
+                syncUtils.likeSong(s)
+            })
             Spacer(Modifier.height(12.dp))
         }
         item {
