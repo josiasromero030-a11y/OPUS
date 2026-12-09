@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Tahan Putar/Jeda untuk mematikan tampilan. Tekan tombol roda apa saja untuk membangunkannya.</string>
     <string name="opus_guide_display_off">Tampilan mati. Tekan roda untuk membangunkannya.</string>
     <string name="opus_guide_design">Jadikan OPUS milik Anda</string>
-    <string name="opus_guide_design_help">Di Desain Vintage, ubah hasil akhir, tata letak tampilan, Spektrum, dan kontrol pemutar.</string>
+    <string name="opus_guide_design_help">Di Personalisasi, ubah hasil akhir, tata letak tampilan, Spektrum, dan kontrol pemutar.</string>
     <string name="opus_guide_space">Ruang Terbuka</string>
-    <string name="opus_guide_space_help">Jepit casingnya dengan dua jari. Anda juga dapat membuka Stiker dari Vintage Design.</string>
+    <string name="opus_guide_space_help">Rapatkan dua jari pada bodi pemutar untuk membuka Ruang. Anda juga dapat membuka Stiker dari Personalisasi.</string>
     <string name="opus_guide_stickers">Tempatkan stiker</string>
     <string name="opus_guide_stickers_help">Pilih stiker atau gunakan foto. Seret untuk memindahkannya. Gunakan dua jari untuk memutar atau mengubah ukurannya.</string>
     <string name="opus_guide_modes">Beralih mode</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Tidak ada jalur yang dapat diidentifikasi dan diakses untuk diimpor.</string>
     <string name="opus_file_saved">%1$d ditambahkan · %2$d dihilangkan</string>
     <string name="opus_file_save_error">Daftar putar tidak dapat disimpan.</string>
+    <string name="opus_vintage_discover">Jelajahi</string>
+    <string name="opus_vintage_library">Koleksi</string>
+    <string name="opus_vintage_customization">Personalisasi</string>
+    <string name="opus_vintage_local_music">Musik lokal</string>
 </resources>

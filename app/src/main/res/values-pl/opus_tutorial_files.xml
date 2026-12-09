@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Przytrzymaj Odtwórz/Pauza, aby wyłączyć wyświetlacz. Naciśnij dowolny przycisk na kółku, aby go obudzić.</string>
     <string name="opus_guide_display_off">Wyświetlacz wyłączony. Naciśnij pokrętło, aby je obudzić.</string>
     <string name="opus_guide_design">Spraw, aby OPUS był Twój</string>
-    <string name="opus_guide_design_help">W Vintage Design zmień wykończenie, układ wyświetlacza, spektrum i sterowanie odtwarzaczem.</string>
+    <string name="opus_guide_design_help">W Personalizacja zmień wykończenie, układ wyświetlacza, spektrum i sterowanie odtwarzaczem.</string>
     <string name="opus_guide_space">Majdan</string>
-    <string name="opus_guide_space_help">Ściśnij obudowę dwoma palcami. Możesz także otworzyć Naklejki z Vintage Design.</string>
+    <string name="opus_guide_space_help">Zbliż do siebie dwa palce na obudowie, aby otworzyć Przestrzeń. Możesz także otworzyć Naklejki z Personalizacja.</string>
     <string name="opus_guide_stickers">Umieść naklejki</string>
     <string name="opus_guide_stickers_help">Wybierz naklejkę lub użyj zdjęcia. Przeciągnij, aby go przesunąć. Aby obrócić lub zmienić rozmiar, użyj dwóch palców.</string>
     <string name="opus_guide_modes">Przełącz tryby</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Nie ma rozpoznawalnych, dostępnych utworów do zaimportowania.</string>
     <string name="opus_file_saved">%1$d dodano · %2$d pominięto</string>
     <string name="opus_file_save_error">Nie można zapisać playlisty.</string>
+    <string name="opus_vintage_discover">Odkrywaj</string>
+    <string name="opus_vintage_library">Biblioteka</string>
+    <string name="opus_vintage_customization">Personalizacja</string>
+    <string name="opus_vintage_local_music">Muzyka lokalna</string>
 </resources>

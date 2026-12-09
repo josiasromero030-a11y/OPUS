@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">ప్రదర్శనను ఆఫ్ చేయడానికి ప్లే/పాజ్ పట్టుకోండి. దాన్ని మేల్కొలపడానికి ఏదైనా చక్రం బటన్‌ను నొక్కండి.</string>
     <string name="opus_guide_display_off">డిస్ప్లే ఆఫ్. దాన్ని మేల్కొలపడానికి చక్రం నొక్కండి.</string>
     <string name="opus_guide_design">OPUSని మీ స్వంతం చేసుకోండి</string>
-    <string name="opus_guide_design_help">పాతకాలపు డిజైన్‌లో, ముగింపు, ప్రదర్శన లేఅవుట్, స్పెక్ట్రమ్ మరియు ప్లేయర్ నియంత్రణలను మార్చండి.</string>
+    <string name="opus_guide_design_help">వ్యక్తిగతీకరణ‌లో, ముగింపు, ప్రదర్శన లేఅవుట్, స్పెక్ట్రమ్ మరియు ప్లేయర్ నియంత్రణలను మార్చండి.</string>
     <string name="opus_guide_space">ఓపెన్ స్పేస్</string>
-    <string name="opus_guide_space_help">రెండు వేళ్లతో కేసును పించ్ చేయండి. మీరు వింటేజ్ డిజైన్ నుండి స్టిక్కర్‌లను కూడా తెరవవచ్చు.</string>
+    <string name="opus_guide_space_help">స్పేస్‌ను తెరవడానికి కేసుపై రెండు వేళ్లను దగ్గరకు తీసుకురండి. మీరు వ్యక్తిగతీకరణ నుండి స్టిక్కర్‌లను కూడా తెరవవచ్చు.</string>
     <string name="opus_guide_stickers">స్టిక్కర్లను ఉంచండి</string>
     <string name="opus_guide_stickers_help">స్టిక్కర్‌ని ఎంచుకోండి లేదా ఫోటోను ఉపయోగించండి. దాన్ని తరలించడానికి లాగండి. దాన్ని తిప్పడానికి లేదా పరిమాణం మార్చడానికి రెండు వేళ్లను ఉపయోగించండి.</string>
     <string name="opus_guide_modes">మోడ్‌లను మార్చండి</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">దిగుమతి చేయడానికి గుర్తించదగిన, ప్రాప్యత చేయగల ట్రాక్‌లు ఏవీ లేవు.</string>
     <string name="opus_file_saved">%1$d జోడించబడింది · %2$d విస్మరించబడింది</string>
     <string name="opus_file_save_error">ప్లేజాబితా సేవ్ చేయబడలేదు.</string>
+    <string name="opus_vintage_discover">అన్వేషించండి</string>
+    <string name="opus_vintage_library">లైబ్రరీ</string>
+    <string name="opus_vintage_customization">వ్యక్తిగతీకరణ</string>
+    <string name="opus_vintage_local_music">పరికరంలోని సంగీతం</string>
 </resources>

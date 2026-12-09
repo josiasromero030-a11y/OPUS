@@ -164,7 +164,7 @@ private fun TermsText(scroll: ScrollState, bottomRoom: Dp) {
         Text(stringResource(R.string.onb_terms_updated, updated), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text(
-            text = stringResource(R.string.terms_of_use_body),
+            text = styledTermsOfUse(),
             color = Onb.Subtitle.copy(alpha = 0.78f),
             fontSize = 14.sp,
             lineHeight = 22.sp,

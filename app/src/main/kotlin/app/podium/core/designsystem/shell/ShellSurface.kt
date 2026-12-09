@@ -28,6 +28,7 @@ class ShellSurface {
     private var lastGeometry: Geometry? = null
 
     val keyboardBounds: Rect? get() = parts[Part.KEYBOARD]
+    internal fun partBounds(part: Part): Rect? = parts[part]
 
     /** One reference plane for placement and drawing, even while the keyboard resizes the window. */
     fun geometry(frozen: Boolean): Geometry? {

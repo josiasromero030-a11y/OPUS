@@ -68,7 +68,7 @@ internal enum class GuideStep(val station: Int, val title: String, val line: Str
     CONTROLS(6, "Volume, devices and power", "Change the volume and open Devices. Paired devices, connected devices and the actual or estimated output are shown separately. Hold Play/Pause to switch off the Podium display. Any Wheel press wakes it. Locking Android can leave audio playing. Turn off Podium in System closes the app.", "Practice changing the volume, viewing the output and switching the display off."),
     DISPLAY_OFF(7, "Display", "Hold Play/Pause to switch off the display."),
     DESIGN(8, "Personalize Podium", "Try the available finishes, display and playback layouts. Spectrum and the controls bar keep their existing behavior."),
-    PINCH(9, "Step outside", "Pinch two fingers together on the shell to open Space. You can also open Stickers from Vintage Design.", "Two fingers pinch together to open Space."),
+    PINCH(9, "Step outside", "Pinch two fingers together on the shell to open Space. You can also open Stickers from Customization.", "Two fingers pinch together to open Space."),
     STICKERS(10, "Make it yours", "Choose a sticker, then move it. Use two fingers to rotate or resize it. It settles in a free part of the shell. You can use your own photos in Podium.", "Choose and position a demo sticker."),
     INTERFACES(11, "Two modes", "Press the upper side button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings.", "Switch modes and try the Modern Mode tabs."),
     ;

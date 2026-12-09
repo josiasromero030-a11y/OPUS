@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">再生/一時停止を押し続けると、ディスプレイがオフになります。ホイール ボタンのいずれかを押すと起動します。</string>
     <string name="opus_guide_display_off">表示をオフにします。ホイールを押してウェイクアップします。</string>
     <string name="opus_guide_design">OPUS を自分のものにしましょう</string>
-    <string name="opus_guide_design_help">Vintage Design では、仕上げ、表示レイアウト、スペクトル、プレーヤーのコントロールを変更します。</string>
+    <string name="opus_guide_design_help">カスタマイズ では、仕上げ、表示レイアウト、スペクトル、プレーヤーのコントロールを変更します。</string>
     <string name="opus_guide_space">オープンスペース</string>
-    <string name="opus_guide_space_help">ケースを 2 本の指でつまみます。 Vintage Design のステッカーを開くこともできます。</string>
+    <string name="opus_guide_space_help">本体の上で2本の指を近づけるとスペースが開きます。 カスタマイズ のステッカーを開くこともできます。</string>
     <string name="opus_guide_stickers">ステッカーを貼る</string>
     <string name="opus_guide_stickers_help">ステッカーを選択するか、写真を使用します。ドラッグして移動します。 2 本の指を使用して回転またはサイズ変更します。</string>
     <string name="opus_guide_modes">モードの切り替え</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">インポートできる識別可能でアクセス可能なトラックはありません。</string>
     <string name="opus_file_saved">%1$d 追加 · %2$d 省略</string>
     <string name="opus_file_save_error">プレイリストを保存できませんでした。</string>
+    <string name="opus_vintage_discover">見つける</string>
+    <string name="opus_vintage_library">ライブラリ</string>
+    <string name="opus_vintage_customization">カスタマイズ</string>
+    <string name="opus_vintage_local_music">端末内の音楽</string>
 </resources>

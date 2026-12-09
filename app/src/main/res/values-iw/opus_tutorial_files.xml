@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">החזק הפעלה/השהיה כדי לכבות את התצוגה. לחץ על לחצן גלגל כלשהו כדי להעיר אותו.</string>
     <string name="opus_guide_display_off">התצוגה כבויה. לחץ על ההגה כדי להעיר אותו.</string>
     <string name="opus_guide_design">הפוך את OPUS לשלך</string>
-    <string name="opus_guide_design_help">ב- Vintage Design, שנה את הגימור, פריסת התצוגה, ספקטרום ובקרות הנגן.</string>
+    <string name="opus_guide_design_help">ב- התאמה אישית, שנה את הגימור, פריסת התצוגה, ספקטרום ובקרות הנגן.</string>
     <string name="opus_guide_space">מרחב פתוח</string>
-    <string name="opus_guide_space_help">צבט את המארז בשתי אצבעות. ניתן גם לפתוח מדבקות מבית Vintage Design.</string>
+    <string name="opus_guide_space_help">לפתיחת המרחב, קרבו שתי אצבעות על גוף הנגן. ניתן גם לפתוח מדבקות מבית התאמה אישית.</string>
     <string name="opus_guide_stickers">הצב מדבקות</string>
     <string name="opus_guide_stickers_help">בחר מדבקה או השתמש בתמונה. גרור כדי להזיז אותו. השתמש בשתי אצבעות כדי לסובב או לשנות את גודלו.</string>
     <string name="opus_guide_modes">החלף מצבים</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">אין מסלולים ניתנים לזיהוי, נגישים לייבוא.</string>
     <string name="opus_file_saved">%1$d נוסף · %2$d הושמט</string>
     <string name="opus_file_save_error">לא ניתן היה לשמור את רשימת ההשמעה.</string>
+    <string name="opus_vintage_discover">גילוי</string>
+    <string name="opus_vintage_library">ספרייה</string>
+    <string name="opus_vintage_customization">התאמה אישית</string>
+    <string name="opus_vintage_local_music">מוזיקה מקומית</string>
 </resources>

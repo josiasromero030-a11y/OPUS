@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Tahan Main/Jeda untuk mematikan paparan. Tekan mana-mana butang roda untuk membangunkannya.</string>
     <string name="opus_guide_display_off">Paparan dimatikan. Tekan roda untuk membangunkannya.</string>
     <string name="opus_guide_design">Jadikan OPUS milik anda</string>
-    <string name="opus_guide_design_help">Dalam Reka Bentuk Vintaj, tukar kemasan, susun atur paparan, Spektrum dan kawalan pemain.</string>
+    <string name="opus_guide_design_help">Dalam Pemperibadian, tukar kemasan, susun atur paparan, Spektrum dan kawalan pemain.</string>
     <string name="opus_guide_space">Ruang Terbuka</string>
-    <string name="opus_guide_space_help">Cubit kes itu dengan dua jari. Anda juga boleh membuka Pelekat daripada Reka Bentuk Vintaj.</string>
+    <string name="opus_guide_space_help">Rapatkan dua jari pada badan pemain untuk membuka Ruang. Anda juga boleh membuka Pelekat daripada Pemperibadian.</string>
     <string name="opus_guide_stickers">Letakkan pelekat</string>
     <string name="opus_guide_stickers_help">Pilih pelekat atau gunakan foto. Seret untuk mengalihkannya. Gunakan dua jari untuk memutar atau mengubah saiznya.</string>
     <string name="opus_guide_modes">Tukar mod</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Tiada trek yang boleh dikenal pasti dan boleh diakses untuk diimport.</string>
     <string name="opus_file_saved">%1$d ditambah · %2$d ditinggalkan</string>
     <string name="opus_file_save_error">Senarai main tidak dapat disimpan.</string>
+    <string name="opus_vintage_discover">Terokai</string>
+    <string name="opus_vintage_library">Pustaka</string>
+    <string name="opus_vintage_customization">Pemperibadian</string>
+    <string name="opus_vintage_local_music">Muzik setempat</string>
 </resources>

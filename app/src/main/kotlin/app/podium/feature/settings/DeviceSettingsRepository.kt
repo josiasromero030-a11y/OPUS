@@ -29,7 +29,7 @@ interface DeviceSettingsRepository {
     val modernLight: StateFlow<Boolean> get() = Off
     fun setModernLight(value: Boolean) {}
     val language: StateFlow<AppLanguage> get() = DefaultLanguage
-    fun setLanguage(language: AppLanguage) {}
+    fun setLanguageTag(tag: String) {}
     val volumeControl: StateFlow<VolumeControlSettings> get() = DefaultVolumeControl
     fun setVolumeControl(value: VolumeControlSettings) {}
 

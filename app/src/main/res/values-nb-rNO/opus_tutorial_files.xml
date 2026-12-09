@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Hold nede Play/Pause for å slå av skjermen. Trykk på en hvilken som helst hjulknapp for å vekke den.</string>
     <string name="opus_guide_display_off">Skjerm av. Trykk på hjulet for å vekke den.</string>
     <string name="opus_guide_design">Gjør OPUS til ditt</string>
-    <string name="opus_guide_design_help">I Vintage Design endrer du finish, skjermoppsett, Spektrum og spillerkontroller.</string>
+    <string name="opus_guide_design_help">I Tilpasning endrer du finish, skjermoppsett, Spektrum og spillerkontroller.</string>
     <string name="opus_guide_space">Åpen plass</string>
-    <string name="opus_guide_space_help">Klyp saken med to fingre. Du kan også åpne Stickers fra Vintage Design.</string>
+    <string name="opus_guide_space_help">Før to fingre sammen på dekselet for å åpne Rommet. Du kan også åpne Stickers fra Tilpasning.</string>
     <string name="opus_guide_stickers">Plasser klistremerker</string>
     <string name="opus_guide_stickers_help">Velg et klistremerke eller bruk et bilde. Dra for å flytte den. Bruk to fingre for å rotere eller endre størrelsen på den.</string>
     <string name="opus_guide_modes">Bytt modus</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Det er ingen identifiserbare, tilgjengelige spor å importere.</string>
     <string name="opus_file_saved">%1$d lagt til · %2$d utelatt</string>
     <string name="opus_file_save_error">Spillelisten kunne ikke lagres.</string>
+    <string name="opus_vintage_discover">Oppdag</string>
+    <string name="opus_vintage_library">Bibliotek</string>
+    <string name="opus_vintage_customization">Tilpasning</string>
+    <string name="opus_vintage_local_music">Lokal musikk</string>
 </resources>

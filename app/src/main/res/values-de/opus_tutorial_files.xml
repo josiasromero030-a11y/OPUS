@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Halten Sie Play/Pause gedrückt, um das Display auszuschalten. Drücken Sie eine beliebige Radtaste, um es zu aktivieren.</string>
     <string name="opus_guide_display_off">Anzeige aus. Drücken Sie das Rad, um es aufzuwecken.</string>
     <string name="opus_guide_design">Machen Sie OPUS zu Ihrem</string>
-    <string name="opus_guide_design_help">Ändern Sie in Vintage Design das Finish, das Display-Layout, das Spektrum und die Player-Steuerung.</string>
+    <string name="opus_guide_design_help">Ändern Sie in Anpassung das Finish, das Display-Layout, das Spektrum und die Player-Steuerung.</string>
     <string name="opus_guide_space">Freiraum</string>
-    <string name="opus_guide_space_help">Drücken Sie das Gehäuse mit zwei Fingern zusammen. Sie können auch Aufkleber von Vintage Design öffnen.</string>
+    <string name="opus_guide_space_help">Führe zwei Finger auf dem Gehäuse zusammen, um den Raum zu öffnen. Sie können auch Aufkleber von Anpassung öffnen.</string>
     <string name="opus_guide_stickers">Aufkleber anbringen</string>
     <string name="opus_guide_stickers_help">Wählen Sie einen Aufkleber oder verwenden Sie ein Foto. Ziehen Sie, um es zu verschieben. Verwenden Sie zwei Finger, um es zu drehen oder seine Größe zu ändern.</string>
     <string name="opus_guide_modes">Modi wechseln</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Es sind keine identifizierbaren, zugänglichen Titel zum Importieren vorhanden.</string>
     <string name="opus_file_saved">%1$d hinzugefügt · %2$d weggelassen</string>
     <string name="opus_file_save_error">Die Playlist konnte nicht gespeichert werden.</string>
+    <string name="opus_vintage_discover">Entdecken</string>
+    <string name="opus_vintage_library">Mediathek</string>
+    <string name="opus_vintage_customization">Anpassung</string>
+    <string name="opus_vintage_local_music">Lokale Musik</string>
 </resources>

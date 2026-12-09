@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">재생/일시 정지를 길게 누르면 디스플레이가 꺼집니다. 깨우려면 휠 버튼을 누르세요.</string>
     <string name="opus_guide_display_off">디스플레이가 꺼졌습니다. 휠을 눌러 깨우세요.</string>
     <string name="opus_guide_design">OPUS를 당신의 것으로 만드세요</string>
-    <string name="opus_guide_design_help">빈티지 디자인에서 마감, 디스플레이 레이아웃, 스펙트럼 및 플레이어 컨트롤을 변경하세요.</string>
+    <string name="opus_guide_design_help">꾸미기에서 마감, 디스플레이 레이아웃, 스펙트럼 및 플레이어 컨트롤을 변경하세요.</string>
     <string name="opus_guide_space">오픈 스페이스</string>
-    <string name="opus_guide_space_help">두 손가락으로 케이스를 집습니다. Vintage Design에서 스티커를 열 수도 있습니다.</string>
+    <string name="opus_guide_space_help">기기 본체에서 두 손가락을 오므리면 공간이 열립니다. 꾸미기에서 스티커를 열 수도 있습니다.</string>
     <string name="opus_guide_stickers">스티커 붙이기</string>
     <string name="opus_guide_stickers_help">스티커를 선택하거나 사진을 사용하세요. 드래그하여 이동하세요. 두 손가락을 사용하여 회전하거나 크기를 조정합니다.</string>
     <string name="opus_guide_modes">모드 전환</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">가져올 식별 가능하고 액세스 가능한 트랙이 없습니다.</string>
     <string name="opus_file_saved">%1$d 추가 · %2$d 생략</string>
     <string name="opus_file_save_error">재생목록을 저장할 수 없습니다.</string>
+    <string name="opus_vintage_discover">둘러보기</string>
+    <string name="opus_vintage_library">보관함</string>
+    <string name="opus_vintage_customization">꾸미기</string>
+    <string name="opus_vintage_local_music">기기에 저장된 음악</string>
 </resources>

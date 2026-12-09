@@ -88,7 +88,10 @@ private fun postNotification(context: Context, release: GithubRelease): Boolean 
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    val summary = changelogSummaryLine(release.body).ifBlank { context.getString(R.string.update_notice_details) }
+    val markdown = com.mochyy.mochymusic.core.updater.localizedReleaseNotes(
+        release.body, context.resources.configuration.locales[0],
+    )
+    val summary = changelogSummaryLine(markdown).ifBlank { context.getString(R.string.update_notice_details) }
     val notification = NotificationCompat.Builder(context, ChannelId)
         .setSmallIcon(R.drawable.mochy_notification)
         .setContentTitle(context.getString(R.string.opus_update_notification, release.version))

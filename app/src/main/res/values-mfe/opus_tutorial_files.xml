@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Tenir Zwe/Poz pou tenn afis-la. Pez ninport ki bouton larou pou lev li.</string>
     <string name="opus_guide_display_off">Afisaz dekonekte. Pez larou pou lev li.</string>
     <string name="opus_guide_design">Fer OPUS vinn pou twa</string>
-    <string name="opus_guide_design_help">Dan Vintage Design, sanz finision, layout afis, Spectrum ek bann kontrol zwer.</string>
+    <string name="opus_guide_design_help">Dan Personnalizasyon, sanz finision, layout afis, Spectrum ek bann kontrol zwer.</string>
     <string name="opus_guide_space">Lespas ouver</string>
-    <string name="opus_guide_space_help">Pins sa kes-la avek de ledwa. Ou kapav osi ouver bann stiker depi Vintage Design.</string>
+    <string name="opus_guide_space_help">Ramas de ledwa ansam lor lekok zwer pou ouver Lespas. Ou kapav osi ouver bann stiker depi Personnalizasyon.</string>
     <string name="opus_guide_stickers">Plas bann stiker</string>
     <string name="opus_guide_stickers_help">Swazir enn stiker ouswa servi enn foto. Trene pou bouz li. Servi de ledwa pou fer li tourne ouswa redimansionn li.</string>
     <string name="opus_guide_modes">Sanz mod</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Pena okenn tras ki kapav idantifie ek aksesib pou inporte.</string>
     <string name="opus_file_saved">%1$d finn azoute · %2$d finn omilie</string>
     <string name="opus_file_save_error">Pa finn kapav anrezistre playlist-la.</string>
+    <string name="opus_vintage_discover">Dekouver</string>
+    <string name="opus_vintage_library">Bibliotek</string>
+    <string name="opus_vintage_customization">Personnalizasyon</string>
+    <string name="opus_vintage_local_music">Lamizik lokal</string>
 </resources>

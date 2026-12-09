@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Håll ned Play/Paus för att stänga av displayen. Tryck på valfri hjulknapp för att väcka den.</string>
     <string name="opus_guide_display_off">Display avstängd. Tryck på hjulet för att väcka den.</string>
     <string name="opus_guide_design">Gör OPUS till din</string>
-    <string name="opus_guide_design_help">Ändra finish, displaylayout, Spectrum och spelarkontroller i Vintage Design.</string>
+    <string name="opus_guide_design_help">Ändra finish, displaylayout, Spectrum och spelarkontroller i Anpassning.</string>
     <string name="opus_guide_space">Öppet utrymme</string>
-    <string name="opus_guide_space_help">Nyp fallet med två fingrar. Du kan också öppna Stickers från Vintage Design.</string>
+    <string name="opus_guide_space_help">För ihop två fingrar på höljet för att öppna Rymden. Du kan också öppna Stickers från Anpassning.</string>
     <string name="opus_guide_stickers">Placera klistermärken</string>
     <string name="opus_guide_stickers_help">Välj ett klistermärke eller använd ett foto. Dra för att flytta den. Använd två fingrar för att rotera eller ändra storlek på den.</string>
     <string name="opus_guide_modes">Växla lägen</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Det finns inga identifierbara, tillgängliga spår att importera.</string>
     <string name="opus_file_saved">%1$d tillagd · %2$d utelämnad</string>
     <string name="opus_file_save_error">Spellistan kunde inte sparas.</string>
+    <string name="opus_vintage_discover">Upptäck</string>
+    <string name="opus_vintage_library">Bibliotek</string>
+    <string name="opus_vintage_customization">Anpassning</string>
+    <string name="opus_vintage_local_music">Lokal musik</string>
 </resources>

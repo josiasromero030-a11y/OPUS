@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Manteniu premut Reproduir/Pausa per apagar la pantalla. Premeu qualsevol botó de la roda per activar-lo.</string>
     <string name="opus_guide_display_off">Mostra apagada. Premeu la roda per despertar-lo.</string>
     <string name="opus_guide_design">Fes teu OPUS</string>
-    <string name="opus_guide_design_help">A Vintage Design, canvieu l\'acabat, la disposició de la pantalla, l\'espectre i els controls del reproductor.</string>
+    <string name="opus_guide_design_help">A Personalització, canvieu l\'acabat, la disposició de la pantalla, l\'espectre i els controls del reproductor.</string>
     <string name="opus_guide_space">Espai obert</string>
-    <string name="opus_guide_space_help">Pessigueu la funda amb dos dits. També podeu obrir Adhesius de Vintage Design.</string>
+    <string name="opus_guide_space_help">Ajunta dos dits sobre la carcassa per obrir Espai. També podeu obrir Adhesius de Personalització.</string>
     <string name="opus_guide_stickers">Col·loqueu adhesius</string>
     <string name="opus_guide_stickers_help">Tria un adhesiu o utilitza una foto. Arrossegueu per moure\'l. Feu servir dos dits per girar-lo o canviar-lo de mida.</string>
     <string name="opus_guide_modes">Canvia de modes</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">No hi ha pistes identificables i accessibles per importar.</string>
     <string name="opus_file_saved">%1$d afegit · %2$d omès</string>
     <string name="opus_file_save_error">No s\'ha pogut desar la llista de reproducció.</string>
+    <string name="opus_vintage_discover">Descobreix</string>
+    <string name="opus_vintage_library">Biblioteca</string>
+    <string name="opus_vintage_customization">Personalització</string>
+    <string name="opus_vintage_local_music">Música local</string>
 </resources>

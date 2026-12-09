@@ -43,13 +43,15 @@ private const val SheetAfterIntroMillis = 120L
 fun SetupWizardContainer(
     isVisible: Boolean,
     isStacked: Boolean = false,
+    revealWithSplash: Boolean = false,
+    onInitialStepReady: () -> Unit = {},
     onSetupCompleted: (String, Uri?) -> Unit,
     content: @Composable () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val overlayProgress = remember { Animatable(0f) }
+    val overlayProgress = remember { Animatable(if (revealWithSplash && isVisible) 1f else 0f) }
     var dragOffsetY by remember { mutableStateOf(0f) }
-    var isFirstLaunch by remember { mutableStateOf(true) }
+    var isFirstLaunch by remember { mutableStateOf(!revealWithSplash) }
     // the shown bar's height: this wraps the whole app, and the live one recomposed all of it each time the player hid the bars
     val topInset = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
 
@@ -119,6 +121,7 @@ fun SetupWizardContainer(
             ) {
                 SetupWizardScreen(
                     onComplete = onSetupCompleted,
+                    onInitialStepReady = onInitialStepReady,
                     onDrag = { delta ->
                         val resistance = 1f - (dragOffsetY / 2000f).coerceIn(0f, 0.8f)
                         val newOffset = dragOffsetY + delta * resistance

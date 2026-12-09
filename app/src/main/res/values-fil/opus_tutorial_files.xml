@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Pindutin ang Play/Pause para i-off ang display. Pindutin ang anumang pindutan ng gulong upang magising ito.</string>
     <string name="opus_guide_display_off">Display off. Pindutin ang gulong para magising ito.</string>
     <string name="opus_guide_design">Gawing iyo ang OPUS</string>
-    <string name="opus_guide_design_help">Sa Vintage Design, baguhin ang finish, display layout, Spectrum at mga kontrol ng player.</string>
+    <string name="opus_guide_design_help">Sa Pag-personalize, baguhin ang finish, display layout, Spectrum at mga kontrol ng player.</string>
     <string name="opus_guide_space">Open Space</string>
-    <string name="opus_guide_space_help">I-pinch ang case gamit ang dalawang daliri. Maaari mo ring buksan ang Mga Sticker mula sa Vintage Design.</string>
+    <string name="opus_guide_space_help">Paglapitin ang dalawang daliri sa kaha para buksan ang Space. Maaari mo ring buksan ang Mga Sticker mula sa Pag-personalize.</string>
     <string name="opus_guide_stickers">Maglagay ng mga sticker</string>
     <string name="opus_guide_stickers_help">Pumili ng sticker o gumamit ng larawan. I-drag upang ilipat ito. Gumamit ng dalawang daliri para paikutin o baguhin ang laki nito.</string>
     <string name="opus_guide_modes">Lumipat ng mga mode</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Walang makikilala, naa-access na mga track na ii-import.</string>
     <string name="opus_file_saved">%1$d idinagdag · %2$d tinanggal</string>
     <string name="opus_file_save_error">Hindi ma-save ang playlist.</string>
+    <string name="opus_vintage_discover">Tumuklas</string>
+    <string name="opus_vintage_library">Aklatan</string>
+    <string name="opus_vintage_customization">Pag-personalize</string>
+    <string name="opus_vintage_local_music">Musika sa device</string>
 </resources>

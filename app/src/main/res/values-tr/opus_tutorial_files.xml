@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Ekranı kapatmak için Oynat/Duraklat düğmesini basılı tutun. Uyandırmak için herhangi bir tekerlek düğmesine basın.</string>
     <string name="opus_guide_display_off">Ekran kapalı. Uyandırmak için tekerleğe basın.</string>
     <string name="opus_guide_design">OPUS\'u kendinize ait yapın</string>
-    <string name="opus_guide_design_help">Vintage Design\'da bitişi, ekran düzenini, Spectrum\'u ve oynatıcı kontrollerini değiştirin.</string>
+    <string name="opus_guide_design_help">Kişiselleştirme\'da bitişi, ekran düzenini, Spectrum\'u ve oynatıcı kontrollerini değiştirin.</string>
     <string name="opus_guide_space">Açık Alan</string>
-    <string name="opus_guide_space_help">Kasayı iki parmağınızla sıkıştırın. Çıkartmaları Vintage Tasarım\'dan da açabilirsiniz.</string>
+    <string name="opus_guide_space_help">Alanı açmak için gövde üzerinde iki parmağınızı birbirine yaklaştırın. Çıkartmaları Kişiselleştirme\'dan da açabilirsiniz.</string>
     <string name="opus_guide_stickers">Çıkartmaları yerleştirin</string>
     <string name="opus_guide_stickers_help">Bir çıkartma seçin veya bir fotoğraf kullanın. Taşımak için sürükleyin. Döndürmek veya yeniden boyutlandırmak için iki parmağınızı kullanın.</string>
     <string name="opus_guide_modes">Modları değiştir</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">İçe aktarılacak tanımlanabilir, erişilebilir parça yok.</string>
     <string name="opus_file_saved">%1$d eklendi · %2$d çıkarılmış</string>
     <string name="opus_file_save_error">Çalma listesi kaydedilemedi.</string>
+    <string name="opus_vintage_discover">Keşfet</string>
+    <string name="opus_vintage_library">Kitaplık</string>
+    <string name="opus_vintage_customization">Kişiselleştirme</string>
+    <string name="opus_vintage_local_music">Yerel müzik</string>
 </resources>

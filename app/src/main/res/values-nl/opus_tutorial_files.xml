@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Houd Afspelen/Pauze ingedrukt om het display uit te schakelen. Druk op een willekeurige wielknop om hem te wekken.</string>
     <string name="opus_guide_display_off">Scherm uit. Druk op het wiel om hem te wekken.</string>
     <string name="opus_guide_design">Maak OPUS van jou</string>
-    <string name="opus_guide_design_help">In Vintage Design kun je de afwerking, weergave-indeling, spectrum en spelerbediening wijzigen.</string>
+    <string name="opus_guide_design_help">In Personalisatie kun je de afwerking, weergave-indeling, spectrum en spelerbediening wijzigen.</string>
     <string name="opus_guide_space">Open ruimte</string>
-    <string name="opus_guide_space_help">Knijp met twee vingers in de behuizing. Je kunt ook Stickers van Vintage Design openen.</string>
+    <string name="opus_guide_space_help">Beweeg twee vingers op de behuizing naar elkaar toe om Ruimte te openen. Je kunt ook Stickers van Personalisatie openen.</string>
     <string name="opus_guide_stickers">Plakstickers plaatsen</string>
     <string name="opus_guide_stickers_help">Kies een sticker of gebruik een foto. Sleep om het te verplaatsen. Gebruik twee vingers om het te roteren of het formaat ervan te wijzigen.</string>
     <string name="opus_guide_modes">Schakel tussen modi</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Er zijn geen identificeerbare, toegankelijke nummers om te importeren.</string>
     <string name="opus_file_saved">%1$d toegevoegd · %2$d weggelaten</string>
     <string name="opus_file_save_error">De afspeellijst kon niet worden opgeslagen.</string>
+    <string name="opus_vintage_discover">Ontdekken</string>
+    <string name="opus_vintage_library">Bibliotheek</string>
+    <string name="opus_vintage_customization">Personalisatie</string>
+    <string name="opus_vintage_local_music">Lokale muziek</string>
 </resources>

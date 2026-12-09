@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Țineți apăsat Redare/Pauză pentru a opri afișajul. Apăsați orice buton al roții pentru a-l trezi.</string>
     <string name="opus_guide_display_off">Afișaj oprit. Apăsați roata pentru a o trezi.</string>
     <string name="opus_guide_design">Fă OPUS-ul tău</string>
-    <string name="opus_guide_design_help">În Vintage Design, modificați finisajul, aspectul afișajului, Spectrum și comenzile playerului.</string>
+    <string name="opus_guide_design_help">În Personalizare, modificați finisajul, aspectul afișajului, Spectrum și comenzile playerului.</string>
     <string name="opus_guide_space">Spațiu deschis</string>
-    <string name="opus_guide_space_help">Ciupiți carcasa cu două degete. De asemenea, puteți deschide Stickere din Vintage Design.</string>
+    <string name="opus_guide_space_help">Apropie două degete pe carcasă pentru a deschide Spațiul. De asemenea, puteți deschide Stickere din Personalizare.</string>
     <string name="opus_guide_stickers">Așezați autocolante</string>
     <string name="opus_guide_stickers_help">Alegeți un autocolant sau folosiți o fotografie. Trageți pentru ao muta. Folosește două degete pentru a-l roti sau redimensiona.</string>
     <string name="opus_guide_modes">Comutare moduri</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Nu există piese identificabile și accesibile de importat.</string>
     <string name="opus_file_saved">%1$d adăugat · %2$d omis</string>
     <string name="opus_file_save_error">Lista de redare nu a putut fi salvată.</string>
+    <string name="opus_vintage_discover">Descoperă</string>
+    <string name="opus_vintage_library">Bibliotecă</string>
+    <string name="opus_vintage_customization">Personalizare</string>
+    <string name="opus_vintage_local_music">Muzică locală</string>
 </resources>

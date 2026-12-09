@@ -85,6 +85,7 @@ fun BoxScope.SpacePanel(
     sticker: @Composable ColumnScope.() -> Unit,
     help: @Composable ColumnScope.() -> Unit,
     onTurnOff: () -> Unit,
+    tutorialFooter: (@Composable () -> Unit)? = null,
 ) {
     val copyLanguage = LocalAppLanguage.current
     SpaceType {
@@ -113,7 +114,7 @@ fun BoxScope.SpacePanel(
                     transformOrigin = TransformOrigin(1f, 1f)
                 },
         ) {
-            PageCard(page, onPage, onReturn = state::leave, stickers, sticker, help, onTurnOff)
+            PageCard(page, onPage, onReturn = state::leave, stickers, sticker, help, onTurnOff, tutorialFooter)
             // Small in the corner, the whole page is one key: it comes back large.
             if (state.focus == SpaceFocus.PODIUM) {
                 Box(
@@ -147,6 +148,7 @@ private fun PageCard(
     sticker: @Composable ColumnScope.() -> Unit,
     help: @Composable ColumnScope.() -> Unit,
     onTurnOff: () -> Unit,
+    tutorialFooter: (@Composable () -> Unit)?,
 ) {
     val ink = CarbonColors
     Column(
@@ -179,9 +181,11 @@ private fun PageCard(
                     SpacePage.MAIN -> {
                         PanelTitle("Stickers")
                         Column(Modifier.weight(1f).fillMaxWidth()) { stickers() }
-                        Divider()
-                        PanelRow("Help", "The Wheel, this space, stickers") { onPage(SpacePage.HELP) }
-                        PanelRow("Turn off Podium", "Stops the music and closes Podium", tint = ink.critical, chevron = false, onClick = onTurnOff)
+                        if (tutorialFooter == null) {
+                            Divider()
+                            PanelRow("Help", "The Wheel, this space, stickers") { onPage(SpacePage.HELP) }
+                            PanelRow("Turn off Podium", "Stops the music and closes Podium", tint = ink.critical, chevron = false, onClick = onTurnOff)
+                        }
                     }
                     SpacePage.STICKER -> {
                         BackLink { onPage(SpacePage.MAIN) }
@@ -193,6 +197,12 @@ private fun PageCard(
                         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) { help() }
                     }
                 }
+            }
+        }
+        if (tutorialFooter != null) {
+            Divider()
+            CompositionLocalProvider(app.podium.core.designsystem.theme.LocalPodiumColors provides ink) {
+                tutorialFooter()
             }
         }
     }

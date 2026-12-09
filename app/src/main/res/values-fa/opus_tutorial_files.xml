@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">پخش/مکث را نگه دارید تا نمایشگر خاموش شود. هر دکمه چرخ را فشار دهید تا آن را بیدار کنید.</string>
     <string name="opus_guide_display_off">نمایش خاموش. چرخ را فشار دهید تا بیدار شود.</string>
     <string name="opus_guide_design">OPUS را مال خود کنید</string>
-    <string name="opus_guide_design_help">در Vintage Design، پایان، طرح نمایش، طیف و کنترل های پخش کننده را تغییر دهید.</string>
+    <string name="opus_guide_design_help">در شخصی‌سازی، پایان، طرح نمایش، طیف و کنترل های پخش کننده را تغییر دهید.</string>
     <string name="opus_guide_space">فضای باز</string>
-    <string name="opus_guide_space_help">قاب را با دو انگشت فشار دهید. همچنین می‌توانید Stickers را از Vintage Design باز کنید.</string>
+    <string name="opus_guide_space_help">برای باز کردن فضا، دو انگشت را روی بدنه به هم نزدیک کنید. همچنین می‌توانید Stickers را از شخصی‌سازی باز کنید.</string>
     <string name="opus_guide_stickers">برچسب ها را قرار دهید</string>
     <string name="opus_guide_stickers_help">یک برچسب انتخاب کنید یا از یک عکس استفاده کنید. برای حرکت آن را بکشید. از دو انگشت برای چرخاندن یا تغییر اندازه آن استفاده کنید.</string>
     <string name="opus_guide_modes">تغییر حالت ها</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">هیچ مسیر قابل شناسایی و قابل دسترسی برای وارد کردن وجود ندارد.</string>
     <string name="opus_file_saved">%1$d اضافه شد · %2$d حذف شد</string>
     <string name="opus_file_save_error">لیست پخش ذخیره نشد.</string>
+    <string name="opus_vintage_discover">کشف موسیقی</string>
+    <string name="opus_vintage_library">کتابخانه</string>
+    <string name="opus_vintage_customization">شخصی‌سازی</string>
+    <string name="opus_vintage_local_music">موسیقی دستگاه</string>
 </resources>

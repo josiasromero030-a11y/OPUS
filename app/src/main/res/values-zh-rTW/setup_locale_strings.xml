@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="terms_of_use_title">OPUS 使用條款</string>
-    <string name="terms_of_use_body">使用該應用程式。 OPUS 是一款適用於 Android 的免費音樂播放器。您可以從您的裝置或支援的服務收聽音樂、儲存您的最愛以及建立或匯入播放清單。繼續操作即表示您同意以尊重他人權利的方式使用該應用程式。僅在您獲得許可的情況下匯入、下載或分享內容。\n\n第三方服務和內容。當您使用 YouTube Music 等外部服務時，其本身的條款也適用。每項服務都決定其提供哪些歌曲以及何時提供這些歌曲。音樂、歌詞、封面藝術和商標均屬於其各自所有者。\n\n開源。 OPUS 是基於 realidkroo 的 Mochy Music，其 Vintage 模式基於 GHOSTxASR 的 PODIUM。您可以在 GPL‑3.0 授權下使用、研究、修改和共用 OPUS 原始碼。\n\n可用性。某些功能需要網路連線、檔案存取權限或外部服務存取權限。 OPUS 按原樣提供。您保留法律賦予您的權利和保證。</string>
+    <string name="terms_of_use_body"><b>使用該應用程式：</b> OPUS 是一款適用於 Android 的免費音樂播放器。您可以從您的裝置或支援的服務收聽音樂、儲存您的最愛以及建立或匯入播放清單。繼續操作即表示您同意以尊重他人權利的方式使用該應用程式。僅在您獲得許可的情況下匯入、下載或分享內容。\n\n<b>第三方服務和內容：</b>當您使用 YouTube Music 等外部服務時，其本身的條款也適用。每項服務都決定其提供哪些歌曲以及何時提供這些歌曲。音樂、歌詞、封面藝術和商標均屬於其各自所有者。\n\n<b>開源：</b> OPUS 是基於 realidkroo 的 Mochy Music，其 Vintage 模式基於 GHOSTxASR 的 PODIUM。您可以在 GPL‑3.0 授權下使用、研究、修改和共用 OPUS 原始碼。\n\n<b>可用性：</b>某些功能需要網路連線、檔案存取權限或外部服務存取權限。 OPUS 按原樣提供。您保留法律賦予您的權利和保證。</string>
     <string name="terms_of_use_accept">我明白了</string>
     <string name="search_in_playlist">在此播放清單中搜尋...</string>
     <string name="search_in_album">在此專輯中搜尋...</string>

@@ -127,8 +127,8 @@ fun SettingsScreen(
 ) {
     val shell = !app.podium.core.designsystem.component.LocalModernInterface.current
     if (shell && group == null) { ShellSettingsRoot(onGroup, onAppearance); return }
-    if (shell && group == SettingsGroup.DISPLAY_CONTROLS) { ShellControls(repository, onVolumeControl); return }
-    if (shell && group == SettingsGroup.SOUND_FEEDBACK) { ShellAudio(onEqualizer, onAudioOutput) { onGroup(SettingsGroup.SHELL_SOUND_RESPONSE) }; return }
+    if (shell && group == SettingsGroup.DISPLAY_CONTROLS) { ShellControls(repository, onVolumeControl) { onGroup(SettingsGroup.SHELL_SOUND_RESPONSE) }; return }
+    if (shell && group == SettingsGroup.SOUND_FEEDBACK) { ShellAudio(onEqualizer, onAudioOutput); return }
     if (shell && group == SettingsGroup.SYSTEM) {
         val language by repository.language.collectAsStateWithLifecycle()
         val overlay = app.podium.core.designsystem.component.LocalOverlayHost.current
@@ -187,7 +187,11 @@ fun SettingsScreen(
     }
     // Only a build with an online service has anything to choose there.
     val modern = app.podium.core.designsystem.component.LocalModernInterface.current
+    val (skipSilence, setSkipSilence) = com.mochyy.mochymusic.utils.rememberPreference(
+        com.mochyy.mochymusic.constants.SkipSilenceKey, defaultValue = false,
+    )
     val orderedRows = when {
+        shell && group == SettingsGroup.PLAYBACK -> group.rows + SettingsRow.SkipSilence
         modern && group == SettingsGroup.SOUND_FEEDBACK -> listOf(SettingsRow.Haptics, SettingsRow.Clicks)
         else -> group.rows
     }
@@ -234,6 +238,7 @@ fun SettingsScreen(
             }
             SettingsRow.OnlineSources -> onOnlineService()
             SettingsRow.CustomSources -> onCustomSources()
+            SettingsRow.SkipSilence -> setSkipSilence(!skipSilence)
             SettingsRow.Autoplay -> {
                 haptics.toggle(on = !autoplayOn)
                 repository.setAutoplay(!autoplayOn)
@@ -346,6 +351,10 @@ fun SettingsScreen(
             )
             SettingsRow.OnlineSources -> MenuRow(service?.name ?: uiText("Online music"), focused, value = onlineServiceSummary(service), localizeLabel = false)
             SettingsRow.CustomSources -> MenuRow("Custom sources", focused, value = if (customSources != null) customSourcesSummary(customList) else null)
+            SettingsRow.SkipSilence -> MenuRow(
+                androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.skip_silence), focused,
+                value = if (skipSilence) "On" else "Off", showChevron = false, localizeLabel = false,
+            )
             SettingsRow.Autoplay -> MenuRow("Autoplay", focused, value = if (autoplayOn) "On" else "Off", showChevron = false)
             SettingsRow.Recommendations -> MenuRow("Online recommendations", focused, value = if (!allowRecommendationOptions) "Unavailable" else if (recommendationsOn) "On" else "Off", enabled = autoplayOn && allowRecommendationOptions, showChevron = false, wrapText = shell)
             SettingsRow.AvoidRepeats -> MenuRow("Avoid repeats", focused, value = if (!allowRecommendationOptions) "Unavailable" else if (avoidRepeatsOn) "On" else "Off", enabled = autoplayOn && allowRecommendationOptions, showChevron = false)

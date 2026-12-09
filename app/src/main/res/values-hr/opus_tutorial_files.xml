@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Držite Play/Pause za isključivanje zaslona. Pritisnite bilo koji kotačić da ga probudite.</string>
     <string name="opus_guide_display_off">Zaslon isključen. Pritisnite kotačić da ga probudite.</string>
     <string name="opus_guide_design">Učinite OPUS svojim</string>
-    <string name="opus_guide_design_help">U Vintage Designu promijenite završnu obradu, izgled zaslona, ​​Spectrum i kontrole igrača.</string>
+    <string name="opus_guide_design_help">U Personalizacijau promijenite završnu obradu, izgled zaslona, ​​Spectrum i kontrole igrača.</string>
     <string name="opus_guide_space">Otvoreni prostor</string>
-    <string name="opus_guide_space_help">Stisnite kućište s dva prsta. Također možete otvoriti Stickers from Vintage Design.</string>
+    <string name="opus_guide_space_help">Približi dva prsta na kućištu da otvoriš Prostor. Također možete otvoriti Stickers from Personalizacija.</string>
     <string name="opus_guide_stickers">Stavite naljepnice</string>
     <string name="opus_guide_stickers_help">Odaberite naljepnicu ili upotrijebite fotografiju. Povucite za pomicanje. Upotrijebite dva prsta za rotiranje ili promjenu veličine.</string>
     <string name="opus_guide_modes">Promjena načina rada</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Nema prepoznatljivih, dostupnih zapisa za uvoz.</string>
     <string name="opus_file_saved">%1$d dodano · %2$d izostavljeno</string>
     <string name="opus_file_save_error">Popis za reprodukciju nije bilo moguće spremiti.</string>
+    <string name="opus_vintage_discover">Otkrij</string>
+    <string name="opus_vintage_library">Biblioteka</string>
+    <string name="opus_vintage_customization">Personalizacija</string>
+    <string name="opus_vintage_local_music">Lokalna glazba</string>
 </resources>

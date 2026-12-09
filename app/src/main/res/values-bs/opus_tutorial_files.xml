@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Držite Play/Pause da isključite ekran. Pritisnite bilo koji kotačić da ga probudite.</string>
     <string name="opus_guide_display_off">Displej isključen. Pritisnite točak da ga probudite.</string>
     <string name="opus_guide_design">Neka OPUS bude Vaš</string>
-    <string name="opus_guide_design_help">U Vintage Design-u promijenite završnu obradu, izgled ekrana, Spectrum i kontrole plejera.</string>
+    <string name="opus_guide_design_help">U Prilagođavanje-u promijenite završnu obradu, izgled ekrana, Spectrum i kontrole plejera.</string>
     <string name="opus_guide_space">Open Space</string>
-    <string name="opus_guide_space_help">Stisnite kućište sa dva prsta. Također možete otvoriti Stickers iz Vintage Design-a.</string>
+    <string name="opus_guide_space_help">Približite dva prsta na kućištu da otvorite Prostor. Također možete otvoriti Stickers iz Prilagođavanje-a.</string>
     <string name="opus_guide_stickers">Stavite naljepnice</string>
     <string name="opus_guide_stickers_help">Odaberite naljepnicu ili koristite fotografiju. Prevucite da ga pomerite. Koristite dva prsta da ga rotirate ili promijenite veličinu.</string>
     <string name="opus_guide_modes">Prebacite modove</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Nema prepoznatljivih, dostupnih staza za uvoz.</string>
     <string name="opus_file_saved">%1$d dodano · %2$d izostavljeno</string>
     <string name="opus_file_save_error">Plejlista nije mogla biti sačuvana.</string>
+    <string name="opus_vintage_discover">Otkrij</string>
+    <string name="opus_vintage_library">Biblioteka</string>
+    <string name="opus_vintage_customization">Prilagođavanje</string>
+    <string name="opus_vintage_local_music">Lokalna muzika</string>
 </resources>

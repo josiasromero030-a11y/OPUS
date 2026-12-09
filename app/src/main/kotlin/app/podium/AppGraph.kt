@@ -186,10 +186,6 @@ internal class AppGraph(
         }
     }
 
-    fun vintageRecentTracks(): StateFlow<List<Track>> = database.recentEvents(80).map { events ->
-        events.map { catalog.remember(it.song.toMediaMetadata()) }.filter { it.id.sourceId == OpusLocal }.distinctBy { it.id }
-    }.stateIn(appScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     fun togglePower() {
         when (power.value) {
             Power.OFF -> power.value = Power.ON

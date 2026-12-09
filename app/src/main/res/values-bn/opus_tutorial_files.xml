@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">ডিসপ্লে বন্ধ করতে প্লে/পজ ধরে রাখুন। এটি জাগানোর জন্য যেকোনো চাকা বোতাম টিপুন।</string>
     <string name="opus_guide_display_off">প্রদর্শন বন্ধ. এটি জাগানোর জন্য চাকা টিপুন।</string>
     <string name="opus_guide_design">OPUS কে আপনার করুন</string>
-    <string name="opus_guide_design_help">ভিনটেজ ডিজাইনে, ফিনিশ, ডিসপ্লে লেআউট, স্পেকট্রাম এবং প্লেয়ার কন্ট্রোল পরিবর্তন করুন।</string>
+    <string name="opus_guide_design_help">নিজের মতো সাজানে, ফিনিশ, ডিসপ্লে লেআউট, স্পেকট্রাম এবং প্লেয়ার কন্ট্রোল পরিবর্তন করুন।</string>
     <string name="opus_guide_space">খোলা স্থান</string>
-    <string name="opus_guide_space_help">দুটি আঙ্গুল দিয়ে কেসটি চিমটি করুন। আপনি ভিনটেজ ডিজাইন থেকে স্টিকারও খুলতে পারেন।</string>
+    <string name="opus_guide_space_help">স্পেস খুলতে কেসের ওপর দুই আঙুল একসঙ্গে আনুন। আপনি নিজের মতো সাজান থেকে স্টিকারও খুলতে পারেন।</string>
     <string name="opus_guide_stickers">স্টিকার রাখুন</string>
     <string name="opus_guide_stickers_help">একটি স্টিকার বাছুন বা একটি ছবি ব্যবহার করুন। এটি সরাতে টেনে আনুন। এটি ঘোরাতে বা আকার পরিবর্তন করতে দুটি আঙ্গুল ব্যবহার করুন।</string>
     <string name="opus_guide_modes">মোড পরিবর্তন করুন</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">আমদানি করার জন্য কোনো শনাক্তযোগ্য, অ্যাক্সেসযোগ্য ট্র্যাক নেই৷</string>
     <string name="opus_file_saved">%1$d যোগ করা হয়েছে · %2$d বাদ দেওয়া হয়েছে</string>
     <string name="opus_file_save_error">প্লেলিস্ট সংরক্ষণ করা যায়নি.</string>
+    <string name="opus_vintage_discover">নতুন কিছু খুঁজুন</string>
+    <string name="opus_vintage_library">লাইব্রেরি</string>
+    <string name="opus_vintage_customization">নিজের মতো সাজান</string>
+    <string name="opus_vintage_local_music">ডিভাইসের সংগীত</string>
 </resources>

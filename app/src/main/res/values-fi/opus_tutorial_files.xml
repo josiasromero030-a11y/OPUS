@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Pidä Play/Pause painettuna sammuttaaksesi näytön. Paina mitä tahansa pyörän painiketta herättääksesi sen.</string>
     <string name="opus_guide_display_off">Näyttö pois päältä. Paina pyörää herättääksesi sen.</string>
     <string name="opus_guide_design">Tee OPUSista omasi</string>
-    <string name="opus_guide_design_help">Vintage Designissa muuta viimeistelyä, näytön asettelua, spektriä ja soittimen säätimiä.</string>
+    <string name="opus_guide_design_help">Mukauttaminenissa muuta viimeistelyä, näytön asettelua, spektriä ja soittimen säätimiä.</string>
     <string name="opus_guide_space">Avoin avaruus</string>
-    <string name="opus_guide_space_help">Purista koteloa kahdella sormella. Voit myös avata Vintage Designin tarrat.</string>
+    <string name="opus_guide_space_help">Avaa Tila nipistämällä kahta sormea yhteen kotelon päällä. Voit myös avata Mukauttaminenin tarrat.</string>
     <string name="opus_guide_stickers">Aseta tarrat</string>
     <string name="opus_guide_stickers_help">Valitse tarra tai käytä valokuvaa. Siirrä se vetämällä. Käännä sitä kahdella sormella tai muuta sen kokoa.</string>
     <string name="opus_guide_modes">Vaihda tilaa</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Ei ole tunnistettavia, käytettävissä olevia tuottavia raitoja.</string>
     <string name="opus_file_saved">%1$d lisätty · %2$d jätetty pois</string>
     <string name="opus_file_save_error">Soittolistaa ei voitu tallentaa.</string>
+    <string name="opus_vintage_discover">Löydä uutta</string>
+    <string name="opus_vintage_library">Kirjasto</string>
+    <string name="opus_vintage_customization">Mukauttaminen</string>
+    <string name="opus_vintage_local_music">Paikallinen musiikki</string>
 </resources>

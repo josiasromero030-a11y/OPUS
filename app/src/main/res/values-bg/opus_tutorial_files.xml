@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Задръжте Възпроизвеждане/Пауза, за да изключите дисплея. Натиснете който и да е бутон на колелото, за да го събудите.</string>
     <string name="opus_guide_display_off">Дисплеят е изключен. Натиснете колелото, за да го събудите.</string>
     <string name="opus_guide_design">Направете OPUS ваш</string>
-    <string name="opus_guide_design_help">В Vintage Design променете покритието, оформлението на дисплея, Spectrum и контролите на плейъра.</string>
+    <string name="opus_guide_design_help">В Персонализиране променете покритието, оформлението на дисплея, Spectrum и контролите на плейъра.</string>
     <string name="opus_guide_space">Отворено пространство</string>
-    <string name="opus_guide_space_help">Стиснете кутията с два пръста. Можете също да отворите Стикери от Vintage Design.</string>
+    <string name="opus_guide_space_help">Съберете два пръста върху корпуса, за да отворите Пространството. Можете също да отворите Стикери от Персонализиране.</string>
     <string name="opus_guide_stickers">Поставете стикери</string>
     <string name="opus_guide_stickers_help">Изберете стикер или използвайте снимка. Плъзнете, за да го преместите. Използвайте два пръста, за да го завъртите или преоразмерите.</string>
     <string name="opus_guide_modes">Превключване на режимите</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Няма идентифицируеми, достъпни песни за импортиране.</string>
     <string name="opus_file_saved">%1$d добавени · %2$d пропуснати</string>
     <string name="opus_file_save_error">Плейлистът не можа да бъде запазен.</string>
+    <string name="opus_vintage_discover">Открий</string>
+    <string name="opus_vintage_library">Библиотека</string>
+    <string name="opus_vintage_customization">Персонализиране</string>
+    <string name="opus_vintage_local_music">Локална музика</string>
 </resources>

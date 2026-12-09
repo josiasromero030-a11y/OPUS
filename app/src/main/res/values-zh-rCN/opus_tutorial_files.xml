@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">按住播放/暂停可关闭显示屏。按任意滚轮按钮将其唤醒。</string>
     <string name="opus_guide_display_off">显示关闭。按下滚轮将其唤醒。</string>
     <string name="opus_guide_design">让 OPUS 成为您的</string>
-    <string name="opus_guide_design_help">在复古设计中，更改表面处理、显示布局、频谱和播放器控件。</string>
+    <string name="opus_guide_design_help">在个性化中，更改表面处理、显示布局、频谱和播放器控件。</string>
     <string name="opus_guide_space">开放空间</string>
-    <string name="opus_guide_space_help">用两根手指捏住外壳。您还可以打开 Vintage Design 中的贴纸。</string>
+    <string name="opus_guide_space_help">在机身上用两根手指向内捏合，即可打开空间。您还可以打开 个性化 中的贴纸。</string>
     <string name="opus_guide_stickers">放置贴纸</string>
     <string name="opus_guide_stickers_help">选择贴纸或使用照片。拖动以移动它。用两根手指旋转或调整其大小。</string>
     <string name="opus_guide_modes">切换模式</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">没有可识别、可访问的曲目可供导入。</string>
     <string name="opus_file_saved">已添加 %1$d · 已省略 %2$d</string>
     <string name="opus_file_save_error">无法保存播放列表。</string>
+    <string name="opus_vintage_discover">发现</string>
+    <string name="opus_vintage_library">资料库</string>
+    <string name="opus_vintage_customization">个性化</string>
+    <string name="opus_vintage_local_music">本地音乐</string>
 </resources>

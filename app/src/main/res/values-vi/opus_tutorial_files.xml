@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Giữ Play/Pause để tắt màn hình. Nhấn bất kỳ nút bánh xe nào để đánh thức nó.</string>
     <string name="opus_guide_display_off">Tắt hiển thị. Nhấn bánh xe để đánh thức nó.</string>
     <string name="opus_guide_design">Biến OPUS thành của bạn</string>
-    <string name="opus_guide_design_help">Trong Thiết kế cổ điển, thay đổi phần hoàn thiện, bố cục hiển thị, phổ và điều khiển trình phát.</string>
+    <string name="opus_guide_design_help">Trong Cá nhân hóa, thay đổi phần hoàn thiện, bố cục hiển thị, phổ và điều khiển trình phát.</string>
     <string name="opus_guide_space">Không gian mở</string>
-    <string name="opus_guide_space_help">Chụm vỏ bằng hai ngón tay. Bạn cũng có thể mở Nhãn dán từ Thiết kế cổ điển.</string>
+    <string name="opus_guide_space_help">Chụm hai ngón tay trên vỏ máy để mở Không gian. Bạn cũng có thể mở Nhãn dán từ Cá nhân hóa.</string>
     <string name="opus_guide_stickers">Đặt nhãn dán</string>
     <string name="opus_guide_stickers_help">Chọn nhãn dán hoặc sử dụng ảnh. Kéo để di chuyển nó. Sử dụng hai ngón tay để xoay hoặc thay đổi kích thước nó.</string>
     <string name="opus_guide_modes">Chuyển đổi chế độ</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Không có bản nhạc nào có thể nhận dạng và có thể truy cập được để nhập.</string>
     <string name="opus_file_saved">%1$d đã thêm · %2$d bị bỏ qua</string>
     <string name="opus_file_save_error">Không thể lưu danh sách phát.</string>
+    <string name="opus_vintage_discover">Khám phá</string>
+    <string name="opus_vintage_library">Thư viện</string>
+    <string name="opus_vintage_customization">Cá nhân hóa</string>
+    <string name="opus_vintage_local_music">Nhạc trên thiết bị</string>
 </resources>

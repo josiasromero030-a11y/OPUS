@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Norėdami išjungti ekraną, laikykite paspaudę paleisti / pristabdyti. Paspauskite bet kurį rato mygtuką, kad jį pažadintumėte.</string>
     <string name="opus_guide_display_off">Ekranas išjungtas. Paspauskite ratuką, kad jį pažadintumėte.</string>
     <string name="opus_guide_design">Padarykite OPUS savo</string>
-    <string name="opus_guide_design_help">„Vintage Design“ pakeiskite apdailą, ekrano išdėstymą, spektrą ir grotuvo valdiklius.</string>
+    <string name="opus_guide_design_help">„Suasmeninimas“ pakeiskite apdailą, ekrano išdėstymą, spektrą ir grotuvo valdiklius.</string>
     <string name="opus_guide_space">Atvira erdvė</string>
-    <string name="opus_guide_space_help">Suimkite dėklą dviem pirštais. Taip pat galite atidaryti lipdukus iš Vintage Design.</string>
+    <string name="opus_guide_space_help">Suglauskite du pirštus ant grotuvo korpuso, kad atvertumėte Erdvę. Taip pat galite atidaryti lipdukus iš Suasmeninimas.</string>
     <string name="opus_guide_stickers">Uždėkite lipdukus</string>
     <string name="opus_guide_stickers_help">Pasirinkite lipduką arba naudokite nuotrauką. Vilkite, kad perkeltumėte. Dviem pirštais jį pasukite arba pakeiskite dydį.</string>
     <string name="opus_guide_modes">Perjungti režimus</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Nėra identifikuojamų, pasiekiamų importuotinų takelių.</string>
     <string name="opus_file_saved">%1$d pridėtas · %2$d praleistas</string>
     <string name="opus_file_save_error">Grojaraščio išsaugoti nepavyko.</string>
+    <string name="opus_vintage_discover">Atraskite</string>
+    <string name="opus_vintage_library">Biblioteka</string>
+    <string name="opus_vintage_customization">Suasmeninimas</string>
+    <string name="opus_vintage_local_music">Vietinė muzika</string>
 </resources>

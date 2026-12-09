@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Podržaním tlačidla Play/Pause vypnete displej. Stlačením ľubovoľného tlačidla kolieska ho prebudíte.</string>
     <string name="opus_guide_display_off">Displej je vypnutý. Stlačením kolieska ho prebudíte.</string>
     <string name="opus_guide_design">Prispôsobte si OPUS</string>
-    <string name="opus_guide_design_help">V Vintage Design zmeňte povrchovú úpravu, rozloženie displeja, spektrum a ovládacie prvky prehrávača.</string>
+    <string name="opus_guide_design_help">V Prispôsobenie zmeňte povrchovú úpravu, rozloženie displeja, spektrum a ovládacie prvky prehrávača.</string>
     <string name="opus_guide_space">Otvorený priestor</string>
-    <string name="opus_guide_space_help">Stlačte puzdro dvoma prstami. Môžete tiež otvoriť nálepky z Vintage Design.</string>
+    <string name="opus_guide_space_help">Priblížte k sebe dva prsty na kryte a otvorí sa Priestor. Môžete tiež otvoriť nálepky z Prispôsobenie.</string>
     <string name="opus_guide_stickers">Umiestnite nálepky</string>
     <string name="opus_guide_stickers_help">Vyberte si nálepku alebo použite fotografiu. Presuňte ho potiahnutím. Pomocou dvoch prstov ho otočte alebo zmeňte jeho veľkosť.</string>
     <string name="opus_guide_modes">Prepínajte režimy</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Neexistujú žiadne identifikovateľné a dostupné stopy na import.</string>
     <string name="opus_file_saved">%1$d pridané · %2$d vynechané</string>
     <string name="opus_file_save_error">Zoznam skladieb sa nepodarilo uložiť.</string>
+    <string name="opus_vintage_discover">Objavujte</string>
+    <string name="opus_vintage_library">Knižnica</string>
+    <string name="opus_vintage_customization">Prispôsobenie</string>
+    <string name="opus_vintage_local_music">Miestna hudba</string>
 </resources>

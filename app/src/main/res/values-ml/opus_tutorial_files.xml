@@ -20,7 +20,7 @@
     <string name="opus_guide_design">OPUS നിങ്ങളുടേതാക്കുക</string>
     <string name="opus_guide_design_help">വിൻ്റേജ് ഡിസൈനിൽ, ഫിനിഷ്, ഡിസ്പ്ലേ ലേഔട്ട്, സ്പെക്ട്രം, പ്ലെയർ നിയന്ത്രണങ്ങൾ എന്നിവ മാറ്റുക.</string>
     <string name="opus_guide_space">തുറന്ന ഇടം</string>
-    <string name="opus_guide_space_help">രണ്ട് വിരലുകൾ കൊണ്ട് കേസ് പിഞ്ച് ചെയ്യുക. നിങ്ങൾക്ക് വിൻ്റേജ് ഡിസൈനിൽ നിന്ന് സ്റ്റിക്കറുകൾ തുറക്കാനും കഴിയും.</string>
+    <string name="opus_guide_space_help">സ്‌പേസ് തുറക്കാൻ ഉപകരണത്തിന്റെ പുറംഭാഗത്ത് രണ്ട് വിരലുകൾ അടുപ്പിക്കുക. നിങ്ങൾക്ക് വിൻ്റേജ് ഡിസൈനിൽ നിന്ന് സ്റ്റിക്കറുകൾ തുറക്കാനും കഴിയും.</string>
     <string name="opus_guide_stickers">സ്റ്റിക്കറുകൾ സ്ഥാപിക്കുക</string>
     <string name="opus_guide_stickers_help">ഒരു സ്റ്റിക്കർ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ഒരു ഫോട്ടോ ഉപയോഗിക്കുക. അത് നീക്കാൻ വലിച്ചിടുക. ഇത് തിരിക്കാനോ വലുപ്പം മാറ്റാനോ രണ്ട് വിരലുകൾ ഉപയോഗിക്കുക.</string>
     <string name="opus_guide_modes">മോഡുകൾ മാറുക</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">ഇറക്കുമതി ചെയ്യാൻ തിരിച്ചറിയാവുന്നതും ആക്സസ് ചെയ്യാവുന്നതുമായ ട്രാക്കുകളൊന്നുമില്ല.</string>
     <string name="opus_file_saved">%1$d ചേർത്തു · %2$d ഒഴിവാക്കി</string>
     <string name="opus_file_save_error">പ്ലേലിസ്റ്റ് സംരക്ഷിക്കാനായില്ല.</string>
+    <string name="opus_vintage_discover">കണ്ടെത്തുക</string>
+    <string name="opus_vintage_library">ലൈബ്രറി</string>
+    <string name="opus_vintage_customization">വ്യക്തിഗതമാക്കൽ</string>
+    <string name="opus_vintage_local_music">ഉപകരണത്തിലെ സംഗീതം</string>
 </resources>

@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Maintenez Play/Pause enfoncé pour éteindre l’écran. Appuyez sur n\'importe quel bouton de la roue pour le réveiller.</string>
     <string name="opus_guide_display_off">Affichage éteint. Appuyez sur la roue pour la réveiller.</string>
     <string name="opus_guide_design">Faites vôtre OPUS</string>
-    <string name="opus_guide_design_help">Dans Vintage Design, modifiez la finition, la disposition de l\'affichage, le spectre et les commandes du lecteur.</string>
+    <string name="opus_guide_design_help">Dans Personnalisation, modifiez la finition, la disposition de l\'affichage, le spectre et les commandes du lecteur.</string>
     <string name="opus_guide_space">Espace ouvert</string>
-    <string name="opus_guide_space_help">Pincez le boîtier avec deux doigts. Vous pouvez également ouvrir des autocollants de Vintage Design.</string>
+    <string name="opus_guide_space_help">Rapprochez deux doigts sur le boîtier pour ouvrir l’Espace. Vous pouvez également ouvrir des autocollants de Personnalisation.</string>
     <string name="opus_guide_stickers">Placer des autocollants</string>
     <string name="opus_guide_stickers_help">Choisissez un autocollant ou utilisez une photo. Faites glisser pour le déplacer. Utilisez deux doigts pour le faire pivoter ou le redimensionner.</string>
     <string name="opus_guide_modes">Changer de mode</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Il n’existe aucune piste identifiable et accessible à importer.</string>
     <string name="opus_file_saved">%1$d ajouté · %2$d omis</string>
     <string name="opus_file_save_error">La liste de lecture n\'a pas pu être enregistrée.</string>
+    <string name="opus_vintage_discover">Découvrir</string>
+    <string name="opus_vintage_library">Bibliothèque</string>
+    <string name="opus_vintage_customization">Personnalisation</string>
+    <string name="opus_vintage_local_music">Musique locale</string>
 </resources>

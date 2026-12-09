@@ -20,7 +20,7 @@ private val FadeEasing = PathInterpolator(0.4f, 0f, 1f, 1f)
  * No hold and no zoom: the splash steps aside the moment the app has drawn its first frame.
  * When [introPlays], the launch intro (ui/launch/LaunchIntro.kt) has the mark from here on.
  */
-fun SplashScreen.handOffToLaunchIntro(introPlays: () -> Boolean) {
+fun SplashScreen.handOffToLaunchIntro(firstLanguage: Boolean = false, introPlays: () -> Boolean) {
     setOnExitAnimationListener { provider ->
         val root = provider.view
         val icon = provider.iconView
@@ -31,7 +31,11 @@ fun SplashScreen.handOffToLaunchIntro(introPlays: () -> Boolean) {
         )
 
         ObjectAnimator.ofFloat(root, View.ALPHA, 1f, 0f).apply {
-            duration = if (introPlays()) HandOffFadeMillis else PlainFadeMillis
+            duration = when {
+                firstLanguage -> 320L
+                introPlays() -> HandOffFadeMillis
+                else -> PlainFadeMillis
+            }
             interpolator = FadeEasing
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {

@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">សង្កត់ Play/Pause ដើម្បីបិទការបង្ហាញ។ ចុចប៊ូតុងកង់ណាមួយដើម្បីដាស់វា។</string>
     <string name="opus_guide_display_off">បិទការបង្ហាញ។ ចុចកង់ដើម្បីដាស់វា។</string>
     <string name="opus_guide_design">ធ្វើឱ្យ OPUS របស់អ្នក</string>
-    <string name="opus_guide_design_help">នៅក្នុងការរចនាបែប Vintage ផ្លាស់ប្តូរការបញ្ចប់ ប្លង់បង្ហាញ វិសាលគម និងការគ្រប់គ្រងអ្នកលេង។</string>
+    <string name="opus_guide_design_help">នៅក្នុងការប្ដូរតាមចិត្ត ផ្លាស់ប្តូរការបញ្ចប់ ប្លង់បង្ហាញ វិសាលគម និងការគ្រប់គ្រងអ្នកលេង។</string>
     <string name="opus_guide_space">កន្លែងទំនេរ</string>
-    <string name="opus_guide_space_help">ច្របាច់ករណីដោយម្រាមដៃពីរ។ អ្នកក៏អាចបើក Stickers ពី Vintage Design ផងដែរ។</string>
+    <string name="opus_guide_space_help">រំកិលម្រាមដៃពីរឱ្យជិតគ្នាលើតួឧបករណ៍ ដើម្បីបើកលំហ។ អ្នកក៏អាចបើក Stickers ពី ការប្ដូរតាមចិត្ត ផងដែរ។</string>
     <string name="opus_guide_stickers">ដាក់ស្ទីគ័រ</string>
     <string name="opus_guide_stickers_help">ជ្រើសរើសស្ទីគ័រ ឬប្រើរូបថត។ អូសដើម្បីផ្លាស់ទីវា។ ប្រើម្រាមដៃពីរដើម្បីបង្វិល ឬប្តូរទំហំវា។</string>
     <string name="opus_guide_modes">ប្តូររបៀប</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">មិន​មាន​បទ​ដែល​អាច​កំណត់​អត្តសញ្ញាណ និង​អាច​ចូល​ដំណើរការ​បាន​ដើម្បី​នាំចូល។</string>
     <string name="opus_file_saved">%1$d បានបន្ថែម %2$d លុប</string>
     <string name="opus_file_save_error">មិនអាចរក្សាទុកបញ្ជីចាក់បានទេ។</string>
+    <string name="opus_vintage_discover">ស្វែងរក</string>
+    <string name="opus_vintage_library">បណ្ណាល័យ</string>
+    <string name="opus_vintage_customization">ការប្ដូរតាមចិត្ត</string>
+    <string name="opus_vintage_local_music">តន្ត្រីក្នុងឧបករណ៍</string>
 </resources>

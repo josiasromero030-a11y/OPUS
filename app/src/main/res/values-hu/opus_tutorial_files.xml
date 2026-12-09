@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Tartsa lenyomva a Lejátszás/Szünet gombot a kijelző kikapcsolásához. Nyomja meg bármelyik kerék gombot az ébresztéshez.</string>
     <string name="opus_guide_display_off">Kijelző kikapcsolva. Nyomja meg a kereket az ébresztéshez.</string>
     <string name="opus_guide_design">Legyen a magáé az OPUS</string>
-    <string name="opus_guide_design_help">A Vintage Designban módosíthatja a felületet, a kijelző elrendezését, a spektrumot és a lejátszó vezérlőit.</string>
+    <string name="opus_guide_design_help">A Személyre szabásban módosíthatja a felületet, a kijelző elrendezését, a spektrumot és a lejátszó vezérlőit.</string>
     <string name="opus_guide_space">Nyílt Tér</string>
-    <string name="opus_guide_space_help">Csípje meg a tokot két ujjal. A Vintage Design matricáit is megnyithatja.</string>
+    <string name="opus_guide_space_help">Közelítsd egymáshoz két ujjadat a készülékházon a Tér megnyitásához. A Személyre szabás matricáit is megnyithatja.</string>
     <string name="opus_guide_stickers">Helyezzen matricákat</string>
     <string name="opus_guide_stickers_help">Válasszon egy matricát vagy használjon fényképet. Húzza az áthelyezéshez. Használja két ujját a forgatásához vagy átméretezéséhez.</string>
     <string name="opus_guide_modes">Módok váltása</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Nincsenek importálható azonosítható, hozzáférhető sávok.</string>
     <string name="opus_file_saved">%1$d hozzáadva · %2$d kihagyva</string>
     <string name="opus_file_save_error">A lejátszási listát nem sikerült elmenteni.</string>
+    <string name="opus_vintage_discover">Felfedezés</string>
+    <string name="opus_vintage_library">Gyűjtemény</string>
+    <string name="opus_vintage_customization">Személyre szabás</string>
+    <string name="opus_vintage_local_music">Helyi zenék</string>
 </resources>

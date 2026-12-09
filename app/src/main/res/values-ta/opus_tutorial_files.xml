@@ -20,7 +20,7 @@
     <string name="opus_guide_design">OPUS ஐ உங்களுடையதாக ஆக்குங்கள்</string>
     <string name="opus_guide_design_help">விண்டேஜ் வடிவமைப்பில், பூச்சு, காட்சி அமைப்பு, ஸ்பெக்ட்ரம் மற்றும் பிளேயர் கட்டுப்பாடுகளை மாற்றவும்.</string>
     <string name="opus_guide_space">திறந்தவெளி</string>
-    <string name="opus_guide_space_help">இரண்டு விரல்களால் கேஸை கிள்ளுங்கள். விண்டேஜ் டிசைனிலிருந்து ஸ்டிக்கர்களையும் திறக்கலாம்.</string>
+    <string name="opus_guide_space_help">ஸ்பேஸைத் திறக்க, சாதனத்தின் உறையின் மேல் இரு விரல்களை ஒன்றாகக் கொண்டுவரவும். விண்டேஜ் டிசைனிலிருந்து ஸ்டிக்கர்களையும் திறக்கலாம்.</string>
     <string name="opus_guide_stickers">ஸ்டிக்கர்களை வைக்கவும்</string>
     <string name="opus_guide_stickers_help">ஒரு ஸ்டிக்கரைத் தேர்ந்தெடுக்கவும் அல்லது புகைப்படத்தைப் பயன்படுத்தவும். அதை நகர்த்த இழுக்கவும். அதை சுழற்ற அல்லது அளவை மாற்ற இரண்டு விரல்களைப் பயன்படுத்தவும்.</string>
     <string name="opus_guide_modes">முறைகளை மாற்றவும்</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">இறக்குமதி செய்ய அடையாளம் காணக்கூடிய, அணுகக்கூடிய தடங்கள் எதுவும் இல்லை.</string>
     <string name="opus_file_saved">%1$d சேர்க்கப்பட்டது · %2$d தவிர்க்கப்பட்டது</string>
     <string name="opus_file_save_error">பிளேலிஸ்ட்டைச் சேமிக்க முடியவில்லை.</string>
+    <string name="opus_vintage_discover">கண்டறிக</string>
+    <string name="opus_vintage_library">நூலகம்</string>
+    <string name="opus_vintage_customization">தனிப்பயனாக்கம்</string>
+    <string name="opus_vintage_local_music">சாதனத்திலுள்ள இசை</string>
 </resources>

@@ -135,8 +135,8 @@ internal class OpusVintageSettings(
         if (tag != language.value.tag) language.value = AppLanguage.fromResources(resources)
     }
 
-    override fun setLanguage(language: AppLanguage) {
-        scope.launch { OpusLanguage.select(activity, language.tag) }
+    override fun setLanguageTag(tag: String) {
+        scope.launch { OpusLanguage.select(activity, tag) }
     }
 }
 

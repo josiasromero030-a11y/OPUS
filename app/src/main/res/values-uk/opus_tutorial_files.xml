@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Щоб вимкнути дисплей, утримуйте кнопку «Відтворення/пауза». Натисніть будь-яку кнопку коліщатка, щоб розбудити його.</string>
     <string name="opus_guide_display_off">Дисплей вимкнено. Натисніть коліщатко, щоб розбудити його.</string>
     <string name="opus_guide_design">Зробіть OPUS своїм</string>
-    <string name="opus_guide_design_help">У Vintage Design змініть оздоблення, макет дисплея, Spectrum і елементи керування програвачем.</string>
+    <string name="opus_guide_design_help">У Персоналізація змініть оздоблення, макет дисплея, Spectrum і елементи керування програвачем.</string>
     <string name="opus_guide_space">Відкритий простір</string>
-    <string name="opus_guide_space_help">Стисніть корпус двома пальцями. Ви також можете відкрити наклейки з Vintage Design.</string>
+    <string name="opus_guide_space_help">Зведіть два пальці на корпусі, щоб відкрити Простір. Ви також можете відкрити наклейки з Персоналізація.</string>
     <string name="opus_guide_stickers">Розмістити наклейки</string>
     <string name="opus_guide_stickers_help">Виберіть наклейку або скористайтеся фотографією. Перетягніть, щоб перемістити його. Використовуйте два пальці, щоб повернути або змінити його розмір.</string>
     <string name="opus_guide_modes">Перемикання режимів</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Немає ідентифікованих, доступних доріжок для імпорту.</string>
     <string name="opus_file_saved">%1$d додано · %2$d пропущено</string>
     <string name="opus_file_save_error">Не вдалося зберегти список відтворення.</string>
+    <string name="opus_vintage_discover">Відкривайте</string>
+    <string name="opus_vintage_library">Медіатека</string>
+    <string name="opus_vintage_customization">Персоналізація</string>
+    <string name="opus_vintage_local_music">Музика на пристрої</string>
 </resources>

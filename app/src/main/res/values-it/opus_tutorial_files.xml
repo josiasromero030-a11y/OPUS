@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Tieni premuto Riproduci/Pausa per spegnere il display. Premere qualsiasi pulsante della rotella per riattivarlo.</string>
     <string name="opus_guide_display_off">Display spento. Premere la rotella per riattivarlo.</string>
     <string name="opus_guide_design">Rendi OPUS tuo</string>
-    <string name="opus_guide_design_help">In Vintage Design, modifica la finitura, il layout del display, lo spettro e i controlli del lettore.</string>
+    <string name="opus_guide_design_help">In Personalizzazione, modifica la finitura, il layout del display, lo spettro e i controlli del lettore.</string>
     <string name="opus_guide_space">Spazio aperto</string>
-    <string name="opus_guide_space_help">Pizzica la custodia con due dita. Puoi anche aprire Adesivi da Vintage Design.</string>
+    <string name="opus_guide_space_help">Avvicina due dita sulla scocca per aprire lo Spazio. Puoi anche aprire Adesivi da Personalizzazione.</string>
     <string name="opus_guide_stickers">Posiziona gli adesivi</string>
     <string name="opus_guide_stickers_help">Scegli un adesivo o usa una foto. Trascina per spostarlo. Usa due dita per ruotarlo o ridimensionarlo.</string>
     <string name="opus_guide_modes">Cambia modalità</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Non sono presenti tracce identificabili e accessibili da importare.</string>
     <string name="opus_file_saved">%1$d aggiunto · %2$d omesso</string>
     <string name="opus_file_save_error">Impossibile salvare la playlist.</string>
+    <string name="opus_vintage_discover">Scopri</string>
+    <string name="opus_vintage_library">Libreria</string>
+    <string name="opus_vintage_customization">Personalizzazione</string>
+    <string name="opus_vintage_local_music">Musica locale</string>
 </resources>

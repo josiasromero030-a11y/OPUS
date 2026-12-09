@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Mantén pulsado Reproducir/Pausar para apagar la pantalla. Pulsa cualquier botón de la rueda para despertarla.</string>
     <string name="opus_guide_display_off">Pantalla apagada. Pulsa la rueda para despertarla.</string>
     <string name="opus_guide_design">Personaliza tu OPUS</string>
-    <string name="opus_guide_design_help">En Diseño Vintage puedes cambiar el acabado, el diseño de pantalla, Spectrum y los controles del reproductor.</string>
+    <string name="opus_guide_design_help">En Personalización puedes cambiar el acabado, el diseño de pantalla, Spectrum y los controles del reproductor.</string>
     <string name="opus_guide_space">Abre Espacio</string>
-    <string name="opus_guide_space_help">Junta dos dedos sobre la carcasa. También puedes abrir Pegatinas desde Diseño Vintage.</string>
+    <string name="opus_guide_space_help">Junta dos dedos sobre la carcasa para abrir Espacio. También puedes abrir Pegatinas desde Personalización.</string>
     <string name="opus_guide_stickers">Coloca pegatinas</string>
     <string name="opus_guide_stickers_help">Elige una pegatina o usa una foto. Arrástrala para moverla. Usa dos dedos para girarla o cambiar su tamaño.</string>
     <string name="opus_guide_modes">Cambia de modo</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">No hay pistas identificables y accesibles para importar.</string>
     <string name="opus_file_saved">%1$d añadidas · %2$d omitidas</string>
     <string name="opus_file_save_error">No se pudo guardar la playlist.</string>
+    <string name="opus_vintage_discover">Descubrir</string>
+    <string name="opus_vintage_library">Biblioteca</string>
+    <string name="opus_vintage_customization">Personalización</string>
+    <string name="opus_vintage_local_music">Música local</string>
 </resources>

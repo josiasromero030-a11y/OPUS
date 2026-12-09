@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Ekranı söndürmək üçün Play/Pause düyməsini basıb saxlayın. Onu oyatmaq üçün istənilən təkər düyməsini basın.</string>
     <string name="opus_guide_display_off">Ekran sönülü. Onu oyatmaq üçün təkəri basın.</string>
     <string name="opus_guide_design">OPUS-u özünüz edin</string>
-    <string name="opus_guide_design_help">Vintage Design-da finişi, displey düzenini, Spektr və oyunçu idarəetmələrini dəyişdirin.</string>
+    <string name="opus_guide_design_help">Fərdiləşdirmə-da finişi, displey düzenini, Spektr və oyunçu idarəetmələrini dəyişdirin.</string>
     <string name="opus_guide_space">Açıq Məkan</string>
-    <string name="opus_guide_space_help">Çantanı iki barmağınızla sıxın. Siz həmçinin Vintage Design-dan Stikerləri aça bilərsiniz.</string>
+    <string name="opus_guide_space_help">Məkanı açmaq üçün korpusun üzərində iki barmağınızı bir-birinə yaxınlaşdırın. Siz həmçinin Fərdiləşdirmə-dan Stikerləri aça bilərsiniz.</string>
     <string name="opus_guide_stickers">Stikerləri yerləşdirin</string>
     <string name="opus_guide_stickers_help">Bir stiker seçin və ya bir şəkil istifadə edin. Köçürmək üçün sürüşdürün. Onu fırlatmaq və ya ölçüsünü dəyişmək üçün iki barmağınızdan istifadə edin.</string>
     <string name="opus_guide_modes">Rejimləri dəyişdirin</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">İdxal etmək üçün müəyyən edilə bilən, əlçatan treklər yoxdur.</string>
     <string name="opus_file_saved">%1$d əlavə edildi · %2$d buraxıldı</string>
     <string name="opus_file_save_error">Pleylist yadda saxlanıla bilmədi.</string>
+    <string name="opus_vintage_discover">Kəşf et</string>
+    <string name="opus_vintage_library">Kitabxana</string>
+    <string name="opus_vintage_customization">Fərdiləşdirmə</string>
+    <string name="opus_vintage_local_music">Lokal musiqi</string>
 </resources>

@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">กด Play/Pause ค้างไว้เพื่อปิดจอแสดงผล กดปุ่มล้อใดก็ได้เพื่อปลุก</string>
     <string name="opus_guide_display_off">ปิดการแสดงผล กดวงล้อเพื่อปลุก</string>
     <string name="opus_guide_design">ทำให้ OPUS ของคุณ</string>
-    <string name="opus_guide_design_help">ในการออกแบบสไตล์วินเทจ ให้เปลี่ยนการตกแต่ง เค้าโครงการแสดงผล สเปกตรัม และการควบคุมเครื่องเล่น</string>
+    <string name="opus_guide_design_help">ในการปรับแต่ง ให้เปลี่ยนการตกแต่ง เค้าโครงการแสดงผล สเปกตรัม และการควบคุมเครื่องเล่น</string>
     <string name="opus_guide_space">พื้นที่เปิดโล่ง</string>
-    <string name="opus_guide_space_help">บีบเคสด้วยสองนิ้ว คุณยังสามารถเปิดสติ๊กเกอร์จาก Vintage Design ได้</string>
+    <string name="opus_guide_space_help">เลื่อนสองนิ้วเข้าหากันบนตัวเครื่องเพื่อเปิดพื้นที่ คุณยังสามารถเปิดสติ๊กเกอร์จาก การปรับแต่ง ได้</string>
     <string name="opus_guide_stickers">วางสติ๊กเกอร์</string>
     <string name="opus_guide_stickers_help">เลือกสติกเกอร์หรือใช้รูปถ่าย ลากเพื่อย้าย ใช้สองนิ้วเพื่อหมุนหรือปรับขนาด</string>
     <string name="opus_guide_modes">สลับโหมด</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">ไม่มีแทร็กที่สามารถระบุตัวตนและเข้าถึงได้ให้นำเข้า</string>
     <string name="opus_file_saved">เพิ่มแล้ว %1$d · ละเว้น %2$d</string>
     <string name="opus_file_save_error">ไม่สามารถบันทึกเพลย์ลิสต์ได้</string>
+    <string name="opus_vintage_discover">ค้นพบเพลง</string>
+    <string name="opus_vintage_library">คลังเพลง</string>
+    <string name="opus_vintage_customization">การปรับแต่ง</string>
+    <string name="opus_vintage_local_music">เพลงในเครื่อง</string>
 </resources>

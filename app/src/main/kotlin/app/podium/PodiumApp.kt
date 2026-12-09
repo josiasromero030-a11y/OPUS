@@ -212,6 +212,9 @@ import app.podium.guide.guideControlHighlight
 import app.podium.guide.guideWheelHighlight
 import app.podium.guide.rememberGuidePractice
 import app.podium.guide.rememberGuideStickers
+import app.podium.guide.rememberGuideIndicatorPhase
+import app.podium.guide.guidePinchHighlight
+import app.podium.guide.GuideSpaceNavigation
 import app.podium.guide.GuideState
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -258,7 +261,8 @@ sealed interface Dest {
     data object Artists : Dest
     data object Songs : Dest
     data object Favorites : Dest
-    data object RecentlyPlayed : Dest
+    data object LocalMusic : Dest
+    data object DeviceSongs : Dest
 
     /** Music ▸ Playlists (D-106), one playlist, adding songs to it, and naming one. */
     data object Playlists : Dest
@@ -329,7 +333,7 @@ sealed interface Dest {
 }
 
 private val fixedDests = listOf(
-    Dest.Home, Dest.Music, Dest.CoverFlow, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.RecentlyPlayed, Dest.Playlists, Dest.NowPlaying,
+    Dest.Home, Dest.Music, Dest.CoverFlow, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.LocalMusic, Dest.DeviceSongs, Dest.Playlists, Dest.NowPlaying,
     Dest.UpNext, Dest.AudioDevices, Dest.ModernOffline, Dest.ModernImportProviders, Dest.ModernAudioSettings, Dest.Lyrics, Dest.Settings, Dest.Language, Dest.VolumeControl, Dest.Appearance, Dest.DeviceBody, Dest.VirtualDisplay, Dest.ShellPlaybackDesign, Dest.LyricsAppearance, Dest.Theme, Dest.Font,
     Dest.LyricsFont, Dest.LyricsTheme, Dest.Background, Dest.Finish, Dest.CustomColor, Dest.DisplayColor, Dest.OnlineSources, Dest.OnlineChannel, Dest.Equalizer,
     Dest.CustomSources, Dest.AddCustomSource, Dest.ImportPlaylist, Dest.ModernImportCsv,
@@ -405,12 +409,13 @@ private val VintageBackStackSaver = backStackSaver(modern = false)
 internal fun titleOf(dest: Dest, graph: AppGraph): String = when (dest) {
     Dest.Home -> if (app.podium.core.designsystem.component.LocalModernInterface.current) uiText("Podium")
         else if (app.podium.core.designsystem.i18n.LocalAppLanguage.current.isSpanish) "Menú" else "Menu"
-    Dest.Music -> app.podium.feature.library.localMusicLabel()
+    Dest.Music -> androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_vintage_library)
+    Dest.LocalMusic -> app.podium.feature.library.localMusicLabel()
+    Dest.DeviceSongs -> uiText("Songs")
     Dest.CoverFlow -> uiText("Cover Flow")
-    Dest.Albums -> uiText(if (app.podium.core.designsystem.component.LocalModernInterface.current) "Albums" else "Collections")
+    Dest.Albums -> uiText("Albums")
     Dest.Artists -> uiText("Artists")
     Dest.Songs -> uiText("Songs")
-    Dest.RecentlyPlayed -> app.podium.feature.library.vintageRecentlyPlayedLabel()
     Dest.Favorites -> uiText("Favorites")
     Dest.Playlists -> uiText("Playlists")
     Dest.ImportPlaylist, Dest.ModernImportProviders, Dest.ModernImportCsv -> uiText("Import playlist")
@@ -428,12 +433,15 @@ internal fun titleOf(dest: Dest, graph: AppGraph): String = when (dest) {
     Dest.Language -> uiText("Language")
     is Dest.MusicFolders -> if (dest.path.isEmpty()) uiText("Music folders") else dest.path.trimEnd('/').substringAfterLast('/')
     is Dest.Online -> when (val place = dest.place) {
+        OnlinePlace.Menu -> if (app.podium.core.designsystem.component.LocalModernInterface.current) uiText(place.title)
+            else androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_vintage_discover)
         is OnlinePlace.Collection, is OnlinePlace.Artist, is OnlinePlace.Shelf,
         is OnlinePlace.Genre, is OnlinePlace.LiveGenre, is OnlinePlace.MyPlaylist -> place.title
         else -> uiText(place.title)
     }
     Dest.VolumeControl -> uiText("Control de volumen")
-    Dest.Appearance -> uiText(if (app.podium.core.designsystem.component.LocalModernInterface.current) "Modern Design" else "Vintage Design")
+    Dest.Appearance -> if (app.podium.core.designsystem.component.LocalModernInterface.current) uiText("Modern Design")
+        else androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_vintage_customization)
     Dest.DeviceBody -> uiText("Device body")
     Dest.LyricsAppearance -> uiText("Lyrics")
     Dest.VirtualDisplay -> uiText("Virtual display")
@@ -534,7 +542,7 @@ private fun PodiumAppContent(
         val guideStep = guide.step
         val practice = rememberGuidePractice(guideStep)
         val practiceFinish = guideStep == GuideStep.DESIGN && practice?.alternateLayout == true
-        val guideStickers = rememberGuideStickers(guideStep == GuideStep.STICKERS)
+        val guideStickers = rememberGuideStickers(guideStep == GuideStep.PINCH || guideStep == GuideStep.STICKERS)
         val palette = (if (practiceFinish) effective.copy(preset = app.podium.core.designsystem.shell.FinishPreset.ANODIZED_BLUE)
             else effective).palette(colors.isDark)
         val outputState by graph.audioOutput.state.collectAsStateWithLifecycle()
@@ -580,6 +588,7 @@ private fun PodiumAppContent(
 
         // The physical Podium (D-54, D-56): pinch it into its space; the settings page beside it.
         val space = rememberPodiumSpaceState()
+        val guidePhase = rememberGuideIndicatorPhase(guideStep, active = !space.isOut)
         var spacePage by remember { mutableStateOf(SpacePage.MAIN) }
         var openSticker by remember { mutableStateOf<String?>(null) }
         var makingFrom by remember { mutableStateOf<android.net.Uri?>(null) }
@@ -605,12 +614,21 @@ private fun PodiumAppContent(
         val pickGuidePhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             guidePhoto = uri
         }
-        fun placeGuideSticker(id: String) {
-            val item = guideStickers?.place(id, x = 0.13f, y = 0.72f) ?: return
-            practiceEditor?.select(item.id)
+        val practiceSpace = guideStep == GuideStep.PINCH || guideStep == GuideStep.STICKERS
+        fun enterPracticeSpace() {
+            spacePage = SpacePage.MAIN
+            openSticker = null
+            if (space.phase == SpacePhase.PHYSICAL) space.focusSettings() else space.enter()
         }
-        LaunchedEffect(guideStep, space.phase) {
-            if (guideVisible && guideStep != GuideStep.PINCH && space.phase == SpacePhase.PHYSICAL) space.leave()
+        LaunchedEffect(guideStep) {
+            when (guideStep) {
+                GuideStep.STICKERS -> enterPracticeSpace()
+                GuideStep.PINCH -> if (space.isOut) space.leave()
+                else -> if (space.isOut && guideStep != null) space.leave()
+            }
+        }
+        DisposableEffect(practiceSpace) {
+            onDispose { if (practiceSpace && guide.step == null && space.isOut) space.leave() }
         }
         LaunchedEffect(space.phase) {
             if (space.phase == SpacePhase.NORMAL) {
@@ -692,76 +710,80 @@ private fun PodiumAppContent(
             edgeColor = if (palette.isGlass) GlassEdge else palette.bodyBottom,
             spaceTint = androidx.compose.ui.graphics.lerp(if (palette.isGlass) GlassEdge else palette.bodyBottom, Color.Black, 0.94f),
             faceModifier = stickerSurface.face(),
-            pinchEnabled = !guideVisible || guideStep == GuideStep.PINCH,
+            pinchEnabled = !guideVisible || practiceSpace,
             stickers = {
-                if (!guideVisible) StickerLayer(graph.stickers, editor = stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
+                if (guideVisible) {
+                    if (guideStickers != null && practiceEditor != null) StickerLayer(guideStickers, editor = practiceEditor, surface = stickerSurface)
+                } else StickerLayer(graph.stickers, editor = stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
             },
             stickerEditor = {
-                if (!guideVisible) StickerEditor(graph.stickers, stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
+                if (guideVisible) {
+                    if (guideStickers != null && practiceEditor != null) StickerEditor(guideStickers, practiceEditor, surface = stickerSurface)
+                } else StickerEditor(graph.stickers, stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
             },
             panel = {
-                if (guideVisible) {
-                    BackHandler(enabled = space.phase == SpacePhase.PHYSICAL) { space.leave() }
-                } else {
-                BackHandler {
-                    when {
-                        space.phase == SpacePhase.STICKER_EDITING -> {
-                            space.stopEditing()
+                val store = if (guideVisible) guideStickers else graph.stickers
+                val editor = if (guideVisible) practiceEditor else stickerEditor
+                if (store != null && editor != null) {
+                    fun place(sticker: Sticker) {
+                        if (!guideVisible) stickOn(sticker)
+                        else {
+                            editor.select(store.place(sticker.id, x = 0.12f, y = 0.74f, scale = 0.15f).id)
+                            spacePage = SpacePage.MAIN
+                            space.startEditing()
                         }
-                        spacePage != SpacePage.MAIN -> spacePage = SpacePage.MAIN
-                        else -> space.leave()
                     }
-                }
-                SpacePanel(
-                    state = space,
-                    page = spacePage,
-                    onPage = { spacePage = it },
-                    stickers = {
-                        StickerGallery(
-                            graph.stickers,
-                            onAdd = { pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                            onOpen = {
-                                openSticker = it.id
-                                spacePage = SpacePage.STICKER
-                            },
-                            onArrange = space::startEditing,
-                        )
-                    },
-                    sticker = {
-                        StickerDetail(
-                            graph.stickers,
-                            openSticker,
-                            onStick = ::stickOn,
-                            onArrange = space::startEditing,
-                            onDeleted = {
-                                spacePage = SpacePage.MAIN
-                                openSticker = null
-                            },
-                        )
-                    },
-                    help = {
-                        HelpContent(onReplayGuide = guide::begin)
-                    },
-                    onTurnOff = {
-                        // The music stops at once; the goodbye, then Podium closes.
-                        controller.pause()
-                        turningOff = true
-                    },
-                )
-                val arranging by remember(space) { derivedStateOf { space.phase == SpacePhase.STICKER_EDITING || space.edit.value > 0.01f } }
-                if (arranging) StickerEditorBar(space, stickerEditor, graph.stickers)
-                makingFrom?.let { uri ->
-                    StickerMaker(
-                        source = uri,
-                        cutter = graph.cutter,
-                        store = graph.stickers,
-                        onSaved = { sticker ->
-                            makingFrom = null
-                            stickOn(sticker)
+                    BackHandler {
+                        when {
+                            space.phase == SpacePhase.STICKER_EDITING -> space.stopEditing()
+                            spacePage != SpacePage.MAIN -> spacePage = SpacePage.MAIN
+                            else -> space.leave()
+                        }
+                    }
+                    SpacePanel(
+                        state = space,
+                        page = spacePage,
+                        onPage = { spacePage = it },
+                        stickers = {
+                            StickerGallery(
+                                store,
+                                onAdd = {
+                                    val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    if (guideVisible) pickGuidePhoto.launch(request) else pickPicture.launch(request)
+                                },
+                                onOpen = { openSticker = it.id; spacePage = SpacePage.STICKER },
+                                onArrange = space::startEditing,
+                            )
                         },
-                        onCancel = { makingFrom = null },
+                        sticker = {
+                            StickerDetail(
+                                store, openSticker, onStick = ::place, onArrange = space::startEditing,
+                                onDeleted = { spacePage = SpacePage.MAIN; openSticker = null },
+                            )
+                        },
+                        help = { HelpContent(onReplayGuide = guide::begin) },
+                        onTurnOff = {
+                            controller.pause()
+                            turningOff = true
+                        },
+                        tutorialFooter = guideStep?.takeIf { practiceSpace }?.let { step ->
+                            { GuideSpaceNavigation(guide, step) }
+                        },
                     )
-                }
+                    val arranging by remember(space) { derivedStateOf { space.phase == SpacePhase.STICKER_EDITING || space.edit.value > 0.01f } }
+                    if (arranging) StickerEditorBar(space, editor, store)
+                    (if (guideVisible) guidePhoto else makingFrom)?.let { uri ->
+                        StickerMaker(
+                            source = uri,
+                            cutter = graph.cutter,
+                            store = store,
+                            onSaved = { sticker ->
+                                if (guideVisible) guidePhoto = null else makingFrom = null
+                                place(sticker)
+                            },
+                            onCancel = { if (guideVisible) guidePhoto = null else makingFrom = null },
+                        )
+                    }
                 }
             },
           ) {
@@ -771,15 +793,6 @@ private fun PodiumAppContent(
                 // The Glass body keeps its own neutral light: the album colours only the display (D-101).
                 content = { Body(palette, remember(colors.isDark) { Atmosphere.neutral(colors) }, art = null) },
                 functional = {
-                    if (guideStickers != null && practiceEditor != null) {
-                        StickerLayer(guideStickers, editor = practiceEditor, surface = stickerSurface)
-                        if (practiceEditor.selected != null) {
-                            StickerEditor(
-                                guideStickers, practiceEditor, surface = stickerSurface,
-                                accessibilityDescription = androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_stickers_help),
-                            )
-                        }
-                    }
                     DeviceLayout(
                         modifier = Modifier.fillMaxSize(),
                         compact = navigator.current == Dest.NowPlaying || navigator.current.usesMenuFrame(),
@@ -795,7 +808,7 @@ private fun PodiumAppContent(
                                     graph.audioOutput.refresh()
                                     if (navigator.current != Dest.AudioDevices) navigator.push(Dest.AudioDevices)
                                 }
-                            }, modifier = Modifier.guideControlHighlight(guideStep == GuideStep.CONTROLS, round = true),
+                            }, modifier = Modifier.guideControlHighlight(guideStep == GuideStep.CONTROLS, round = true, phase = guidePhase),
                                 description = if (guideStep == GuideStep.CONTROLS) {
                                     androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_volume)
                                 } else copyLanguage.text("Audio output"), symbol = PodiumSymbol.AudioOutput)
@@ -806,7 +819,7 @@ private fun PodiumAppContent(
                                 enabled = if (practice != null) guideStep == GuideStep.CONTROLS else !mediaVolume.isFixed,
                                 palette = palette,
                                 modifier = stickerSurface.bounds(ShellSurface.Part.VOLUME)
-                                    .guideControlHighlight(guideStep == GuideStep.CONTROLS, round = false),
+                                    .guideControlHighlight(guideStep == GuideStep.CONTROLS, round = false, phase = guidePhase),
                                 design = volumeControlSettings.design, active = volumeVisibility.visible,
                                 digitalStyle = volumeControlSettings.digitalStyle, indicatorArgb = volumeControlSettings.indicatorArgb,
                                 illumination = volumeControlSettings.illumination, idleOpacity = volumeControlSettings.idleOpacity,
@@ -823,10 +836,8 @@ private fun PodiumAppContent(
                         screen = {
                           if (practice != null) {
                             GuideDisplay(
-                                guide, practice, graph.library, guideStickers, practiceEditor,
-                                onSticker = ::placeGuideSticker,
-                                onPinchDemo = { if (space.phase == SpacePhase.NORMAL) space.enter() else space.leave() },
-                                onPhoto = { pickGuidePhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                                guide, practice, graph.library, graph.deviceSettings, space.isOut,
+                                onOpenSpace = ::enterPracticeSpace,
                             )
                           } else CompositionLocalProvider(LocalAlbumTone provides displayTone) {
                             // Booting and on are one screen (D-102): the menu is there behind the boot, which
@@ -876,7 +887,7 @@ private fun PodiumAppContent(
                                         else if (practice != null) practice.input(input)
                                         else router.dispatch(input)
                                     },
-                                    modifier = Modifier.guideWheelHighlight(guideStep),
+                                    modifier = Modifier.guideWheelHighlight(guideStep, guidePhase),
                                     diameter = diameter,
                                     isPlaying = (practice?.player?.snapshot?.collectAsStateWithLifecycle()?.value ?: snapshot).intent == PlayIntent.PLAY,
                                     palette = palette,
@@ -899,7 +910,7 @@ private fun PodiumAppContent(
                                 on = power != Power.OFF && practice?.displayOff != true,
                                 palette = palette,
                                 onToggle = { if (guideVisible) guide.tryModern(onGuideModern) else onReturn() },
-                                modifier = Modifier.guideControlHighlight(guideStep == GuideStep.INTERFACES, round = true),
+                                modifier = Modifier.guideControlHighlight(guideStep == GuideStep.INTERFACES, round = true, phase = guidePhase),
                                 description = if (guideStep == GuideStep.INTERFACES) {
                                     androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_modes)
                                 } else uiText("Open Modern Mode"),
@@ -910,14 +921,8 @@ private fun PodiumAppContent(
                             StatusLeds(battery, DiskActivity.pulses, palette)
                         },
                     )
-                    if (guideStickers != null && practiceEditor != null) {
-                        guidePhoto?.let { uri ->
-                            StickerMaker(
-                                source = uri, cutter = graph.cutter, store = guideStickers,
-                                onSaved = { guidePhoto = null; placeGuideSticker(it.id) },
-                                onCancel = { guidePhoto = null },
-                            )
-                        }
+                    if (guideStep == GuideStep.PINCH && !space.isOut) {
+                        Box(Modifier.fillMaxSize().guidePinchHighlight(stickerSurface, guidePhase))
                     }
                 },
             )
@@ -962,6 +967,56 @@ private fun BoxScope.Body(palette: ShellPalette, atmosphere: Atmosphere, art: Im
     }
 }
 
+internal data class VintagePlaybackPresentation(
+    val field: PlaybackBackdropFrame?,
+    val colors: app.podium.core.designsystem.theme.PodiumColors,
+    val tone: app.podium.core.designsystem.tonal.AlbumTone,
+    val backdrop: ShellPlaybackSurface?,
+)
+
+@Composable
+internal fun rememberVintagePlaybackPresentation(
+    snapshot: PlaybackSnapshot,
+    showField: Boolean,
+    nowPlaying: Boolean,
+): VintagePlaybackPresentation {
+    val colors = PodiumTheme.colors
+    val artwork = snapshot.item?.artworkUri
+    val field = if (showField) rememberPlaybackBackdrop(artwork) else null
+    val palette = if (nowPlaying && snapshot.isActive) rememberModernPalette(artwork) else null
+    val backdrop = palette?.let {
+        ShellPlaybackSurface(it.accent) { field?.let { field -> NowPlayingBackdrop(field, Modifier.fillMaxSize()) } }
+    }
+    val tone = if (palette != null) {
+        rememberResolvedAlbumTone(TonePalette.Neutral.copy(
+            accent = palette.accent, onAccent = palette.top,
+            accentContainer = palette.side, onAccentContainer = Color.White,
+            surfaceLow = palette.top, surface = palette.side, surfaceHigh = palette.bottom,
+            surfaceHighest = androidx.compose.ui.graphics.lerp(palette.bottom, palette.accent, .24f),
+        ))
+    } else LocalAlbumTone.current
+    return VintagePlaybackPresentation(field, palette?.shellDisplayColors(colors) ?: colors, tone, backdrop)
+}
+
+@Composable
+internal fun VintageMiniPlayer(snapshot: PlaybackSnapshot, controller: PlaybackController, onOpen: () -> Unit) {
+    val item = snapshot.item ?: return
+    MiniPlayer(
+        title = item.title,
+        subtitle = item.artistDisplay,
+        artworkUri = item.artworkUri,
+        isPlaying = snapshot.intent == PlayIntent.PLAY,
+        progress = {
+            val duration = item.durationMs ?: 0L
+            if (duration <= 0) 0f else (controller.positionMs().toFloat() / duration).coerceIn(0f, 1f)
+        },
+        onOpen = onOpen,
+        onPlayPause = controller::togglePlayPause,
+        onNext = controller::next,
+        modifier = Modifier.padding(Spacing.edge).fillMaxWidth(),
+    )
+}
+
 /** Everything shown on the virtual screen while the device is on. */
 @Composable
 private fun ScreenOs(
@@ -988,23 +1043,8 @@ private fun ScreenOs(
     val dynamicLyrics = snapshot.isActive && LocalLyricsBackground.current == LyricsBackground.AUTOMATIC &&
         LocalLyricsTheme.current != LyricsTheme.CONTINUOUS_LINE
     val showPlaybackField = snapshot.isActive && (top == Dest.NowPlaying || (top == Dest.Lyrics && dynamicLyrics))
-    val playbackField = if (showPlaybackField) rememberPlaybackBackdrop(snapshot.item?.artworkUri) else null
-    val playbackPalette = if (top == Dest.NowPlaying && snapshot.isActive) rememberModernPalette(snapshot.item?.artworkUri) else null
-    val playbackColors = playbackPalette?.shellDisplayColors(colors) ?: colors
-    val backdrop = playbackPalette?.let { palette ->
-        ShellPlaybackSurface(palette.accent) {
-            playbackField?.let { NowPlayingBackdrop(it, Modifier.fillMaxSize()) }
-        }
-    }
-    val playbackTone = if (playbackPalette != null) {
-        val palette = playbackPalette
-        rememberResolvedAlbumTone(TonePalette.Neutral.copy(
-            accent = palette.accent, onAccent = palette.top,
-            accentContainer = palette.side, onAccentContainer = Color.White,
-            surfaceLow = palette.top, surface = palette.side, surfaceHigh = palette.bottom,
-            surfaceHighest = androidx.compose.ui.graphics.lerp(palette.bottom, palette.accent, .24f),
-        ))
-    } else LocalAlbumTone.current
+    val playback = rememberVintagePlaybackPresentation(snapshot, showPlaybackField, top == Dest.NowPlaying)
+    val (playbackField, playbackColors, playbackTone, backdrop) = playback
     // Navigation retains entry content. Its palette must still follow the active track and theme.
     val currentPlaybackColors by androidx.compose.runtime.rememberUpdatedState(playbackColors)
     val currentPlaybackTone by androidx.compose.runtime.rememberUpdatedState(playbackTone)
@@ -1139,23 +1179,7 @@ private fun ScreenOs(
                     enter = fadeIn(motion.fadeStandard()) + slideInVertically(motion.navigateOffset()) { it / 2 },
                     exit = fadeOut(motion.fadeFast()) + slideOutVertically(motion.navigateOffset()) { it / 2 },
                 ) {
-                    val item = snapshot.item
-                    if (item != null) {
-                        MiniPlayer(
-                            title = item.title,
-                            subtitle = item.artistDisplay,
-                            artworkUri = item.artworkUri,
-                            isPlaying = snapshot.intent == PlayIntent.PLAY,
-                            progress = {
-                                val duration = item.durationMs ?: 0L
-                                if (duration <= 0) 0f else (controller.positionMs().toFloat() / duration).coerceIn(0f, 1f)
-                            },
-                            onOpen = navigator::showNowPlaying,
-                            onPlayPause = controller::togglePlayPause,
-                            onNext = controller::next,
-                            modifier = Modifier.padding(Spacing.edge).fillMaxWidth(),
-                        )
-                    }
+                    VintageMiniPlayer(snapshot, controller, navigator::showNowPlaying)
                 }
                 // Over the title bar and the mini player, under menus and notices (D-104). The system's
                 // back goes to it, not to the screen behind.
@@ -1186,14 +1210,14 @@ private fun Dest.atmosphereLevel(): Float = when (this) {
     Dest.Lyrics -> 0f
     Dest.UpNext -> 0.6f
     Dest.Home, Dest.Music, Dest.CoverFlow -> 0.55f
-    Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.RecentlyPlayed, Dest.Playlists, is Dest.Playlist, is Dest.AddSongs,
+    Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.LocalMusic, Dest.DeviceSongs, Dest.Playlists, is Dest.Playlist, is Dest.AddSongs,
     is Dest.Album, is Dest.Artist, is Dest.Online -> 0.4f
     else -> 0.22f
 }
 
 /** List-based pages share the physical Now Playing frame. Editors, lyrics and Cover Flow retain their own layout. */
 private val FixedMenuFrameScreens = setOf(
-    Dest.Home, Dest.Music, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.RecentlyPlayed, Dest.Playlists,
+    Dest.Home, Dest.Music, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.LocalMusic, Dest.DeviceSongs, Dest.Playlists,
     Dest.UpNext, Dest.AudioDevices, Dest.Settings, Dest.Language, Dest.Appearance, Dest.DeviceBody, Dest.VirtualDisplay, Dest.ShellPlaybackDesign, Dest.LyricsAppearance, Dest.VolumeControl,
     Dest.Theme, Dest.Font, Dest.LyricsFont, Dest.LyricsTheme, Dest.Background, Dest.Finish,
     Dest.OnlineSources, Dest.OnlineChannel, Dest.CustomSources, Dest.Equalizer,
@@ -1201,7 +1225,7 @@ private val FixedMenuFrameScreens = setOf(
 private fun Dest.usesMenuFrame(): Boolean = this in FixedMenuFrameScreens || this is Dest.SettingsCategory || this is Dest.Album || this is Dest.Artist || this is Dest.Playlist || this is Dest.AddSongs ||
     this is Dest.MusicFolders || this is Dest.CustomSource || (this is Dest.Online && place !is OnlinePlace.Search && place !is OnlinePlace.NamePlaylist)
 
-private val MiniPlayerScreens = setOf(Dest.Home, Dest.Music, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.RecentlyPlayed, Dest.Playlists)
+private val MiniPlayerScreens = setOf(Dest.Home, Dest.Music, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.LocalMusic, Dest.DeviceSongs, Dest.Playlists)
 
 /** How far out of focus a full-display moment puts what's behind it: twice a menu's (D-104). */
 private const val ImmersiveDefocus = 2f
@@ -1222,7 +1246,6 @@ internal fun ScreenContent(
     val haptics = rememberPodiumHaptics()
     val controller = graph.playbackController
     val settings = graph.deviceSettings
-    val onlineStatus by graph.online.status.collectAsStateWithLifecycle()
     val onlineRecent by graph.online.recentlyPlayed.collectAsStateWithLifecycle(initialValue = emptyList())
     val play: (List<Track>, Int, String) -> Unit = { tracks, index, label ->
         controller.playContext(tracks.map { it.id }, index, label)
@@ -1238,12 +1261,10 @@ internal fun ScreenContent(
             HomeScreen(
                 repository = graph.library,
                 nowPlayingArtwork = snapshot.item?.artworkUri,
-                nowPlayingActive = snapshot.isActive,
                 onMusic = { navigator.push(Dest.Music) },
-                onRecentlyPlayed = { navigator.push(Dest.RecentlyPlayed) },
                 onNowPlaying = navigator::showNowPlaying,
                 onSettings = { navigator.push(Dest.Settings) },
-                onOnline = if (onlineStatus != null) ({ navigator.push(Dest.Online(OnlinePlace.Menu)) }) else null,
+                onOnline = { navigator.push(Dest.Online(OnlinePlace.Menu)) },
                 onlineArtwork = onlineRecent.mapNotNull { it.artwork?.uri }.distinct().take(10),
                 onFavorites = { navigator.push(Dest.Favorites) },
             )
@@ -1256,7 +1277,9 @@ internal fun ScreenContent(
             onPlaylists = { navigator.push(Dest.Playlists) },
             onSongs = { navigator.push(Dest.Songs) },
             onSourceAction = onSourceAction,
+            onLocalMusic = { navigator.push(Dest.LocalMusic) },
         )
+        Dest.LocalMusic -> app.podium.feature.library.LocalMusicMenu { navigator.push(Dest.DeviceSongs) }
         Dest.CoverFlow -> CoverFlowScreen(graph.library, onOpen = { navigator.push(Dest.Album(it)) })
         Dest.Albums -> AlbumsScreen(graph.library, onOpen = { navigator.push(Dest.Album(it)) })
         Dest.Artists -> ArtistsScreen(graph.library, onOpen = { navigator.push(Dest.Artist(it)) })
@@ -1321,16 +1344,17 @@ internal fun ScreenContent(
             onPlayNext = playNext,
             onAddToQueue = addToQueue,
         )
-        Dest.RecentlyPlayed -> {
-            val history by androidx.compose.runtime.remember(graph) { graph.vintageRecentTracks() }
-                .collectAsStateWithLifecycle(initialValue = null)
-            val label = app.podium.feature.library.vintageRecentlyPlayedLabel()
+        Dest.DeviceSongs -> {
+            val state by graph.library.songs.collectAsStateWithLifecycle()
+            val tracks = remember(state) {
+                (state as? app.podium.feature.library.LibraryState.Ready)?.tracks.orEmpty()
+                    .filter { it.id.sourceId == app.podium.opus.OpusLocal }
+            }
+            val label = app.podium.feature.library.localMusicLabel()
             app.podium.feature.library.VintageSongList(
-                history.orEmpty(), "vintage-recent", history == null, "No listening history yet", "",
-                { tracks, index ->
-                    graph.catalog.remember(tracks)
-                    play(tracks, index, label)
-                }, playNext, addToQueue,
+                tracks, "device-songs", state is app.podium.feature.library.LibraryState.Loading,
+                "No songs yet", androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.lib_picker_no_local_files),
+                { songs, index -> play(songs, index, label) }, playNext, addToQueue,
             )
         }
         Dest.NowPlaying -> NowPlayingScreen(

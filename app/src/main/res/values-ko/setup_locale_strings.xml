@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="terms_of_use_title">OPUS 이용약관</string>
-    <string name="terms_of_use_body">앱 이용. OPUS는 Android용 무료 음악 플레이어입니다. 장치 또는 지원되는 서비스에서 음악을 듣고, 즐겨찾기를 저장하고, 재생 목록을 만들거나 가져올 수 있습니다. 계속하면 다른 사람의 권리를 존중하는 방식으로 앱을 사용하는 데 동의하게 됩니다. 권한이 있는 경우에만 콘텐츠를 가져오거나 다운로드하거나 공유하세요.\n\n제3자 서비스 및 콘텐츠. YouTube Music과 같은 외부 서비스를 이용하는 경우 해당 서비스의 자체 약관도 적용됩니다. 각 서비스는 제공하는 노래와 사용 가능한 시기를 결정합니다. 음악, 가사, 커버 아트 및 상표는 해당 소유자의 자산입니다.\n\n오픈 소스. OPUS는 realidkroo의 Mochy Music을 기반으로 하며, Vintage 모드는 GHOSTxASR의 PODIUM을 기반으로 합니다. GPL‑3.0 라이선스에 따라 OPUS 소스 코드를 사용, 연구, 수정 및 공유할 수 있습니다.\n\n유효성. 일부 기능을 사용하려면 인터넷 연결, 파일 액세스 권한 또는 외부 서비스 액세스가 필요합니다. OPUS는 있는 그대로 제공됩니다. 귀하는 법률이 귀하에게 부여하는 권리와 보장을 보유합니다.</string>
+    <string name="terms_of_use_body"><b>앱 이용:</b> OPUS는 Android용 무료 음악 플레이어입니다. 장치 또는 지원되는 서비스에서 음악을 듣고, 즐겨찾기를 저장하고, 재생 목록을 만들거나 가져올 수 있습니다. 계속하면 다른 사람의 권리를 존중하는 방식으로 앱을 사용하는 데 동의하게 됩니다. 권한이 있는 경우에만 콘텐츠를 가져오거나 다운로드하거나 공유하세요.\n\n<b>제3자 서비스 및 콘텐츠:</b> YouTube Music과 같은 외부 서비스를 이용하는 경우 해당 서비스의 자체 약관도 적용됩니다. 각 서비스는 제공하는 노래와 사용 가능한 시기를 결정합니다. 음악, 가사, 커버 아트 및 상표는 해당 소유자의 자산입니다.\n\n<b>오픈 소스:</b> OPUS는 realidkroo의 Mochy Music을 기반으로 하며, Vintage 모드는 GHOSTxASR의 PODIUM을 기반으로 합니다. GPL‑3.0 라이선스에 따라 OPUS 소스 코드를 사용, 연구, 수정 및 공유할 수 있습니다.\n\n<b>유효성:</b> 일부 기능을 사용하려면 인터넷 연결, 파일 액세스 권한 또는 외부 서비스 액세스가 필요합니다. OPUS는 있는 그대로 제공됩니다. 귀하는 법률이 귀하에게 부여하는 권리와 보장을 보유합니다.</string>
     <string name="terms_of_use_accept">이해합니다</string>
     <string name="onb_or">또는</string>
     <string name="onb_import_from_link">재생 목록 링크에서 가져오기</string>

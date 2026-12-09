@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -139,6 +140,7 @@ fun SetupWizardScreen(
     onComplete: (String, Uri?) -> Unit,
     onDrag: (Float) -> Unit,
     onDragRelease: () -> Unit,
+    onInitialStepReady: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val vm: OnboardingViewModel = hiltViewModel()
@@ -458,7 +460,8 @@ fun SetupWizardScreen(
                             }.using(SizeTransform(clip = false))
                         },
                         label = "onboardingStep",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize()
+                            .onGloballyPositioned { onInitialStepReady() },
                     ) { current ->
                         when (current) {
                             Step.Language -> Column(

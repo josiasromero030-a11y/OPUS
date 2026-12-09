@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">ਡਿਸਪਲੇ ਨੂੰ ਬੰਦ ਕਰਨ ਲਈ ਪਲੇ/ਰੋਕ ਕੇ ਰੱਖੋ। ਇਸਨੂੰ ਜਗਾਉਣ ਲਈ ਕੋਈ ਵੀ ਵ੍ਹੀਲ ਬਟਨ ਦਬਾਓ।</string>
     <string name="opus_guide_display_off">ਡਿਸਪਲੇ ਬੰਦ। ਇਸ ਨੂੰ ਜਗਾਉਣ ਲਈ ਪਹੀਏ ਨੂੰ ਦਬਾਓ।</string>
     <string name="opus_guide_design">OPUS ਨੂੰ ਆਪਣਾ ਬਣਾਓ</string>
-    <string name="opus_guide_design_help">ਵਿੰਟੇਜ ਡਿਜ਼ਾਈਨ ਵਿੱਚ, ਫਿਨਿਸ਼, ਡਿਸਪਲੇ ਲੇਆਉਟ, ਸਪੈਕਟ੍ਰਮ ਅਤੇ ਪਲੇਅਰ ਨਿਯੰਤਰਣ ਬਦਲੋ।</string>
+    <string name="opus_guide_design_help">ਆਪਣੇ ਮੁਤਾਬਕ ਸਜਾਓ ਵਿੱਚ, ਫਿਨਿਸ਼, ਡਿਸਪਲੇ ਲੇਆਉਟ, ਸਪੈਕਟ੍ਰਮ ਅਤੇ ਪਲੇਅਰ ਨਿਯੰਤਰਣ ਬਦਲੋ।</string>
     <string name="opus_guide_space">ਓਪਨ ਸਪੇਸ</string>
-    <string name="opus_guide_space_help">ਕੇਸ ਨੂੰ ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਚੂੰਡੀ ਕਰੋ. ਤੁਸੀਂ ਵਿੰਟੇਜ ਡਿਜ਼ਾਈਨ ਤੋਂ ਸਟਿੱਕਰ ਵੀ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।</string>
+    <string name="opus_guide_space_help">ਸਪੇਸ ਖੋਲ੍ਹਣ ਲਈ ਕੇਸ ਉੱਤੇ ਦੋ ਉਂਗਲਾਂ ਨੇੜੇ ਲਿਆਓ। ਤੁਸੀਂ ਆਪਣੇ ਮੁਤਾਬਕ ਸਜਾਓ ਤੋਂ ਸਟਿੱਕਰ ਵੀ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।</string>
     <string name="opus_guide_stickers">ਸਟਿੱਕਰ ਲਗਾਓ</string>
     <string name="opus_guide_stickers_help">ਇੱਕ ਸਟਿੱਕਰ ਚੁਣੋ ਜਾਂ ਇੱਕ ਫੋਟੋ ਦੀ ਵਰਤੋਂ ਕਰੋ। ਇਸਨੂੰ ਮੂਵ ਕਰਨ ਲਈ ਖਿੱਚੋ। ਇਸਨੂੰ ਘੁੰਮਾਉਣ ਜਾਂ ਮੁੜ ਆਕਾਰ ਦੇਣ ਲਈ ਦੋ ਉਂਗਲਾਂ ਦੀ ਵਰਤੋਂ ਕਰੋ।</string>
     <string name="opus_guide_modes">ਮੋਡ ਬਦਲੋ</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">ਆਯਾਤ ਕਰਨ ਲਈ ਕੋਈ ਪਛਾਣਯੋਗ, ਪਹੁੰਚਯੋਗ ਟਰੈਕ ਨਹੀਂ ਹਨ।</string>
     <string name="opus_file_saved">%1$d ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ · %2$d ਛੱਡਿਆ ਗਿਆ</string>
     <string name="opus_file_save_error">ਪਲੇਲਿਸਟ ਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।</string>
+    <string name="opus_vintage_discover">ਖੋਜੋ</string>
+    <string name="opus_vintage_library">ਲਾਇਬ੍ਰੇਰੀ</string>
+    <string name="opus_vintage_customization">ਆਪਣੇ ਮੁਤਾਬਕ ਸਜਾਓ</string>
+    <string name="opus_vintage_local_music">ਡਿਵਾਈਸ ਦਾ ਸੰਗੀਤ</string>
 </resources>

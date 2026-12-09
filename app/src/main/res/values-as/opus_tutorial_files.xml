@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">ডিছপ্লে বন্ধ কৰিবলৈ Play/Pause ধৰি ৰাখক। যিকোনো চকাৰ বুটাম টিপি ইয়াক জগাই তুলিব।</string>
     <string name="opus_guide_display_off">ডিছপ্লে অফ। চকাটো টিপি জগাই দিব।</string>
     <string name="opus_guide_design">OPUSক আপোনাৰ কৰি লওক</string>
-    <string name="opus_guide_design_help">ভিনটেজ ডিজাইনত, ফিনিচিং, ডিছপ্লে লেআউট, স্পেকট্ৰম আৰু প্লেয়াৰ নিয়ন্ত্ৰণ সলনি কৰক।</string>
+    <string name="opus_guide_design_help">নিজৰ দৰে সজাওকত, ফিনিচিং, ডিছপ্লে লেআউট, স্পেকট্ৰম আৰু প্লেয়াৰ নিয়ন্ত্ৰণ সলনি কৰক।</string>
     <string name="opus_guide_space">মুকলি স্থান</string>
-    <string name="opus_guide_space_help">দুটা আঙুলিৰে কেচটো চিটিকি লওক। ভিনটেজ ডিজাইনৰ পৰাও Stickers খুলিব পাৰে।</string>
+    <string name="opus_guide_space_help">স্পেচ খুলিবলৈ কেছৰ ওপৰত দুটা আঙুলি ওচৰ চপাই আনক। নিজৰ দৰে সজাওকৰ পৰাও Stickers খুলিব পাৰে।</string>
     <string name="opus_guide_stickers">ষ্টীকাৰ ৰাখক</string>
     <string name="opus_guide_stickers_help">ষ্টীকাৰ বাছি লওক বা ফটো ব্যৱহাৰ কৰক। ইয়াক লৰচৰ কৰিবলৈ টানিব। ইয়াক ঘূৰাবলৈ বা আকাৰ সলনি কৰিবলৈ দুটা আঙুলি ব্যৱহাৰ কৰক।</string>
     <string name="opus_guide_modes">মোডসমূহ সলনি কৰক</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">আমদানি কৰিবলৈ কোনো চিনাক্তকৰণযোগ্য, সুলভ ট্ৰেক নাই।</string>
     <string name="opus_file_saved">%1$d যোগ কৰা হৈছে · %2$d বাদ দিয়া হৈছে</string>
     <string name="opus_file_save_error">প্লেলিষ্ট সংৰক্ষণ কৰিব পৰা নগ\'ল।</string>
+    <string name="opus_vintage_discover">আৱিষ্কাৰ কৰক</string>
+    <string name="opus_vintage_library">সংগ্ৰহালয়</string>
+    <string name="opus_vintage_customization">নিজৰ দৰে সজাওক</string>
+    <string name="opus_vintage_local_music">স্থানীয় সংগীত</string>
 </resources>

@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">اضغط باستمرار على تشغيل/إيقاف مؤقت لإيقاف تشغيل الشاشة. اضغط على أي زر عجلة لإيقاظه.</string>
     <string name="opus_guide_display_off">عرض قبالة. اضغط على العجلة لإيقاظها.</string>
     <string name="opus_guide_design">اجعل OPUS ملكًا لك</string>
-    <string name="opus_guide_design_help">في Vintage Design، قم بتغيير النهاية وتخطيط العرض والطيف وعناصر التحكم في المشغل.</string>
+    <string name="opus_guide_design_help">في التخصيص، قم بتغيير النهاية وتخطيط العرض والطيف وعناصر التحكم في المشغل.</string>
     <string name="opus_guide_space">الفضاء المفتوح</string>
-    <string name="opus_guide_space_help">قرصة القضية بإصبعين. يمكنك أيضًا فتح الملصقات من Vintage Design.</string>
+    <string name="opus_guide_space_help">ضمّ إصبعين على هيكل الجهاز لفتح الفضاء. يمكنك أيضًا فتح الملصقات من التخصيص.</string>
     <string name="opus_guide_stickers">ضع الملصقات</string>
     <string name="opus_guide_stickers_help">اختر ملصقًا أو استخدم صورة. اسحب لتحريكه. استخدم إصبعين لتدويره أو تغيير حجمه.</string>
     <string name="opus_guide_modes">تبديل الأوضاع</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">لا توجد مسارات يمكن تحديدها ويمكن الوصول إليها لاستيرادها.</string>
     <string name="opus_file_saved">تمت إضافة %1$d · تم حذف %2$d</string>
     <string name="opus_file_save_error">لا يمكن حفظ قائمة التشغيل.</string>
+    <string name="opus_vintage_discover">اكتشف</string>
+    <string name="opus_vintage_library">المكتبة</string>
+    <string name="opus_vintage_customization">التخصيص</string>
+    <string name="opus_vintage_local_music">الموسيقى المحلية</string>
 </resources>

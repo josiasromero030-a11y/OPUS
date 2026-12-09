@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Κρατήστε πατημένο το Play/Pause για να απενεργοποιήσετε την οθόνη. Πατήστε οποιοδήποτε κουμπί τροχού για να το αφυπνίσετε.</string>
     <string name="opus_guide_display_off">Απενεργοποίηση εμφάνισης. Πατήστε τον τροχό για να το αφυπνίσετε.</string>
     <string name="opus_guide_design">Κάντε το OPUS δικό σας</string>
-    <string name="opus_guide_design_help">Στο Vintage Design, αλλάξτε το φινίρισμα, τη διάταξη της οθόνης, το Spectrum και τα στοιχεία ελέγχου του προγράμματος αναπαραγωγής.</string>
+    <string name="opus_guide_design_help">Στο Εξατομίκευση, αλλάξτε το φινίρισμα, τη διάταξη της οθόνης, το Spectrum και τα στοιχεία ελέγχου του προγράμματος αναπαραγωγής.</string>
     <string name="opus_guide_space">Ανοιχτός χώρος</string>
-    <string name="opus_guide_space_help">Τσιμπήστε τη θήκη με δύο δάχτυλα. Μπορείτε επίσης να ανοίξετε αυτοκόλλητα από το Vintage Design.</string>
+    <string name="opus_guide_space_help">Φέρε δύο δάχτυλα κοντά πάνω στο περίβλημα για να ανοίξεις τον Χώρο. Μπορείτε επίσης να ανοίξετε αυτοκόλλητα από το Εξατομίκευση.</string>
     <string name="opus_guide_stickers">Τοποθετήστε αυτοκόλλητα</string>
     <string name="opus_guide_stickers_help">Επιλέξτε ένα αυτοκόλλητο ή χρησιμοποιήστε μια φωτογραφία. Σύρετε για να το μετακινήσετε. Χρησιμοποιήστε δύο δάχτυλα για να το περιστρέψετε ή να αλλάξετε το μέγεθός του.</string>
     <string name="opus_guide_modes">Εναλλαγή λειτουργιών</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Δεν υπάρχουν αναγνωρίσιμα, προσβάσιμα κομμάτια για εισαγωγή.</string>
     <string name="opus_file_saved">%1$d προστέθηκαν · %2$d παραλείφθηκαν</string>
     <string name="opus_file_save_error">Δεν ήταν δυνατή η αποθήκευση της λίστας αναπαραγωγής.</string>
+    <string name="opus_vintage_discover">Ανακάλυψη</string>
+    <string name="opus_vintage_library">Βιβλιοθήκη</string>
+    <string name="opus_vintage_customization">Εξατομίκευση</string>
+    <string name="opus_vintage_local_music">Τοπική μουσική</string>
 </resources>

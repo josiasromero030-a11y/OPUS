@@ -253,7 +253,7 @@ private fun PopupSheetState.showTermsSheet() {
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                stringResource(R.string.terms_of_use_body),
+                com.mochyy.mochymusic.ui.screens.setup.onboarding.styledTermsOfUse(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )

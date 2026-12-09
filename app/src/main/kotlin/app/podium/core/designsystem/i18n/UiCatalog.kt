@@ -53,7 +53,7 @@ internal object UiCatalog {
         "Choose and position a demo sticker." to "Elige y coloca una pegatina de demostración.",
         "Choose a sticker, then move it. Use two fingers to rotate or resize it. It settles in a free part of the shell. You can use your own photos in Podium." to "Elige una pegatina y muévela. Usa dos dedos para girarla o cambiar su tamaño. Al soltar, se ajusta a una zona libre. En Podium puedes usar tus fotos.",
         "Two fingers pinch together to open Space." to "Junta dos dedos para abrir Espacio.",
-        "Pinch two fingers together on the shell to open Space. You can also open Stickers from Vintage Design." to "Junta dos dedos sobre la carcasa para abrir Espacio. También puedes abrir Pegatinas desde Diseño Vintage.",
+        "Pinch two fingers together on the shell to open Space. You can also open Stickers from Customization." to "Junta dos dedos sobre la carcasa para abrir Espacio. También puedes abrir Pegatinas desde Personalización.",
         "Try the available finishes, display and playback layouts. Spectrum and the controls bar keep their existing behavior." to "Prueba los acabados y los diseños de pantalla y reproducción. Alterna Spectrum y la barra de controles.",
         "Personalize Podium" to "Personaliza Podium",
         "Practice changing the volume, viewing the output and switching the display off." to "Practica cómo ajustar el volumen, ver la salida y apagar el display.",

@@ -307,6 +307,8 @@ class MainActivity : ComponentActivity() {
     // keeps the app's animation speed following android's own animation scale while we're open
     private var systemScaleObserver: android.database.ContentObserver? = null
     private var introPlays = false
+    private var firstLanguageAtLaunch = false
+    private var firstSetupStepReady = false
     private var rootGlassState: GlassState? = null
 
     private val serviceConnection = object : ServiceConnection {
@@ -452,7 +454,18 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().handOffToLaunchIntro { introPlays }
+        val splash = installSplashScreen()
+        val firstLanguage = savedInstanceState == null &&
+            dataStore[com.mochyy.mochymusic.constants.SetupCompletedKey] != true &&
+            dataStore[com.mochyy.mochymusic.i18n.SetupLanguageConfirmedKey] != true
+        firstLanguageAtLaunch = firstLanguage
+        if (firstLanguage) {
+            val deadline = android.os.SystemClock.uptimeMillis() + 700L
+            splash.setKeepOnScreenCondition {
+                !firstSetupStepReady && android.os.SystemClock.uptimeMillis() < deadline
+            }
+        }
+        splash.handOffToLaunchIntro(firstLanguage = firstLanguage) { introPlays }
         super.onCreate(savedInstanceState)
         // a tv that opens the phone app from an old shortcut gets the big-screen one instead
         if (savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && isTelevision()) {
@@ -462,10 +475,10 @@ class MainActivity : ComponentActivity() {
         }
         launchingVintage = getSharedPreferences("opus_interface_mode", android.content.Context.MODE_PRIVATE)
             .getBoolean("vintage", true)
-        introRequested = savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && !launchingVintage
+        introRequested = savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && !launchingVintage && !firstLanguage
         if (introRequested) LaunchGate.begin() else LaunchGate.skip()
         // kept in step with the icon in use, in case it was switched some way other than customisation
-        com.mochyy.mochymusic.utils.AppIcons.syncSplash(this, vintageMode = launchingVintage)
+        com.mochyy.mochymusic.utils.AppIcons.syncSplash(this, vintageMode = launchingVintage && !firstLanguage)
         // the first start after an import says so once the intro is out of the way
         com.mochyy.mochymusic.importer.transfer.TransferRestore.takeRestoredNote(this)?.let { note ->
             lifecycleScope.launch {
@@ -1027,6 +1040,8 @@ class MainActivity : ComponentActivity() {
                     )
                         SetupWizardContainer(
                             isVisible = !setupCompleted || !onboardedHere || forceShowSetup || finishingSetup,
+                            revealWithSplash = firstLanguageAtLaunch,
+                            onInitialStepReady = { firstSetupStepReady = true },
                             onSetupCompleted = { username, uri ->
                                 markOnboardedOnThisInstall(context)
                                 onboardedHere = true

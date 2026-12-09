@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Segure Play/Pause para desligar o display. Pressione qualquer botão da roda para ativá-lo.</string>
     <string name="opus_guide_display_off">Exibição desligada. Pressione a roda para acordá-lo.</string>
     <string name="opus_guide_design">Faça do OPUS o seu</string>
-    <string name="opus_guide_design_help">No Vintage Design, altere o acabamento, o layout da tela, o Spectrum e os controles do player.</string>
+    <string name="opus_guide_design_help">No Personalização, altere o acabamento, o layout da tela, o Spectrum e os controles do player.</string>
     <string name="opus_guide_space">Espaço Aberto</string>
-    <string name="opus_guide_space_help">Aperte a caixa com dois dedos. Você também pode abrir adesivos do Vintage Design.</string>
+    <string name="opus_guide_space_help">Junte dois dedos sobre a carcaça para abrir o Espaço. Você também pode abrir adesivos do Personalização.</string>
     <string name="opus_guide_stickers">Coloque adesivos</string>
     <string name="opus_guide_stickers_help">Escolha um adesivo ou use uma foto. Arraste para movê-lo. Use dois dedos para girar ou redimensionar.</string>
     <string name="opus_guide_modes">Alternar modos</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Não há faixas identificáveis ​​e acessíveis para importação.</string>
     <string name="opus_file_saved">%1$d adicionado · %2$d omitido</string>
     <string name="opus_file_save_error">A lista de reprodução não pôde ser salva.</string>
+    <string name="opus_vintage_discover">Descobrir</string>
+    <string name="opus_vintage_library">Biblioteca</string>
+    <string name="opus_vintage_customization">Personalização</string>
+    <string name="opus_vintage_local_music">Música local</string>
 </resources>

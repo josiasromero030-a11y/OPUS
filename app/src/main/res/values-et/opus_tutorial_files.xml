@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Ekraani väljalülitamiseks hoidke all Esita/Paus. Selle äratamiseks vajutage mis tahes ratta nuppu.</string>
     <string name="opus_guide_display_off">Ekraan välja lülitatud. Selle äratamiseks vajutage ratast.</string>
     <string name="opus_guide_design">Muutke OPUS omaks</string>
-    <string name="opus_guide_design_help">Vintage Designis saate muuta viimistlust, kuva paigutust, spektrit ja mängija juhtelemente.</string>
+    <string name="opus_guide_design_help">Kohandamineis saate muuta viimistlust, kuva paigutust, spektrit ja mängija juhtelemente.</string>
     <string name="opus_guide_space">Avatud ruum</string>
-    <string name="opus_guide_space_help">Suruge korpust kahe sõrmega kokku. Saate avada ka Vintage Designi kleebised.</string>
+    <string name="opus_guide_space_help">Ruumi avamiseks vii korpusel kaks sõrme kokku. Saate avada ka Kohandaminei kleebised.</string>
     <string name="opus_guide_stickers">Asetage kleebised</string>
     <string name="opus_guide_stickers_help">Valige kleebis või kasutage fotot. Liigutamiseks lohistage. Kasutage selle pööramiseks või suuruse muutmiseks kahte sõrme.</string>
     <string name="opus_guide_modes">Vahetage režiime</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Impordimiseks pole tuvastatavaid ja juurdepääsetavaid radu.</string>
     <string name="opus_file_saved">%1$d lisatud · %2$d jäetud välja</string>
     <string name="opus_file_save_error">Esitusloendit ei saanud salvestada.</string>
+    <string name="opus_vintage_discover">Avasta</string>
+    <string name="opus_vintage_library">Muusikakogu</string>
+    <string name="opus_vintage_customization">Kohandamine</string>
+    <string name="opus_vintage_local_music">Kohalik muusika</string>
 </resources>

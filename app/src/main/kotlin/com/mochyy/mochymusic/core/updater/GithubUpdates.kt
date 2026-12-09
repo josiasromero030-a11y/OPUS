@@ -174,8 +174,6 @@ private suspend fun fetchCatalog(context: Context): UpdateCatalog = coroutineSco
 
 internal data class InstalledReleaseNotes(val markdown: String, val url: String)
 
-private val versionCodeComment = Regex("""^<!-- opus-version-code: [0-9]+ -->[ 	]*?$""", RegexOption.MULTILINE)
-
 internal suspend fun fetchInstalledReleaseNotes(version: String): InstalledReleaseNotes? = withContext(Dispatchers.IO) {
     val tag = "opus-v$version"
     val channel = channelForTag(tag) ?: return@withContext null
@@ -201,7 +199,7 @@ internal fun readInstalledReleaseNotes(body: String, tag: String): InstalledRele
 
     val markdown = if (release.isNull("body")) "" else release.optString("body")
     return InstalledReleaseNotes(
-        markdown = versionCodeComment.replace(markdown, "").trim(),
+        markdown = withoutReleaseCodeComment(markdown),
         url = "$OpusReleasePage/tag/$tag",
     )
 }

@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Утрымлівайце Прайграванне/Паўза, каб выключыць дысплей. Націсніце любую кнопку кола, каб абудзіць яго.</string>
     <string name="opus_guide_display_off">Дысплей выключаны. Націсніце кола, каб абудзіць яго.</string>
     <string name="opus_guide_design">Зрабіце OPUS сваім</string>
-    <string name="opus_guide_design_help">У Vintage Design змяніце аздабленне, макет дысплея, Spectrum і элементы кіравання прайгравальніка.</string>
+    <string name="opus_guide_design_help">У Персаналізацыя змяніце аздабленне, макет дысплея, Spectrum і элементы кіравання прайгравальніка.</string>
     <string name="opus_guide_space">Адкрытая прастора</string>
-    <string name="opus_guide_space_help">Сцісніце корпус двума пальцамі. Вы таксама можаце адкрыць Stickers from Vintage Design.</string>
+    <string name="opus_guide_space_help">Звядзіце два пальцы на корпусе, каб адкрыць Прастору. Вы таксама можаце адкрыць Stickers from Персаналізацыя.</string>
     <string name="opus_guide_stickers">Размесціце налепкі</string>
     <string name="opus_guide_stickers_help">Выберыце стыкер або выкарыстоўвайце фота. Перацягніце, каб перамясціць яго. Выкарыстоўвайце два пальцы, каб павярнуць або змяніць яго памер.</string>
     <string name="opus_guide_modes">Пераключэнне рэжымаў</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Няма даступных ідэнтыфікаваных трэкаў для імпарту.</string>
     <string name="opus_file_saved">%1$d дададзена · %2$d апушчана</string>
     <string name="opus_file_save_error">Не ўдалося захаваць спіс прайгравання.</string>
+    <string name="opus_vintage_discover">Адкрыць новае</string>
+    <string name="opus_vintage_library">Бібліятэка</string>
+    <string name="opus_vintage_customization">Персаналізацыя</string>
+    <string name="opus_vintage_local_music">Лакальная музыка</string>
 </resources>

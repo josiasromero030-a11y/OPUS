@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Držite Predvajaj/Premor, da izklopite zaslon. Pritisnite kateri koli gumb kolesca, da ga prebudite.</string>
     <string name="opus_guide_display_off">Zaslon izklopljen. Pritisnite kolesce, da ga zbudite.</string>
     <string name="opus_guide_design">Naj bo OPUS vaš</string>
-    <string name="opus_guide_design_help">V Vintage Design spremenite zaključek, postavitev zaslona, ​​Spectrum in kontrole predvajalnika.</string>
+    <string name="opus_guide_design_help">V Prilagajanje spremenite zaključek, postavitev zaslona, ​​Spectrum in kontrole predvajalnika.</string>
     <string name="opus_guide_space">Odprti prostor</string>
-    <string name="opus_guide_space_help">Stisnite ohišje z dvema prstoma. Odprete lahko tudi nalepke iz Vintage Design.</string>
+    <string name="opus_guide_space_help">Približaj dva prsta na ohišju, da odpreš Prostor. Odprete lahko tudi nalepke iz Prilagajanje.</string>
     <string name="opus_guide_stickers">Namestite nalepke</string>
     <string name="opus_guide_stickers_help">Izberite nalepko ali uporabite fotografijo. Povlecite, da ga premaknete. Z dvema prstoma ga zavrtite ali spremenite velikost.</string>
     <string name="opus_guide_modes">Preklop načinov</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Ni prepoznavnih in dostopnih skladb za uvoz.</string>
     <string name="opus_file_saved">%1$d dodanih · %2$d izpuščenih</string>
     <string name="opus_file_save_error">Seznama predvajanja ni bilo mogoče shraniti.</string>
+    <string name="opus_vintage_discover">Odkrij</string>
+    <string name="opus_vintage_library">Knjižnica</string>
+    <string name="opus_vintage_customization">Prilagajanje</string>
+    <string name="opus_vintage_local_music">Glasba v napravi</string>
 </resources>

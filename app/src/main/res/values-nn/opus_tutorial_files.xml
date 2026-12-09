@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Hald inne Spel av/Pause for å slå av skjermen. Trykk på ein knapp på hjulet for å vekkje han.</string>
     <string name="opus_guide_display_off">Skjermen er av. Trykk på hjulet for å vekkje han.</string>
     <string name="opus_guide_design">Gjer OPUS til din eigen</string>
-    <string name="opus_guide_design_help">I Vintage-design kan du endre overflate, skjermoppsett, Spectrum og spelarkontrollane.</string>
+    <string name="opus_guide_design_help">I Tilpassing kan du endre overflate, skjermoppsett, Spectrum og spelarkontrollane.</string>
     <string name="opus_guide_space">Opne Rom</string>
-    <string name="opus_guide_space_help">Klyp saman to fingrar på dekselet. Du kan òg opne Klistremerke frå Vintage-design.</string>
+    <string name="opus_guide_space_help">Før to fingrar saman på dekselet for å opne Rommet. Du kan òg opne Klistremerke frå Tilpassing.</string>
     <string name="opus_guide_stickers">Plasser klistremerke</string>
     <string name="opus_guide_stickers_help">Vel eit klistremerke eller eit bilete. Dra for å flytte det. Bruk to fingrar for å rotere eller endre storleik.</string>
     <string name="opus_guide_modes">Byt modus</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Det er ingen tilgjengelege spor som kan identifiserast og importerast.</string>
     <string name="opus_file_saved">%1$d lagde til · %2$d hoppa over</string>
     <string name="opus_file_save_error">Spelelista kunne ikkje lagrast.</string>
+    <string name="opus_vintage_discover">Oppdag</string>
+    <string name="opus_vintage_library">Bibliotek</string>
+    <string name="opus_vintage_customization">Tilpassing</string>
+    <string name="opus_vintage_local_music">Lokal musikk</string>
 </resources>

@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Удерживайте Play/Pause, чтобы выключить дисплей. Нажмите любую кнопку колесика, чтобы разбудить его.</string>
     <string name="opus_guide_display_off">Дисплей выключен. Нажмите на колесо, чтобы разбудить его.</string>
     <string name="opus_guide_design">Сделайте ОПУС своим</string>
-    <string name="opus_guide_design_help">В Vintage Design измените отделку, макет дисплея, элементы управления Spectrum и проигрывателя.</string>
+    <string name="opus_guide_design_help">В Персонализация измените отделку, макет дисплея, элементы управления Spectrum и проигрывателя.</string>
     <string name="opus_guide_space">Открытое пространство</string>
-    <string name="opus_guide_space_help">Зажмите корпус двумя пальцами. Вы также можете открыть «Стикеры от Vintage Design».</string>
+    <string name="opus_guide_space_help">Сведите два пальца на корпусе, чтобы открыть Пространство. Вы также можете открыть «Стикеры от Персонализация».</string>
     <string name="opus_guide_stickers">Разместите наклейки</string>
     <string name="opus_guide_stickers_help">Выберите наклейку или используйте фотографию. Перетащите, чтобы переместить его. Используйте два пальца, чтобы повернуть его или изменить размер.</string>
     <string name="opus_guide_modes">Переключение режимов</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Нет идентифицируемых и доступных треков для импорта.</string>
     <string name="opus_file_saved">%1$d добавлено · %2$d опущено</string>
     <string name="opus_file_save_error">Не удалось сохранить плейлист.</string>
+    <string name="opus_vintage_discover">Обзор</string>
+    <string name="opus_vintage_library">Медиатека</string>
+    <string name="opus_vintage_customization">Персонализация</string>
+    <string name="opus_vintage_local_music">Музыка на устройстве</string>
 </resources>

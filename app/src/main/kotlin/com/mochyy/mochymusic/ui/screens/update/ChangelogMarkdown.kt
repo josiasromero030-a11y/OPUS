@@ -211,7 +211,10 @@ fun ChangelogMarkdown(
     lineHeight: TextUnit = 17.sp,
     emptyText: String = "No changelog for this release.",
 ) {
-    val blocks = remember(markdown) { parseBlocks(markdown.trim()) }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val blocks = remember(markdown, locale) {
+        parseBlocks(com.mochyy.mochymusic.core.updater.localizedReleaseNotes(markdown, locale))
+    }
 
     if (blocks.isEmpty()) {
         Text(text = emptyText, color = color, fontSize = fontSize, lineHeight = lineHeight, modifier = modifier)

@@ -33,6 +33,7 @@ private data class MenuEntry(
     val action: () -> Unit,
     val leading: PodiumSymbol? = null,
     val chevron: Boolean = true,
+    val localize: Boolean = true,
 )
 
 @Composable
@@ -48,7 +49,7 @@ private fun PaperMenu(entries: List<MenuEntry>, stateKey: String) {
         preview = { it.preview },
         modifier = Modifier.fillMaxSize(),
     ) { entry, _, focused ->
-        MenuRow(entry.label, focused, leading = entry.leading, showChevron = entry.chevron)
+        MenuRow(entry.label, focused, leading = entry.leading, showChevron = entry.chevron, localizeLabel = entry.localize)
     }
 }
 
@@ -60,13 +61,10 @@ private fun PaperMenu(entries: List<MenuEntry>, stateKey: String) {
 fun HomeScreen(
     repository: LibraryRepository,
     nowPlayingArtwork: String?,
-    nowPlayingActive: Boolean,
     onMusic: () -> Unit,
-    onRecentlyPlayed: () -> Unit,
     onNowPlaying: () -> Unit,
     onSettings: () -> Unit,
-    /** ONLINE (D-34), when an online source is connected; [onlineArtwork] previews it. */
-    onOnline: (() -> Unit)? = null,
+    onOnline: () -> Unit,
     onlineArtwork: List<String> = emptyList(),
     onFavorites: () -> Unit = {},
 ) {
@@ -76,18 +74,13 @@ fun HomeScreen(
     val entries = buildList {
         add(MenuEntry("Favorites", MenuPreview.None, onFavorites))
         add(MenuEntry("Now Playing", MenuPreview.Artwork(listOfNotNull(nowPlayingArtwork)), onNowPlaying))
-        if (onOnline != null) add(MenuEntry("Online", if (onlineArtwork.isEmpty()) MenuPreview.None else MenuPreview.Carousel(onlineArtwork), onOnline))
-        add(MenuEntry(localMusicLabel(), MenuPreview.Artwork(art), onMusic))
-        add(MenuEntry(vintageRecentlyPlayedLabel(), MenuPreview.None, onRecentlyPlayed))
+        add(MenuEntry(stringResource(com.mochyy.mochymusic.R.string.opus_vintage_discover),
+            if (onlineArtwork.isEmpty()) MenuPreview.None else MenuPreview.Carousel(onlineArtwork), onOnline, localize = false))
+        add(MenuEntry(stringResource(com.mochyy.mochymusic.R.string.opus_vintage_library), MenuPreview.Artwork(art), onMusic, localize = false))
         add(MenuEntry("Settings", MenuPreview.Instrument, onSettings))
     }
     PaperMenu(entries, "home")
 }
-
-@Composable
-fun vintageRecentlyPlayedLabel(): String =
-    if (app.podium.core.designsystem.i18n.LocalAppLanguage.current.isSpanish)
-        "Escuchado reciente" else "Recently played"
 
 /** The Music menu. Sources that need the user (e.g. permission) offer their action first. */
 @Composable
@@ -99,6 +92,7 @@ fun MusicScreen(
     onPlaylists: () -> Unit,
     onSongs: () -> Unit,
     onSourceAction: (CapabilityAction) -> Unit,
+    onLocalMusic: () -> Unit = {},
 ) {
     val songs by repository.songs.collectAsStateWithLifecycle()
     val actions by repository.pendingActions.collectAsStateWithLifecycle()
@@ -109,10 +103,11 @@ fun MusicScreen(
     val entries = buildList {
         actions.forEach { add(MenuEntry(it.note, MenuPreview.None, { onSourceAction(it.action) }, leading = PodiumSymbol.Lock, chevron = false)) }
         add(MenuEntry("Cover Flow", MenuPreview.Carousel(albumArt), onCoverFlow))
-        add(MenuEntry("Collections", MenuPreview.Artwork(albumArt), onAlbums))
+        add(MenuEntry("Albums", MenuPreview.Artwork(albumArt), onAlbums))
         add(MenuEntry("Artists", MenuPreview.None, onArtists))
         add(MenuEntry("Playlists", MenuPreview.None, onPlaylists))
         add(MenuEntry("Songs", MenuPreview.Artwork(songArt), onSongs))
+        add(MenuEntry(localMusicLabel(), MenuPreview.None, onLocalMusic, localize = false))
     }
     PaperMenu(entries, "music")
 }
@@ -179,6 +174,24 @@ fun VintageSongList(
 }
 
 
-/** Local catalogue label; the navigation destination and repository stay unchanged. */
 @Composable
-fun localMusicLabel(): String = uiText("Local Music")
+fun localMusicLabel(): String = stringResource(com.mochyy.mochymusic.R.string.opus_vintage_local_music)
+
+@Composable
+internal fun LocalMusicMenu(onSongs: () -> Unit) {
+    val importer = com.mochyy.mochymusic.ui.screens.library.rememberLocalImportActions(
+        androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<com.mochyy.mochymusic.viewmodels.LibraryImportViewModel>(),
+    )
+    PaperMenu(
+        listOf(
+            MenuEntry("Songs", MenuPreview.None, onSongs),
+            MenuEntry(stringResource(com.mochyy.mochymusic.R.string.lib_picker_add_music),
+                MenuPreview.None, importer::importFromPhone, localize = false),
+            MenuEntry(stringResource(com.mochyy.mochymusic.R.string.lib_manage_rescan_local),
+                MenuPreview.None, importer::rescan, localize = false),
+            MenuEntry(stringResource(com.mochyy.mochymusic.R.string.lib_manage_add_folder),
+                MenuPreview.None, importer::pickFolder, localize = false),
+        ),
+        "device-music",
+    )
+}

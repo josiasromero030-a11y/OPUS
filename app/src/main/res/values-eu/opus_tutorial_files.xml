@@ -18,9 +18,9 @@
     <string name="opus_guide_display_help">Mantendu Play/Pause pantaila itzaltzeko. Sakatu edozein gurpil-botoi hura esnatzeko.</string>
     <string name="opus_guide_display_off">Pantaila itzalita. Sakatu gurpila esnatzeko.</string>
     <string name="opus_guide_design">Egin OPUS zurea</string>
-    <string name="opus_guide_design_help">Vintage Design-en, aldatu akabera, bistaratzeko diseinua, Spectrum eta erreproduzitzailearen kontrolak.</string>
+    <string name="opus_guide_design_help">Pertsonalizazioa-en, aldatu akabera, bistaratzeko diseinua, Spectrum eta erreproduzitzailearen kontrolak.</string>
     <string name="opus_guide_space">Espazio Irekia</string>
-    <string name="opus_guide_space_help">Bi hatzekin estutu kasua. Vintage Design-eko eranskailuak ere ireki ditzakezu.</string>
+    <string name="opus_guide_space_help">Espazioa irekitzeko, elkartu bi hatz karkasaren gainean. Pertsonalizazioa-eko eranskailuak ere ireki ditzakezu.</string>
     <string name="opus_guide_stickers">Jarri pegatinak</string>
     <string name="opus_guide_stickers_help">Aukeratu eranskailu bat edo erabili argazki bat. Arrastatu mugitzeko. Erabili bi hatz biratzeko edo tamaina aldatzeko.</string>
     <string name="opus_guide_modes">Aldatu moduak</string>
@@ -43,4 +43,8 @@
     <string name="opus_file_no_matches">Ez dago inportatzeko pista identifikagarririk eta erabilgarririk.</string>
     <string name="opus_file_saved">%1$d gehitu · %2$d kendu</string>
     <string name="opus_file_save_error">Ezin izan da erreprodukzio-zerrenda gorde.</string>
+    <string name="opus_vintage_discover">Aurkitu</string>
+    <string name="opus_vintage_library">Liburutegia</string>
+    <string name="opus_vintage_customization">Pertsonalizazioa</string>
+    <string name="opus_vintage_local_music">Tokiko musika</string>
 </resources>
