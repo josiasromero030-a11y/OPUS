@@ -539,7 +539,9 @@ private fun PodiumAppContent(
         val backStack = rememberSaveable(saver = VintageBackStackSaver) { mutableStateListOf<Dest>(Dest.Home) }
         val navigator = remember(backStack) { Navigator(backStack) }
         val guide = remember(graph) { GuideState(graph.guide) }
-        val guideStep = guide.step
+        var pendingPracticePhoto by rememberSaveable { mutableStateOf<String?>(null) }
+        val photoStep = GuideStep.entries.firstOrNull { it.name == pendingPracticePhoto }
+        val guideStep = guide.step ?: photoStep
         val practice = rememberGuidePractice(guideStep)
         val practiceFinish = guideStep == GuideStep.DESIGN && practice?.alternateLayout == true
         val guideStickers = rememberGuideStickers(guideStep == GuideStep.PINCH || guideStep == GuideStep.STICKERS)
@@ -610,21 +612,32 @@ private fun PodiumAppContent(
         }
         val stickerEditor = remember(graph.stickers) { StickerEditorState(graph.stickers) }
         val practiceEditor = remember(guideStickers) { guideStickers?.let(::StickerEditorState) }
-        var guidePhoto by remember(guideStickers) { mutableStateOf<android.net.Uri?>(null) }
-        val pickGuidePhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            guidePhoto = uri
-        }
+        var guidePhoto by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
         val practiceSpace = guideStep == GuideStep.PINCH || guideStep == GuideStep.STICKERS
         fun enterPracticeSpace() {
             spacePage = SpacePage.MAIN
             openSticker = null
             if (space.phase == SpacePhase.PHYSICAL) space.focusSettings() else space.enter()
         }
+        val pickGuidePhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            val requestedStep = pendingPracticePhoto
+            if (requestedStep != null) {
+                guide.offer()
+                if (guide.step?.name == requestedStep) {
+                    guidePhoto = uri
+                    enterPracticeSpace()
+                }
+                pendingPracticePhoto = null
+            }
+        }
         LaunchedEffect(guideStep) {
             when (guideStep) {
                 GuideStep.STICKERS -> enterPracticeSpace()
                 GuideStep.PINCH -> if (space.isOut) space.leave()
-                else -> if (space.isOut && guideStep != null) space.leave()
+                else -> {
+                    guidePhoto = null
+                    if (space.isOut && guideStep != null) space.leave()
+                }
             }
         }
         DisposableEffect(practiceSpace) {
@@ -637,9 +650,9 @@ private fun PodiumAppContent(
             }
         }
         // The tour (D-57): offered once Podium has switched on for the first time.
-        LaunchedEffect(power) {
-            if (power == Power.ON) {
-                delay(GUIDE_DELAY_MS)
+        LaunchedEffect(power, lifecycle, guide) {
+            if (power == Power.ON) lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                if (pendingPracticePhoto == null) delay(GUIDE_DELAY_MS)
                 guide.offer()
             }
         }
@@ -749,7 +762,10 @@ private fun PodiumAppContent(
                                 store,
                                 onAdd = {
                                     val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                    if (guideVisible) pickGuidePhoto.launch(request) else pickPicture.launch(request)
+                                    if (practiceSpace && guideStep != null) {
+                                        pendingPracticePhoto = guideStep.name
+                                        pickGuidePhoto.launch(request)
+                                    } else if (!guideVisible) pickPicture.launch(request)
                                 },
                                 onOpen = { openSticker = it.id; spacePage = SpacePage.STICKER },
                                 onArrange = space::startEditing,
@@ -836,7 +852,7 @@ private fun PodiumAppContent(
                         screen = {
                           if (practice != null) {
                             GuideDisplay(
-                                guide, practice, graph.library, graph.deviceSettings, space.isOut,
+                                guide, practice, graph.library, graph.online, graph.deviceSettings, space.isOut,
                                 onOpenSpace = ::enterPracticeSpace,
                             )
                           } else CompositionLocalProvider(LocalAlbumTone provides displayTone) {

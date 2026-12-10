@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 fun OnlineScreen(place: OnlinePlace, repository: OnlineRepository, actions: OnlineActions, navigate: (OnlinePlace) -> Unit, back: () -> Unit, controls: CollectionControls? = null, onImportPlaylist: (() -> Unit)? = null) {
     TrackPlaylists(repository)
     when (place) {
-        OnlinePlace.Menu -> OnlineMenuScreen(repository, actions, navigate)
+        OnlinePlace.Menu -> OnlineMenuScreen(repository, actions::signIn, navigate)
         OnlinePlace.Home -> OnlineHomeScreen(repository, navigate)
         OnlinePlace.Explore -> OnlineExploreScreen(repository, navigate)
         OnlinePlace.Search -> OnlineSearchScreen(repository, actions, navigate)
@@ -65,7 +65,7 @@ fun OnlineScreen(place: OnlinePlace, repository: OnlineRepository, actions: Onli
 }
 
 @Composable
-fun OnlineMenuScreen(repository: OnlineRepository, actions: OnlineActions, navigate: (OnlinePlace) -> Unit) {
+fun OnlineMenuScreen(repository: OnlineRepository, onSignIn: () -> Unit, navigate: (OnlinePlace) -> Unit) {
     val status by repository.status.collectAsStateWithLifecycle()
     val current = status
     if (current == null) {
@@ -102,7 +102,7 @@ fun OnlineMenuScreen(repository: OnlineRepository, actions: OnlineActions, navig
                     MenuPreview.None,
                     leading = PodiumSymbol.Artist,
                     chevron = false,
-                ) { if (account.state != AccountState.SIGNING_IN) actions.signIn() },
+                ) { if (account.state != AccountState.SIGNING_IN) onSignIn() },
             )
         }
     }

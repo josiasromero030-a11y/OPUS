@@ -57,7 +57,13 @@ import app.podium.core.interaction.WheelButton
 import app.podium.core.model.QueueUid
 import app.podium.core.model.TrackId
 import app.podium.core.model.SourceId
+import app.podium.core.designsystem.i18n.uiText
+import app.podium.core.designsystem.symbol.PodiumSymbol
+import app.podium.feature.library.EmptyState
 import app.podium.feature.library.HomeScreen
+import app.podium.feature.online.OnlineMenuScreen
+import app.podium.feature.online.OnlineRepository
+import app.podium.feature.settings.ShellSettingsRoot
 import app.podium.feature.library.LibraryRepository
 import app.podium.feature.library.MusicScreen
 import app.podium.feature.nowplaying.NowPlayingScreen
@@ -100,12 +106,19 @@ import kotlinx.coroutines.flow.update
 
 internal val GuideAccent = Color(0xFFABD9F7)
 
+internal enum class GuidePage(val title: Int) {
+    FAVORITES(R.string.liked_songs),
+    DISCOVER(R.string.opus_vintage_discover),
+    LIBRARY(R.string.opus_vintage_library),
+    SETTINGS(R.string.settings),
+}
+
 internal class GuidePractice(val step: GuideStep, tracks: List<NowPlayingItem>) {
     val router = InputRouter()
     val player = GuidePlayer(tracks)
     val volume = GuideVolume()
     val overlay = OverlayHost()
-    var submenu by mutableStateOf(step == GuideStep.MENU)
+    var page by mutableStateOf(GuidePage.LIBRARY.takeIf { step == GuideStep.MENU })
     var playerOpen by mutableStateOf(false)
     var devices by mutableStateOf(false)
     var displayOff by mutableStateOf(false)
@@ -123,7 +136,7 @@ internal class GuidePractice(val step: GuideStep, tracks: List<NowPlayingItem>) 
         }
         if (input is PodiumInput.LongPress) {
             when (input.button) {
-                WheelButton.MENU -> { submenu = false; devices = false; playerOpen = false }
+                WheelButton.MENU -> { page = null; devices = false; playerOpen = false }
                 WheelButton.PLAY_PAUSE -> if (step == GuideStep.DISPLAY_OFF) displayOff = true
                 WheelButton.NEXT -> if (step == GuideStep.PLAY) { scan = 1 }
                 WheelButton.PREVIOUS -> if (step == GuideStep.PLAY) { scan = -1 }
@@ -133,7 +146,7 @@ internal class GuidePractice(val step: GuideStep, tracks: List<NowPlayingItem>) 
         }
         if (router.dispatch(input)) return
         if (input is PodiumInput.Press) when (input.button) {
-            WheelButton.MENU -> { submenu = false; devices = false; playerOpen = false }
+            WheelButton.MENU -> { page = null; devices = false; playerOpen = false }
             WheelButton.PLAY_PAUSE -> if (step == GuideStep.PLAY) player.togglePlayPause()
             WheelButton.NEXT -> if (step == GuideStep.PLAY) player.next()
             WheelButton.PREVIOUS -> if (step == GuideStep.PLAY) player.previous()
@@ -179,6 +192,7 @@ internal fun GuideDisplay(
     guide: GuideState,
     practice: GuidePractice,
     library: LibraryRepository,
+    online: OnlineRepository,
     settings: DeviceSettingsRepository,
     inSpace: Boolean,
     onOpenSpace: () -> Unit,
@@ -197,7 +211,7 @@ internal fun GuideDisplay(
         when {
             practice.displayOff -> practice.displayOff = false
             practice.overlay.menu != null -> practice.overlay.dismiss()
-            practice.submenu -> practice.submenu = false
+            practice.page != null -> practice.page = null
             practice.devices -> practice.devices = false
             practice.playerOpen -> practice.playerOpen = false
             else -> guide.back()
@@ -220,6 +234,7 @@ internal fun GuideDisplay(
         }
         val player = practice.playerOpen || step in setOf(GuideStep.PLAY, GuideStep.CONTEXT, GuideStep.DESIGN)
         val menu = !player && !practice.devices && step !in setOf(GuideStep.STICKERS, GuideStep.INTERFACES) && step.isCheckpoint
+        val page = practice.page
         val preview by practice.player.snapshot.collectAsStateWithLifecycle()
         val presentation = rememberVintagePlaybackPresentation(preview, player, player)
         BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = title }) {
@@ -234,13 +249,13 @@ internal fun GuideDisplay(
                         if (player || menu || practice.devices) {
                             CompositionLocalProvider(LocalPodiumColors provides presentation.colors, LocalAlbumTone provides presentation.tone) {
                                 ScreenHeader(
-                                    title = stringResource(when {
-                                        player -> R.string.pc_hero_now_playing
-                                        practice.devices -> R.string.opus_guide_volume
-                                        practice.submenu -> R.string.opus_vintage_library
-                                        else -> R.string.home
-                                    }),
-                                    canGoBack = practice.submenu || practice.playerOpen || practice.devices,
+                                    title = when {
+                                        player -> stringResource(R.string.pc_hero_now_playing)
+                                        practice.devices -> stringResource(R.string.opus_guide_volume)
+                                        page == GuidePage.FAVORITES -> uiText("Favorites")
+                                        else -> stringResource(page?.title ?: R.string.home)
+                                    },
+                                    canGoBack = page != null || practice.playerOpen || practice.devices,
                                     onBack = { practice.input(PodiumInput.Press(WheelButton.MENU)) },
                                     playing = null,
                                     centeredTitle = player,
@@ -292,12 +307,19 @@ internal fun GuideDisplay(
                                     )
                                 }
                                 step == GuideStep.STICKERS -> Unit
-                                practice.submenu -> MusicScreen(library, {}, {}, {}, {}, {}, {})
+                                page == GuidePage.LIBRARY -> MusicScreen(library, {}, {}, {}, {}, {}, {})
+                                page == GuidePage.FAVORITES -> EmptyState(
+                                    PodiumSymbol.Favorite, "No favorites yet", "On Now Playing, choose the heart or More to add a song.",
+                                )
+                                page == GuidePage.DISCOVER -> OnlineMenuScreen(online, onSignIn = {}, navigate = {})
+                                page == GuidePage.SETTINGS -> ShellSettingsRoot(onGroup = {}, onAppearance = {})
                                 step.isCheckpoint -> HomeScreen(
                                     repository = library, nowPlayingArtwork = preview.item?.artworkUri,
-                                    onMusic = { practice.submenu = true },
-                                    onNowPlaying = { practice.playerOpen = true }, onSettings = { practice.submenu = true },
-                                    onOnline = { practice.submenu = true }, onFavorites = { practice.submenu = true },
+                                    onMusic = { practice.page = GuidePage.LIBRARY },
+                                    onNowPlaying = { practice.playerOpen = true },
+                                    onSettings = { practice.page = GuidePage.SETTINGS },
+                                    onOnline = { practice.page = GuidePage.DISCOVER },
+                                    onFavorites = { practice.page = GuidePage.FAVORITES },
                                 )
                             }
                         }
