@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Col·loqueu adhesius</string>
     <string name="opus_guide_stickers_help">Tria un adhesiu o utilitza una foto. Arrossegueu per moure\'l. Feu servir dos dits per girar-lo o canviar-lo de mida.</string>
     <string name="opus_guide_modes">Canvia de modes</string>
-    <string name="opus_guide_modes_help">Premeu el botó d\'engegada per obrir Modern. Torna amb \"%1$s\" a la barra inferior.</string>
+    <string name="opus_guide_modes_help">Prem el botó d\'apagada per obrir el mode Modern. Per tornar, selecciona «%1$s» a la barra inferior.</string>
     <string name="opus_guide_finish">Comenceu a utilitzar OPUS</string>
     <string name="opus_guide_preview">Prova-ho</string>
     <string name="opus_guide_demo_track">Pista de demostració</string>

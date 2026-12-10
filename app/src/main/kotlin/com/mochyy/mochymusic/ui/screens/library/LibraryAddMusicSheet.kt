@@ -72,7 +72,7 @@ private data class PickerSong(val key: String, val title: String, val subtitle: 
 
 /** The ticked songs, shared by the list and the sheet's button. */
 @Stable
-private class PickerSelection {
+internal class PickerSelection {
     var keys by mutableStateOf(emptySet<String>())
 
     /** Set once the list has had its starting ticks, so a re-scan doesn't undo the user's. */

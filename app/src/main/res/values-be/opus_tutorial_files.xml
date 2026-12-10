@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Размесціце налепкі</string>
     <string name="opus_guide_stickers_help">Выберыце стыкер або выкарыстоўвайце фота. Перацягніце, каб перамясціць яго. Выкарыстоўвайце два пальцы, каб павярнуць або змяніць яго памер.</string>
     <string name="opus_guide_modes">Пераключэнне рэжымаў</string>
-    <string name="opus_guide_modes_help">Націсніце кнопку харчавання, каб адкрыць Modern. Вярніцеся з \"%1$s\" у ніжняй панэлі.</string>
+    <string name="opus_guide_modes_help">Націсніце кнопку выключэння, каб адкрыць сучасны рэжым. Каб вярнуцца, выберыце «%1$s» на ніжняй панэлі.</string>
     <string name="opus_guide_finish">Пачніце выкарыстоўваць OPUS</string>
     <string name="opus_guide_preview">Паспрабуйце</string>
     <string name="opus_guide_demo_track">Дэма трэк</string>

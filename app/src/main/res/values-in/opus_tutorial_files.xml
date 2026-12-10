@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Tempatkan stiker</string>
     <string name="opus_guide_stickers_help">Pilih stiker atau gunakan foto. Seret untuk memindahkannya. Gunakan dua jari untuk memutar atau mengubah ukurannya.</string>
     <string name="opus_guide_modes">Beralih mode</string>
-    <string name="opus_guide_modes_help">Tekan tombol daya untuk membuka Modern. Kembali dengan “%1$s” di bilah bawah.</string>
+    <string name="opus_guide_modes_help">Tekan tombol mati untuk membuka mode Modern. Untuk kembali, pilih “%1$s” di bilah bawah.</string>
     <string name="opus_guide_finish">Mulai gunakan OPUS</string>
     <string name="opus_guide_preview">Cobalah</string>
     <string name="opus_guide_demo_track">Jalur demo</string>

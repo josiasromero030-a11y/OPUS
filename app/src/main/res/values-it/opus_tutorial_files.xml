@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Posiziona gli adesivi</string>
     <string name="opus_guide_stickers_help">Scegli un adesivo o usa una foto. Trascina per spostarlo. Usa due dita per ruotarlo o ridimensionarlo.</string>
     <string name="opus_guide_modes">Cambia modalità</string>
-    <string name="opus_guide_modes_help">Premi il pulsante di accensione per aprire Modern. Ritorna con \"%1$s\" nella barra in basso.</string>
+    <string name="opus_guide_modes_help">Premi il pulsante di spegnimento per aprire la modalità Moderna. Per tornare indietro, seleziona «%1$s» nella barra in basso.</string>
     <string name="opus_guide_finish">Inizia a utilizzare OPUS</string>
     <string name="opus_guide_preview">Provalo</string>
     <string name="opus_guide_demo_track">Traccia dimostrativa</string>

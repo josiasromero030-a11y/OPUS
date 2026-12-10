@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Aseta tarrat</string>
     <string name="opus_guide_stickers_help">Valitse tarra tai käytä valokuvaa. Siirrä se vetämällä. Käännä sitä kahdella sormella tai muuta sen kokoa.</string>
     <string name="opus_guide_modes">Vaihda tilaa</string>
-    <string name="opus_guide_modes_help">Avaa Moderni painamalla virtapainiketta. Palauta alapalkissa \"%1$s\".</string>
+    <string name="opus_guide_modes_help">Avaa moderni tila painamalla sammutuspainiketta. Palaa valitsemalla alapalkista ”%1$s”.</string>
     <string name="opus_guide_finish">Aloita OPUSin käyttö</string>
     <string name="opus_guide_preview">Kokeile sitä</string>
     <string name="opus_guide_demo_track">Demo kappale</string>

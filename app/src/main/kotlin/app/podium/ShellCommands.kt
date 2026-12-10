@@ -17,7 +17,7 @@ internal data class ShellCommands(
 internal val LocalShellCommands = staticCompositionLocalOf { ShellCommands() }
 
 internal const val ORIGINAL_PROJECT_URL = "https://github.com/GHOSTxASR/podium-music-player"
-internal const val MODIFIED_PROJECT_URL = "https://github.com/josiasromero030-a11y/Podium-no-official"
+internal const val MODIFIED_PROJECT_URL = "https://github.com/josiwav/OPUS"
 
 internal fun openProject(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)

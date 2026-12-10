@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Așezați autocolante</string>
     <string name="opus_guide_stickers_help">Alegeți un autocolant sau folosiți o fotografie. Trageți pentru ao muta. Folosește două degete pentru a-l roti sau redimensiona.</string>
     <string name="opus_guide_modes">Comutare moduri</string>
-    <string name="opus_guide_modes_help">Apăsați butonul de pornire pentru a deschide Modern. Reveniți cu „%1$s” în bara de jos.</string>
+    <string name="opus_guide_modes_help">Apăsați butonul de oprire pentru a deschide modul Modern. Pentru a reveni, selectați „%1$s” în bara de jos.</string>
     <string name="opus_guide_finish">Începeți să utilizați OPUS</string>
     <string name="opus_guide_preview">Încearcă</string>
     <string name="opus_guide_demo_track">Piesă demonstrativă</string>

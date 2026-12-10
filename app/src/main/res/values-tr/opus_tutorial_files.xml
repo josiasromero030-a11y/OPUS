@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Çıkartmaları yerleştirin</string>
     <string name="opus_guide_stickers_help">Bir çıkartma seçin veya bir fotoğraf kullanın. Taşımak için sürükleyin. Döndürmek veya yeniden boyutlandırmak için iki parmağınızı kullanın.</string>
     <string name="opus_guide_modes">Modları değiştir</string>
-    <string name="opus_guide_modes_help">Modern\'i açmak için güç düğmesine basın. Alt çubukta “%1$s” ile geri dönün.</string>
+    <string name="opus_guide_modes_help">Modern modu açmak için kapatma düğmesine basın. Geri dönmek için alt çubukta “%1$s” seçeneğini seçin.</string>
     <string name="opus_guide_finish">OPUS\'u kullanmaya başlayın</string>
     <string name="opus_guide_preview">Deneyin</string>
     <string name="opus_guide_demo_track">Demo parça</string>

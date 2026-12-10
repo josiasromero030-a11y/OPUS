@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Поставете стикери</string>
     <string name="opus_guide_stickers_help">Изберете стикер или използвайте снимка. Плъзнете, за да го преместите. Използвайте два пръста, за да го завъртите или преоразмерите.</string>
     <string name="opus_guide_modes">Превключване на режимите</string>
-    <string name="opus_guide_modes_help">Натиснете бутона за захранване, за да отворите Modern. Върнете се с „%1$s“ в долната лента.</string>
+    <string name="opus_guide_modes_help">Натиснете бутона за изключване, за да отворите модерния режим. За да се върнете, изберете „%1$s“ в долната лента.</string>
     <string name="opus_guide_finish">Започнете да използвате OPUS</string>
     <string name="opus_guide_preview">Опитайте го</string>
     <string name="opus_guide_demo_track">Демо песен</string>

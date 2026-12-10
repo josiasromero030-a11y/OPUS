@@ -1,6 +1,7 @@
 package app.podium.guide
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -104,7 +107,7 @@ import com.mochyy.mochymusic.ui.screens.Screens
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-internal val GuideAccent = Color(0xFFABD9F7)
+internal val GuideAccent = Color(0xFFFF434D)
 
 internal enum class GuidePage(val title: Int) {
     FAVORITES(R.string.liked_songs),
@@ -238,10 +241,22 @@ internal fun GuideDisplay(
         val preview by practice.player.snapshot.collectAsStateWithLifecycle()
         val presentation = rememberVintagePlaybackPresentation(preview, player, player)
         BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = title }) {
+            if (!step.isCheckpoint) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        GuideInstruction(step)
+                        GuideNavigation(guide, step)
+                    }
+                }
+                return@BoxWithConstraints
+            }
             val instructionHeight = maxHeight * .33f
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (!inSpace) {
-                    if (step.isCheckpoint) GuideProgress(step, guide::skip)
+                    GuideProgress(step, guide::skip)
                     GuideInstruction(step, instructionHeight)
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -382,26 +397,34 @@ private fun GuideProgress(step: GuideStep, onSkip: () -> Unit) {
                 )
             }
         }
-        GuideKey(stringResource(R.string.onb_skip), onSkip)
+        GuideKey(stringResource(R.string.onb_skip), onSkip, Modifier.fillMaxWidth(.38f))
     }
 }
 
 @Composable
 private fun GuideKey(label: String, action: () -> Unit, modifier: Modifier = Modifier) {
     val colors = PodiumTheme.colors
-    androidx.compose.material3.TextButton(
+    val dark = colors.canvasRaised.luminance() < .345f
+    val ink = if (dark) Color.White else Color.Black
+    val surface = if (dark) Color(0xFF35343C) else Color(0xFFE4E5EB)
+    androidx.compose.material3.OutlinedButton(
         onClick = action,
         modifier = modifier.defaultMinSize(minHeight = 44.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp),
-        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = colors.canvasRaised),
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, lerp(colors.canvasRaised, ink, .59f)),
+        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 4.dp),
+        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+            containerColor = lerp(colors.canvasRaised, surface, .75f),
+            contentColor = ink,
+        ),
     ) {
         PodiumText(label, PodiumTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
-            colors.labelPrimary, fontSize = 12.sp, maxLines = 2, textAlign = TextAlign.Center)
+            ink, fontSize = 12.sp, maxLines = Int.MAX_VALUE, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-private fun GuideInstruction(step: GuideStep, maxHeight: Dp) {
+private fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null) {
     val (title, line) = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> R.string.opus_guide_title to R.string.opus_guide_intro
         GuideStep.TURN -> R.string.opus_guide_wheel to R.string.opus_guide_wheel_help
@@ -417,10 +440,12 @@ private fun GuideInstruction(step: GuideStep, maxHeight: Dp) {
         GuideStep.INTERFACES -> R.string.opus_guide_modes to R.string.opus_guide_modes_help
     }
     val colors = PodiumTheme.colors
+    val bounded = if (maxHeight == null) Modifier else Modifier.heightIn(max = maxHeight)
+    val scroll = if (maxHeight == null) Modifier else Modifier.verticalScroll(rememberScrollState())
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 6.dp).heightIn(max = maxHeight)
+        Modifier.fillMaxWidth().padding(horizontal = 6.dp).then(bounded)
             .background(colors.canvasRaised, RoundedCornerShape(10.dp))
-            .verticalScroll(rememberScrollState()).padding(horizontal = 9.dp, vertical = 6.dp)
+            .then(scroll).padding(horizontal = 9.dp, vertical = 6.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         PodiumText(stringResource(title), PodiumTheme.type.row.copy(fontWeight = FontWeight.Bold),

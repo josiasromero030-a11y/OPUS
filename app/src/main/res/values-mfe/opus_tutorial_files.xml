@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Plas bann stiker</string>
     <string name="opus_guide_stickers_help">Swazir enn stiker ouswa servi enn foto. Trene pou bouz li. Servi de ledwa pou fer li tourne ouswa redimansionn li.</string>
     <string name="opus_guide_modes">Sanz mod</string>
-    <string name="opus_guide_modes_help">Pez bouton alimantasion pou ouver Modern. Retourn avek “%1$s” dan bar anba.</string>
+    <string name="opus_guide_modes_help">Pez bouton pou tengn pou ouver mod Modern. Pou retourne, swazir “%1$s” dan bar anba.</string>
     <string name="opus_guide_finish">Koumans servi OPUS</string>
     <string name="opus_guide_preview">Sey li</string>
     <string name="opus_guide_demo_track">Piste demo</string>

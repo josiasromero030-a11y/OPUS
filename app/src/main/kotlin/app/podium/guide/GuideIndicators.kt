@@ -20,22 +20,38 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.podium.core.designsystem.shell.ShellSurface
 import app.podium.core.designsystem.theme.PodiumTheme
+import app.podium.core.interaction.HapticEngine
+import app.podium.core.interaction.HapticProfile
 import com.mochyy.mochymusic.ui.utils.AppMotion
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-internal fun rememberGuideIndicatorPhase(step: GuideStep?, active: Boolean): State<Float> {
+internal fun rememberGuideIndicatorPhase(
+    step: GuideStep?,
+    active: Boolean,
+    haptics: HapticEngine,
+    profile: HapticProfile,
+): State<Float> {
     val phase = remember(step) { Animatable(0f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val reduced = PodiumTheme.motion.reduced || AppMotion.durationScale.scaleFactor == 0f
-    LaunchedEffect(step, lifecycle, reduced, active) {
+    LaunchedEffect(step, lifecycle, reduced, active, haptics, profile) {
         phase.snapTo(0f)
         if (!active || step?.isCheckpoint != true || step == GuideStep.DESIGN || step == GuideStep.STICKERS || reduced) return@LaunchedEffect
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val halfPulse = tween<Float>(1_250, easing = LinearEasing)
+            phase.snapTo(0f)
             while (AppMotion.durationScale.scaleFactor > 0f) {
-                phase.animateTo(1f, tween(2500, easing = LinearEasing))
+                phase.animateTo(.5f, halfPulse)
+                if (AppMotion.durationScale.scaleFactor == 0f) break
+                val stopPulse = haptics.guidePulse(profile)
+                try {
+                    phase.animateTo(1f, halfPulse)
+                } finally {
+                    stopPulse?.invoke()
+                }
                 phase.snapTo(0f)
             }
         }

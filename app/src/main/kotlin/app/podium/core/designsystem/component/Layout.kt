@@ -60,8 +60,15 @@ class ImmersiveHost {
     var onBack: () -> Unit = {}
         private set
 
-    fun show(onBack: () -> Unit, content: @Composable () -> Unit) {
+    private var onClosed: (() -> Unit)? = null
+
+    fun show(
+        onBack: () -> Unit,
+        onClosed: (() -> Unit)? = null,
+        content: @Composable () -> Unit,
+    ) {
         this.onBack = onBack
+        this.onClosed = onClosed
         this.content = content
     }
 
@@ -69,6 +76,9 @@ class ImmersiveHost {
         content = null
         onBack = {}
         depth = 0f
+        val closed = onClosed
+        onClosed = null
+        closed?.invoke()
     }
 }
 

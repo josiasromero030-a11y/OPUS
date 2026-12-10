@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">วางสติ๊กเกอร์</string>
     <string name="opus_guide_stickers_help">เลือกสติกเกอร์หรือใช้รูปถ่าย ลากเพื่อย้าย ใช้สองนิ้วเพื่อหมุนหรือปรับขนาด</string>
     <string name="opus_guide_modes">สลับโหมด</string>
-    <string name="opus_guide_modes_help">กดปุ่มเปิดปิดเพื่อเปิด Modern กลับด้วย \"%1$s\" ในแถบด้านล่าง</string>
+    <string name="opus_guide_modes_help">กดปุ่มปิดเครื่องเพื่อเปิดโหมดโมเดิร์น หากต้องการกลับ ให้เลือก “%1$s” ในแถบด้านล่าง</string>
     <string name="opus_guide_finish">เริ่มใช้ OPUS</string>
     <string name="opus_guide_preview">ลองมัน</string>
     <string name="opus_guide_demo_track">แทร็กสาธิต</string>

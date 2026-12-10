@@ -1,6 +1,7 @@
 package app.podium
 
 import android.app.Activity
+import android.media.AudioManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -10,7 +11,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import com.mochyy.mochymusic.LocalSyncUtils
 import com.mochyy.mochymusic.db.MusicDatabase
@@ -66,13 +71,36 @@ internal fun OpusVintage(
     LaunchedEffect(graph, locale) { graph.deviceSettings.updateLanguage(resources) }
     DisposableEffect(graph, view) {
         val controller = WindowCompat.getInsetsController(activity.window, view)
+        val originalVolumeStream = activity.volumeControlStream
+        activity.volumeControlStream = AudioManager.STREAM_MUSIC
         val originalStatus = controller.isAppearanceLightStatusBars
         val originalNavigation = controller.isAppearanceLightNavigationBars
         onDispose {
             graph.appScope.cancel()
             graph.close()
+            activity.volumeControlStream = originalVolumeStream
             controller.isAppearanceLightStatusBars = originalStatus
             controller.isAppearanceLightNavigationBars = originalNavigation
+        }
+    }
+    val immersive = graph.deviceSettings.immersive.collectAsStateWithLifecycle().value
+    DisposableEffect(activity, view, immersive) {
+        if (!immersive) return@DisposableEffect onDispose {}
+        val controller = WindowCompat.getInsetsController(activity.window, view)
+        val previousBehavior = controller.systemBarsBehavior
+        val status = WindowInsetsCompat.Type.statusBars()
+        val navigation = WindowInsetsCompat.Type.navigationBars()
+        val insets = ViewCompat.getRootWindowInsets(view)
+        val originallyVisible = (if (insets?.isVisible(status) != false) status else 0) or
+            (if (insets?.isVisible(navigation) != false) navigation else 0)
+        val bars = status or navigation
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(bars)
+        onDispose {
+            controller.systemBarsBehavior = previousBehavior
+            if (originallyVisible != 0) controller.show(originallyVisible)
+            val originallyHidden = bars and originallyVisible.inv()
+            if (originallyHidden != 0) controller.hide(originallyHidden)
         }
     }
     PodiumApp(graph, onSourceAction = {}, onTurnOff = onClose, onReturn = onClose, onGuideModern = onGuideModern)

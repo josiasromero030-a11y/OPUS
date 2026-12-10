@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">स्टिकर लगाएं</string>
     <string name="opus_guide_stickers_help">कोई स्टिकर चुनें या फ़ोटो का उपयोग करें. इसे स्थानांतरित करने के लिए खींचें. इसे घुमाने या आकार बदलने के लिए दो उंगलियों का उपयोग करें।</string>
     <string name="opus_guide_modes">मोड स्विच करें</string>
-    <string name="opus_guide_modes_help">मॉडर्न खोलने के लिए पावर बटन दबाएँ। निचली पट्टी में \"%1$s\" के साथ वापस लौटें।</string>
+    <string name="opus_guide_modes_help">मॉडर्न मोड खोलने के लिए बंद करने वाला बटन दबाएँ। वापस जाने के लिए नीचे की पट्टी में “%1$s” चुनें।</string>
     <string name="opus_guide_finish">ओपस का उपयोग प्रारंभ करें</string>
     <string name="opus_guide_preview">इसे अजमाएं</string>
     <string name="opus_guide_demo_track">डेमो ट्रैक</string>

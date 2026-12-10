@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Τοποθετήστε αυτοκόλλητα</string>
     <string name="opus_guide_stickers_help">Επιλέξτε ένα αυτοκόλλητο ή χρησιμοποιήστε μια φωτογραφία. Σύρετε για να το μετακινήσετε. Χρησιμοποιήστε δύο δάχτυλα για να το περιστρέψετε ή να αλλάξετε το μέγεθός του.</string>
     <string name="opus_guide_modes">Εναλλαγή λειτουργιών</string>
-    <string name="opus_guide_modes_help">Πατήστε το κουμπί λειτουργίας για να ανοίξετε το Modern. Επιστρέψτε με \"%1$s\" στην κάτω γραμμή.</string>
+    <string name="opus_guide_modes_help">Πατήστε το κουμπί απενεργοποίησης για να ανοίξετε τη σύγχρονη λειτουργία. Για να επιστρέψετε, επιλέξτε «%1$s» στην κάτω γραμμή.</string>
     <string name="opus_guide_finish">Ξεκινήστε να χρησιμοποιείτε το OPUS</string>
     <string name="opus_guide_preview">Δοκιμάστε το</string>
     <string name="opus_guide_demo_track">Επίδειξη κομματιού</string>

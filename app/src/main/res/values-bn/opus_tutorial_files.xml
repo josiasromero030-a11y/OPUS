@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">স্টিকার রাখুন</string>
     <string name="opus_guide_stickers_help">একটি স্টিকার বাছুন বা একটি ছবি ব্যবহার করুন। এটি সরাতে টেনে আনুন। এটি ঘোরাতে বা আকার পরিবর্তন করতে দুটি আঙ্গুল ব্যবহার করুন।</string>
     <string name="opus_guide_modes">মোড পরিবর্তন করুন</string>
-    <string name="opus_guide_modes_help">মডার্ন খুলতে পাওয়ার বোতাম টিপুন। নীচের বারে \"%1$s\" দিয়ে ফিরে যান।</string>
+    <string name="opus_guide_modes_help">মডার্ন মোড খুলতে বন্ধ করার বোতামটি চাপুন। ফিরে যেতে নিচের বারে “%1$s” বেছে নিন।</string>
     <string name="opus_guide_finish">OPUS ব্যবহার শুরু করুন</string>
     <string name="opus_guide_preview">চেষ্টা করে দেখুন</string>
     <string name="opus_guide_demo_track">ডেমো ট্র্যাক</string>

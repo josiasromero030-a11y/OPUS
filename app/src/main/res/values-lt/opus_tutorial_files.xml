@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Uždėkite lipdukus</string>
     <string name="opus_guide_stickers_help">Pasirinkite lipduką arba naudokite nuotrauką. Vilkite, kad perkeltumėte. Dviem pirštais jį pasukite arba pakeiskite dydį.</string>
     <string name="opus_guide_modes">Perjungti režimus</string>
-    <string name="opus_guide_modes_help">Paspauskite maitinimo mygtuką, kad atidarytumėte Modern. Grįžkite su „%1$s“ apatinėje juostoje.</string>
+    <string name="opus_guide_modes_help">Paspauskite išjungimo mygtuką, kad atidarytumėte šiuolaikinį režimą. Norėdami grįžti, apatinėje juostoje pasirinkite „%1$s“.</string>
     <string name="opus_guide_finish">Pradėkite naudotis OPUS</string>
     <string name="opus_guide_preview">Išbandykite</string>
     <string name="opus_guide_demo_track">Demo takelis</string>

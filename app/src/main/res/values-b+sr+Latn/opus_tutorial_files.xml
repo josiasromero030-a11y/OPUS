@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Stavite nalepnice</string>
     <string name="opus_guide_stickers_help">Izaberite nalepnicu ili koristite fotografiju. Prevucite da biste ga pomerili. Koristite dva prsta da biste ga rotirali ili promenili veličinu.</string>
     <string name="opus_guide_modes">Prebacite modove</string>
-    <string name="opus_guide_modes_help">Pritisnite dugme za napajanje da biste otvorili Modern. Vratite se sa „%1$s“ u donjoj traci.</string>
+    <string name="opus_guide_modes_help">Pritisnite dugme za isključivanje da biste otvorili Modern. Za povratak izaberite „%1$s“ na donjoj traci.</string>
     <string name="opus_guide_finish">Počnite da koristite OPUS</string>
     <string name="opus_guide_preview">Probaj</string>
     <string name="opus_guide_demo_track">Demo track</string>

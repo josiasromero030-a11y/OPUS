@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">ステッカーを貼る</string>
     <string name="opus_guide_stickers_help">ステッカーを選択するか、写真を使用します。ドラッグして移動します。 2 本の指を使用して回転またはサイズ変更します。</string>
     <string name="opus_guide_modes">モードの切り替え</string>
-    <string name="opus_guide_modes_help">電源ボタンを押してモダンを開きます。下部のバーに「%1$s」を入力して戻ります。</string>
+    <string name="opus_guide_modes_help">電源オフボタンを押すと、モダンモードが開きます。戻るには、下部のバーで「%1$s」を選びます。</string>
     <string name="opus_guide_finish">OPUS の使用を開始する</string>
     <string name="opus_guide_preview">試してみてください</string>
     <string name="opus_guide_demo_track">デモトラック</string>

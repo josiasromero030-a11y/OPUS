@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Aufkleber anbringen</string>
     <string name="opus_guide_stickers_help">Wählen Sie einen Aufkleber oder verwenden Sie ein Foto. Ziehen Sie, um es zu verschieben. Verwenden Sie zwei Finger, um es zu drehen oder seine Größe zu ändern.</string>
     <string name="opus_guide_modes">Modi wechseln</string>
-    <string name="opus_guide_modes_help">Drücken Sie den Netzschalter, um Modern zu öffnen. Zurück mit „%1$s“ in der unteren Leiste.</string>
+    <string name="opus_guide_modes_help">Drücke die Ausschalttaste, um den modernen Modus zu öffnen. Wähle unten in der Leiste „%1$s“, um zurückzukehren.</string>
     <string name="opus_guide_finish">Beginnen Sie mit der Nutzung von OPUS</string>
     <string name="opus_guide_preview">Probieren Sie es aus</string>
     <string name="opus_guide_demo_track">Demo-Track</string>

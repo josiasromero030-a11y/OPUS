@@ -1,5 +1,7 @@
 package app.podium.core.designsystem.shell
 
+import kotlin.math.roundToInt
+
 import app.podium.core.designsystem.i18n.LocalAppLanguage
 
 import androidx.compose.animation.AnimatedVisibility
@@ -358,7 +360,7 @@ fun MediaVolumeControl(fraction: Float, enabled: Boolean, onChange: (Float) -> U
             .semantics {
                 contentDescription = copyLanguage.text("Volumen de medios")
                 progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
-                stateDescription = if (enabled) "${(value * 100).toInt()} %" else copyLanguage.text("Volumen fijo")
+                stateDescription = if (enabled) "${(value * 100).roundToInt()} %" else copyLanguage.text("Volumen fijo")
                 if (enabled) setProgress { current(it.coerceIn(0f, 1f)); true } else disabled()
             }.drawBehind {
                 val y = size.height / 2

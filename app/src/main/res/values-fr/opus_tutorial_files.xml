@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Placer des autocollants</string>
     <string name="opus_guide_stickers_help">Choisissez un autocollant ou utilisez une photo. Faites glisser pour le déplacer. Utilisez deux doigts pour le faire pivoter ou le redimensionner.</string>
     <string name="opus_guide_modes">Changer de mode</string>
-    <string name="opus_guide_modes_help">Appuyez sur le bouton d\'alimentation pour ouvrir Modern. Revenez avec « %1$s » dans la barre inférieure.</string>
+    <string name="opus_guide_modes_help">Appuyez sur le bouton d\'arrêt pour ouvrir le mode Moderne. Pour revenir, sélectionnez « %1$s » dans la barre du bas.</string>
     <string name="opus_guide_finish">Commencez à utiliser OPUS</string>
     <string name="opus_guide_preview">Essayez-le</string>
     <string name="opus_guide_demo_track">Piste de démonstration</string>

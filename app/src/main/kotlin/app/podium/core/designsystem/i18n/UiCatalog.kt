@@ -48,7 +48,7 @@ internal object UiCatalog {
         "Demo track" to "Pista de demostración",
         "Try with a button" to "Probar con un botón",
         "Switch modes and try the Modern Mode tabs." to "Cambia de modo y prueba las pestañas del Modo Moderno.",
-        "Press the upper side button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings." to "Pulsa el botón lateral superior para abrir el Modo Moderno. Vuelve con la pestaña Vintage. Cada modo conserva sus propios ajustes de diseño.",
+        "Press the power-off button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings." to "Pulsa el botón de apagado para abrir el Modo Moderno. Vuelve con la pestaña Vintage. Cada modo conserva sus propios ajustes de diseño.",
         "Two modes" to "Dos modos",
         "Choose and position a demo sticker." to "Elige y coloca una pegatina de demostración.",
         "Choose a sticker, then move it. Use two fingers to rotate or resize it. It settles in a free part of the shell. You can use your own photos in Podium." to "Elige una pegatina y muévela. Usa dos dedos para girarla o cambiar su tamaño. Al soltar, se ajusta a una zona libre. En Podium puedes usar tus fotos.",

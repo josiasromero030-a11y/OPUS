@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">സ്റ്റിക്കറുകൾ സ്ഥാപിക്കുക</string>
     <string name="opus_guide_stickers_help">ഒരു സ്റ്റിക്കർ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ഒരു ഫോട്ടോ ഉപയോഗിക്കുക. അത് നീക്കാൻ വലിച്ചിടുക. ഇത് തിരിക്കാനോ വലുപ്പം മാറ്റാനോ രണ്ട് വിരലുകൾ ഉപയോഗിക്കുക.</string>
     <string name="opus_guide_modes">മോഡുകൾ മാറുക</string>
-    <string name="opus_guide_modes_help">മോഡേൺ തുറക്കാൻ പവർ ബട്ടൺ അമർത്തുക. താഴെയുള്ള ബാറിൽ \"%1$s\" ഉപയോഗിച്ച് മടങ്ങുക.</string>
+    <string name="opus_guide_modes_help">മോഡേൺ മോഡ് തുറക്കാൻ ഓഫ് ബട്ടൺ അമർത്തുക. മടങ്ങാൻ താഴത്തെ ബാറിൽ “%1$s” തിരഞ്ഞെടുക്കുക.</string>
     <string name="opus_guide_finish">OPUS ഉപയോഗിച്ച് ആരംഭിക്കുക</string>
     <string name="opus_guide_preview">പരീക്ഷിച്ചു നോക്കൂ</string>
     <string name="opus_guide_demo_track">ഡെമോ ട്രാക്ക്</string>

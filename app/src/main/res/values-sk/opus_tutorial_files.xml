@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Umiestnite nálepky</string>
     <string name="opus_guide_stickers_help">Vyberte si nálepku alebo použite fotografiu. Presuňte ho potiahnutím. Pomocou dvoch prstov ho otočte alebo zmeňte jeho veľkosť.</string>
     <string name="opus_guide_modes">Prepínajte režimy</string>
-    <string name="opus_guide_modes_help">Stlačením tlačidla napájania otvorte Modern. Vráťte sa s „%1$s“ v spodnej lište.</string>
+    <string name="opus_guide_modes_help">Stlačením tlačidla vypnutia otvoríte moderný režim. Ak sa chcete vrátiť, v dolnej lište vyberte „%1$s“.</string>
     <string name="opus_guide_finish">Začnite používať OPUS</string>
     <string name="opus_guide_preview">Skúste to</string>
     <string name="opus_guide_demo_track">Demo stopa</string>

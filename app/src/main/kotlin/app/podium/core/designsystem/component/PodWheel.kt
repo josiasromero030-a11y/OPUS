@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -102,6 +103,7 @@ fun PodWheel(
     /** A live target for a touch double tap on the center. Null keeps single presses immediate. */
     centerDoubleTapTarget: () -> (() -> Unit)? = { null },
     onCenterContact: () -> Unit = {},
+    onContactChanged: ((Boolean) -> Unit)? = null,
 ) {
     val copyLanguage = LocalAppLanguage.current
     val solid = palette?.takeUnless { it.isGlass }
@@ -117,6 +119,20 @@ fun PodWheel(
     val currentOnInput by rememberUpdatedState(onInput)
     val currentDoubleTapTarget by rememberUpdatedState(centerDoubleTapTarget)
     val currentCenterContact by rememberUpdatedState(onCenterContact)
+    val currentContact by rememberUpdatedState(onContactChanged)
+    val observeContact = if (onContactChanged == null) Modifier else Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            currentContact?.invoke(true)
+            try {
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                } while (event.changes.any { it.pressed })
+            } finally {
+                currentContact?.invoke(false)
+            }
+        }
+    }
 
     var pressed by remember { mutableStateOf<WheelButton?>(null) }
     var finger by remember { mutableStateOf<Offset?>(null) }
@@ -173,6 +189,7 @@ fun PodWheel(
     Box(
         modifier
             .size(diameter)
+            .then(observeContact)
             .semantics {
                 contentDescription = copyLanguage.text("Wheel")
                 customActions = listOf(

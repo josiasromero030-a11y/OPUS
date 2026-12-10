@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">برچسب ها را قرار دهید</string>
     <string name="opus_guide_stickers_help">یک برچسب انتخاب کنید یا از یک عکس استفاده کنید. برای حرکت آن را بکشید. از دو انگشت برای چرخاندن یا تغییر اندازه آن استفاده کنید.</string>
     <string name="opus_guide_modes">تغییر حالت ها</string>
-    <string name="opus_guide_modes_help">دکمه پاور را فشار دهید تا Modern باز شود. با \"%1$s\" در نوار پایین برگردید.</string>
+    <string name="opus_guide_modes_help">برای باز کردن حالت مدرن، دکمهٔ خاموش کردن را فشار دهید. برای بازگشت، «%1$s» را در نوار پایین انتخاب کنید.</string>
     <string name="opus_guide_finish">شروع به استفاده از OPUS کنید</string>
     <string name="opus_guide_preview">آن را امتحان کنید</string>
     <string name="opus_guide_demo_track">آهنگ نمایشی</string>

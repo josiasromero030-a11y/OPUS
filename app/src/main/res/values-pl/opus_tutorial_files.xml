@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Umieść naklejki</string>
     <string name="opus_guide_stickers_help">Wybierz naklejkę lub użyj zdjęcia. Przeciągnij, aby go przesunąć. Aby obrócić lub zmienić rozmiar, użyj dwóch palców.</string>
     <string name="opus_guide_modes">Przełącz tryby</string>
-    <string name="opus_guide_modes_help">Naciśnij przycisk zasilania, aby otworzyć Modern. Wróć z „%1$s” na dolnym pasku.</string>
+    <string name="opus_guide_modes_help">Naciśnij przycisk wyłączania, aby otworzyć tryb nowoczesny. Aby wrócić, wybierz „%1$s” na dolnym pasku.</string>
     <string name="opus_guide_finish">Zacznij korzystać z OPUS-a</string>
     <string name="opus_guide_preview">Spróbuj</string>
     <string name="opus_guide_demo_track">Ścieżka demonstracyjna</string>

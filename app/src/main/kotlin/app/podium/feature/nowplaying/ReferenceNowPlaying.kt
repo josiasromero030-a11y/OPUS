@@ -189,7 +189,7 @@ private fun PlaybackMetadata(p: NowPlayingParts, modifier: Modifier, centered: B
     }
 }
 
-/** One stable slot: actions while using the player, the waveform after five idle seconds. */
+/** One stable slot: actions while using the player, the waveform after the player has been idle. */
 @Composable
 private fun NostalgicFooter(p: NowPlayingParts, ink: () -> Color) {
     val reduced = PodiumTheme.motion.reduced
@@ -218,7 +218,7 @@ private fun NostalgicFooter(p: NowPlayingParts, ink: () -> Color) {
             }) {
                 NowPlayingActions(p, away = androidx.compose.runtime.rememberUpdatedState(0f))
             }
-        } else {
+        } else if (!p.optionsInUse) {
             key(p.item.uid) {
                 AudioSpectrum(p.controller, p.pulse,
                     playing = p.playing && p.snapshot.status == app.podium.player.api.PlaybackStatus.Playing &&

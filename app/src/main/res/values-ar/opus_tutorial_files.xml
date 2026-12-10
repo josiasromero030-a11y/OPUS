@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">ضع الملصقات</string>
     <string name="opus_guide_stickers_help">اختر ملصقًا أو استخدم صورة. اسحب لتحريكه. استخدم إصبعين لتدويره أو تغيير حجمه.</string>
     <string name="opus_guide_modes">تبديل الأوضاع</string>
-    <string name="opus_guide_modes_help">اضغط على زر الطاقة لفتح الحديث. ارجع بـ \"%1$s\" في الشريط السفلي.</string>
+    <string name="opus_guide_modes_help">اضغط على زر إيقاف التشغيل لفتح الوضع الحديث. للعودة، اختر «%1$s» في الشريط السفلي.</string>
     <string name="opus_guide_finish">البدء في استخدام OPUS</string>
     <string name="opus_guide_preview">جربه</string>
     <string name="opus_guide_demo_track">المسار التجريبي</string>

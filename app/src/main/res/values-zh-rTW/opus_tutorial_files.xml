@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">放置貼紙</string>
     <string name="opus_guide_stickers_help">選擇貼紙或使用照片。拖曳以移動它。用兩根手指旋轉或調整其大小。</string>
     <string name="opus_guide_modes">切換模式</string>
-    <string name="opus_guide_modes_help">按電源按鈕開啟 Modern。返回底部欄中的“%1$s”。</string>
+    <string name="opus_guide_modes_help">按關機鍵開啟現代模式。若要返回，請在底部列選取「%1$s」。</string>
     <string name="opus_guide_finish">開始使用OPUS</string>
     <string name="opus_guide_preview">嘗試一下</string>
     <string name="opus_guide_demo_track">示範曲目</string>

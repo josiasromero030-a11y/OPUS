@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Namestite nalepke</string>
     <string name="opus_guide_stickers_help">Izberite nalepko ali uporabite fotografijo. Povlecite, da ga premaknete. Z dvema prstoma ga zavrtite ali spremenite velikost.</string>
     <string name="opus_guide_modes">Preklop načinov</string>
-    <string name="opus_guide_modes_help">Pritisnite gumb za vklop, da odprete Modern. Vrnite se z »%1$s« v spodnji vrstici.</string>
+    <string name="opus_guide_modes_help">Pritisnite gumb za izklop, da odprete sodobni način. Za vrnitev v spodnji vrstici izberite »%1$s«.</string>
     <string name="opus_guide_finish">Začnite uporabljati OPUS</string>
     <string name="opus_guide_preview">poskusite</string>
     <string name="opus_guide_demo_track">Demo skladba</string>

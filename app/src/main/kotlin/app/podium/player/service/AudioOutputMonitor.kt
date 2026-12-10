@@ -90,15 +90,8 @@ class AudioOutputMonitor(
         }
     }.stateIn(scope, SharingStarted.WhileSubscribed(0), emptyList())
 
-    val musicVolume = service.playerVolume
-    val castVolume = cast?.castVolume ?: MutableStateFlow(1f)
-    val isCasting = casting
     val deviceVolume = volume.state
 
-    fun stepMusic(delta: Int) {
-        if (casting.value) cast?.setVolume((castVolume.value + delta * .05f).coerceIn(0f, 1f))
-        else musicVolume.value = (musicVolume.value + delta * .05f).coerceIn(0f, 1f)
-    }
     fun stepDevice(delta: Int) = volume.step(delta)
     fun startDiscovery() { cast?.startDiscovery() }
     fun stopDiscovery() { cast?.stopDiscovery() }

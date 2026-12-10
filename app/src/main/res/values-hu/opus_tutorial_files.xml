@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Helyezzen matricákat</string>
     <string name="opus_guide_stickers_help">Válasszon egy matricát vagy használjon fényképet. Húzza az áthelyezéshez. Használja két ujját a forgatásához vagy átméretezéséhez.</string>
     <string name="opus_guide_modes">Módok váltása</string>
-    <string name="opus_guide_modes_help">Nyomja meg a bekapcsológombot a Modern megnyitásához. Térjen vissza a „%1$s” szöveggel az alsó sávban.</string>
+    <string name="opus_guide_modes_help">A Modern mód megnyitásához nyomja meg a kikapcsológombot. A visszatéréshez válassza a(z) „%1$s” elemet az alsó sávban.</string>
     <string name="opus_guide_finish">Kezdje el használni az OPUS-t</string>
     <string name="opus_guide_preview">Próbáld ki</string>
     <string name="opus_guide_demo_track">Demo pálya</string>

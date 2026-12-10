@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Stikerləri yerləşdirin</string>
     <string name="opus_guide_stickers_help">Bir stiker seçin və ya bir şəkil istifadə edin. Köçürmək üçün sürüşdürün. Onu fırlatmaq və ya ölçüsünü dəyişmək üçün iki barmağınızdan istifadə edin.</string>
     <string name="opus_guide_modes">Rejimləri dəyişdirin</string>
-    <string name="opus_guide_modes_help">Moderni açmaq üçün güc düyməsini basın. Aşağı paneldə \"%1$s\" ilə qayıdın.</string>
+    <string name="opus_guide_modes_help">Modern rejimini açmaq üçün söndürmə düyməsini basın. Geri qayıtmaq üçün aşağı paneldə “%1$s” seçin.</string>
     <string name="opus_guide_finish">OPUS istifadə etməyə başlayın</string>
     <string name="opus_guide_preview">Sınayın</string>
     <string name="opus_guide_demo_track">Demo trek</string>

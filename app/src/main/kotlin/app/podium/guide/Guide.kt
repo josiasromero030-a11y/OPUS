@@ -70,7 +70,7 @@ internal enum class GuideStep(val station: Int, val title: String, val line: Str
     DESIGN(8, "Personalize Podium", "Try the available finishes, display and playback layouts. Spectrum and the controls bar keep their existing behavior."),
     PINCH(9, "Step outside", "Pinch two fingers together on the shell to open Space. You can also open Stickers from Customization.", "Two fingers pinch together to open Space."),
     STICKERS(10, "Make it yours", "Choose a sticker, then move it. Use two fingers to rotate or resize it. It settles in a free part of the shell. You can use your own photos in Podium.", "Choose and position a demo sticker."),
-    INTERFACES(11, "Two modes", "Press the upper side button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings.", "Switch modes and try the Modern Mode tabs."),
+    INTERFACES(11, "Two modes", "Press the power-off button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings.", "Switch modes and try the Modern Mode tabs."),
     ;
 
     val isCheckpoint: Boolean get() = station != 0

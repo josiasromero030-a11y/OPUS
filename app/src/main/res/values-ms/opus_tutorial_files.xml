@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Letakkan pelekat</string>
     <string name="opus_guide_stickers_help">Pilih pelekat atau gunakan foto. Seret untuk mengalihkannya. Gunakan dua jari untuk memutar atau mengubah saiznya.</string>
     <string name="opus_guide_modes">Tukar mod</string>
-    <string name="opus_guide_modes_help">Tekan butang kuasa untuk membuka Moden. Kembali dengan \"%1$s\" di bar bawah.</string>
+    <string name="opus_guide_modes_help">Tekan butang tutup untuk membuka mod Moden. Untuk kembali, pilih “%1$s” pada bar bawah.</string>
     <string name="opus_guide_finish">Mula menggunakan OPUS</string>
     <string name="opus_guide_preview">Cubalah</string>
     <string name="opus_guide_demo_track">Trek demo</string>

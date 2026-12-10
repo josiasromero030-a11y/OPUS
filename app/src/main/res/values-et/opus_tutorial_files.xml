@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Asetage kleebised</string>
     <string name="opus_guide_stickers_help">Valige kleebis või kasutage fotot. Liigutamiseks lohistage. Kasutage selle pööramiseks või suuruse muutmiseks kahte sõrme.</string>
     <string name="opus_guide_modes">Vahetage režiime</string>
-    <string name="opus_guide_modes_help">Moodne avamiseks vajutage toitenuppu. Naaske alumisel ribal \"%1$s\".</string>
+    <string name="opus_guide_modes_help">Moodsa režiimi avamiseks vajuta väljalülitusnuppu. Naasmiseks vali alumisel ribal „%1$s“.</string>
     <string name="opus_guide_finish">Alustage OPUSe kasutamist</string>
     <string name="opus_guide_preview">Proovi seda</string>
     <string name="opus_guide_demo_track">Demo rada</string>

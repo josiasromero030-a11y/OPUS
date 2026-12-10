@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">הצב מדבקות</string>
     <string name="opus_guide_stickers_help">בחר מדבקה או השתמש בתמונה. גרור כדי להזיז אותו. השתמש בשתי אצבעות כדי לסובב או לשנות את גודלו.</string>
     <string name="opus_guide_modes">החלף מצבים</string>
-    <string name="opus_guide_modes_help">לחץ על לחצן ההפעלה כדי לפתוח את Modern. חזור עם \"%1$s\" בסרגל התחתון.</string>
+    <string name="opus_guide_modes_help">לחצו על כפתור הכיבוי כדי לפתוח את המצב המודרני. כדי לחזור, בחרו ב־״%1$s״ בסרגל התחתון.</string>
     <string name="opus_guide_finish">התחל להשתמש ב-OPUS</string>
     <string name="opus_guide_preview">נסה את זה</string>
     <string name="opus_guide_demo_track">רצועת הדגמה</string>

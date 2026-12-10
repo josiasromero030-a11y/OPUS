@@ -263,6 +263,9 @@ sealed interface Dest {
     data object Favorites : Dest
     data object LocalMusic : Dest
     data object DeviceSongs : Dest
+    data object LocalScan : Dest
+    data object LocalImportProgress : Dest
+    data object LocalImportPlaylist : Dest
 
     /** Music ▸ Playlists (D-106), one playlist, adding songs to it, and naming one. */
     data object Playlists : Dest
@@ -333,7 +336,7 @@ sealed interface Dest {
 }
 
 private val fixedDests = listOf(
-    Dest.Home, Dest.Music, Dest.CoverFlow, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.LocalMusic, Dest.DeviceSongs, Dest.Playlists, Dest.NowPlaying,
+    Dest.Home, Dest.Music, Dest.CoverFlow, Dest.Albums, Dest.Artists, Dest.Songs, Dest.Favorites, Dest.LocalMusic, Dest.DeviceSongs, Dest.LocalScan, Dest.LocalImportProgress, Dest.LocalImportPlaylist, Dest.Playlists, Dest.NowPlaying,
     Dest.UpNext, Dest.AudioDevices, Dest.ModernOffline, Dest.ModernImportProviders, Dest.ModernAudioSettings, Dest.Lyrics, Dest.Settings, Dest.Language, Dest.VolumeControl, Dest.Appearance, Dest.DeviceBody, Dest.VirtualDisplay, Dest.ShellPlaybackDesign, Dest.LyricsAppearance, Dest.Theme, Dest.Font,
     Dest.LyricsFont, Dest.LyricsTheme, Dest.Background, Dest.Finish, Dest.CustomColor, Dest.DisplayColor, Dest.OnlineSources, Dest.OnlineChannel, Dest.Equalizer,
     Dest.CustomSources, Dest.AddCustomSource, Dest.ImportPlaylist, Dest.ModernImportCsv,
@@ -412,6 +415,9 @@ internal fun titleOf(dest: Dest, graph: AppGraph): String = when (dest) {
     Dest.Music -> androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_vintage_library)
     Dest.LocalMusic -> app.podium.feature.library.localMusicLabel()
     Dest.DeviceSongs -> uiText("Songs")
+    Dest.LocalScan -> androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.lib_picker_add_music)
+    Dest.LocalImportProgress -> androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.lib_transfer_import_title)
+    Dest.LocalImportPlaylist -> uiText("New playlist")
     Dest.CoverFlow -> uiText("Cover Flow")
     Dest.Albums -> uiText("Albums")
     Dest.Artists -> uiText("Artists")
@@ -529,7 +535,6 @@ private fun PodiumAppContent(
             lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
                 while (true) {
                     graph.audioOutput.refresh()
-                    graph.volume.refresh()
                     kotlinx.coroutines.delay(OUTPUT_REFRESH_MS)
                 }
             }
@@ -573,6 +578,7 @@ private fun PodiumAppContent(
         val playlistPicker = remember(navigator, haptics) { PlaylistPicker(graph.playlists, haptics, graph.appScope) { navigator.push(Dest.NamePlaylist()) } }
         val scope = rememberCoroutineScope()
 
+        val wheelTray = LocalNostalgicTraySession.current
         val guideVisible = guideStep != null
         BackHandler(enabled = !guideVisible) {
             if (!navigator.pop()) onReturn()
@@ -590,7 +596,10 @@ private fun PodiumAppContent(
 
         // The physical Podium (D-54, D-56): pinch it into its space; the settings page beside it.
         val space = rememberPodiumSpaceState()
-        val guidePhase = rememberGuideIndicatorPhase(guideStep, active = !space.isOut)
+        val guidePhase = rememberGuideIndicatorPhase(
+            guideStep, active = !space.isOut && practice?.displayOff != true,
+            haptics = hapticEngine, profile = hapticProfile,
+        )
         var spacePage by remember { mutableStateOf(SpacePage.MAIN) }
         var openSticker by remember { mutableStateOf<String?>(null) }
         var makingFrom by remember { mutableStateOf<android.net.Uri?>(null) }
@@ -821,6 +830,10 @@ private fun PodiumAppContent(
                                 if (practice != null) {
                                     if (guideStep == GuideStep.CONTROLS) practice.devices = !practice.devices
                                 } else {
+                                    if (navigator.current == Dest.NowPlaying) {
+                                        overlay.dismiss()
+                                        immersive.close()
+                                    }
                                     graph.audioOutput.refresh()
                                     if (navigator.current != Dest.AudioDevices) navigator.push(Dest.AudioDevices)
                                 }
@@ -909,9 +922,10 @@ private fun PodiumAppContent(
                                     palette = palette,
                                     centerDoubleTapTarget = {
                                         if (practice != null) practice.router.centerDoubleTap.takeIf { guideStep == GuideStep.CONTEXT }
-                                        else if (navigator.current == Dest.NowPlaying && overlay.menu == null) router.centerDoubleTap
+                                        else if (navigator.current == Dest.NowPlaying && overlay.menu == null && immersive.content == null) router.centerDoubleTap
                                         else null
                                     },
+                                    onContactChanged = wheelTray?.let { session -> session::wheelContact },
                                     onCenterContact = {
                                         if (practice != null) practice.router.contactCenter()
                                         else if (navigator.current == Dest.NowPlaying && overlay.menu == null) router.contactCenter()
@@ -928,7 +942,10 @@ private fun PodiumAppContent(
                                 onToggle = { if (guideVisible) guide.tryModern(onGuideModern) else onReturn() },
                                 modifier = Modifier.guideControlHighlight(guideStep == GuideStep.INTERFACES, round = true, phase = guidePhase),
                                 description = if (guideStep == GuideStep.INTERFACES) {
-                                    androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_modes)
+                                    androidx.compose.ui.res.stringResource(
+                                        com.mochyy.mochymusic.R.string.opus_guide_modes_help,
+                                        androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_vintage_mode),
+                                    )
                                 } else uiText("Open Modern Mode"),
                             )
                         },
@@ -1295,7 +1312,48 @@ internal fun ScreenContent(
             onSourceAction = onSourceAction,
             onLocalMusic = { navigator.push(Dest.LocalMusic) },
         )
-        Dest.LocalMusic -> app.podium.feature.library.LocalMusicMenu { navigator.push(Dest.DeviceSongs) }
+        Dest.LocalMusic -> app.podium.feature.library.LocalMusicMenu(
+            onSongs = { navigator.push(Dest.DeviceSongs) },
+            onScan = { if (navigator.current == Dest.LocalMusic) navigator.push(Dest.LocalScan) },
+            onProgress = { if (navigator.current == Dest.LocalMusic) navigator.push(Dest.LocalImportProgress) },
+        )
+        Dest.LocalScan -> app.podium.feature.library.LocalScanScreen(
+            androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel(),
+            onDone = {
+                if (navigator.current == Dest.LocalScan) navigator.pop()
+            },
+            onImport = {
+                if (navigator.current == Dest.LocalScan) {
+                    navigator.pop()
+                    navigator.push(Dest.LocalImportProgress)
+                }
+            },
+        )
+        Dest.LocalImportProgress -> {
+            val importer = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<com.mochyy.mochymusic.viewmodels.LibraryImportViewModel>()
+            DisposableEffect(importer, navigator) {
+                onDispose {
+                    if (navigator.current != Dest.LocalImportPlaylist) importer.clearLocalImport()
+                }
+            }
+            app.podium.feature.library.LocalImportProgressScreen(
+                importer,
+                onDone = { if (navigator.current == Dest.LocalImportProgress) navigator.pop() },
+                onCreate = { if (navigator.current == Dest.LocalImportProgress) navigator.push(Dest.LocalImportPlaylist) },
+            )
+        }
+        Dest.LocalImportPlaylist -> {
+            val importer = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<com.mochyy.mochymusic.viewmodels.LibraryImportViewModel>()
+            val batch by importer.localImports.collectAsStateWithLifecycle()
+            NamePlaylistScreen(
+                graph.playlists, null, "", onRenamed = {},
+                songsToCreate = batch.finishedSongIds.map { TrackId.of(app.podium.opus.OpusLocal, it) },
+                onCreated = { _, _, _ ->
+                    if (navigator.current == Dest.LocalImportPlaylist) navigator.popTo(Dest.LocalMusic)
+                    importer.clearLocalImport()
+                },
+            )
+        }
         Dest.CoverFlow -> CoverFlowScreen(graph.library, onOpen = { navigator.push(Dest.Album(it)) })
         Dest.Albums -> AlbumsScreen(graph.library, onOpen = { navigator.push(Dest.Album(it)) })
         Dest.Artists -> ArtistsScreen(graph.library, onOpen = { navigator.push(Dest.Artist(it)) })
@@ -1392,6 +1450,9 @@ internal fun ScreenContent(
             pulse = graph.audioPulse,
             // Settings ▸ Now Playing's tray (D-108) and Settings ▸ Now Playing (D-109).
             nostalgic = graph.deviceSettings.nostalgicNowPlaying.collectAsStateWithLifecycle().value,
+            isPlayerVisible = {
+                navigator.current == Dest.NowPlaying && graph.power.value == Power.ON && podiumSpace?.isOut != true
+            },
             displayLayout = settings.shellPlaybackLayout.collectAsStateWithLifecycle().value,
             equalizer = settings.effects.collectAsStateWithLifecycle().value.equalizer,
             // Each page in the song's own environment (D-34): the library's, or online's.

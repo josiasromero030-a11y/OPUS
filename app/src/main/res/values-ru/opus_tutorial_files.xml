@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Разместите наклейки</string>
     <string name="opus_guide_stickers_help">Выберите наклейку или используйте фотографию. Перетащите, чтобы переместить его. Используйте два пальца, чтобы повернуть его или изменить размер.</string>
     <string name="opus_guide_modes">Переключение режимов</string>
-    <string name="opus_guide_modes_help">Нажмите кнопку питания, чтобы открыть Modern. Вернитесь с помощью «%1$s» в нижней строке.</string>
+    <string name="opus_guide_modes_help">Нажмите кнопку выключения, чтобы открыть современный режим. Чтобы вернуться, выберите «%1$s» на нижней панели.</string>
     <string name="opus_guide_finish">Начни использовать ОПУС</string>
     <string name="opus_guide_preview">Попробуйте это</string>
     <string name="opus_guide_demo_track">Демо-трек</string>

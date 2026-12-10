@@ -79,7 +79,11 @@ class LocalImportActions internal constructor(hasStorageAccess: Boolean) {
 }
 
 @Composable
-fun rememberLocalImportActions(viewModel: LibraryImportViewModel): LocalImportActions {
+fun rememberLocalImportActions(
+    viewModel: LibraryImportViewModel,
+    showScanInMode: (() -> Unit)? = null,
+    showProgressInMode: (() -> Unit)? = null,
+): LocalImportActions {
     val context = LocalContext.current
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
@@ -90,10 +94,11 @@ fun rememberLocalImportActions(viewModel: LibraryImportViewModel): LocalImportAc
         actions.hasStorageAccess = DeviceMusicScanner.hasAccess(context)
     }
 
-    val showProgress = { menuState.showTransferSheet(TransferKind.LocalImport, viewModel) }
+    val showProgress = showProgressInMode ?: { menuState.showTransferSheet(TransferKind.LocalImport, viewModel) }
     val openAddMusic = {
         viewModel.scanDevice()
-        menuState.showAddLocalMusicSheet(viewModel, onStarted = showProgress)
+        if (showScanInMode == null) menuState.showAddLocalMusicSheet(viewModel, onStarted = showProgress)
+        else showScanInMode()
     }
 
     val stillRunning = stringResource(R.string.lib_import_still_running)

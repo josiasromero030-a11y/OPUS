@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Maglagay ng mga sticker</string>
     <string name="opus_guide_stickers_help">Pumili ng sticker o gumamit ng larawan. I-drag upang ilipat ito. Gumamit ng dalawang daliri para paikutin o baguhin ang laki nito.</string>
     <string name="opus_guide_modes">Lumipat ng mga mode</string>
-    <string name="opus_guide_modes_help">Pindutin ang power button para buksan ang Modern. Bumalik na may \"%1$s\" sa ibabang bar.</string>
+    <string name="opus_guide_modes_help">Pindutin ang buton na pangpatay para buksan ang Modern. Para bumalik, piliin ang “%1$s” sa bar sa ibaba.</string>
     <string name="opus_guide_finish">Simulan ang paggamit ng OPUS</string>
     <string name="opus_guide_preview">Subukan ito</string>
     <string name="opus_guide_demo_track">Demo track</string>

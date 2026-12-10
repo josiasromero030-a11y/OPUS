@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Jarri pegatinak</string>
     <string name="opus_guide_stickers_help">Aukeratu eranskailu bat edo erabili argazki bat. Arrastatu mugitzeko. Erabili bi hatz biratzeko edo tamaina aldatzeko.</string>
     <string name="opus_guide_modes">Aldatu moduak</string>
-    <string name="opus_guide_modes_help">Sakatu pizteko botoia Modern irekitzeko. Itzuli \"%1$s\" beheko barran.</string>
+    <string name="opus_guide_modes_help">Sakatu itzaltzeko botoia Modu Modernoa irekitzeko. Itzultzeko, hautatu «%1$s» beheko barran.</string>
     <string name="opus_guide_finish">Hasi OPUS erabiltzen</string>
     <string name="opus_guide_preview">Probatu</string>
     <string name="opus_guide_demo_track">Demo pista</string>

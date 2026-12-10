@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Plakstickers plaatsen</string>
     <string name="opus_guide_stickers_help">Kies een sticker of gebruik een foto. Sleep om het te verplaatsen. Gebruik twee vingers om het te roteren of het formaat ervan te wijzigen.</string>
     <string name="opus_guide_modes">Schakel tussen modi</string>
-    <string name="opus_guide_modes_help">Druk op de aan/uit-knop om Modern te openen. Retourneer met “%1$s” in de onderste balk.</string>
+    <string name="opus_guide_modes_help">Druk op de uitknop om de moderne modus te openen. Kies ‘%1$s’ in de onderste balk om terug te gaan.</string>
     <string name="opus_guide_finish">Begin met het gebruik van OPUS</string>
     <string name="opus_guide_preview">Probeer het</string>
     <string name="opus_guide_demo_track">Demotrack</string>

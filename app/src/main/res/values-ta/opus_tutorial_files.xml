@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">ஸ்டிக்கர்களை வைக்கவும்</string>
     <string name="opus_guide_stickers_help">ஒரு ஸ்டிக்கரைத் தேர்ந்தெடுக்கவும் அல்லது புகைப்படத்தைப் பயன்படுத்தவும். அதை நகர்த்த இழுக்கவும். அதை சுழற்ற அல்லது அளவை மாற்ற இரண்டு விரல்களைப் பயன்படுத்தவும்.</string>
     <string name="opus_guide_modes">முறைகளை மாற்றவும்</string>
-    <string name="opus_guide_modes_help">நவீனத்தைத் திறக்க ஆற்றல் பொத்தானை அழுத்தவும். கீழே உள்ள பட்டியில் \"%1$s\" உடன் திரும்பவும்.</string>
+    <string name="opus_guide_modes_help">நவீனப் பயன்முறையைத் திறக்க அணைக்கும் பொத்தானை அழுத்தவும். திரும்பிச் செல்ல, கீழ்ப் பட்டியில் “%1$s” என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="opus_guide_finish">OPUS ஐப் பயன்படுத்தத் தொடங்குங்கள்</string>
     <string name="opus_guide_preview">முயற்சிக்கவும்</string>
     <string name="opus_guide_demo_track">டெமோ டிராக்</string>

@@ -178,9 +178,11 @@ fun VintageSongList(
 fun localMusicLabel(): String = stringResource(com.mochyy.mochymusic.R.string.opus_vintage_local_music)
 
 @Composable
-internal fun LocalMusicMenu(onSongs: () -> Unit) {
+internal fun LocalMusicMenu(onSongs: () -> Unit, onScan: () -> Unit, onProgress: () -> Unit) {
     val importer = com.mochyy.mochymusic.ui.screens.library.rememberLocalImportActions(
         androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<com.mochyy.mochymusic.viewmodels.LibraryImportViewModel>(),
+        showScanInMode = onScan,
+        showProgressInMode = onProgress,
     )
     PaperMenu(
         listOf(

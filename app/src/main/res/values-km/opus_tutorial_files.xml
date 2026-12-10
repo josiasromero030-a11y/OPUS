@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">ដាក់ស្ទីគ័រ</string>
     <string name="opus_guide_stickers_help">ជ្រើសរើសស្ទីគ័រ ឬប្រើរូបថត។ អូសដើម្បីផ្លាស់ទីវា។ ប្រើម្រាមដៃពីរដើម្បីបង្វិល ឬប្តូរទំហំវា។</string>
     <string name="opus_guide_modes">ប្តូររបៀប</string>
-    <string name="opus_guide_modes_help">ចុចប៊ូតុងថាមពលដើម្បីបើកទំនើប។ ត្រឡប់ជាមួយ \"%1$s\" នៅក្នុងរបារខាងក្រោម។</string>
+    <string name="opus_guide_modes_help">ចុចប៊ូតុងបិទ ដើម្បីបើករបៀបទំនើប។ ដើម្បីត្រឡប់វិញ សូមជ្រើស «%1$s» នៅលើរបារខាងក្រោម។</string>
     <string name="opus_guide_finish">ចាប់ផ្តើមប្រើ OPUS</string>
     <string name="opus_guide_preview">សាកល្បង</string>
     <string name="opus_guide_demo_track">បទបង្ហាញ</string>

@@ -92,6 +92,24 @@ class HapticEngine(context: Context, private val view: View?) {
         }
     }
 
+    /** A silent, brief tutorial pulse. Stop it on leaving the step if it is still playing. */
+    internal fun guidePulse(profile: HapticProfile): (() -> Unit)? {
+        if (holding || view?.isHapticFeedbackEnabled == false) return null
+        val event = HapticEvent.Step(level = 0f)
+        val plan = HapticDesign.plan(event, capabilities, profile)
+        if (plan == HapticPlan.None) return null
+        val duration = HapticDesign.durationMs(plan, capabilities)
+        val now = SystemClock.uptimeMillis()
+        if (!limiter.admit(event, duration, now)) return null
+        val pulse = ++asked
+        play(plan)
+        return {
+            if (asked == pulse && SystemClock.uptimeMillis() - now < duration) {
+                runCatching { vibrator?.cancel() }
+            }
+        }
+    }
+
     /** Stops a hold's rising pressure (the finger lifted, or the Wheel turned); nothing else. */
     fun cancelHold() {
         if (!holding) return

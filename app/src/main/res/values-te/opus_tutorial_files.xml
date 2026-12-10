@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">స్టిక్కర్లను ఉంచండి</string>
     <string name="opus_guide_stickers_help">స్టిక్కర్‌ని ఎంచుకోండి లేదా ఫోటోను ఉపయోగించండి. దాన్ని తరలించడానికి లాగండి. దాన్ని తిప్పడానికి లేదా పరిమాణం మార్చడానికి రెండు వేళ్లను ఉపయోగించండి.</string>
     <string name="opus_guide_modes">మోడ్‌లను మార్చండి</string>
-    <string name="opus_guide_modes_help">మోడ్రన్‌ని తెరవడానికి పవర్ బటన్‌ను నొక్కండి. దిగువ బార్‌లో “%1$s”తో తిరిగి వెళ్లండి.</string>
+    <string name="opus_guide_modes_help">మోడ్రన్ మోడ్‌ను తెరవడానికి ఆఫ్ బటన్ నొక్కండి. తిరిగి వెళ్లడానికి దిగువ పట్టీలో “%1$s” ఎంచుకోండి.</string>
     <string name="opus_guide_finish">OPUSని ఉపయోగించడం ప్రారంభించండి</string>
     <string name="opus_guide_preview">దీనిని ప్రయత్నించండి</string>
     <string name="opus_guide_demo_track">డెమో ట్రాక్</string>

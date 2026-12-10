@@ -36,6 +36,7 @@ import app.podium.core.interaction.WheelButton
 import app.podium.core.interaction.WheelContext
 import app.podium.core.interaction.rememberPodiumHaptics
 import app.podium.player.service.*
+import kotlin.math.roundToInt
 
 internal data class BluetoothControls(
     val state: BluetoothAudioState,
@@ -54,28 +55,19 @@ internal fun AudioDevicesRoute(output: AudioOutputMonitor) {
     val devices by output.devices.collectAsStateWithLifecycle()
     val pending by output.pending.collectAsStateWithLifecycle()
     val routeError by output.error.collectAsStateWithLifecycle()
-    val casting by output.isCasting.collectAsStateWithLifecycle()
-    val musicVolume by output.musicVolume.collectAsStateWithLifecycle()
-    val castVolume by output.castVolume.collectAsStateWithLifecycle()
     val deviceVolume by output.deviceVolume.collectAsStateWithLifecycle()
     LifecycleStartEffect(output) {
         output.refresh()
         output.startDiscovery()
         onStopOrDispose { output.stopDiscovery() }
     }
-    val volumeRows = buildList {
-        add(DeviceRow("volume", "Volume"))
-        if (!casting) {
-            val percent = if (deviceVolume.max > 0) deviceVolume.level * 100 / deviceVolume.max else 0
-            add(DeviceRow("device-volume-down", "Device volume −", "$percent%", PodiumSymbol.VolumeDown, action = { output.stepDevice(-1) }))
-            add(DeviceRow("device-volume-up", "Device volume +", "$percent%", PodiumSymbol.VolumeUp, action = { output.stepDevice(1) }))
-        }
-        val percent = ((if (casting) castVolume else musicVolume) * 100).toInt()
-        val label = if (casting) "Cast volume" else "Music volume"
-        add(DeviceRow("music-volume-down", "$label −", "$percent%", PodiumSymbol.VolumeDown, action = { output.stepMusic(-1) }))
-        add(DeviceRow("music-volume-up", "$label +", "$percent%", PodiumSymbol.VolumeUp, action = { output.stepMusic(1) }))
-        add(DeviceRow("routes", "Audio output"))
-    }
+    val percent = (deviceVolume.fraction * 100).roundToInt()
+    val volumeRows = listOf(
+        DeviceRow("volume", "Volume"),
+        DeviceRow("volume-down", "${uiText("Volume")} −", "$percent%", PodiumSymbol.VolumeDown, action = { output.stepDevice(-1) }),
+        DeviceRow("volume-up", "${uiText("Volume")} +", "$percent%", PodiumSymbol.VolumeUp, action = { output.stepDevice(1) }),
+        DeviceRow("routes", "Audio output"),
+    )
     AudioDevicesScreen(route, devices, pending, routeError,
         onSelect = { output.selectDevice(it) },
         onMore = { output.openSystemSelector() },

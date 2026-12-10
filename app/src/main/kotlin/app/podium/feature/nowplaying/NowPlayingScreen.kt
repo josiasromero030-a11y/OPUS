@@ -69,7 +69,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.podium.core.common.PodiumError
 import app.podium.core.designsystem.artwork.FittedArtwork
@@ -134,12 +139,16 @@ import app.podium.player.api.RepeatMode
 import app.podium.player.api.VolumeController
 import kotlin.math.ceil
 import kotlinx.coroutines.delay
+import com.mochyy.mochymusic.ui.component.LocalMenuState
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * What the Wheel does on Now Playing. Center cycles through the modes as on the original
  * (volume → scrubber → the action row); Menu returns to volume; each mode times out back to it.
  */
+private const val SPECTRUM_IDLE_MS = 3_000L
+
 internal enum class WheelMode { Volume, Scrub, Actions }
 
 internal enum class Action { Shuffle, Repeat, Favorite, Lyrics, Vinyl, Queue, More }
@@ -187,6 +196,7 @@ fun NowPlayingScreen(
     nostalgic: Boolean = false,
     displayLayout: ShellPlaybackLayout = ShellPlaybackLayout.SIDE_BY_SIDE,
     equalizer: EqualizerSettings? = null,
+    isPlayerVisible: () -> Boolean = { true },
 ) {
     val snapshot by controller.snapshot.collectAsStateWithLifecycle()
     val queue by controller.queue.collectAsStateWithLifecycle()
@@ -198,6 +208,9 @@ fun NowPlayingScreen(
     val overlay = LocalOverlayHost.current
     val immersive = LocalImmersiveHost.current
     val vinyl = remember { VinylState() }
+    val popup = LocalMenuState.current
+    val playerVisible by rememberUpdatedState(isPlayerVisible)
+    fun optionsInUse() = overlay.menu != null || immersive.content != null || vinyl.open || popup.isVisible
     val item = snapshot.item
     val chrome = app.podium.core.designsystem.shell.LocalPlaybackChrome.current
     DisposableEffect(chrome) { onDispose { chrome?.titleOpacity = { 1f } } }
@@ -221,11 +234,22 @@ fun NowPlayingScreen(
     LaunchedEffect(nostalgic, traySession, item != null) {
         if (nostalgic && item != null && traySession.takeIntro()) revealActions()
     }
-    LaunchedEffect(actionsVisible, actionActivity, trayHeld, vinyl.open) {
-        if (actionsVisible && !trayHeld && !vinyl.open) {
-            delay(5_000)
-            actionsVisible = false
-            if (mode == WheelMode.Actions) mode = WheelMode.Volume
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(nostalgic, item != null, lifecycle, traySession, overlay, immersive, popup) {
+        if (!nostalgic || item == null) return@LaunchedEffect
+        fun idleToken() =
+            if (!actionsVisible || !playerVisible() || optionsInUse() || trayHeld || traySession.wheelHeld) null
+            else actionActivity to traySession.wheelInteraction
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            snapshotFlow { idleToken() }.collectLatest { token ->
+                if (token == null) return@collectLatest
+                delay(SPECTRUM_IDLE_MS)
+                // Check the current inputs again before changing the tray or its wheel target.
+                if (idleToken() == token && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    actionsVisible = false
+                    if (mode == WheelMode.Actions) mode = WheelMode.Volume
+                }
+            }
         }
     }
     var lastWheelAt by remember { mutableLongStateOf(0L) }
@@ -277,6 +301,7 @@ fun NowPlayingScreen(
     val controls = snapshot.controls
     val showMore: () -> Unit = {
         if (item != null) {
+            if (nostalgic) revealActions()
             val goTo = goToActions(playingTrack, onOpenAlbum, onOpenArtist)
             // The lookup also carries Add to playlist for an online song: ask again if it is not in yet.
             if (goTo.isEmpty() || playingTrack == null) lookAgain++
@@ -314,12 +339,16 @@ fun NowPlayingScreen(
     // The vinyl (D-104): it takes the whole display, over the title bar, until Menu brings it back.
     val openVinyl: () -> Unit = {
         if (item != null && !vinyl.open) {
+            if (nostalgic) revealActions()
             vinyl.open = true
-            immersive.show(onBack = { vinyl.backPresses++ }) {
-                VinylStage(controller, pulse, vinyl, immersive) {
-                    immersive.close()
+            immersive.show(
+                onBack = { vinyl.backPresses++ },
+                onClosed = {
                     vinyl.open = false
-                }
+                    vinyl.holdsCover = false
+                },
+            ) {
+                VinylStage(controller, pulse, vinyl, immersive, onClosed = immersive::close)
             }
         }
     }
@@ -327,8 +356,6 @@ fun NowPlayingScreen(
     DisposableEffect(Unit) {
         onDispose {
             if (vinyl.open) immersive.close()
-            vinyl.open = false
-            vinyl.holdsCover = false
         }
     }
     val perform: (Action) -> Unit = { action ->
@@ -370,6 +397,7 @@ fun NowPlayingScreen(
     }
 
     val showActions: () -> Unit = {
+        if (nostalgic) revealActions()
         overlay.show(MenuSpec("Now Playing", Action.entries.filter { it != Action.Shuffle }.map { action ->
             val label = when (action) {
                 Action.Repeat -> when (snapshot.repeatMode) {
@@ -399,17 +427,20 @@ fun NowPlayingScreen(
         },
         onCenterDoubleTap = if (nostalgic && item != null && !vinyl.open) {
             {
-                revealActions()
-                mode = WheelMode.Actions
-                actionFocus = Action.Repeat.ordinal
-                scrubTarget = null
-                showVolume = false
+                if (playerVisible() && !optionsInUse()) {
+                    revealActions()
+                    mode = WheelMode.Actions
+                    actionFocus = Action.Repeat.ordinal
+                    scrubTarget = null
+                    showVolume = false
+                }
             }
         } else null,
         onCenterContact = {
             if (nostalgic && actionsVisible && mode == WheelMode.Actions) actionActivity++
         },
     ) { input ->
+        if (!playerVisible() || optionsInUse()) return@InputTargetEffect false
         when (input) {
             is PodiumInput.Rotate -> {
                 lastWheelAt = System.nanoTime()
@@ -515,7 +546,8 @@ fun NowPlayingScreen(
         controller = controller,
         perform = perform,
         showActions = showActions,
-        actionsVisible = actionsVisible,
+        actionsVisible = actionsVisible || optionsInUse(),
+        optionsInUse = optionsInUse(),
         onTrayHeld = { held ->
             trayHeld = held
             if (actionsVisible && !held) actionActivity++
@@ -597,6 +629,7 @@ internal class NowPlayingParts(
     val pulse: AudioPulse = AudioPulse.None,
     val showActions: () -> Unit = {},
     val actionsVisible: Boolean = true,
+    val optionsInUse: Boolean = false,
     val onTrayHeld: (Boolean) -> Unit = {},
 )
 

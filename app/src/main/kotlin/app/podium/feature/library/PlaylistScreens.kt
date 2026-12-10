@@ -402,6 +402,7 @@ fun NamePlaylistScreen(
     onRenamed: () -> Unit,
     /** A new playlist [id] named [name]; [withSongs] when songs were waiting for it. */
     onCreated: (id: String, name: String, withSongs: Boolean) -> Unit,
+    songsToCreate: List<TrackId>? = null,
 ) {
     val playlists by repository.playlists.collectAsStateWithLifecycle()
     val currentCover = playlists?.firstOrNull { it.id == playlistId }?.coverKey
@@ -425,9 +426,9 @@ fun NamePlaylistScreen(
             scope.launch {
                 failed = false
                 try {
-                    val songs = if (modern) pending.map(::TrackId) else PendingPlaylistSongs.songs
+                    val songs = songsToCreate ?: if (modern) pending.map(::TrackId) else PendingPlaylistSongs.songs
                     val id = repository.create(name, songs, coverKey)
-                    if (!modern) PendingPlaylistSongs.songs = emptyList()
+                    if (!modern && songsToCreate == null) PendingPlaylistSongs.songs = emptyList()
                     haptics.confirm()
                     onCreated(id, name, songs.isNotEmpty())
                 } catch (e: CancellationException) {

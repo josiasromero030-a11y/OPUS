@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">Plasser klistremerke</string>
     <string name="opus_guide_stickers_help">Vel eit klistremerke eller eit bilete. Dra for å flytte det. Bruk to fingrar for å rotere eller endre storleik.</string>
     <string name="opus_guide_modes">Byt modus</string>
-    <string name="opus_guide_modes_help">Trykk på av/på-knappen for å opne Modern. Gå tilbake med «%1$s» i feltet nedst.</string>
+    <string name="opus_guide_modes_help">Trykk på av-knappen for å opne moderne modus. Vel «%1$s» i linja nedst for å gå tilbake.</string>
     <string name="opus_guide_finish">Start å bruke OPUS</string>
     <string name="opus_guide_preview">Prøv</string>
     <string name="opus_guide_demo_track">Øvingsspor</string>

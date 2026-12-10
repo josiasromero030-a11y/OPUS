@@ -24,7 +24,7 @@
     <string name="opus_guide_stickers">ষ্টীকাৰ ৰাখক</string>
     <string name="opus_guide_stickers_help">ষ্টীকাৰ বাছি লওক বা ফটো ব্যৱহাৰ কৰক। ইয়াক লৰচৰ কৰিবলৈ টানিব। ইয়াক ঘূৰাবলৈ বা আকাৰ সলনি কৰিবলৈ দুটা আঙুলি ব্যৱহাৰ কৰক।</string>
     <string name="opus_guide_modes">মোডসমূহ সলনি কৰক</string>
-    <string name="opus_guide_modes_help">Modern খোলিবলৈ পাৱাৰ বুটাম টিপক। তলৰ বাৰত “%1$s” লৈ উভতি যাওক।</string>
+    <string name="opus_guide_modes_help">Modern খুলিবলৈ বন্ধ কৰাৰ বুটামটো টিপক। উভতি আহিবলৈ তলৰ বাৰত “%1$s” বাছনি কৰক।</string>
     <string name="opus_guide_finish">OPUS ব্যৱহাৰ কৰিবলৈ আৰম্ভ কৰক</string>
     <string name="opus_guide_preview">চেষ্টা কৰি চাওক</string>
     <string name="opus_guide_demo_track">ডেমো ট্ৰেক</string>
