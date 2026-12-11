@@ -35,21 +35,25 @@ private const val ActionsRow = 0
 private const val CloseRow = 1
 private const val FirstSongRow = 2
 
+/** The naming screen can return these entry keys to the same collection on cancel. */
+internal data class VintageSelectionResume(val entryIds: Set<String>, val query: String? = null)
+
 @Composable
 internal fun <T : Any> VintageCollectionSelection(
     collectionTitle: String,
     playlistId: String?,
     entries: List<T>,
-    keyOf: (T) -> Any,
+    keyOf: (T) -> String,
     songOf: (T) -> Track,
     playlists: PlaylistRepository,
     operations: CollectionSelection,
     onRemove: suspend (List<T>) -> Int,
-    onIndividual: (T) -> Unit,
-    onCreate: (List<TrackId>) -> Unit,
+    onIndividual: (T, List<MenuAction>) -> Unit,
+    checked: Set<String>,
+    onCheckedChange: (Set<String>) -> Unit,
+    onCreate: (List<TrackId>, Set<String>) -> Unit,
     onClose: () -> Unit,
 ) {
-    var checked by remember { mutableStateOf(emptySet<Any>()) }
     val selected = entries.filter { keyOf(it) in checked }
     val overlay = LocalOverlayHost.current
     val focus = rememberFocusListState("selected:$playlistId")
@@ -60,7 +64,6 @@ internal fun <T : Any> VintageCollectionSelection(
     val remove = stringResource(if (playlistId == null) R.string.action_remove_like else R.string.remove_from_playlist)
     val accept = stringResource(android.R.string.ok)
     val cancel = stringResource(android.R.string.cancel)
-    val more = stringResource(R.string.more_options)
     val copy = stringResource(R.string.add_to_playlist)
     val create = stringResource(R.string.create_playlist)
     val error = stringResource(R.string.error_title)
@@ -86,10 +89,7 @@ internal fun <T : Any> VintageCollectionSelection(
     fun showActions() {
         if (selected.isEmpty() || working) return
         val tracks = selected.map { songOf(it).id }
-        overlay.show(MenuSpec(pickedTitle, buildList {
-            selected.singleOrNull()?.let { entry ->
-                add(MenuAction(more, localizeLabel = false) { onIndividual(entry) })
-            }
+        val actions = buildList {
             add(MenuAction(remove, localizeLabel = false) {
                 overlay.show(MenuSpec("$collectionTitle · $pickedTitle", listOf(
                     MenuAction(remove, localizeLabel = false) { runOperation { onRemove(selected) > 0 } },
@@ -110,10 +110,13 @@ internal fun <T : Any> VintageCollectionSelection(
                 }, localizeTitle = false))
             })
             add(MenuAction(create, localizeLabel = false) {
-                onCreate(tracks)
+                onCreate(tracks, selected.mapTo(HashSet(), keyOf))
                 onClose()
             })
-        }, localizeTitle = false))
+        }
+        val single = selected.singleOrNull()
+        if (single != null) onIndividual(single, actions)
+        else overlay.show(MenuSpec(pickedTitle, actions, localizeTitle = false))
     }
 
     fun activate(index: Int) {
@@ -122,7 +125,7 @@ internal fun <T : Any> VintageCollectionSelection(
             CloseRow -> onClose()
             else -> entries.getOrNull(index - FirstSongRow)?.let {
                 val id = keyOf(it)
-                checked = if (id in checked) checked - id else checked + id
+                onCheckedChange(if (id in checked) checked - id else checked + id)
             }
         }
     }

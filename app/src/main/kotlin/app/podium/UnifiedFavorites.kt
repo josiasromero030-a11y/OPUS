@@ -17,12 +17,20 @@ internal data class FavoriteCollection(val account: String, val tracks: List<Tra
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun favoriteCollections(
-    accounts: Flow<String>, library: Flow<LibraryState>, liked: Flow<Set<TrackId>>,
-    onlineLikes: (String) -> Flow<List<Track>>, isLocal: (TrackId) -> Boolean,
+    accounts: Flow<String>, library: Flow<LibraryState>, oldestLikesFirst: Flow<List<Track>>,
+    isLocal: (TrackId) -> Boolean, isOnline: (TrackId) -> Boolean,
 ): Flow<FavoriteCollection> = accounts.flatMapLatest { account ->
-    combine(library, liked, onlineLikes(account)) { state, favorites, remote ->
-        val local = (state as? LibraryState.Ready)?.tracks.orEmpty().filter { it.id in favorites && isLocal(it.id) }
-        FavoriteCollection(account, (local + remote).distinctBy { it.id }, state is LibraryState.Loading)
+    combine(library, oldestLikesFirst) { state, liked ->
+        val local = (state as? LibraryState.Ready)?.tracks.orEmpty().associateBy { it.id }
+        // The shared likedDate query puts undated entries first in ascending order.
+        val tracks = liked.asReversed().mapNotNull { track ->
+            when {
+                isLocal(track.id) -> local[track.id]
+                isOnline(track.id) -> track
+                else -> null
+            }
+        }
+        FavoriteCollection(account, tracks, state is LibraryState.Loading)
     }
 }
 

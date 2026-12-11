@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Pindutin ang buton na pangpatay para buksan ang Modern. Para bumalik, piliin ang “%1$s” sa bar sa ibaba.</string>
     <string name="opus_guide_finish">Simulan ang paggamit ng OPUS</string>
     <string name="opus_guide_preview">Subukan ito</string>
+    <string name="opus_guide_demonstration">Pagpapakita</string>
     <string name="opus_guide_demo_track">Demo track</string>
     <string name="opus_guide_demo_track_two">Pangalawang demo track</string>
     <string name="opus_guide_demo_output">Demo audio output</string>

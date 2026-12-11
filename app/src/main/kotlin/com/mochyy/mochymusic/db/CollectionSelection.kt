@@ -61,3 +61,6 @@ internal suspend fun MusicDatabase.insertSelectedTracks(playlistId: String, song
     added.forEach { id -> insert(PlaylistSongMap(playlistId = playlistId, songId = id, position = position++)) }
     return added.size
 }
+
+internal fun matchesCollectionQuery(query: String, title: String, artistNames: Sequence<String>): Boolean =
+    query.isEmpty() || title.contains(query, ignoreCase = true) || artistNames.any { it.contains(query, ignoreCase = true) }

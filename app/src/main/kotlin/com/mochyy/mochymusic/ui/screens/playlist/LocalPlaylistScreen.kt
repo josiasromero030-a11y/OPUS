@@ -57,7 +57,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
@@ -79,7 +78,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
-import androidx.compose.ui.util.fastForEachReversed
 import androidx.compose.ui.util.fastSumBy
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -140,6 +138,8 @@ import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
+import com.mochyy.mochymusic.ui.component.detail.CollectionMarks
+import com.mochyy.mochymusic.ui.component.detail.collectionMarksSaver
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSectionTitle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSelectTick
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSortControl
@@ -149,7 +149,6 @@ import com.mochyy.mochymusic.ui.component.detail.playlistCoverHeight
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.menu.LocalPlaylistMenu
-import com.mochyy.mochymusic.ui.menu.SelectionSongMenu
 import com.mochyy.mochymusic.ui.menu.showCollectionSelectionMenu
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.utils.backToMain
@@ -252,16 +251,14 @@ fun LocalPlaylistScreen(
         if (isSearching) focusRequester.requestFocus()
     }
 
-    var inSelectMode by rememberSaveable { mutableStateOf(false) }
-    val selection = rememberSaveable(
-        saver = listSaver<MutableList<Int>, Int>(
-            save = { it.toList() },
-            restore = { it.toMutableStateList() }
-        )
-    ) { mutableStateListOf() }
+    var inSelectMode by rememberSaveable(viewModel.playlistId) { mutableStateOf(false) }
+    var marks by rememberSaveable(viewModel.playlistId, stateSaver = collectionMarksSaver<Int>()) {
+        mutableStateOf(CollectionMarks())
+    }
+    val selection = marks.selected
     val onExitSelectionMode = {
         inSelectMode = false
-        selection.clear()
+        marks = CollectionMarks()
     }
 
     val downloadState = rememberSongsDownloadState(remember(songs) { songs.map { it.song.id } })
@@ -269,8 +266,8 @@ fun LocalPlaylistScreen(
     val editable: Boolean = playlist?.playlist?.isEditable == true
     val owned = editable && playlist?.playlist?.browseId == null
     val modernActive = com.mochyy.mochymusic.LocalModernPresentationActive.current
-    LaunchedEffect(modernActive, viewModel.playlistId) {
-        if (!modernActive && owned) onExitSelectionMode()
+    LaunchedEffect(modernActive, playlist?.playlist, viewModel.playlistId) {
+        if (!modernActive || (playlist != null && !owned)) onExitSelectionMode()
     }
 
     // unlocking from the menu turns the rows into drag handles; the bar's tick locks them again
@@ -280,7 +277,7 @@ fun LocalPlaylistScreen(
         isSearching = false
         query = TextFieldValue()
         inSelectMode = false
-        selection.clear()
+        marks = CollectionMarks()
         locked = true
         onSortTypeChange(PlaylistSongSortType.CUSTOM)
         if (!mixItEnabled) {
@@ -303,15 +300,8 @@ fun LocalPlaylistScreen(
         BackHandler { locked = true }
     }
 
-    LaunchedEffect(songs) {
-        if (selection.isEmpty()) return@LaunchedEffect
-        val validIds = HashSet<Int>(songs.size)
-        songs.forEach { validIds.add(it.map.id) }
-        selection.fastForEachReversed { mapId ->
-            if (mapId !in validIds) {
-                selection.remove(Integer.valueOf(mapId))
-            }
-        }
+    LaunchedEffect(songs, playlist?.id) {
+        if (inSelectMode && playlist != null) marks = marks.keep(songs.mapTo(HashSet()) { it.map.id })
     }
 
     LaunchedEffect(songs) {
@@ -605,31 +595,19 @@ fun LocalPlaylistScreen(
             }
         } else null,
         modeBar = when {
-            inSelectMode -> PlaylistModeBar.Select(
+            inSelectMode && owned -> PlaylistModeBar.Select(
                 count = selection.size,
-                allSelected = selection.size == songs.size && selection.isNotEmpty(),
-                onToggleAll = {
-                    val selectAll = selection.size != songs.size
-                    selection.clear()
-                    if (selectAll) selection.addAll(songs.map { it.map.id })
-                },
+                restoring = marks.previous != null,
+                onToggleAll = { marks = marks.selectAllOrRestore(songs.map { it.map.id }) },
                 onMore = {
                     val picked = songs.filter { it.map.id in selection }
-                    if (picked.isNotEmpty() && owned) menuState.showCollectionSelectionMenu(
+                    if (picked.isNotEmpty()) menuState.showCollectionSelectionMenu(
                         songs = picked.map { it.song },
                         navController = navController,
                         playlistId = viewModel.playlistId,
                         entries = picked.mapTo(HashSet()) { it.map.id.toLong() },
                         onClear = onExitSelectionMode,
                     )
-                    else if (picked.isNotEmpty()) menuState.show {
-                        SelectionSongMenu(
-                            songSelection = picked.map { it.song },
-                            songPosition = picked.map { it.map },
-                            onDismiss = menuState::dismiss,
-                            clearAction = onExitSelectionMode,
-                        )
-                    }
                 },
                 onClose = onExitSelectionMode,
             )
@@ -813,10 +791,17 @@ fun LocalPlaylistScreen(
                     )
                 }
 
-                val onCheckedChange: (Boolean) -> Unit = {
-                    if (it) selection.add(song.map.id) else selection.remove(Integer.valueOf(song.map.id))
+                val openSongMenu: () -> Unit = {
+                    menuState.show {
+                        SongMenu(
+                            originalSong = song.song,
+                            playlistSong = song.takeIf { editable },
+                            playlistBrowseId = playlist?.playlist?.browseId,
+                            navController = navController,
+                            onDismiss = menuState::dismiss,
+                        )
+                    }
                 }
-
                 val content: @Composable () -> Unit = {
                     val active = song.song.id == mediaMetadata?.id
                     val baseSubtitle = remember(song.song.artists, song.song.song.duration) {
@@ -838,7 +823,7 @@ fun LocalPlaylistScreen(
                         ),
                         onClick = {
                             if (inSelectMode) {
-                                onCheckedChange(!selection.contains(song.map.id))
+                                marks = marks.toggle(song.map.id)
                             } else if (isMixItMode && nextSong != null) {
                                 // Tapping a track in Mix It mode jumps straight into editing its outgoing transition
                                 val existing = transitions[song.song.id to nextSong.song.id]
@@ -860,26 +845,15 @@ fun LocalPlaylistScreen(
                         onLongClick = {
                             if (!inSelectMode && !isMixItMode) {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                if (owned && isSearching) {
+                                if (owned) {
                                     isSearching = false
                                     query = TextFieldValue()
-                                }
-                                inSelectMode = true
-                                onCheckedChange(true)
+                                    inSelectMode = true
+                                    marks = CollectionMarks(selected = setOf(song.map.id))
+                                } else openSongMenu()
                             }
                         },
-                        onMenuClick = {
-                            menuState.show {
-                                SongMenu(
-                                    originalSong = song.song,
-                                    playlistSong = song,
-                                    playlistBrowseId = playlist?.playlist?.browseId,
-                                    navController = navController,
-                                    onDismiss = menuState::dismiss,
-                                )
-                            }
-                        },
-                        selected = inSelectMode && selection.contains(song.map.id),
+                        onMenuClick = openSongMenu,
                         trailing = when {
                             inSelectMode -> {
                                 { PlaylistSelectTick(checked = selection.contains(song.map.id)) }

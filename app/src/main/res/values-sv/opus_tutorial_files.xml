@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Tryck på avstängningsknappen för att öppna det moderna läget. Välj ”%1$s” i fältet längst ned för att gå tillbaka.</string>
     <string name="opus_guide_finish">Börja använda OPUS</string>
     <string name="opus_guide_preview">Prova det</string>
+    <string name="opus_guide_demonstration">Demonstration</string>
     <string name="opus_guide_demo_track">Demospår</string>
     <string name="opus_guide_demo_track_two">Andra demolåten</string>
     <string name="opus_guide_demo_output">Demo ljudutgång</string>

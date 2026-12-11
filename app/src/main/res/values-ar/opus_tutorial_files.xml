@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">اضغط على زر إيقاف التشغيل لفتح الوضع الحديث. للعودة، اختر «%1$s» في الشريط السفلي.</string>
     <string name="opus_guide_finish">البدء في استخدام OPUS</string>
     <string name="opus_guide_preview">جربه</string>
+    <string name="opus_guide_demonstration">عرض توضيحي</string>
     <string name="opus_guide_demo_track">المسار التجريبي</string>
     <string name="opus_guide_demo_track_two">المسار التجريبي الثاني</string>
     <string name="opus_guide_demo_output">إخراج الصوت التجريبي</string>

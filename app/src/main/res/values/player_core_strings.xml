@@ -42,6 +42,7 @@
     <string name="pc_mode_n_selected">%1$d selected</string>
     <string name="pc_mode_deselect_all">Deselect all</string>
     <string name="pc_mode_select_all">Select all</string>
+    <string name="pc_mode_restore_selection">Restore previous selection</string>
     <string name="pc_mode_edit_order">Edit order</string>
     <string name="pc_mode_selected">Selected</string>
     <string name="pc_mode_not_selected">Not selected</string>

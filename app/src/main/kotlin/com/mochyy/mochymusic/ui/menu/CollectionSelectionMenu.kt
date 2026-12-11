@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.menu
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,7 +26,6 @@ import com.mochyy.mochymusic.db.CollectionSelection
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.ui.component.CreatePlaylistDialog
 import com.mochyy.mochymusic.ui.component.DefaultDialog
-import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.SheetIcon
@@ -44,7 +45,7 @@ internal fun PopupSheetState.showCollectionSelectionMenu(
     if (songs.isEmpty()) return
     var sheet: PopupSheetHandle? = null
     sheet = showWithHandle {
-        CollectionSelectionMenu(songs, navController, playlistId, entries, onClear) { sheet?.dismiss() }
+        CollectionSelectionMenu(songs, navController, playlistId, entries, onClear, onDismiss = { sheet?.dismiss() })
     }
 }
 
@@ -58,7 +59,6 @@ private fun CollectionSelectionMenu(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val menu = LocalMenuState.current
     val database = LocalDatabase.current
     val sync = LocalSyncUtils.current
     val operations = remember(database, sync) { CollectionSelection(database, sync) }
@@ -93,6 +93,7 @@ private fun CollectionSelectionMenu(
     }
 
     if (copying) {
+        androidx.activity.compose.BackHandler { if (!busy) copying = false }
         val model = hiltViewModel<PlaylistsViewModel>()
         val all = model.allPlaylists.collectAsState()
         val eligible = remember(all, playlistId) {
@@ -111,22 +112,29 @@ private fun CollectionSelectionMenu(
         return
     }
 
-    Text(count, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-    songs.singleOrNull()?.let { song ->
-        SheetOptionRow(title = stringResource(R.string.more_options), leading = { SheetIcon(R.drawable.podium_more) }, onClick = {
-            onDismiss()
-            menu.show {
-                SongMenu(
-                    originalSong = song, navController = navController,
-                    onDismiss = menu::dismiss,
-                )
-            }
-        })
+    val single = songs.singleOrNull()
+    if (single != null) {
+        SongMenu(
+            originalSong = single,
+            navController = navController,
+            onDismiss = onDismiss,
+            onAddToPlaylist = { copying = true },
+            collectionOptions = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SheetOptionRow(title = remove, leading = { SheetIcon(R.drawable.delete) }, enabled = !busy, onClick = { confirming = true })
+                    SheetOptionRow(title = stringResource(R.string.create_playlist), leading = { SheetIcon(R.drawable.podium_add) }, enabled = !busy, onClick = { creating = true })
+                }
+            },
+        )
+    } else {
+        Text(count, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SheetOptionRow(title = remove, leading = { SheetIcon(R.drawable.delete) }, enabled = !busy, onClick = { confirming = true })
+            SheetOptionRow(title = stringResource(R.string.add_to_playlist), leading = { SheetIcon(R.drawable.playlist_add) }, enabled = !busy, onClick = { copying = true })
+            SheetOptionRow(title = stringResource(R.string.create_playlist), leading = { SheetIcon(R.drawable.podium_add) }, enabled = !busy, onClick = { creating = true })
+            SheetOptionRow(title = stringResource(R.string.pc_mode_stop), leading = { SheetIcon(R.drawable.podium_close) }, enabled = !busy, onClick = ::finish)
+        }
     }
-    SheetOptionRow(title = remove, leading = { SheetIcon(R.drawable.delete) }, enabled = !busy, onClick = { confirming = true })
-    SheetOptionRow(title = stringResource(R.string.add_to_playlist), leading = { SheetIcon(R.drawable.playlist_add) }, enabled = !busy, onClick = { copying = true })
-    SheetOptionRow(title = stringResource(R.string.create_playlist), leading = { SheetIcon(R.drawable.podium_add) }, enabled = !busy, onClick = { creating = true })
-    SheetOptionRow(title = stringResource(R.string.pc_mode_stop), leading = { SheetIcon(R.drawable.podium_close) }, enabled = !busy, onClick = ::finish)
 
     if (confirming) {
         DefaultDialog(

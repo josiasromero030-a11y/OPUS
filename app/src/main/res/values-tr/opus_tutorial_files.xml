@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Modern modu açmak için kapatma düğmesine basın. Geri dönmek için alt çubukta “%1$s” seçeneğini seçin.</string>
     <string name="opus_guide_finish">OPUS\'u kullanmaya başlayın</string>
     <string name="opus_guide_preview">Deneyin</string>
+    <string name="opus_guide_demonstration">Gösterim</string>
     <string name="opus_guide_demo_track">Demo parça</string>
     <string name="opus_guide_demo_track_two">İkinci demo parça</string>
     <string name="opus_guide_demo_output">Demo ses çıkışı</string>

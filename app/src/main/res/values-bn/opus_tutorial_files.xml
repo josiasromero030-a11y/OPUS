@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">মডার্ন মোড খুলতে বন্ধ করার বোতামটি চাপুন। ফিরে যেতে নিচের বারে “%1$s” বেছে নিন।</string>
     <string name="opus_guide_finish">OPUS ব্যবহার শুরু করুন</string>
     <string name="opus_guide_preview">চেষ্টা করে দেখুন</string>
+    <string name="opus_guide_demonstration">প্রদর্শন</string>
     <string name="opus_guide_demo_track">ডেমো ট্র্যাক</string>
     <string name="opus_guide_demo_track_two">দ্বিতীয় ডেমো ট্র্যাক</string>
     <string name="opus_guide_demo_output">ডেমো অডিও আউটপুট</string>

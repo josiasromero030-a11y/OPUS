@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">ਮਾਡਰਨ ਮੋਡ ਖੋਲ੍ਹਣ ਲਈ ਬੰਦ ਕਰਨ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। ਵਾਪਸ ਜਾਣ ਲਈ ਹੇਠਲੀ ਪੱਟੀ ਵਿੱਚੋਂ “%1$s” ਚੁਣੋ।</string>
     <string name="opus_guide_finish">OPUS ਦੀ ਵਰਤੋਂ ਸ਼ੁਰੂ ਕਰੋ</string>
     <string name="opus_guide_preview">ਇਸਨੂੰ ਅਜ਼ਮਾਓ</string>
+    <string name="opus_guide_demonstration">ਪ੍ਰਦਰਸ਼ਨ</string>
     <string name="opus_guide_demo_track">ਡੈਮੋ ਟਰੈਕ</string>
     <string name="opus_guide_demo_track_two">ਦੂਜਾ ਡੈਮੋ ਟਰੈਕ</string>
     <string name="opus_guide_demo_output">ਡੈਮੋ ਆਡੀਓ ਆਉਟਪੁੱਟ</string>

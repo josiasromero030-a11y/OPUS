@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">മോഡേൺ മോഡ് തുറക്കാൻ ഓഫ് ബട്ടൺ അമർത്തുക. മടങ്ങാൻ താഴത്തെ ബാറിൽ “%1$s” തിരഞ്ഞെടുക്കുക.</string>
     <string name="opus_guide_finish">OPUS ഉപയോഗിച്ച് ആരംഭിക്കുക</string>
     <string name="opus_guide_preview">പരീക്ഷിച്ചു നോക്കൂ</string>
+    <string name="opus_guide_demonstration">പ്രദർശനം</string>
     <string name="opus_guide_demo_track">ഡെമോ ട്രാക്ക്</string>
     <string name="opus_guide_demo_track_two">രണ്ടാമത്തെ ഡെമോ ട്രാക്ക്</string>
     <string name="opus_guide_demo_output">ഡെമോ ഓഡിയോ ഔട്ട്പുട്ട്</string>

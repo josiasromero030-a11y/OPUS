@@ -92,8 +92,9 @@ internal class AppGraph(
     val online = OpusOnline(context, database, appScope, catalog, playlists, favorites)
     val collectionProvider = "opus"
     val unifiedFavorites = favoriteCollections(
-        online.accountKey, library.songs, favorites.favorites, { online.likedTracks },
-        { it.sourceId == OpusLocal },
+        online.accountKey, library.songs, favorites.tracks,
+        isLocal = { it.sourceId == OpusLocal },
+        isOnline = { it.sourceId == OpusCatalogueSource },
     ).stateIn<FavoriteCollection?>(appScope, SharingStarted.WhileSubscribed(5_000), null)
     val environments = OpusEnvironments()
     val playbackController = OpusVintagePlayback(connection, catalog, appScope)

@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Нажмите кнопку выключения, чтобы открыть современный режим. Чтобы вернуться, выберите «%1$s» на нижней панели.</string>
     <string name="opus_guide_finish">Начни использовать ОПУС</string>
     <string name="opus_guide_preview">Попробуйте это</string>
+    <string name="opus_guide_demonstration">Демонстрация</string>
     <string name="opus_guide_demo_track">Демо-трек</string>
     <string name="opus_guide_demo_track_two">Второй демо-трек</string>
     <string name="opus_guide_demo_output">Демонстрационный аудиовыход</string>

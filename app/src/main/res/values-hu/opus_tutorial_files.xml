@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">A Modern mód megnyitásához nyomja meg a kikapcsológombot. A visszatéréshez válassza a(z) „%1$s” elemet az alsó sávban.</string>
     <string name="opus_guide_finish">Kezdje el használni az OPUS-t</string>
     <string name="opus_guide_preview">Próbáld ki</string>
+    <string name="opus_guide_demonstration">Bemutató</string>
     <string name="opus_guide_demo_track">Demo pálya</string>
     <string name="opus_guide_demo_track_two">Második demo szám</string>
     <string name="opus_guide_demo_output">Demo audio kimenet</string>

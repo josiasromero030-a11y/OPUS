@@ -121,7 +121,7 @@ private enum class AppearanceRow { Finish, DeviceBody, VirtualDisplay, NowPlayin
 
 /** Settings ▸ Appearance: the body, and the display inside it. */
 @Composable
-fun AppearanceScreen(repository: DeviceSettingsRepository, onDeviceBody: () -> Unit, onVirtualDisplay: () -> Unit, onVolumeControl: () -> Unit = {}, onFinish: () -> Unit = {}, onLyrics: () -> Unit = {}, onPlayback: () -> Unit = {}, onStickers: (() -> Unit)? = null) {
+fun AppearanceScreen(repository: DeviceSettingsRepository, onDeviceBody: () -> Unit, onVirtualDisplay: () -> Unit, onVolumeControl: () -> Unit = {}, onFinish: () -> Unit = {}, onLyrics: () -> Unit = {}, onPlayback: () -> Unit = {}, onStickers: (() -> Unit)? = null, focusPlayback: Boolean = false) {
     val appearance by repository.appearance.collectAsStateWithLifecycle()
     val shell = !app.podium.core.designsystem.component.LocalModernInterface.current
     val opaque by repository.shellReduceTransparency.collectAsStateWithLifecycle()
@@ -132,6 +132,10 @@ fun AppearanceScreen(repository: DeviceSettingsRepository, onDeviceBody: () -> U
         else it !in listOf(AppearanceRow.Transparency, AppearanceRow.NowPlaying, AppearanceRow.Lyrics, AppearanceRow.Stickers)
     }
     val focus = rememberFocusListState("appearance")
+    if (focusPlayback) {
+        val playback = rows.indexOf(AppearanceRow.NowPlaying)
+        LaunchedEffect(focus, playback) { focus.focus(playback) }
+    }
     val canvas = PodiumTheme.colors.canvas
     val finishColor = appearance.palette(PodiumTheme.colors.isDark).bodyTop
     val activate: (Int) -> Unit = { index ->

@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">ចុចប៊ូតុងបិទ ដើម្បីបើករបៀបទំនើប។ ដើម្បីត្រឡប់វិញ សូមជ្រើស «%1$s» នៅលើរបារខាងក្រោម។</string>
     <string name="opus_guide_finish">ចាប់ផ្តើមប្រើ OPUS</string>
     <string name="opus_guide_preview">សាកល្បង</string>
+    <string name="opus_guide_demonstration">ការបង្ហាញ</string>
     <string name="opus_guide_demo_track">បទបង្ហាញ</string>
     <string name="opus_guide_demo_track_two">បទបង្ហាញសាកល្បងទីពីរ</string>
     <string name="opus_guide_demo_output">លទ្ធផលអូឌីយ៉ូសាកល្បង</string>

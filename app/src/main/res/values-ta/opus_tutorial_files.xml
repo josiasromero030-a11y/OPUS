@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">நவீனப் பயன்முறையைத் திறக்க அணைக்கும் பொத்தானை அழுத்தவும். திரும்பிச் செல்ல, கீழ்ப் பட்டியில் “%1$s” என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="opus_guide_finish">OPUS ஐப் பயன்படுத்தத் தொடங்குங்கள்</string>
     <string name="opus_guide_preview">முயற்சிக்கவும்</string>
+    <string name="opus_guide_demonstration">செயல்விளக்கம்</string>
     <string name="opus_guide_demo_track">டெமோ டிராக்</string>
     <string name="opus_guide_demo_track_two">இரண்டாவது டெமோ டிராக்</string>
     <string name="opus_guide_demo_output">டெமோ ஆடியோ வெளியீடு</string>

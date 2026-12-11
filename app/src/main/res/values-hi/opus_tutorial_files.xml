@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">मॉडर्न मोड खोलने के लिए बंद करने वाला बटन दबाएँ। वापस जाने के लिए नीचे की पट्टी में “%1$s” चुनें।</string>
     <string name="opus_guide_finish">ओपस का उपयोग प्रारंभ करें</string>
     <string name="opus_guide_preview">इसे अजमाएं</string>
+    <string name="opus_guide_demonstration">प्रदर्शन</string>
     <string name="opus_guide_demo_track">डेमो ट्रैक</string>
     <string name="opus_guide_demo_track_two">दूसरा डेमो ट्रैक</string>
     <string name="opus_guide_demo_output">डेमो ऑडियो आउटपुट</string>

@@ -36,6 +36,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -53,6 +57,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.podium.core.designsystem.artwork.ArtworkImage
 import app.podium.core.designsystem.component.DetailHeader
 import app.podium.core.designsystem.component.FocusList
+import app.podium.core.designsystem.component.KeyboardAction
+import app.podium.core.designsystem.component.KeyboardAwayOnLeave
+import app.podium.core.designsystem.component.PaperTextField
 import app.podium.core.designsystem.component.ListInputEffect
 import app.podium.core.designsystem.component.LoadingScreen
 import app.podium.core.designsystem.component.LocalMiniatureFocusKey
@@ -76,6 +83,8 @@ import app.podium.player.api.CollectionControls
 import app.podium.core.model.AlbumId
 import app.podium.core.model.ArtistId
 import app.podium.core.model.Track
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.db.matchesCollectionQuery
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -146,18 +155,26 @@ internal fun noMusic(repository: LibraryRepository): String {
 @Composable
 internal fun songMenu(onPlayNext: (Track) -> Unit, onAddToQueue: (Track) -> Unit, more: List<MenuAction> = emptyList(),
     trackActions: (Track) -> List<MenuAction> = { emptyList() }): (Track) -> Unit {
+    val show = nativeSongMenu(onPlayNext, onAddToQueue, more, trackActions, includePicker = true)
+    return { track -> show(track, emptyList()) }
+}
+
+@Composable
+private fun nativeSongMenu(onPlayNext: (Track) -> Unit, onAddToQueue: (Track) -> Unit, more: List<MenuAction> = emptyList(),
+    trackActions: (Track) -> List<MenuAction> = { emptyList() }, includePicker: Boolean = true): (Track, List<MenuAction>) -> Unit {
     val overlay = LocalOverlayHost.current
     val picker = LocalPlaylistPicker.current
-    return { track ->
+    return { track, extra ->
         overlay.show(
             MenuSpec(
                 track.title,
                 buildList {
                     add(MenuAction("Play next") { onPlayNext(track) })
                     add(MenuAction("Add to Up Next") { onAddToQueue(track) })
-                    if (picker != null) add(MenuAction("Add to playlist") { picker.show(overlay, listOf(track.id)) })
+                    if (includePicker && picker != null) add(MenuAction("Add to playlist") { picker.show(overlay, listOf(track.id)) })
                     addAll(more)
                     addAll(trackActions(track))
+                    addAll(extra)
                 },
              localizeTitle = false),
         )
@@ -340,7 +357,19 @@ fun ArtistScreen(repository: LibraryRepository, artistId: ArtistId, onOpenAlbum:
     }
 }
 
-/** The existing favorites order within each source, with collection controls above the tracks. */
+private sealed interface FavoritesRow {
+    val key: String
+
+    enum class Command : FavoritesRow {
+        Play, Shuffle, Search, Clear, Select, NoResults;
+        override val key get() = name
+    }
+
+    data class Song(val track: Track) : FavoritesRow {
+        override val key get() = "song:${track.id.value}"
+    }
+}
+
 @Composable
 internal fun FavoritesScreen(
     songs: List<Track>,
@@ -350,73 +379,159 @@ internal fun FavoritesScreen(
     onPlayNext: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
     onUnlike: (Track) -> Unit,
-    showSourceOptions: (Track) -> Boolean,
+    showSourceOptions: (Track, List<MenuAction>?) -> Boolean,
     unavailableLabel: (Track) -> String,
     playlists: PlaylistRepository,
     selectionOperations: com.mochyy.mochymusic.db.CollectionSelection,
     onRemoveSelection: suspend (List<Track>) -> Int,
-    onCreateWithSelection: (List<app.podium.core.model.TrackId>) -> Unit,
+    onCreateWithSelection: (List<app.podium.core.model.TrackId>, VintageSelectionResume) -> Unit,
+    restoredSelection: VintageSelectionResume?,
+    onSelectionRestored: () -> Unit,
     selectionAccount: String,
 ) {
     val title = uiText("Favorites")
     var selecting by remember(selectionAccount) { mutableStateOf(false) }
-    val focus = rememberFocusListState("favorites")
+    var searching by remember(selectionAccount) { mutableStateOf(false) }
+    var query by remember(selectionAccount) { mutableStateOf("") }
+    var marked by remember(selectionAccount) { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(restoredSelection) {
+        if (restoredSelection != null) {
+            query = restoredSelection.query.orEmpty()
+            searching = restoredSelection.query != null
+            marked = restoredSelection.entryIds
+            selecting = true
+            onSelectionRestored()
+        }
+    }
+
+    val visible = remember(songs, query) {
+        if (query.isEmpty()) songs else songs.filter { track ->
+            matchesCollectionQuery(query, track.title, track.artists.asSequence().map { it.name })
+        }
+    }
+    val visiblePlayable = remember(visible, playable, query) {
+        if (query.isEmpty()) playable else {
+            val visibleIds = visible.mapTo(HashSet()) { it.id }
+            playable.filter { it.id in visibleIds }
+        }
+    }
+    val indexes = remember(visiblePlayable) { visiblePlayable.mapIndexed { index, track -> track.id to index }.toMap() }
+    val focus = rememberFocusListState("favorites:$selectionAccount")
     val menu = songMenu(onPlayNext, onAddToQueue, trackActions = { track ->
         listOf(MenuAction("Remove from favorites") { onUnlike(track) })
     })
-    val selectedTrackMenu = songMenu(onPlayNext, onAddToQueue)
-    val indexes = remember(playable) { playable.mapIndexed { index, track -> track.id to index }.toMap() }
-    val lead = if (playable.isEmpty()) 0 else 2
+    val selectedTrackMenu = nativeSongMenu(onPlayNext, onAddToQueue, includePicker = false)
     if (selecting) {
         VintageCollectionSelection(
-            collectionTitle = title, playlistId = null, entries = songs,
-            keyOf = { it.id }, songOf = { it },
+            collectionTitle = title, playlistId = null, entries = visible,
+            keyOf = { it.id.value }, songOf = { it },
             playlists = playlists, operations = selectionOperations,
             onRemove = onRemoveSelection,
-            onIndividual = { if (!showSourceOptions(it)) selectedTrackMenu(it) },
-            onCreate = onCreateWithSelection,
-            onClose = { selecting = false },
+            onIndividual = { track, actions ->
+                if (!showSourceOptions(track, actions)) selectedTrackMenu(track, actions)
+            },
+            checked = marked,
+            onCheckedChange = { marked = it },
+            onCreate = { tracks, entries ->
+                onCreateWithSelection(tracks, VintageSelectionResume(entries, query.takeIf { searching }))
+            },
+            onClose = {
+                selecting = false
+                marked = emptySet()
+            },
         )
         return
     }
+    if (songs.isEmpty() && !searching) {
+        if (loading) LoadingScreen()
+        else EmptyState(PodiumSymbol.Favorite, "No favorites yet", "On Now Playing, choose the heart or More to add a song.")
+        return
+    }
+
+    val searchFocus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    var requestSearch by remember { mutableStateOf(false) }
+    if (searching) KeyboardAwayOnLeave()
+
+    val rows = remember(visible, visiblePlayable.isNotEmpty(), searching) {
+        buildList {
+            if (visiblePlayable.isNotEmpty()) {
+                add(FavoritesRow.Command.Play)
+                add(FavoritesRow.Command.Shuffle)
+            }
+            add(FavoritesRow.Command.Search)
+            if (searching) add(FavoritesRow.Command.Clear)
+            if (visible.isEmpty()) add(FavoritesRow.Command.NoResults)
+            else {
+                add(FavoritesRow.Command.Select)
+                visible.mapTo(this) { FavoritesRow.Song(it) }
+            }
+        }
+    }
     val activate: (Int) -> Unit = { index ->
-        when {
-            lead > 0 && index == 0 -> controls.playOrPause(playable, title)
-            lead > 0 && index == 1 -> controls.toggleShuffle()
-            index == lead -> selecting = true
-            else -> songs.getOrNull(index - lead - 1)?.id?.let(indexes::get)?.let { controls.selectTrack(playable, it, title) }
+        when (val row = rows.getOrNull(index)) {
+            FavoritesRow.Command.Play -> controls.playOrPause(visiblePlayable, title)
+            FavoritesRow.Command.Shuffle -> controls.toggleShuffle()
+            FavoritesRow.Command.Search -> {
+                searching = true
+                requestSearch = true
+            }
+            FavoritesRow.Command.Clear -> {
+                focusManager.clearFocus(force = true)
+                keyboard?.hide()
+                query = ""
+                searching = false
+            }
+            FavoritesRow.Command.Select -> selecting = true
+            is FavoritesRow.Song -> indexes[row.track.id]?.let { controls.selectTrack(visiblePlayable, it, title) }
+            FavoritesRow.Command.NoResults, null -> Unit
         }
     }
     val longPress: (Int) -> Unit = { index ->
-        songs.getOrNull(index - lead - 1)?.let { if (!showSourceOptions(it)) menu(it) }
+        (rows.getOrNull(index) as? FavoritesRow.Song)?.track?.let { if (!showSourceOptions(it, null)) menu(it) }
     }
     ListInputEffect(focus, onActivate = activate, onLongPress = longPress)
-    when {
-        loading && songs.isEmpty() -> LoadingScreen()
-        songs.isEmpty() -> EmptyState(PodiumSymbol.Favorite, "No favorites yet", "On Now Playing, choose the heart or More to add a song.")
-        else -> FocusList(
-            items = (0 until songs.size + lead + 1).toList(),
-            state = focus,
-            key = { index -> if (index <= lead) "control:$index" else songs[index - lead - 1].id.value },
-            contentPadding = LocalScreenInsets.current.listPadding(),
-            onActivate = activate,
-            onLongPress = longPress,
-            preview = { index -> MenuPreview.Artwork(listOfNotNull(songs.getOrNull(index - lead - 1)?.artwork?.uri)) },
-            modifier = Modifier.fillMaxSize(),
-        ) { index, _, focused ->
-            when {
-                lead > 0 && index == 0 -> MenuRow(if (controls.playing) "Pause" else "Play", focused,
-                    showChevron = false, leading = if (controls.playing) PodiumSymbol.Pause else PodiumSymbol.Play)
-                lead > 0 && index == 1 -> MenuRow("Shuffle", focused, showChevron = false, leading = PodiumSymbol.Shuffle,
-                    value = uiText(if (controls.shuffled) "On" else "Off"))
-                index == lead -> MenuRow(
-                    androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.pc_mode_select),
-                    focused, localizeLabel = false,
-                )
-                else -> songs[index - lead - 1].let { track ->
-                    TrackRow(track.title, track.artistDisplay, focused, track.artwork?.uri, trailing = formatDuration(track.durationMs),
-                        note = if (track.id in indexes) null else unavailableLabel(track))
-                }
+    FocusList(
+        items = rows,
+        state = focus,
+        key = FavoritesRow::key,
+        contentPadding = LocalScreenInsets.current.listPadding(),
+        onActivate = activate,
+        onLongPress = longPress,
+        focusable = { it != FavoritesRow.Command.NoResults },
+        preview = { row -> MenuPreview.Artwork(listOfNotNull((row as? FavoritesRow.Song)?.track?.artwork?.uri)) },
+        modifier = Modifier.fillMaxSize(),
+    ) { row, _, focused ->
+        when (row) {
+            FavoritesRow.Command.Play -> MenuRow(if (controls.playing) "Pause" else "Play", focused,
+                showChevron = false, leading = if (controls.playing) PodiumSymbol.Pause else PodiumSymbol.Play)
+            FavoritesRow.Command.Shuffle -> MenuRow("Shuffle", focused, showChevron = false, leading = PodiumSymbol.Shuffle,
+                value = uiText(if (controls.shuffled) "On" else "Off"))
+            FavoritesRow.Command.Search -> {
+                val label = stringResource(R.string.search)
+                if (searching) {
+                    PaperTextField(query, { query = it }, searchFocus, { focusManager.clearFocus() },
+                        placeholder = label, description = label, action = KeyboardAction.SEARCH)
+                    LaunchedEffect(requestSearch) {
+                        if (requestSearch) {
+                            searchFocus.requestFocus()
+                            keyboard?.show()
+                            requestSearch = false
+                        }
+                    }
+                } else MenuRow(label, focused, leading = PodiumSymbol.Search, localizeLabel = false)
+            }
+            FavoritesRow.Command.Clear -> MenuRow(
+                stringResource(R.string.settings_clear_search), focused, showChevron = false, localizeLabel = false,
+            )
+            FavoritesRow.Command.Select -> MenuRow(stringResource(R.string.pc_mode_select), focused, localizeLabel = false)
+            FavoritesRow.Command.NoResults -> MenuRow(
+                stringResource(R.string.no_results_found), focused, enabled = false, showChevron = false, localizeLabel = false,
+            )
+            is FavoritesRow.Song -> row.track.let { track ->
+                TrackRow(track.title, track.artistDisplay, focused, track.artwork?.uri, trailing = formatDuration(track.durationMs),
+                    note = if (track.id in indexes) null else unavailableLabel(track))
             }
         }
     }

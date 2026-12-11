@@ -144,7 +144,9 @@ internal fun PlaylistScreen(
     onRename: (currentName: String) -> Unit,
     onDeleted: () -> Unit,
     selectionOperations: com.mochyy.mochymusic.db.CollectionSelection,
-    onCreateWithSelection: (List<TrackId>) -> Unit,
+    onCreateWithSelection: (List<TrackId>, VintageSelectionResume) -> Unit,
+    restoredSelection: VintageSelectionResume?,
+    onSelectionRestored: () -> Unit,
     controls: CollectionControls? = null,
 ) {
     val loaded = rememberLoaded(repository, playlistId) { repository.playlist(playlistId) }
@@ -163,6 +165,14 @@ internal fun PlaylistScreen(
     var moving by remember { mutableStateOf<Long?>(null) }
     var moveTo by remember { mutableIntStateOf(0) }
     var selecting by remember(playlistId) { mutableStateOf(false) }
+    var marked by remember(playlistId) { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(restoredSelection, editable) {
+        if (restoredSelection != null && editable) {
+            marked = restoredSelection.entryIds
+            selecting = true
+            onSelectionRestored()
+        }
+    }
     val entries = moving?.let { placed.moved(it, moveTo) } ?: placed
     val tracks = entries.map { it.track }
     val playable = tracks.filter { it.availability !is Availability.Unavailable }
@@ -218,50 +228,54 @@ internal fun PlaylistScreen(
             PlaylistRow.Header, null -> Unit
         }
     }
-    val longPress: (Int) -> Unit = { i ->
-        (rows.getOrNull(i) as? PlaylistRow.Song)?.let { row ->
-            val track = row.entry.track
-            overlay.show(
-                MenuSpec(
-                    track.title,
-                    buildList {
-                        if (editable) {
-                            add(
-                                MenuAction("Move", enabled = entries.size > 1) {
-                                    // Picked up (D-105).
-                                    haptics.dragStart()
-                                    selecting = false
-                                    moving = row.entry.entryId
-                                    moveTo = row.index
-                                },
-                            )
-                            if (!selecting) add(
-                                MenuAction("Remove from playlist") {
-                                    placed = latest.filterNot { it.entryId == row.entry.entryId }
-                                    repository.remove(playlistId, row.entry.entryId)
-                                },
-                            )
-                        }
-                        add(MenuAction("Play next") { onPlayNext(track) })
-                        add(MenuAction("Add to Up Next") { onAddToQueue(track) })
-                        if (picker != null) add(MenuAction("Add to playlist") { picker.show(overlay, listOf(track.id)) })
-                    },
-                 localizeTitle = false),
-            )
-        }
+    fun showSongOptions(row: PlaylistRow.Song, selectionActions: List<MenuAction>? = null) {
+        val track = row.entry.track
+        overlay.show(
+            MenuSpec(
+                track.title,
+                buildList {
+                    if (editable) {
+                        add(MenuAction("Move", enabled = entries.size > 1) {
+                            haptics.dragStart()
+                            selecting = false
+                            marked = emptySet()
+                            moving = row.entry.entryId
+                            moveTo = row.index
+                        })
+                        if (selectionActions == null) add(
+                            MenuAction("Remove from playlist") {
+                                placed = latest.filterNot { it.entryId == row.entry.entryId }
+                                repository.remove(playlistId, row.entry.entryId)
+                            },
+                        )
+                    }
+                    add(MenuAction("Play next") { onPlayNext(track) })
+                    add(MenuAction("Add to Up Next") { onAddToQueue(track) })
+                    if (selectionActions != null) addAll(selectionActions)
+                    else if (picker != null) add(MenuAction("Add to playlist") { picker.show(overlay, listOf(track.id)) })
+                },
+                localizeTitle = false,
+            ),
+        )
     }
+    val longPress: (Int) -> Unit = { i -> (rows.getOrNull(i) as? PlaylistRow.Song)?.let { showSongOptions(it) } }
     if (selecting && editable) {
         VintageCollectionSelection(
             collectionTitle = title, playlistId = playlistId, entries = stored,
-            keyOf = { it.entryId }, songOf = { it.track },
+            keyOf = { it.entryId.toString() }, songOf = { it.track },
             playlists = repository, operations = selectionOperations,
             onRemove = { chosen -> selectionOperations.removeFromPlaylist(playlistId, chosen.mapTo(HashSet()) { it.entryId }) },
-            onIndividual = { entry ->
-                val position = rows.indexOfFirst { it is PlaylistRow.Song && it.entry.entryId == entry.entryId }
-                longPress(position)
+            onIndividual = { entry, actions ->
+                val index = entries.indexOfFirst { it.entryId == entry.entryId }
+                if (index >= 0) showSongOptions(PlaylistRow.Song(entry, index), actions)
             },
-            onCreate = onCreateWithSelection,
-            onClose = { selecting = false },
+            checked = marked,
+            onCheckedChange = { marked = it },
+            onCreate = { tracks, entries -> onCreateWithSelection(tracks, VintageSelectionResume(entries)) },
+            onClose = {
+                selecting = false
+                marked = emptySet()
+            },
         )
         return
     }

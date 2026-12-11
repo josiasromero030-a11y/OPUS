@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Paspauskite išjungimo mygtuką, kad atidarytumėte šiuolaikinį režimą. Norėdami grįžti, apatinėje juostoje pasirinkite „%1$s“.</string>
     <string name="opus_guide_finish">Pradėkite naudotis OPUS</string>
     <string name="opus_guide_preview">Išbandykite</string>
+    <string name="opus_guide_demonstration">Demonstracija</string>
     <string name="opus_guide_demo_track">Demo takelis</string>
     <string name="opus_guide_demo_track_two">Antras demonstracinis takelis</string>
     <string name="opus_guide_demo_output">Demo garso išvestis</string>

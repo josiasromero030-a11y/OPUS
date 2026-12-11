@@ -24,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -116,18 +117,29 @@ internal enum class GuidePage(val title: Int) {
     DISCOVER(R.string.opus_vintage_discover),
     LIBRARY(R.string.opus_vintage_library),
     SETTINGS(R.string.settings),
+    CUSTOMIZATION(R.string.opus_vintage_customization),
+    PLAYBACK_DESIGN(R.string.pc_hero_now_playing),
 }
 
 internal class GuidePractice(
     val step: GuideStep,
     tracks: List<NowPlayingItem>,
+    private val practicing: Boolean,
     private val onPassed: (GuideStep) -> Unit,
 ) {
     val router = InputRouter()
     val player = GuidePlayer(tracks)
     val volume = GuideVolume()
     val overlay = OverlayHost()
-    var page by mutableStateOf(GuidePage.LIBRARY.takeIf { step == GuideStep.MENU })
+    private fun initialPage() = when {
+        step == GuideStep.MENU -> GuidePage.LIBRARY
+        step == GuideStep.DESIGN && practicing -> GuidePage.PLAYBACK_DESIGN
+        step == GuideStep.DESIGN -> GuidePage.SETTINGS
+        else -> null
+    }
+    var page by mutableStateOf(initialPage())
+    var demoRevision by mutableStateOf(0)
+        private set
     var playerOpen by mutableStateOf(false)
     var devices by mutableStateOf(false)
     var displayOff by mutableStateOf(false)
@@ -143,6 +155,22 @@ internal class GuidePractice(
     private var shortcutsTurned = false
     private var raisedVolume = false
     private var sawDevices = false
+
+    fun resetDemo() {
+        page = initialPage()
+        playerOpen = false
+        devices = false
+        displayOff = false
+        designLayout = null
+        designSpectrum = null
+        showDesignResult = false
+        modernPreview = false
+        scan = 0
+        overlay.dismiss()
+        player.resetDemo()
+        volume.set(.4f)
+        demoRevision++
+    }
 
     fun input(input: PodiumInput) {
         val oldPage = page
@@ -250,7 +278,7 @@ internal fun rememberGuidePractice(guide: GuideState, step: GuideStep?): GuidePr
                     durationMs = 180_000, indexInQueue = index, queueSize = names.size,
                     servedByDisplayName = null, resolutionPath = null,
                 )
-            }, onPassed = guide::pass)
+            }, practicing = practicing, onPassed = { completed -> if (practicing) guide.pass(completed) })
         }
     }
 }
@@ -273,9 +301,10 @@ internal fun GuideDisplay(
     online: OnlineRepository,
     settings: DeviceSettingsRepository,
     inSpace: Boolean,
+    gesture: GuideGesture,
 ) {
     val step = practice.step
-    LaunchedEffect(practice.scan) {
+    LaunchedEffect(practice, practice.scan) {
         val direction = practice.scan
         if (direction == 0) return@LaunchedEffect
         while (true) {
@@ -286,6 +315,7 @@ internal fun GuideDisplay(
     val title = stringResource(R.string.opus_guide_title)
     BackHandler(enabled = !inSpace) {
         when {
+            guide.phase != LessonPhase.Practice -> guide.back()
             practice.displayOff -> practice.displayOff = false
             practice.overlay.menu != null -> practice.overlay.dismiss()
             practice.page != null -> practice.page = null
@@ -295,7 +325,7 @@ internal fun GuideDisplay(
         }
     }
     val immersive = remember(practice) { ImmersiveHost() }
-    val tray = remember(practice) { NostalgicTraySession(initiallyShown = step == GuideStep.CONTEXT) }
+    val tray = remember(practice, practice.demoRevision) { NostalgicTraySession(initiallyShown = step == GuideStep.CONTEXT) }
     val chrome = remember(practice) { PlaybackChrome() }
     CompositionLocalProvider(
         LocalInputRouter provides practice.router,
@@ -304,19 +334,18 @@ internal fun GuideDisplay(
         LocalNostalgicTraySession provides tray,
         LocalPlaybackChrome provides chrome,
     ) {
-        if (practice.displayOff) {
-            val label = stringResource(R.string.opus_guide_display_off)
-            Box(Modifier.fillMaxSize().background(Color.Black).semantics { contentDescription = label })
-            return@CompositionLocalProvider
-        }
         val player = practice.playerOpen || step == GuideStep.PLAY || step == GuideStep.CONTEXT ||
             (step == GuideStep.DESIGN && practice.showDesignResult)
-        val design = step == GuideStep.DESIGN && !practice.showDesignResult
-        val menu = !player && !design && !practice.devices && !practice.modernPreview &&
+        val designPractice = step == GuideStep.DESIGN && guide.phase == LessonPhase.Practice && practice.page == GuidePage.PLAYBACK_DESIGN
+        val menu = !player && !designPractice && !practice.devices && !practice.modernPreview &&
             step != GuideStep.STICKERS && step.isCheckpoint
-        val practiceSettings = remember(practice, settings) { object : DeviceSettingsRepository by settings {
+        val practiceSettings = remember(practice, practice.demoRevision, settings) { object : DeviceSettingsRepository by settings {
             override val shellPlaybackLayout = MutableStateFlow(settings.shellPlaybackLayout.value)
             override val nostalgicNowPlaying = MutableStateFlow(settings.nostalgicNowPlaying.value)
+            override val shellReduceTransparency = MutableStateFlow(settings.shellReduceTransparency.value)
+
+            override fun setShellReduceTransparency(value: Boolean) { shellReduceTransparency.value = value }
+            override fun resetFinish() = Unit
 
             override fun setShellPlaybackLayout(value: ShellPlaybackLayout) {
                 if (shellPlaybackLayout.value == value) return
@@ -370,89 +399,106 @@ internal fun GuideDisplay(
                         }
                     }
                 ) {
-                    Column(Modifier.fillMaxSize()) {
-                        if (player || menu || practice.devices) {
-                            CompositionLocalProvider(LocalPodiumColors provides presentation.colors, LocalAlbumTone provides presentation.tone) {
-                                ScreenHeader(
-                                    title = when {
-                                        player -> stringResource(R.string.pc_hero_now_playing)
-                                        practice.devices -> stringResource(R.string.opus_guide_volume)
-                                        page == GuidePage.FAVORITES -> uiText("Favorites")
-                                        else -> stringResource(page?.title ?: R.string.home)
-                                    },
-                                    canGoBack = step != GuideStep.MENU && (page != null || practice.playerOpen || practice.devices),
-                                    onBack = { practice.input(PodiumInput.Press(WheelButton.MENU)) },
-                                    playing = null,
-                                    centeredTitle = player,
-                                    titleOpacity = { if (player) chrome.titleOpacity() else 1f },
-                                )
-                            }
-                        }
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
-                            when {
-                                player -> {
-                                    val normalLayout by settings.shellPlaybackLayout.collectAsStateWithLifecycle()
-                                    val spectrum by settings.nostalgicNowPlaying.collectAsStateWithLifecycle()
-                                    val effects by settings.effects.collectAsStateWithLifecycle()
-                                    presentation.field?.let { NowPlayingBackdrop(it, Modifier.fillMaxSize()) }
-                                    CompositionLocalProvider(
-                                        LocalPodiumColors provides presentation.colors,
-                                        LocalAlbumTone provides presentation.tone,
-                                        LocalShellPlaybackSurface provides presentation.backdrop,
-                                    ) {
-                                        NowPlayingScreen(
-                                            controller = practice.player,
-                                            volume = practice.volume,
-                                            favorites = practice.player,
-                                            onUpNext = {},
-                                            nostalgic = step == GuideStep.CONTEXT || (practice.designSpectrum ?: spectrum),
-                                            displayLayout = practice.designLayout ?: normalLayout,
-                                            equalizer = effects.equalizer,
-                                            onActionsRevealed = practice::revealedShortcuts,
-                                            onActionPerformed = practice::choseShortcut,
-                                        )
-                                    }
-                                }
-                                practice.devices -> AudioDevicesScreen(
-                                    output = AudioOutputState(AudioRoute.SPEAKER, false, stringResource(R.string.opus_guide_demo_output)),
-                                    devices = emptyList(), pending = null, error = null, onSelect = {}, onMore = {},
-                                )
-                                design -> app.podium.feature.settings.ShellPlaybackSettings(practiceSettings)
-                                step == GuideStep.INTERFACES && practice.modernPreview -> Column(
-                                    Modifier.fillMaxSize().padding(vertical = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center,
-                                ) {
-                                    PodiumText(stringResource(R.string.home), PodiumTheme.type.row, PodiumTheme.colors.labelPrimary)
-                                    AppNavigationBar(
-                                        navigationItems = listOf(Screens.Home, Screens.Search, Screens.Library, Screens.Vintage),
-                                        currentRoute = Screens.Home.route,
-                                        selectedTabRoute = Screens.Vintage.route,
-                                        onItemClick = { _, _ -> },
-                                        obscured = { true },
+                    if (practice.displayOff) {
+                        val label = stringResource(R.string.opus_guide_display_off)
+                        Box(Modifier.fillMaxSize().background(Color.Black).semantics { contentDescription = label })
+                    } else key(practice, practice.demoRevision) {
+                        Column(Modifier.fillMaxSize()) {
+                            if (player || menu || practice.devices) {
+                                CompositionLocalProvider(LocalPodiumColors provides presentation.colors, LocalAlbumTone provides presentation.tone) {
+                                    ScreenHeader(
+                                        title = when {
+                                            player -> stringResource(R.string.pc_hero_now_playing)
+                                            practice.devices -> stringResource(R.string.opus_guide_volume)
+                                            page == GuidePage.FAVORITES -> uiText("Favorites")
+                                            else -> stringResource(page?.title ?: R.string.home)
+                                        },
+                                        canGoBack = step != GuideStep.MENU && (page != null || practice.playerOpen || practice.devices),
+                                        onBack = { practice.input(PodiumInput.Press(WheelButton.MENU)) },
+                                        playing = null,
+                                        centeredTitle = player,
+                                        titleOpacity = { if (player) chrome.titleOpacity() else 1f },
                                     )
                                 }
-                                step == GuideStep.STICKERS -> Unit
-                                page == GuidePage.LIBRARY -> MusicScreen(library, {}, {}, {}, {}, {}, {})
-                                page == GuidePage.FAVORITES -> EmptyState(
-                                    PodiumSymbol.Favorite, "No favorites yet", "On Now Playing, choose the heart or More to add a song.",
-                                )
-                                page == GuidePage.DISCOVER -> OnlineMenuScreen(online, onSignIn = {}, navigate = {})
-                                page == GuidePage.SETTINGS -> ShellSettingsRoot(onGroup = {}, onAppearance = {})
-                                step.isCheckpoint -> HomeScreen(
-                                    repository = library, nowPlayingArtwork = preview.item?.artworkUri,
-                                    onMusic = { practice.page = GuidePage.LIBRARY },
-                                    onNowPlaying = { if (step != GuideStep.INTERFACES) practice.playerOpen = true },
-                                    onSettings = { practice.page = GuidePage.SETTINGS },
-                                    onOnline = { practice.page = GuidePage.DISCOVER },
-                                    onFavorites = { practice.page = GuidePage.FAVORITES },
-                                )
                             }
+                            Box(Modifier.weight(1f).fillMaxWidth()) {
+                                when {
+                                    player -> {
+                                        val normalLayout by settings.shellPlaybackLayout.collectAsStateWithLifecycle()
+                                        val spectrum by settings.nostalgicNowPlaying.collectAsStateWithLifecycle()
+                                        val effects by settings.effects.collectAsStateWithLifecycle()
+                                        presentation.field?.let { NowPlayingBackdrop(it, Modifier.fillMaxSize()) }
+                                        CompositionLocalProvider(
+                                            LocalPodiumColors provides presentation.colors,
+                                            LocalAlbumTone provides presentation.tone,
+                                            LocalShellPlaybackSurface provides presentation.backdrop,
+                                        ) {
+                                            NowPlayingScreen(
+                                                controller = practice.player,
+                                                volume = practice.volume,
+                                                favorites = practice.player,
+                                                onUpNext = {},
+                                                nostalgic = step == GuideStep.CONTEXT || (practice.designSpectrum ?: spectrum),
+                                                displayLayout = practice.designLayout ?: normalLayout,
+                                                equalizer = effects.equalizer,
+                                                onActionsRevealed = practice::revealedShortcuts,
+                                                onActionPerformed = practice::choseShortcut,
+                                            )
+                                        }
+                                    }
+                                    practice.devices -> AudioDevicesScreen(
+                                        output = AudioOutputState(AudioRoute.SPEAKER, false, stringResource(R.string.opus_guide_demo_output)),
+                                        devices = emptyList(), pending = null, error = null, onSelect = {}, onMore = {},
+                                    )
+                                    page == GuidePage.PLAYBACK_DESIGN -> app.podium.feature.settings.ShellPlaybackSettings(practiceSettings)
+                                    step == GuideStep.INTERFACES && practice.modernPreview -> Column(
+                                        Modifier.fillMaxSize().padding(vertical = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        PodiumText(stringResource(R.string.home), PodiumTheme.type.row, PodiumTheme.colors.labelPrimary)
+                                        AppNavigationBar(
+                                            navigationItems = listOf(Screens.Home, Screens.Search, Screens.Library, Screens.Vintage),
+                                            currentRoute = Screens.Home.route,
+                                            selectedTabRoute = Screens.Home.route,
+                                            onItemClick = { _, _ -> },
+                                            modifier = Modifier.guideContact(gesture, GuideContact.VintageTab),
+                                            obscured = { true },
+                                        )
+                                    }
+                                    step == GuideStep.STICKERS -> Unit
+                                    page == GuidePage.LIBRARY -> MusicScreen(library, {}, {}, {}, {}, {}, {})
+                                    page == GuidePage.FAVORITES -> EmptyState(
+                                        PodiumSymbol.Favorite, "No favorites yet", "On Now Playing, choose the heart or More to add a song.",
+                                    )
+                                    page == GuidePage.DISCOVER -> OnlineMenuScreen(online, onSignIn = {}, navigate = {})
+                                    page == GuidePage.SETTINGS -> ShellSettingsRoot(
+                                        onGroup = {},
+                                        onAppearance = { if (step == GuideStep.DESIGN) practice.page = GuidePage.CUSTOMIZATION },
+                                    )
+                                    page == GuidePage.CUSTOMIZATION -> app.podium.feature.settings.AppearanceScreen(
+                                        repository = practiceSettings,
+                                        onDeviceBody = {},
+                                        onVirtualDisplay = {},
+                                        onPlayback = { practice.page = GuidePage.PLAYBACK_DESIGN },
+                                        onStickers = {},
+                                        focusPlayback = true,
+                                    )
+                                    step.isCheckpoint -> HomeScreen(
+                                        repository = library, nowPlayingArtwork = preview.item?.artworkUri,
+                                        onMusic = { practice.page = GuidePage.LIBRARY },
+                                        onNowPlaying = { if (step != GuideStep.INTERFACES) practice.playerOpen = true },
+                                        onSettings = { practice.page = GuidePage.SETTINGS },
+                                        onOnline = { practice.page = GuidePage.DISCOVER },
+                                        onFavorites = { practice.page = GuidePage.FAVORITES },
+                                    )
+                                }
+                            }
+                            if (menu) VintageMiniPlayer(preview, practice.player) { practice.playerOpen = true }
                         }
-                        if (menu) VintageMiniPlayer(preview, practice.player) { practice.playerOpen = true }
+                        immersive.content?.invoke()
+                        practice.overlay.menu?.let { GlassMenu(it, onDismiss = practice.overlay::dismiss, panelPadding = PaddingValues()) }
                     }
-                    immersive.content?.invoke()
-                    practice.overlay.menu?.let { GlassMenu(it, onDismiss = practice.overlay::dismiss, panelPadding = PaddingValues()) }
                 }
                 if (!inSpace) {
                     GuideNavigation(guide, step)
@@ -575,7 +621,7 @@ private fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: Guid
             val label = stringResource(when {
                 passed -> R.string.done
                 guide.phase == LessonPhase.Practice -> R.string.opus_guide_preview
-                else -> R.string.preview
+                else -> R.string.opus_guide_demonstration
             })
             PodiumText(
                 if (passed) "✓  $label" else label,
@@ -595,6 +641,12 @@ internal class GuidePlayer(private val tracks: List<NowPlayingItem>) : PlaybackC
     override val favorites = MutableStateFlow(emptySet<TrackId>())
     private var position = 14_000L
     private var startedAt = 0L
+    fun resetDemo() {
+        position = 14_000L
+        startedAt = 0L
+        snapshot.value = PlaybackSnapshot(item = tracks.first(), status = PlaybackStatus.Paused(PauseReason.USER))
+        favorites.value = emptySet()
+    }
     override fun positionMs(): Long {
         val elapsed = if (snapshot.value.intent == PlayIntent.PLAY) android.os.SystemClock.elapsedRealtime() - startedAt else 0L
         return (position + elapsed).coerceAtMost(snapshot.value.item?.durationMs ?: 180_000)

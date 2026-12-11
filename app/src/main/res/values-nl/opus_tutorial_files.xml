@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Druk op de uitknop om de moderne modus te openen. Kies ‘%1$s’ in de onderste balk om terug te gaan.</string>
     <string name="opus_guide_finish">Begin met het gebruik van OPUS</string>
     <string name="opus_guide_preview">Probeer het</string>
+    <string name="opus_guide_demonstration">Demonstratie</string>
     <string name="opus_guide_demo_track">Demotrack</string>
     <string name="opus_guide_demo_track_two">Tweede demotrack</string>
     <string name="opus_guide_demo_output">Demo-audio-uitvoer</string>

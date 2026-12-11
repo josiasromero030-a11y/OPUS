@@ -33,14 +33,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -53,7 +50,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
-import androidx.compose.ui.util.fastForEachReversed
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
@@ -82,15 +78,12 @@ import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSectionTitle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
-import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
-import com.mochyy.mochymusic.ui.component.detail.PlaylistSelectTick
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.menu.YouTubeAlbumMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
-import com.mochyy.mochymusic.ui.menu.YouTubeSelectionSongMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.menu.toggleSavedPlaylist
 import com.mochyy.mochymusic.ui.utils.backToMain
@@ -145,17 +138,6 @@ fun OnlinePlaylistScreen(
         }
     }
 
-    var inSelectMode by rememberSaveable { mutableStateOf(false) }
-    val selection = rememberSaveable(
-        saver = listSaver<MutableList<String>, String>(
-            save = { it.toList() },
-            restore = { it.toMutableStateList() }
-        )
-    ) { mutableStateListOf() }
-    val onExitSelectionMode = {
-        inSelectMode = false
-        selection.clear()
-    }
 
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(isSearching) { if (isSearching) focusRequester.requestFocus() }
@@ -164,21 +146,12 @@ fun OnlinePlaylistScreen(
         if (isSearching) lazyListState.scrollToItem(0)
     }
 
-    LaunchedEffect(filteredSongs) {
-        selection.fastForEachReversed { songId ->
-            if (filteredSongs.find { it.second.id == songId } == null) {
-                selection.remove(songId)
-            }
-        }
-    }
 
     if (isSearching) {
         BackHandler {
             isSearching = false
             query = TextFieldValue()
         }
-    } else if (inSelectMode) {
-        BackHandler(onBack = onExitSelectionMode)
     }
 
     val coverUrl = playlist?.thumbnail?.takeIf { it.isNotBlank() } ?: songs.firstOrNull { !it.thumbnail.isNullOrEmpty() }?.thumbnail
@@ -224,27 +197,6 @@ fun OnlinePlaylistScreen(
                     },
                 )
             }
-        } else null,
-        modeBar = if (inSelectMode) {
-            PlaylistModeBar.Select(
-                count = selection.size,
-                allSelected = selection.size == filteredSongs.size && selection.isNotEmpty(),
-                onToggleAll = {
-                    val selectAll = selection.size != filteredSongs.size
-                    selection.clear()
-                    if (selectAll) selection.addAll(filteredSongs.map { it.second.id })
-                },
-                onMore = {
-                    menuState.show {
-                        YouTubeSelectionSongMenu(
-                            songSelection = filteredSongs.filter { it.second.id in selection }.map { it.second },
-                            onDismiss = menuState::dismiss,
-                            clearAction = onExitSelectionMode
-                        )
-                    }
-                },
-                onClose = onExitSelectionMode,
-            )
         } else null,
         overlay = {
             SnackbarHost(
@@ -311,13 +263,14 @@ fun OnlinePlaylistScreen(
             key = { _, (index, song) -> "${index}_${song.id}" },
             contentType = { _, _ -> "track" },
         ) { position, (_, songItem) ->
-            val onCheckedChange: (Boolean) -> Unit = {
-                if (it) selection.add(songItem.id) else selection.remove(songItem.id)
-            }
 
+            val openSongMenu: () -> Unit = {
+                menuState.show {
+                    YouTubeSongMenu(songItem, navController, menuState::dismiss)
+                }
+            }
             SongSwipeBox(
                 modifier = Modifier.animateItem(),
-                enabled = !inSelectMode,
                 library = { librarySwipeAction(songItem) },
                 queue = { queueSwipeAction { songItem.toMediaItem() } },
             ) {
@@ -336,9 +289,7 @@ fun OnlinePlaylistScreen(
                         delayMillis = minOf(position, 8) * 28,
                     ),
                     onClick = {
-                        if (inSelectMode) {
-                            onCheckedChange(songItem.id !in selection)
-                        } else if (songItem.id == mediaMetadata?.id) {
+                        if (songItem.id == mediaMetadata?.id) {
                             playerConnection.togglePlayPause()
                         } else {
                             playerConnection.playQueue(
@@ -353,21 +304,10 @@ fun OnlinePlaylistScreen(
                         }
                     },
                     onLongClick = {
-                        if (!inSelectMode) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            inSelectMode = true
-                            onCheckedChange(true)
-                        }
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        openSongMenu()
                     },
-                    onMenuClick = {
-                        menuState.show {
-                            YouTubeSongMenu(songItem, navController, menuState::dismiss)
-                        }
-                    },
-                    selected = inSelectMode && songItem.id in selection,
-                    trailing = if (inSelectMode) {
-                        { PlaylistSelectTick(checked = songItem.id in selection) }
-                    } else null,
+                    onMenuClick = openSongMenu,
                 )
             }
         }

@@ -63,7 +63,13 @@ import kotlin.math.roundToInt
  * sticker" tile; a dot marks the ones stuck on the Podium. A tile opens that sticker.
  */
 @Composable
-fun ColumnScope.StickerGallery(store: StickerStore, onAdd: () -> Unit, onOpen: (Sticker) -> Unit, onArrange: () -> Unit) {
+fun ColumnScope.StickerGallery(
+    store: StickerStore,
+    onAdd: () -> Unit,
+    onOpen: (Sticker) -> Unit,
+    onArrange: () -> Unit,
+    firstStickerModifier: Modifier = Modifier,
+) {
     val ink = CarbonColors
     val stickers by store.stickers.collectAsStateWithLifecycle()
     val placements by store.placements.collectAsStateWithLifecycle()
@@ -86,7 +92,10 @@ fun ColumnScope.StickerGallery(store: StickerStore, onAdd: () -> Unit, onOpen: (
     ) {
         item(key = "add") { AddTile(onAdd) }
         items(newestFirst, key = { it.id }) { sticker ->
-            StickerTile(store, sticker, stuck = sticker.id in stuck) { onOpen(sticker) }
+            StickerTile(
+                store, sticker, stuck = sticker.id in stuck,
+                modifier = if (sticker.id == newestFirst.firstOrNull()?.id) firstStickerModifier else Modifier,
+            ) { onOpen(sticker) }
         }
     }
     if (placements.isNotEmpty()) {
@@ -103,6 +112,7 @@ fun ColumnScope.StickerDetail(
     onStick: (Sticker) -> Unit,
     onArrange: () -> Unit,
     onDeleted: () -> Unit,
+    applyModifier: Modifier = Modifier,
 ) {
     val ink = CarbonColors
     val stickers by store.stickers.collectAsStateWithLifecycle()
@@ -134,7 +144,7 @@ fun ColumnScope.StickerDetail(
         ink.labelSecondary,
         Modifier.padding(bottom = Spacing.s),
     )
-    PanelButton(if (times == 0) "Stick it on your Podium" else "Stick on another", { onStick(sticker) })
+    PanelButton(if (times == 0) "Stick it on your Podium" else "Stick on another", { onStick(sticker) }, modifier = applyModifier)
     if (times > 0) {
         PanelRow("Arrange stickers", null, onClick = onArrange)
         PanelRow("Take it off your Podium", null, chevron = false) {
@@ -187,11 +197,11 @@ private fun AddTile(onAdd: () -> Unit) {
 }
 
 @Composable
-private fun StickerTile(store: StickerStore, sticker: Sticker, stuck: Boolean, onOpen: () -> Unit) {
+private fun StickerTile(store: StickerStore, sticker: Sticker, stuck: Boolean, modifier: Modifier, onOpen: () -> Unit) {
     val language = LocalAppLanguage.current
     val ink = CarbonColors
     Column(
-        Modifier
+        modifier
             .aspectRatio(1f)
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onOpen)
             .semantics(mergeDescendants = true) {

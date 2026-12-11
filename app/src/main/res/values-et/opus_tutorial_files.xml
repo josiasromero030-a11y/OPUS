@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Moodsa režiimi avamiseks vajuta väljalülitusnuppu. Naasmiseks vali alumisel ribal „%1$s“.</string>
     <string name="opus_guide_finish">Alustage OPUSe kasutamist</string>
     <string name="opus_guide_preview">Proovi seda</string>
+    <string name="opus_guide_demonstration">Näidis</string>
     <string name="opus_guide_demo_track">Demo rada</string>
     <string name="opus_guide_demo_track_two">Teine demolugu</string>
     <string name="opus_guide_demo_output">Demo heliväljund</string>

@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">برای باز کردن حالت مدرن، دکمهٔ خاموش کردن را فشار دهید. برای بازگشت، «%1$s» را در نوار پایین انتخاب کنید.</string>
     <string name="opus_guide_finish">شروع به استفاده از OPUS کنید</string>
     <string name="opus_guide_preview">آن را امتحان کنید</string>
+    <string name="opus_guide_demonstration">نمایش آموزشی</string>
     <string name="opus_guide_demo_track">آهنگ نمایشی</string>
     <string name="opus_guide_demo_track_two">آهنگ دمو دوم</string>
     <string name="opus_guide_demo_output">خروجی صوتی نسخه ی نمایشی</string>

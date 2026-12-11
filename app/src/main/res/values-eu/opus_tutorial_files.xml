@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Sakatu itzaltzeko botoia Modu Modernoa irekitzeko. Itzultzeko, hautatu «%1$s» beheko barran.</string>
     <string name="opus_guide_finish">Hasi OPUS erabiltzen</string>
     <string name="opus_guide_preview">Probatu</string>
+    <string name="opus_guide_demonstration">Erakustaldia</string>
     <string name="opus_guide_demo_track">Demo pista</string>
     <string name="opus_guide_demo_track_two">Bigarren demo pista</string>
     <string name="opus_guide_demo_output">Demo audio irteera</string>

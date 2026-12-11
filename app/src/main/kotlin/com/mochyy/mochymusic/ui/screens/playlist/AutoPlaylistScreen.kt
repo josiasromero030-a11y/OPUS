@@ -32,11 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
@@ -54,7 +52,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEachReversed
 import androidx.compose.ui.util.fastSumBy
 import androidx.core.net.toUri
 import androidx.datastore.preferences.core.edit
@@ -102,13 +99,15 @@ import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
 import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
+import com.mochyy.mochymusic.ui.component.detail.CollectionMarks
+import com.mochyy.mochymusic.ui.component.detail.collectionMarksSaver
+import com.mochyy.mochymusic.db.matchesCollectionQuery
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSelectTick
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
 import com.mochyy.mochymusic.ui.component.detail.playlistCoverHeight
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.menu.AutoPlaylistMenu
-import com.mochyy.mochymusic.ui.menu.SelectionSongMenu
 import com.mochyy.mochymusic.ui.menu.showCollectionSelectionMenu
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.library.ImportSourceIcon
@@ -176,20 +175,18 @@ fun AutoPlaylistScreen(
         else -> PlaylistType.OTHER
     }
 
-    var inSelectMode by rememberSaveable { mutableStateOf(false) }
-    val selection = rememberSaveable(
-        saver = listSaver<MutableList<String>, String>(
-            save = { it.toList() },
-            restore = { it.toMutableStateList() }
-        )
-    ) { mutableStateListOf() }
+    var inSelectMode by rememberSaveable(viewModel.playlist) { mutableStateOf(false) }
+    var marks by rememberSaveable(viewModel.playlist, stateSaver = collectionMarksSaver<String>()) {
+        mutableStateOf(CollectionMarks())
+    }
+    val selection = marks.selected
     val onExitSelectionMode = {
         inSelectMode = false
-        selection.clear()
+        marks = CollectionMarks()
     }
     val modernActive = com.mochyy.mochymusic.LocalModernPresentationActive.current
     LaunchedEffect(modernActive, viewModel.playlist) {
-        if (!modernActive && playlistType == PlaylistType.LIKE) onExitSelectionMode()
+        if (!modernActive || playlistType != PlaylistType.LIKE) onExitSelectionMode()
     }
 
 
@@ -257,9 +254,8 @@ fun AutoPlaylistScreen(
         )
     }
 
-    fun matchesQuery(song: Song) = query.text.isEmpty() ||
-        song.song.title.contains(query.text, true) ||
-        song.artists.any { it.name.contains(query.text, true) }
+    fun matchesQuery(song: Song) =
+        matchesCollectionQuery(query.text, song.song.title, song.artists.asSequence().map { it.name })
 
     val filteredSongs = remember(songs, query) {
         songs?.filter(::matchesQuery) ?: emptyList()
@@ -271,12 +267,8 @@ fun AutoPlaylistScreen(
             .filter { it.songs.isNotEmpty() }
     }
 
-    LaunchedEffect(filteredSongs) {
-        selection.fastForEachReversed { songId ->
-            if (filteredSongs.find { it.id == songId } == null) {
-                selection.remove(songId)
-            }
-        }
+    LaunchedEffect(songs) {
+        if (inSelectMode && songs != null) marks = marks.keep(songs.mapTo(HashSet()) { it.id })
     }
 
     val featuredArtists = rememberFeaturedArtists(songs, { songs.orEmpty().flatMap { it.artists } }, id = { it.id }, name = { it.name })
@@ -383,29 +375,18 @@ fun AutoPlaylistScreen(
                 )
             }
         } else null,
-        modeBar = if (inSelectMode) {
+        modeBar = if (inSelectMode && isLiked) {
             PlaylistModeBar.Select(
                 count = selection.size,
-                allSelected = selection.size == filteredSongs.size && selection.isNotEmpty(),
-                onToggleAll = {
-                    val selectAll = selection.size != filteredSongs.size
-                    selection.clear()
-                    if (selectAll) selection.addAll(filteredSongs.map { it.id })
-                },
+                restoring = marks.previous != null,
+                onToggleAll = { marks = marks.selectAllOrRestore(filteredSongs.map { it.id }) },
                 onMore = {
-                    val picked = filteredSongs.filter { it.id in selection }
-                    if (picked.isNotEmpty() && isLiked) menuState.showCollectionSelectionMenu(
+                    val picked = songs.orEmpty().filter { it.id in selection }
+                    if (picked.isNotEmpty()) menuState.showCollectionSelectionMenu(
                         songs = picked,
                         navController = navController,
                         onClear = onExitSelectionMode,
                     )
-                    else if (picked.isNotEmpty()) menuState.show {
-                        SelectionSongMenu(
-                            songSelection = picked,
-                            onDismiss = menuState::dismiss,
-                            clearAction = onExitSelectionMode,
-                        )
-                    }
                 },
                 onClose = onExitSelectionMode,
             )
@@ -514,10 +495,15 @@ fun AutoPlaylistScreen(
         }
 
         val trackRow: @Composable LazyItemScope.(Int, Song) -> Unit = { index, song ->
-            val onCheckedChange: (Boolean) -> Unit = {
-                if (it) selection.add(song.id) else selection.remove(song.id)
+            val openSongMenu: () -> Unit = {
+                menuState.show {
+                    SongMenu(
+                        originalSong = song,
+                        navController = navController,
+                        onDismiss = menuState::dismiss,
+                    )
+                }
             }
-
             SongSwipeBox(
                 modifier = Modifier.animateItem(),
                 enabled = !inSelectMode,
@@ -539,7 +525,7 @@ fun AutoPlaylistScreen(
                     ),
                     onClick = {
                         if (inSelectMode) {
-                            onCheckedChange(song.id !in selection)
+                            marks = marks.toggle(song.id)
                         } else if (song.song.id == mediaMetadata?.id) {
                             playerConnection.togglePlayPause()
                         } else {
@@ -549,24 +535,15 @@ fun AutoPlaylistScreen(
                     onLongClick = {
                         if (!inSelectMode) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (isLiked && isSearching) {
+                            if (isLiked) {
                                 isSearching = false
                                 query = TextFieldValue()
-                            }
-                            inSelectMode = true
-                            onCheckedChange(true)
+                                inSelectMode = true
+                                marks = CollectionMarks(selected = setOf(song.id))
+                            } else openSongMenu()
                         }
                     },
-                    onMenuClick = {
-                        menuState.show {
-                            SongMenu(
-                                originalSong = song,
-                                navController = navController,
-                                onDismiss = menuState::dismiss,
-                            )
-                        }
-                    },
-                    selected = inSelectMode && song.id in selection,
+                    onMenuClick = openSongMenu,
                     trailing = if (inSelectMode) {
                         { PlaylistSelectTick(checked = song.id in selection) }
                     } else null,

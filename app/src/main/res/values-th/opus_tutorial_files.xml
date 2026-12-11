@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">กดปุ่มปิดเครื่องเพื่อเปิดโหมดโมเดิร์น หากต้องการกลับ ให้เลือก “%1$s” ในแถบด้านล่าง</string>
     <string name="opus_guide_finish">เริ่มใช้ OPUS</string>
     <string name="opus_guide_preview">ลองมัน</string>
+    <string name="opus_guide_demonstration">การสาธิต</string>
     <string name="opus_guide_demo_track">แทร็กสาธิต</string>
     <string name="opus_guide_demo_track_two">เพลงสาธิตที่สอง</string>
     <string name="opus_guide_demo_output">เอาต์พุตเสียงสาธิต</string>

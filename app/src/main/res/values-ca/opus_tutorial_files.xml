@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Prem el botó d\'apagada per obrir el mode Modern. Per tornar, selecciona «%1$s» a la barra inferior.</string>
     <string name="opus_guide_finish">Comenceu a utilitzar OPUS</string>
     <string name="opus_guide_preview">Prova-ho</string>
+    <string name="opus_guide_demonstration">Demostració</string>
     <string name="opus_guide_demo_track">Pista de demostració</string>
     <string name="opus_guide_demo_track_two">Segona pista de demostració</string>
     <string name="opus_guide_demo_output">Sortida d\'àudio de demostració</string>

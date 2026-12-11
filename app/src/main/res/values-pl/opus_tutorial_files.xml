@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Naciśnij przycisk wyłączania, aby otworzyć tryb nowoczesny. Aby wrócić, wybierz „%1$s” na dolnym pasku.</string>
     <string name="opus_guide_finish">Zacznij korzystać z OPUS-a</string>
     <string name="opus_guide_preview">Spróbuj</string>
+    <string name="opus_guide_demonstration">Demonstracja</string>
     <string name="opus_guide_demo_track">Ścieżka demonstracyjna</string>
     <string name="opus_guide_demo_track_two">Drugi utwór demonstracyjny</string>
     <string name="opus_guide_demo_output">Wyjście audio w wersji demonstracyjnej</string>

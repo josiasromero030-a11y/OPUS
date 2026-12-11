@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">電源オフボタンを押すと、モダンモードが開きます。戻るには、下部のバーで「%1$s」を選びます。</string>
     <string name="opus_guide_finish">OPUS の使用を開始する</string>
     <string name="opus_guide_preview">試してみてください</string>
+    <string name="opus_guide_demonstration">デモ</string>
     <string name="opus_guide_demo_track">デモトラック</string>
     <string name="opus_guide_demo_track_two">2番目のデモトラック</string>
     <string name="opus_guide_demo_output">デモオーディオ出力</string>

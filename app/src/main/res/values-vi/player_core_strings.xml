@@ -39,6 +39,7 @@
     <string name="pc_mode_n_selected">Đã chọn %1$d</string>
     <string name="pc_mode_deselect_all">Bỏ chọn tất cả</string>
     <string name="pc_mode_select_all">Chọn tất cả</string>
+    <string name="pc_mode_restore_selection">Khôi phục lựa chọn trước</string>
     <string name="pc_mode_edit_order">Sắp xếp lại</string>
     <string name="pc_mode_selected">Đã chọn</string>
     <string name="pc_mode_not_selected">Chưa chọn</string>

@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Carregue no botão de desligar para abrir o modo Moderno. Para voltar, selecione «%1$s» na barra inferior.</string>
     <string name="opus_guide_finish">Comece a usar OPUS</string>
     <string name="opus_guide_preview">Experimente</string>
+    <string name="opus_guide_demonstration">Demonstração</string>
     <string name="opus_guide_demo_track">Faixa de demonstração</string>
     <string name="opus_guide_demo_track_two">Segunda faixa de demonstração</string>
     <string name="opus_guide_demo_output">Saída de áudio de demonstração</string>

@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Tekan tombol mati untuk membuka mode Modern. Untuk kembali, pilih “%1$s” di bilah bawah.</string>
     <string name="opus_guide_finish">Mulai gunakan OPUS</string>
     <string name="opus_guide_preview">Cobalah</string>
+    <string name="opus_guide_demonstration">Demonstrasi</string>
     <string name="opus_guide_demo_track">Jalur demo</string>
     <string name="opus_guide_demo_track_two">Lagu demo kedua</string>
     <string name="opus_guide_demo_output">Keluaran audio demo</string>

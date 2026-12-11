@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Nhấn nút tắt nguồn để mở chế độ Hiện đại. Để quay lại, chọn “%1$s” trên thanh dưới cùng.</string>
     <string name="opus_guide_finish">Bắt đầu sử dụng OPUS</string>
     <string name="opus_guide_preview">Hãy thử nó</string>
+    <string name="opus_guide_demonstration">Minh họa</string>
     <string name="opus_guide_demo_track">Bản nhạc demo</string>
     <string name="opus_guide_demo_track_two">Bản demo thứ hai</string>
     <string name="opus_guide_demo_output">Đầu ra âm thanh demo</string>

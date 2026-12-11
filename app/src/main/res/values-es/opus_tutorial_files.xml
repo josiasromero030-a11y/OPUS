@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Pulsa el botón de apagado para abrir Moderno. Para volver, elige «%1$s» en la barra inferior.</string>
     <string name="opus_guide_finish">Empezar a usar OPUS</string>
     <string name="opus_guide_preview">Probar</string>
+    <string name="opus_guide_demonstration">Demostración</string>
     <string name="opus_guide_demo_track">Pista de práctica</string>
     <string name="opus_guide_demo_track_two">Segunda pista de práctica</string>
     <string name="opus_guide_demo_output">Salida de audio de práctica</string>

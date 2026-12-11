@@ -174,6 +174,16 @@ fun showTrackMenu(
     actions: OnlineActions,
     scope: CoroutineScope,
     navigate: (OnlinePlace) -> Unit,
+) = showTrackMenu(overlay, track, repository, actions, scope, null, navigate)
+
+internal fun showTrackMenu(
+    overlay: OverlayHost,
+    track: Track,
+    repository: OnlineRepository,
+    actions: OnlineActions,
+    scope: CoroutineScope,
+    collectionActions: List<MenuAction>?,
+    navigate: (OnlinePlace) -> Unit,
 ) {
     val canRecommend = repository.canStartRadio(track)
     val liked = track.id in repository.likedIds.value
@@ -187,8 +197,12 @@ fun showTrackMenu(
                     add(MenuAction("Play next") { actions.playNext(track) })
                     add(MenuAction("Add to Up Next") { actions.addToQueue(track) })
                 }
-                add(MenuAction(if (liked) "Remove from liked songs" else "Like") { repository.setLiked(track, !liked) })
-                add(MenuAction("Add to playlist") { showAddToPlaylist(overlay, listOf(track), repository, scope, navigate = navigate) })
+                if (collectionActions != null) {
+                    addAll(collectionActions)
+                } else {
+                    add(MenuAction(if (liked) "Remove from liked songs" else "Like") { repository.setLiked(track, !liked) })
+                    add(MenuAction("Add to playlist") { showAddToPlaylist(overlay, listOf(track), repository, scope, navigate = navigate) })
+                }
                 if (canRecommend && playable) add(MenuAction("Start radio") { actions.startRadio(track) })
                 val album = track.album
                 if (album?.id != null) add(MenuAction("Go to album") { navigate(OnlinePlace.Collection(app.podium.core.model.PlaylistId(album.id!!.value), album.title, isAlbum = true)) })

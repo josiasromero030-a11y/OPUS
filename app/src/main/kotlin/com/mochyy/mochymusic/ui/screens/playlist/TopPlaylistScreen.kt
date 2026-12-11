@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -20,16 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +32,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEachReversed
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
@@ -54,15 +48,12 @@ import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSortControl
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
-import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
-import com.mochyy.mochymusic.ui.component.detail.PlaylistSelectTick
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
 import com.mochyy.mochymusic.ui.component.detail.rememberFeaturedArtists
 import com.mochyy.mochymusic.ui.component.librarySwipeAction
 import com.mochyy.mochymusic.ui.component.queueSwipeAction
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
-import com.mochyy.mochymusic.ui.menu.SelectionSongMenu
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.menu.TopPlaylistMenu
 import com.mochyy.mochymusic.ui.utils.backToMain
@@ -92,18 +83,6 @@ fun TopPlaylistScreen(
     val lazyListState = rememberLazyListState()
     val revealSeen = rememberRevealSeenState()
 
-    var inSelectMode by rememberSaveable { mutableStateOf(false) }
-    val selection = rememberSaveable(
-        saver = listSaver<MutableList<String>, String>(
-            save = { it.toList() },
-            restore = { it.toMutableStateList() }
-        )
-    ) { mutableStateListOf() }
-    val onExitSelectionMode = {
-        inSelectMode = false
-        selection.clear()
-    }
-    if (inSelectMode) BackHandler(onBack = onExitSelectionMode)
 
     val all = songs.orEmpty()
     val filteredSongs = remember(all, query.text) {
@@ -111,9 +90,6 @@ fun TopPlaylistScreen(
         if (q.isEmpty()) all else all.filter { song ->
             song.title.contains(q, true) || song.artists.any { it.name.contains(q, true) }
         }
-    }
-    LaunchedEffect(filteredSongs) {
-        selection.fastForEachReversed { id -> if (filteredSongs.none { it.id == id }) selection.remove(id) }
     }
 
     val totalSeconds = remember(all) { all.sumOf { it.song.duration } }
@@ -204,27 +180,6 @@ fun TopPlaylistScreen(
                 showDirection = { false },
             )
         },
-        modeBar = if (inSelectMode) {
-            PlaylistModeBar.Select(
-                count = selection.size,
-                allSelected = selection.size == filteredSongs.size && selection.isNotEmpty(),
-                onToggleAll = {
-                    val selectAll = selection.size != filteredSongs.size
-                    selection.clear()
-                    if (selectAll) selection.addAll(filteredSongs.map { it.id })
-                },
-                onMore = {
-                    menuState.show {
-                        SelectionSongMenu(
-                            songSelection = filteredSongs.filter { it.id in selection },
-                            onDismiss = menuState::dismiss,
-                            clearAction = onExitSelectionMode,
-                        )
-                    }
-                },
-                onClose = onExitSelectionMode,
-            )
-        } else null,
     ) {
         if (songs == null) {
             item(key = "loading") { PlaylistTrackBones() }
@@ -233,12 +188,13 @@ fun TopPlaylistScreen(
         }
 
         itemsIndexed(filteredSongs, key = { _, song -> song.id }, contentType = { _, _ -> "track" }) { position, song ->
-            val onCheckedChange: (Boolean) -> Unit = {
-                if (it) selection.add(song.id) else selection.remove(song.id)
+            val openSongMenu: () -> Unit = {
+                menuState.show {
+                    SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss)
+                }
             }
             SongSwipeBox(
                 modifier = Modifier.animateItem(),
-                enabled = !inSelectMode,
                 library = { librarySwipeAction(song.song) },
                 queue = { queueSwipeAction { song.toMediaItem() } },
             ) {
@@ -256,30 +212,17 @@ fun TopPlaylistScreen(
                         delayMillis = minOf(position, 8) * 28,
                     ),
                     onClick = {
-                        if (inSelectMode) {
-                            onCheckedChange(song.id !in selection)
-                        } else if (song.id == mediaMetadata?.id) {
+                        if (song.id == mediaMetadata?.id) {
                             playerConnection.togglePlayPause()
                         } else {
                             play(startIndex = all.indexOfFirst { it.id == song.id }.coerceAtLeast(0))
                         }
                     },
                     onLongClick = {
-                        if (!inSelectMode) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            inSelectMode = true
-                            onCheckedChange(true)
-                        }
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        openSongMenu()
                     },
-                    onMenuClick = {
-                        menuState.show {
-                            SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss)
-                        }
-                    },
-                    selected = inSelectMode && song.id in selection,
-                    trailing = if (inSelectMode) {
-                        { PlaylistSelectTick(checked = song.id in selection) }
-                    } else null,
+                    onMenuClick = openSongMenu,
                 )
             }
         }

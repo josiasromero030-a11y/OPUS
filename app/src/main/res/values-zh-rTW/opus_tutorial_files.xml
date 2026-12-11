@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">按關機鍵開啟現代模式。若要返回，請在底部列選取「%1$s」。</string>
     <string name="opus_guide_finish">開始使用OPUS</string>
     <string name="opus_guide_preview">嘗試一下</string>
+    <string name="opus_guide_demonstration">示範</string>
     <string name="opus_guide_demo_track">示範曲目</string>
     <string name="opus_guide_demo_track_two">第二首示範曲目</string>
     <string name="opus_guide_demo_output">演示音訊輸出</string>

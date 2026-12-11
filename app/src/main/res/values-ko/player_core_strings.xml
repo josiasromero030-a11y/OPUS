@@ -42,6 +42,7 @@
     <string name="pc_mode_n_selected">%1$d개 선택됨</string>
     <string name="pc_mode_deselect_all">전체 선택 해제</string>
     <string name="pc_mode_select_all">전체 선택</string>
+    <string name="pc_mode_restore_selection">이전 선택 복원</string>
     <string name="pc_mode_edit_order">순서 편집</string>
     <string name="pc_mode_selected">선택됨</string>
     <string name="pc_mode_not_selected">선택 안 됨</string>

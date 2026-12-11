@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">לחצו על כפתור הכיבוי כדי לפתוח את המצב המודרני. כדי לחזור, בחרו ב־״%1$s״ בסרגל התחתון.</string>
     <string name="opus_guide_finish">התחל להשתמש ב-OPUS</string>
     <string name="opus_guide_preview">נסה את זה</string>
+    <string name="opus_guide_demonstration">הדגמה</string>
     <string name="opus_guide_demo_track">רצועת הדגמה</string>
     <string name="opus_guide_demo_track_two">רצועת הדגמה שניה</string>
     <string name="opus_guide_demo_output">פלט אודיו הדגמה</string>

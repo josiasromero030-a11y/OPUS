@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Avaa moderni tila painamalla sammutuspainiketta. Palaa valitsemalla alapalkista ”%1$s”.</string>
     <string name="opus_guide_finish">Aloita OPUSin käyttö</string>
     <string name="opus_guide_preview">Kokeile sitä</string>
+    <string name="opus_guide_demonstration">Esittely</string>
     <string name="opus_guide_demo_track">Demo kappale</string>
     <string name="opus_guide_demo_track_two">Toinen demoraita</string>
     <string name="opus_guide_demo_output">Demo audiolähtö</string>

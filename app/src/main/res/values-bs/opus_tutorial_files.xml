@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Pritisnite dugme za isključivanje da otvorite Modern. Za povratak odaberite „%1$s“ na donjoj traci.</string>
     <string name="opus_guide_finish">Počnite koristiti OPUS</string>
     <string name="opus_guide_preview">Probaj</string>
+    <string name="opus_guide_demonstration">Demonstracija</string>
     <string name="opus_guide_demo_track">Demo track</string>
     <string name="opus_guide_demo_track_two">Druga demo numera</string>
     <string name="opus_guide_demo_output">Demo audio izlaz</string>

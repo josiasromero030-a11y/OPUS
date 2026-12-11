@@ -18,6 +18,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -37,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -65,7 +66,7 @@ sealed interface PlaylistModeBar {
     /** picking songs after a long press. [onMore] is where the actions for the picked songs live */
     class Select(
         val count: Int,
-        val allSelected: Boolean,
+        val restoring: Boolean,
         val onToggleAll: () -> Unit,
         val onMore: () -> Unit,
         val onClose: () -> Unit,
@@ -101,22 +102,26 @@ internal fun PlaylistModeBarRow(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         when (mode) {
             is PlaylistModeBar.Select -> {
-                SelectTitle(count = mode.count, modifier = Modifier.padding(start = 10.dp))
-                Spacer(Modifier.weight(1f))
-                SelectAllPill(allSelected = mode.allSelected, onClick = mode.onToggleAll)
-                Spacer(Modifier.width(8.dp))
-                ModeCircleButton(
-                    icon = R.drawable.podium_more,
-                    contentDescription = stringResource(R.string.pc_mode_actions),
-                    enabled = mode.count > 0,
-                    onClick = mode.onMore,
-                )
-                Spacer(Modifier.width(8.dp))
-                ModeCircleButton(
-                    icon = R.drawable.podium_close,
-                    contentDescription = stringResource(R.string.pc_mode_stop),
-                    onClick = mode.onClose,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SelectTitle(count = mode.count, modifier = Modifier.weight(1f))
+                    SelectAllPill(restoring = mode.restoring, onClick = mode.onToggleAll, modifier = Modifier.weight(1.3f))
+                    ModeCircleButton(
+                        icon = R.drawable.podium_more,
+                        contentDescription = stringResource(R.string.pc_mode_actions),
+                        enabled = mode.count > 0,
+                        onClick = mode.onMore,
+                        touchSize = 48.dp,
+                    )
+                    ModeCircleButton(
+                        icon = R.drawable.podium_close,
+                        contentDescription = stringResource(R.string.pc_mode_stop),
+                        onClick = mode.onClose,
+                        touchSize = 48.dp,
+                    )
+                }
             }
 
             is PlaylistModeBar.EditOrder -> {
@@ -193,26 +198,25 @@ private fun SelectTitle(count: Int, modifier: Modifier = Modifier) {
             text = if (shown == 0) stringResource(R.string.pc_mode_select) else stringResource(R.string.pc_mode_n_selected, shown),
             style = PlaylistTitleStyle,
             color = Color.White,
-            maxLines = 1,
         )
     }
 }
 
 @Composable
-private fun SelectAllPill(allSelected: Boolean, onClick: () -> Unit) {
+private fun SelectAllPill(restoring: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
+        modifier = modifier
             .pressBounce(interaction)
-            .height(30.dp)
-            .clip(CircleShape)
+            .heightIn(min = 48.dp)
+            .clip(ModePillShape)
             .background(ModeButtonFill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
     ) {
         AnimatedContent(
-            targetState = allSelected,
+            targetState = restoring,
             transitionSpec = {
                 (slideInVertically(spring(dampingRatio = 0.75f, stiffness = 600f)) { it / 2 } + fadeIn(tween(140)))
                     .togetherWith(slideOutVertically(tween(120)) { -it / 2 } + fadeOut(tween(100)))
@@ -221,11 +225,11 @@ private fun SelectAllPill(allSelected: Boolean, onClick: () -> Unit) {
             label = "selectAllLabel",
         ) { all ->
             Text(
-                text = stringResource(if (all) R.string.pc_mode_deselect_all else R.string.pc_mode_select_all),
+                text = stringResource(if (all) R.string.pc_mode_restore_selection else R.string.pc_mode_select_all),
                 style = PillLabelStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 color = Color.White,
-                maxLines = 1,
-            )
+                textAlign = TextAlign.Center,
+                )
         }
     }
 }
@@ -241,6 +245,7 @@ private fun ModeCircleButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
     filled: Boolean = false,
+    touchSize: androidx.compose.ui.unit.Dp = 30.dp,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val alpha by animateFloatAsState(if (enabled) 1f else 0.4f, label = "modeButtonAlpha")
@@ -249,9 +254,8 @@ private fun ModeCircleButton(
         modifier = Modifier
             .pressBounce(interaction)
             .graphicsLayer { this.alpha = alpha }
-            .size(30.dp)
+            .size(touchSize)
             .clip(CircleShape)
-            .background(if (filled) PillFill else ModeButtonFill)
             .clickable(
                 interactionSource = interaction,
                 indication = RemoteFocus,
@@ -259,12 +263,16 @@ private fun ModeCircleButton(
                 onClick = onClick,
             ),
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = contentDescription,
-            tint = if (filled) PillContent else Color.White,
-            modifier = Modifier.size(if (filled) 17.dp else 18.dp),
-        )
+        Box(Modifier.size(30.dp).background(if (filled) PillFill else ModeButtonFill, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = contentDescription,
+                tint = if (filled) PillContent else Color.White,
+                modifier = Modifier.size(if (filled) 17.dp else 18.dp),
+            )
+        }
     }
 }
 
@@ -382,17 +390,4 @@ fun PlaylistSelectTick(checked: Boolean, modifier: Modifier = Modifier) {
             )
         }
     }
-}
-
-/** the soft band behind a picked row, so a long selection reads at a glance */
-internal fun Modifier.selectedRowBand(progress: () -> Float): Modifier = drawBehind {
-    val p = progress()
-    if (p <= 0f) return@drawBehind
-    val inset = 14.dp.toPx()
-    drawRoundRect(
-        color = Color.White.copy(alpha = 0.08f * p.coerceAtMost(1f)),
-        topLeft = Offset(inset, 0f),
-        size = Size(size.width - inset * 2f, size.height),
-        cornerRadius = CornerRadius(14.dp.toPx()),
-    )
 }

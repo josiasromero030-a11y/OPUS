@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Tekan butang tutup untuk membuka mod Moden. Untuk kembali, pilih “%1$s” pada bar bawah.</string>
     <string name="opus_guide_finish">Mula menggunakan OPUS</string>
     <string name="opus_guide_preview">Cubalah</string>
+    <string name="opus_guide_demonstration">Demonstrasi</string>
     <string name="opus_guide_demo_track">Trek demo</string>
     <string name="opus_guide_demo_track_two">Trek demo kedua</string>
     <string name="opus_guide_demo_output">Output audio demo</string>

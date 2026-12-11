@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Apăsați butonul de oprire pentru a deschide modul Modern. Pentru a reveni, selectați „%1$s” în bara de jos.</string>
     <string name="opus_guide_finish">Începeți să utilizați OPUS</string>
     <string name="opus_guide_preview">Încearcă</string>
+    <string name="opus_guide_demonstration">Demonstrație</string>
     <string name="opus_guide_demo_track">Piesă demonstrativă</string>
     <string name="opus_guide_demo_track_two">A doua piesă demonstrativă</string>
     <string name="opus_guide_demo_output">Ieșire audio demonstrativă</string>

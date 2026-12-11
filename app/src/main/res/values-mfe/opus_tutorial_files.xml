@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Pez bouton pou tengn pou ouver mod Modern. Pou retourne, swazir “%1$s” dan bar anba.</string>
     <string name="opus_guide_finish">Koumans servi OPUS</string>
     <string name="opus_guide_preview">Sey li</string>
+    <string name="opus_guide_demonstration">Demonstrasion</string>
     <string name="opus_guide_demo_track">Piste demo</string>
     <string name="opus_guide_demo_track_two">Deziem morso demo</string>
     <string name="opus_guide_demo_output">Sorti odio demo</string>

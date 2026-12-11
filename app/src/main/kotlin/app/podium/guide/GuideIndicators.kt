@@ -21,6 +21,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.podium.core.designsystem.shell.ShellSurface
 import app.podium.stickers.StickerPlacement
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import app.podium.core.designsystem.theme.PodiumTheme
 import app.podium.core.interaction.HapticEngine
 import app.podium.core.interaction.HapticProfile
@@ -73,7 +74,7 @@ private fun DrawScope.pulseCircle(position: Offset, radius: Float, phase: Float)
 internal fun Modifier.guideWheelHighlight(
     step: GuideStep?,
     phase: State<Float>,
-    demonstrate: Boolean = false,
+    gesture: GuideGesture,
 ): Modifier = when (step) {
     GuideStep.TURN, GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY, GuideStep.CONTEXT,
     GuideStep.DISPLAY_OFF, GuideStep.DESIGN -> drawWithContent {
@@ -101,25 +102,27 @@ internal fun Modifier.guideWheelHighlight(
                 drawArc(GuideAccent.copy(alpha = 0.87f + 0.13f * glow), start, sweep, false, topLeft, area, style = Stroke(2.dp.toPx()))
             }
         }
-        if (demonstrate) {
-            val point = when (step) {
-                GuideStep.TURN -> {
-                    val angle = (208f + 125f * time) * PI / 180f
-                    val r = diameter / 2f - 12.dp.toPx()
-                    center + Offset((cos(angle) * r).toFloat(), (sin(angle) * r).toFloat())
-                }
-                GuideStep.MENU -> center.copy(y = center.y - middle)
-                GuideStep.PLAY -> when {
-                    time < .34f -> center.copy(y = center.y + middle)
-                    time < .67f -> center.copy(x = center.x + middle)
-                    else -> center.copy(x = center.x - middle)
-                }
-                GuideStep.DISPLAY_OFF -> center.copy(y = center.y + middle)
-                else -> center
+        val contact = gesture.contact
+        val progress = gesture.progress.value
+        if (contact == GuideContact.Wheel) {
+            val r = diameter * .38f
+            val angle = (208f + 155f * progress) * PI / 180
+            val traceBounds = Size(r * 2f, r * 2f)
+            val traceOrigin = center - Offset(r, r)
+            drawArc(Color.Black.copy(alpha = .38f), 208f, 155f * progress, false, traceOrigin, traceBounds,
+                style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
+            drawArc(Color.White.copy(alpha = .76f), 208f, 155f * progress, false, traceOrigin, traceBounds,
+                style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            pointerCue(center + Offset((cos(angle) * r).toFloat(), (sin(angle) * r).toFloat()), progress, held = true)
+        } else {
+            val point = when (contact) {
+                GuideContact.Center -> center
+                GuideContact.Menu -> center.copy(y = center.y - middle)
+                GuideContact.Play -> center.copy(y = center.y + middle)
+                GuideContact.Next -> center.copy(x = center.x + middle)
+                else -> null
             }
-            val taps = if (step == GuideStep.CONTEXT) (time * 2f) % 1f else time
-            val held = step == GuideStep.DISPLAY_OFF || (step == GuideStep.MENU && time >= .5f)
-            pointerCue(point, taps, held)
+            if (point != null) pointerCue(point, progress, gesture.held)
         }
     }
     else -> this
@@ -129,7 +132,6 @@ internal fun Modifier.guideControlHighlight(
     show: Boolean,
     round: Boolean,
     phase: State<Float>,
-    demonstrate: Boolean = false,
 ): Modifier =
     if (!show) this else drawWithContent {
         drawContent()
@@ -140,33 +142,71 @@ internal fun Modifier.guideControlHighlight(
             drawRoundRect(GuideAccent.copy(alpha = 0.20f + 0.32f * level), cornerRadius = radius, style = Stroke(7.dp.toPx()))
             drawRoundRect(GuideAccent.copy(alpha = 0.87f + 0.13f * level), cornerRadius = radius, style = Stroke(2.dp.toPx()))
         }
-        if (demonstrate) pointerCue(
-            if (round) center else center.copy(x = size.width * (.3f + .4f * phase.value)),
-            phase.value,
-        )
     }
 
-private fun DrawScope.pointerCue(at: Offset, phase: Float, held: Boolean = false) {
-    val strength = if (held) .75f + .25f * phase else 1f - .52f * phase
-    drawCircle(GuideAccent.copy(alpha = strength), 7.dp.toPx(), at)
-    drawCircle(Color.White.copy(alpha = strength), 3.5.dp.toPx(), at)
-    drawCircle(GuideAccent.copy(alpha = .72f * strength), (8 + 8 * phase).dp.toPx(), at, style = Stroke(2.dp.toPx()))
+internal fun Modifier.guideContact(
+    gesture: GuideGesture,
+    target: GuideContact,
+): Modifier = drawWithContent {
+    drawContent()
+    if (gesture.contact != target) return@drawWithContent
+    val progress = gesture.progress.value
+    val point = when (target) {
+        GuideContact.Volume -> {
+            val start = center.copy(x = size.width * .4f)
+            val end = center.copy(x = size.width * (.4f + .4f * progress))
+            drawLine(Color.White.copy(alpha = .76f), start, end, 2.dp.toPx(), cap = StrokeCap.Round)
+            end
+        }
+        GuideContact.VintageTab -> center.copy(x = size.width * .84f)
+        else -> center
+    }
+    pointerCue(point, progress, gesture.held || target == GuideContact.Volume)
 }
 
-internal fun Modifier.guideStickerCue(sticker: StickerPlacement, surface: ShellSurface, phase: State<Float>): Modifier = drawWithContent {
+private fun DrawScope.pointerCue(at: Offset, progress: Float, held: Boolean = false) {
+    val strength = if (held) 1f else 1f - .45f * progress
+    val radius = (9 + if (held) 3 * progress else 9 * progress).dp.toPx()
+    drawCircle(Color.Black.copy(alpha = .46f), radius + 1.5.dp.toPx(), at, style = Stroke(4.dp.toPx()))
+    drawCircle(Color.White.copy(alpha = strength), radius, at, style = Stroke(2.dp.toPx()))
+    drawCircle(Color.White.copy(alpha = .9f * strength), 5.dp.toPx(), at)
+}
+
+internal fun Modifier.guideStickerCue(
+    sticker: StickerPlacement,
+    surface: ShellSurface,
+    phase: State<Float>,
+    gesture: GuideGesture,
+): Modifier = drawWithContent {
     drawContent()
     val face = surface.geometry(frozen = false)?.size ?: return@drawWithContent
-    val time = phase.value
-    val origin = Offset(sticker.x * face.width, sticker.y * face.height)
-    val target = origin + Offset(10.dp.toPx(), 24.dp.toPx())
-    drawLine(GuideAccent.copy(alpha = .65f), origin, target, 2.dp.toPx())
-    val finger = origin + (target - origin) * time
-    pointerCue(finger, time, held = true)
-    if (time > .5f) pointerCue(finger + Offset((15 + 11 * time).dp.toPx(), -12.dp.toPx()), time, held = true)
+    val point = Offset(sticker.x * face.width, sticker.y * face.height)
+    val progress = gesture.progress.value
+    when (gesture.contact) {
+        GuideContact.Drag -> {
+            val origin = point - Offset(.03f * face.width, .12f * face.height) * progress
+            pulseCircle(origin, 11.dp.toPx(), phase.value)
+            drawLine(Color.White.copy(alpha = .68f), origin, point, 2.dp.toPx(), cap = StrokeCap.Round)
+            pointerCue(point, progress, held = true)
+        }
+        GuideContact.Resize -> {
+            val radians = progress * PI / 9
+            val radius = (13f + 13f * progress).dp.toPx()
+            val offset = Offset((radius * cos(radians)).toFloat(), (radius * sin(radians)).toFloat())
+            pulseCircle(point, 12.dp.toPx(), phase.value)
+            pointerCue(point - offset, progress, held = true)
+            pointerCue(point + offset, progress, held = true)
+        }
+        else -> Unit
+    }
 }
 
 /** Place both fingers on a free strip of the measured case beside the wheel. */
-internal fun Modifier.guidePinchHighlight(surface: ShellSurface, phase: State<Float>): Modifier = drawWithContent {
+internal fun Modifier.guidePinchHighlight(
+    surface: ShellSurface,
+    phase: State<Float>,
+    gesture: GuideGesture,
+): Modifier = drawWithContent {
     drawContent()
     val wheel = surface.partBounds(ShellSurface.Part.WHEEL) ?: return@drawWithContent
     val obstacles = surface.geometry(frozen = false)?.obstacles.orEmpty().map { it.inflate(8.dp.toPx()) }
@@ -180,16 +220,15 @@ internal fun Modifier.guidePinchHighlight(surface: ShellSurface, phase: State<Fl
             y - halfTravel >= radius && y + halfTravel <= size.height - radius &&
             obstacles.none { x in it.left..it.right && y + halfTravel >= it.top && y - halfTravel <= it.bottom }
     } ?: return@drawWithContent
-    val time = phase.value
-    val approach = (time / 0.80f).coerceIn(0f, 1f)
-    val eased = (0.5 - 0.5 * cos(approach * PI)).toFloat()
-    val signal = sin(PI * time.toDouble()).toFloat().coerceAtLeast(0f)
+    val progress = gesture.progress.value
+    val eased = (0.5 - 0.5 * cos(progress * PI)).toFloat()
     for (sign in listOf(-1, 1)) {
         val origin = Offset(x, y + sign * halfTravel)
-        val target = Offset(x, y + sign * middleSeparation)
-        val point = Offset(x, y + sign * (halfTravel + (middleSeparation - halfTravel) * eased))
-        drawLine(GuideAccent.copy(alpha = .25f + .25f * glowStrength(time)), origin, target, 2.dp.toPx())
-        pulseCircle(origin, radius, time)
-        pointerCue(point, time, held = signal > .35f)
+        pulseCircle(origin, radius, phase.value)
+        if (gesture.contact == GuideContact.Pinch) {
+            val point = Offset(x, y + sign * (halfTravel + (middleSeparation - halfTravel) * eased))
+            drawLine(Color.White.copy(alpha = .65f), origin, point, 2.dp.toPx(), cap = StrokeCap.Round)
+            pointerCue(point, progress, held = true)
+        }
     }
 }

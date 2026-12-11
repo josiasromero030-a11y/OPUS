@@ -106,6 +106,8 @@ fun SongMenu(
     playlistBrowseId: String? = null,
     onDismiss: () -> Unit,
     isFromCache: Boolean = false,
+    onAddToPlaylist: (() -> Unit)? = null,
+    collectionOptions: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val database = LocalDatabase.current
@@ -334,7 +336,7 @@ fun SongMenu(
                                 contentDescription = null,
                             )
                         },
-                        onClick = { showChoosePlaylistDialog = true }
+                        onClick = onAddToPlaylist ?: { showChoosePlaylistDialog = true }
                     ),
                     Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.share)) },
@@ -383,6 +385,13 @@ fun SongMenu(
                     ),
                 )
             )
+        }
+
+        if (collectionOptions != null) {
+            item {
+                Spacer(Modifier.height(12.dp))
+                collectionOptions()
+            }
         }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }

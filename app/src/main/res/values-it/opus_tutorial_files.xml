@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Premi il pulsante di spegnimento per aprire la modalità Moderna. Per tornare indietro, seleziona «%1$s» nella barra in basso.</string>
     <string name="opus_guide_finish">Inizia a utilizzare OPUS</string>
     <string name="opus_guide_preview">Provalo</string>
+    <string name="opus_guide_demonstration">Dimostrazione</string>
     <string name="opus_guide_demo_track">Traccia dimostrativa</string>
     <string name="opus_guide_demo_track_two">Seconda traccia dimostrativa</string>
     <string name="opus_guide_demo_output">Uscita audio dimostrativa</string>

@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">Stlačením tlačidla vypnutia otvoríte moderný režim. Ak sa chcete vrátiť, v dolnej lište vyberte „%1$s“.</string>
     <string name="opus_guide_finish">Začnite používať OPUS</string>
     <string name="opus_guide_preview">Skúste to</string>
+    <string name="opus_guide_demonstration">Ukážka</string>
     <string name="opus_guide_demo_track">Demo stopa</string>
     <string name="opus_guide_demo_track_two">Druhá demo skladba</string>
     <string name="opus_guide_demo_output">Demo audio výstup</string>

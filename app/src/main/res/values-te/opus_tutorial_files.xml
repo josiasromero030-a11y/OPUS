@@ -27,6 +27,7 @@
     <string name="opus_guide_modes_help">మోడ్రన్ మోడ్‌ను తెరవడానికి ఆఫ్ బటన్ నొక్కండి. తిరిగి వెళ్లడానికి దిగువ పట్టీలో “%1$s” ఎంచుకోండి.</string>
     <string name="opus_guide_finish">OPUSని ఉపయోగించడం ప్రారంభించండి</string>
     <string name="opus_guide_preview">దీనిని ప్రయత్నించండి</string>
+    <string name="opus_guide_demonstration">ప్రదర్శన</string>
     <string name="opus_guide_demo_track">డెమో ట్రాక్</string>
     <string name="opus_guide_demo_track_two">రెండవ డెమో ట్రాక్</string>
     <string name="opus_guide_demo_output">డెమో ఆడియో అవుట్‌పుట్</string>

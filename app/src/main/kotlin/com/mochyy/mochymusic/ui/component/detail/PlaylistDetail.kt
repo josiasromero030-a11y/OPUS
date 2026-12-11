@@ -800,7 +800,7 @@ internal fun PlaylistTopBar(
         .fillMaxWidth()
         .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top))
         .padding(top = 6.dp)
-        .height(47.dp)
+        .then(if (mode is PlaylistModeBar.Select) Modifier else Modifier.height(47.dp))
         .padding(horizontal = 12.dp + safeSide)
 
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -1625,18 +1625,14 @@ fun PlaylistTrackRow(
     coverModifier: Modifier = Modifier,
     /** a song's id: marks the row when the song is downloaded or an imported file */
     songId: String? = null,
-    /** picked while selecting: the row sits on a soft band */
-    selected: Boolean = false,
     /** Optional like action; hidden when a selection-mode trailing control is present. */
     liked: Boolean? = null,
     onLikeClick: (() -> Unit)? = null,
     explicit: Boolean = false,
     showCover: Boolean = true,
 ) {
-    // starts only when picking begins, so the rows of a long playlist mount without a coroutine each
     val opusCollection = LocalOpusCollection.current
     val rowRule = OpusForeground.copy(alpha = 0.09f)
-    val band by com.mochyy.mochymusic.ui.utils.animateFloatOnChange(if (selected) 1f else 0f, tween(180))
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
     val titleColor = OpusForeground.copy(alpha = if (isActive) 1f else 0.94f)
@@ -1653,7 +1649,6 @@ fun PlaylistTrackRow(
                     )
                 } else Modifier
             )
-            .selectedRowBand { band }
             .combinedClickable(
                 interactionSource = null,
                 indication = TrackHighlight,
