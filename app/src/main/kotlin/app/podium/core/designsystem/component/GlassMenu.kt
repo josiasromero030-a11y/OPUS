@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.podium.core.designsystem.glass.GlassMaterial
+import app.podium.core.designsystem.glass.GlassTier
+import app.podium.core.designsystem.glass.playbackMenuGlass
 import app.podium.core.designsystem.glass.glass
 import app.podium.core.designsystem.theme.PodiumMotion
 import app.podium.core.designsystem.theme.PodiumColors
@@ -78,6 +80,7 @@ fun GlassMenu(
     modifier: Modifier = Modifier,
     /** Keeps the panel clear of the Wheel, which stays live (and above the scrim) while a menu is open. */
     panelPadding: PaddingValues = PaddingValues(0.dp),
+    playbackGlass: GlassTier? = null,
 ) {
     val focus = remember(spec) { FocusListState() }
     val haptics = rememberPodiumHaptics()
@@ -109,11 +112,14 @@ fun GlassMenu(
             else -> input is PodiumInput.LongPress || input is PodiumInput.Release
         }
     }
+    val shape = sheetShape(PodiumTheme.colors)
+    val glass = if (playbackGlass != null) Modifier.playbackMenuGlass(shape, playbackGlass)
+        else Modifier.glass(GlassMaterial.Regular, shape)
     Box(
         modifier
             .fillMaxSize()
             .graphicsLayer { alpha = appear.value.coerceIn(0f, 1f) }
-            .background(Color.Black.copy(alpha = scrimAlpha(PodiumTheme.colors)))
+            .background(Color.Black.copy(alpha = if (playbackGlass != null && playbackGlass != GlassTier.Solid) .18f else scrimAlpha(PodiumTheme.colors)))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
             .padding(panelPadding),
         contentAlignment = Alignment.Center,
@@ -128,7 +134,7 @@ fun GlassMenu(
                     scaleX = s
                     scaleY = s
                 }
-                .glass(GlassMaterial.Regular, sheetShape(PodiumTheme.colors))
+                .then(glass)
                 // With the lens's own 3 dp inset, the lens sits 8 dp from the sheet's top and
                 // bottom, as from its sides; its corners are then concentric with the sheet's.
                 .padding(vertical = 5.dp),

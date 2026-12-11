@@ -75,7 +75,7 @@ internal fun ReferenceNowPlaying(
         val footerInset = ((maxHeight - 220.dp) * .1f).coerceIn(0.dp, 16.dp)
         val showCount = !p.queueHidden && p.item.indexInQueue >= 0 && p.item.queueSize > 0
         val countHeight = with(LocalDensity.current) { type.caption.lineHeight.toDp() } + 3.dp
-        Column(Modifier.fillMaxSize().padding(bottom = footerInset)) {
+        Column(Modifier.fillMaxSize().padding(bottom = 3.dp)) {
             Spacer(Modifier.height(if (layout == ShellPlaybackLayout.SIDE_BY_SIDE) 34.dp else 12.dp))
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -118,8 +118,8 @@ internal fun ReferenceNowPlaying(
                     }
                 }
             }
-            NowPlayingProgress(p, seekHeight = 27.dp)
-            Spacer(Modifier.height(7.dp))
+            NowPlayingProgress(p, seekHeight = 24.dp, timesAbove = true)
+            Spacer(Modifier.height(4.dp))
             if (nostalgic) {
                 NostalgicFooter(p) { requireNotNull(spectrumColor).value }
             } else {

@@ -757,6 +757,8 @@ internal fun ArtistTopBar(
     onBackClick: () -> Unit,
     onBackLongClick: () -> Unit,
     onProfileClick: () -> Unit,
+    artworkFade: (() -> Float)? = null,
+    pageSurface: Color = Color.Unspecified,
 ) {
     val density = LocalDensity.current
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
@@ -769,8 +771,11 @@ internal fun ArtistTopBar(
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
                     .drawWithCache {
-                        val backdrop = Brush.verticalGradient(listOf(background.value, Color.Transparent))
-                        onDrawBehind { drawRect(backdrop, alpha = morph().coerceIn(0f, 1f)) }
+                        val base = if (artworkFade == null) background.value else pageSurface
+                        val backdrop = Brush.verticalGradient(listOf(base, Color.Transparent))
+                        onDrawBehind {
+                            drawRect(backdrop, alpha = morph().coerceIn(0f, 1f) * (artworkFade?.invoke() ?: 1f))
+                        }
                     }
             )
         }

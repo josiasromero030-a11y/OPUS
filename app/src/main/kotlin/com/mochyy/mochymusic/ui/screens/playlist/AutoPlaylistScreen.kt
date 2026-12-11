@@ -109,6 +109,7 @@ import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.menu.AutoPlaylistMenu
 import com.mochyy.mochymusic.ui.menu.SelectionSongMenu
+import com.mochyy.mochymusic.ui.menu.showCollectionSelectionMenu
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.library.ImportSourceIcon
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SquircleShape
@@ -186,6 +187,11 @@ fun AutoPlaylistScreen(
         inSelectMode = false
         selection.clear()
     }
+    val modernActive = com.mochyy.mochymusic.LocalModernPresentationActive.current
+    LaunchedEffect(modernActive, viewModel.playlist) {
+        if (!modernActive && playlistType == PlaylistType.LIKE) onExitSelectionMode()
+    }
+
 
     if (isSearching) {
         BackHandler {
@@ -387,9 +393,15 @@ fun AutoPlaylistScreen(
                     if (selectAll) selection.addAll(filteredSongs.map { it.id })
                 },
                 onMore = {
-                    menuState.show {
+                    val picked = filteredSongs.filter { it.id in selection }
+                    if (picked.isNotEmpty() && isLiked) menuState.showCollectionSelectionMenu(
+                        songs = picked,
+                        navController = navController,
+                        onClear = onExitSelectionMode,
+                    )
+                    else if (picked.isNotEmpty()) menuState.show {
                         SelectionSongMenu(
-                            songSelection = filteredSongs.filter { it.id in selection },
+                            songSelection = picked,
                             onDismiss = menuState::dismiss,
                             clearAction = onExitSelectionMode,
                         )
@@ -537,6 +549,10 @@ fun AutoPlaylistScreen(
                     onLongClick = {
                         if (!inSelectMode) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            if (isLiked && isSearching) {
+                                isSearching = false
+                                query = TextFieldValue()
+                            }
                             inSelectMode = true
                             onCheckedChange(true)
                         }

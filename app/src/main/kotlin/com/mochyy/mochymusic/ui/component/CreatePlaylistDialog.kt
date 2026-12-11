@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.component
 import android.widget.Toast
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import com.mochyy.mochymusic.db.insertSelectedTracks
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ fun CreatePlaylistDialog(
     topSongId: String? = null,
     topSongArtworkUrl: String? = null,
     compact: Boolean = false,
+    initialSongIds: List<String> = emptyList(),
 ) {
     val menuState = LocalMenuState.current
     val database = LocalDatabase.current
@@ -123,7 +125,10 @@ fun CreatePlaylistDialog(
                                     thumbnailUrl = cover,
                                     description = form.description.trim().ifBlank { null },
                                 )
-                                database.withTransaction { insert(playlist) }
+                                database.withTransaction {
+                                    insert(playlist)
+                                    if (initialSongIds.isNotEmpty()) insertSelectedTracks(playlistId, initialSongIds)
+                                }
 
                                 withContext(Dispatchers.Main) {
                                     currentOnCreated?.invoke(playlistId)
@@ -134,8 +139,13 @@ fun CreatePlaylistDialog(
                                 throw e
                             } catch (e: Exception) {
                                 Timber.tag("CreatePlaylistDialog").e(e, "Creating the playlist failed")
-                                form.busy = false
-                                sheet?.setLocked(false)
+                                withContext(Dispatchers.Main) {
+                                    form.busy = false
+                                    sheet?.setLocked(false)
+                                    if (initialSongIds.isNotEmpty()) {
+                                        TopToaster.show(toastContext.getString(R.string.error_title), iconRes = R.drawable.playlist_add)
+                                    }
+                                }
                             }
                         }
                     },

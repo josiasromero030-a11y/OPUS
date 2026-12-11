@@ -217,7 +217,7 @@ fun ArtistScreen(
     val darkTheme = LocalOpusDarkTheme.current
     val surfaceColor = MaterialTheme.colorScheme.background
     val artwork = photo?.takeIf { it.isNotBlank() }
-    val chromeTone = if (artwork != null) rememberModernPalette(artwork).side else surfaceColor
+    val chromeTone = if (artwork != null) rememberModernPalette(artwork).top else surfaceColor
 
     // the shelves are built outside composition, so their titles are read here first
     val shelfTitles = ArtistShelfTitles(
@@ -605,7 +605,7 @@ fun ArtistScreen(
             // Protect only the system glyphs. The image below the status area keeps its own colours.
             Box(
                 Modifier.fillMaxWidth().height(statusStripHeight + 12.dp).drawWithCache {
-                    val shade = Color.Black.copy(alpha = 0.62f)
+                    val shade = background.value.copy(alpha = 0.62f)
                     val gradient = Brush.verticalGradient(
                         0f to shade,
                         (statusStripHeight.toPx() / size.height) to shade,
@@ -620,6 +620,8 @@ fun ArtistScreen(
         }
         ArtistTopBar(
             morph = { morph.value },
+            artworkFade = if (hasArtwork) ({ fade.value }) else null,
+            pageSurface = surfaceColor,
             title = name,
             background = background,
             profileImage = profilePic.ifBlank { null },

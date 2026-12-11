@@ -333,7 +333,7 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
 
 @Composable
 private fun AppearanceSection() {
-    var mode by rememberEnumPreference(DarkModeKey, DarkMode.ON)
+    var mode by rememberEnumPreference(DarkModeKey, DarkMode.AUTO)
     val modes = DarkMode.entries
     LabSegmented(
         options = listOf(

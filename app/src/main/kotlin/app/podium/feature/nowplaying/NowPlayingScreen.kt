@@ -197,6 +197,8 @@ fun NowPlayingScreen(
     displayLayout: ShellPlaybackLayout = ShellPlaybackLayout.SIDE_BY_SIDE,
     equalizer: EqualizerSettings? = null,
     isPlayerVisible: () -> Boolean = { true },
+    onActionsRevealed: (() -> Unit)? = null,
+    onActionPerformed: (() -> Unit)? = null,
 ) {
     val snapshot by controller.snapshot.collectAsStateWithLifecycle()
     val queue by controller.queue.collectAsStateWithLifecycle()
@@ -359,6 +361,7 @@ fun NowPlayingScreen(
         }
     }
     val perform: (Action) -> Unit = { action ->
+        if (mode == WheelMode.Actions) onActionPerformed?.invoke()
         if (nostalgic && actionsVisible) actionActivity++
         when (action) {
             // Only what the playing owner supports does anything (§8.4); the rest says no.
@@ -431,6 +434,7 @@ fun NowPlayingScreen(
                     revealActions()
                     mode = WheelMode.Actions
                     actionFocus = Action.Repeat.ordinal
+                    onActionsRevealed?.invoke()
                     scrubTarget = null
                     showVolume = false
                 }

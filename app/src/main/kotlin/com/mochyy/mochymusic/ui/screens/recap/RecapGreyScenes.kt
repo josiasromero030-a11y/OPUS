@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import java.time.DayOfWeek
@@ -610,7 +610,7 @@ internal fun EndScene(
     val density = LocalDensity.current
     val enter = { seg(seconds(), 0.25f, 1.85f) }
     val still = { 0f }
-    val cardBottom = endCardTop(geo) + cardWidth / IdCardAspect
+    val cardBottom = endCardTop(geo) + cardWidth / OpusCredentialAspect
     val tilt = rememberDeviceTilt()
     val pose = remember { FloatArray(2) }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -622,7 +622,7 @@ internal fun EndScene(
         val cardWidthDp = with(density) { cardWidth.toDp() }
         Box(
             modifier = Modifier
-                .requiredSize(cardWidthDp, cardWidthDp / IdCardAspect)
+                .requiredSize(cardWidthDp, cardWidthDp / OpusCredentialAspect)
                 .layoutAtOrigin()
                 .graphicsLayer {
                     endCardPose(seconds(), geo, pose)
@@ -640,6 +640,7 @@ internal fun EndScene(
                 cardNumber = data.cardNumber,
                 joinedText = data.joinedText,
                 showIdCardOf = true,
+                opusCredential = true,
             )
         }
         Text(

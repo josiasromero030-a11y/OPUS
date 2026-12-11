@@ -23,10 +23,17 @@ internal class GuideStore(
         return GuideStep.OFFER
     }
 
-    fun hasTriedModes(): Boolean = prefs.getBoolean("tried_modes", false)
+    fun hasReturnedFromModern(): Boolean = prefs.getBoolean("returned_modes", false)
+
+    fun returnedFromModern(): Boolean {
+        if (!prefs.getBoolean("tried_modes", false)) return false
+        if ((replayStep() ?: initialStep()) != GuideStep.INTERFACES) return false
+        prefs.edit().putBoolean("returned_modes", true).apply()
+        return true
+    }
 
     fun triedModes(tried: Boolean) {
-        prefs.edit().putBoolean("tried_modes", tried).apply()
+        prefs.edit().putBoolean("tried_modes", tried).remove("returned_modes").apply()
     }
 
     fun checkpoint(step: GuideStep) {
@@ -80,6 +87,8 @@ internal enum class GuideStep(val station: Int, val title: String, val line: Str
     }
 }
 
+internal enum class LessonPhase { Demonstration, Ready, Practice }
+
 @Stable
 internal class GuideState(
     private val store: GuideStore,
@@ -88,14 +97,28 @@ internal class GuideState(
         private set
     var passed: Set<GuideStep> by mutableStateOf(emptySet())
         private set
+    var phase by mutableStateOf(LessonPhase.Demonstration)
+        private set
     private var replaying = false
+
+    fun finishDemonstration(step: GuideStep) {
+        if (this.step == step && phase == LessonPhase.Demonstration) phase = LessonPhase.Ready
+    }
+
+    fun practice(step: GuideStep) {
+        if (this.step == step && phase == LessonPhase.Ready) phase = LessonPhase.Practice
+    }
 
     fun offer() {
         if (step != null) return
         val savedReplay = store.replayStep()
         replaying = savedReplay != null
         step = savedReplay ?: store.initialStep()?.also(store::checkpoint)
-        if (step == GuideStep.INTERFACES && store.hasTriedModes()) passed = passed + GuideStep.INTERFACES
+        phase = LessonPhase.Demonstration
+        if (step == GuideStep.INTERFACES && store.hasReturnedFromModern()) {
+            phase = LessonPhase.Practice
+            pass(GuideStep.INTERFACES)
+        }
     }
 
     /** A welcome starts onboarding. System and Help open the same tour as a replay. */
@@ -128,11 +151,11 @@ internal class GuideState(
     }
 
     fun pass(current: GuideStep) {
-        if (step == current && current.isCheckpoint) passed = passed + current
+        if (step == current && current.isCheckpoint && phase == LessonPhase.Practice) passed = passed + current
     }
 
     fun tryModern(onOpen: () -> Unit) {
-        if (step != GuideStep.INTERFACES) return
+        if (step != GuideStep.INTERFACES || phase != LessonPhase.Practice) return
         store.triedModes(true)
         onOpen()
     }
@@ -140,6 +163,7 @@ internal class GuideState(
     fun skip() = close(skipped = true)
 
     private fun show(next: GuideStep) {
+        phase = if (next in passed) LessonPhase.Practice else LessonPhase.Demonstration
         step = next
         if (replaying) store.replay(next) else store.checkpoint(next)
     }

@@ -90,7 +90,7 @@ import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.PopupSheetHost
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OpusCredentialAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
 import com.mochyy.mochymusic.utils.ArtistGenres
 import kotlinx.coroutines.CancellationException
@@ -815,7 +815,7 @@ private fun RecapStory(
                         val tilt = rememberDeviceTilt()
                         Box(
                             modifier = Modifier
-                                .requiredSize(cardWidthDp, cardWidthDp / IdCardAspect)
+                                .requiredSize(cardWidthDp, cardWidthDp / OpusCredentialAspect)
                                 .layoutAtOrigin()
                                 .graphicsLayer {
                                     translationX = cardX.value
@@ -836,6 +836,7 @@ private fun RecapStory(
                                     time = giantClock,
                                     scan = { scan.value },
                                     verdict = { ScanVerdict.Valid },
+                                    opusCredential = true,
                                 )
                             } else {
                                 ProfileIdCard(
@@ -844,6 +845,7 @@ private fun RecapStory(
                                     cardNumber = data.cardNumber,
                                     joinedText = data.joinedText,
                                     showIdCardOf = true,
+                                    opusCredential = true,
                                 )
                             }
                         }

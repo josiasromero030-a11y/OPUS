@@ -593,7 +593,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val darkMode by rememberEnumPreference(DarkModeKey, DarkMode.ON)
+        val darkMode by rememberEnumPreference(DarkModeKey, DarkMode.AUTO)
         val useDarkTheme = darkMode.usesDarkColors(isSystemInDarkTheme())
 
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
@@ -675,7 +675,12 @@ class MainActivity : ComponentActivity() {
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
-                val openVintage: () -> Unit = remember(modePrefs) { { setVintageMode(true) } }
+                val openVintage: () -> Unit = remember(modePrefs) {
+                    {
+                        if (app.podium.guide.GuideStore(this@MainActivity).returnedFromModern()) vintageOpen = true
+                        else setVintageMode(true)
+                    }
+                }
                 val artistStatusBackdrop = remember { mutableStateOf(false) }
                 val darkArtworkEntries = remember { mutableStateMapOf<String, Unit>() }
                 val focusManager = LocalFocusManager.current

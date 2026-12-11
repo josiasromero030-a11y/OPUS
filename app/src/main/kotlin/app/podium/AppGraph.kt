@@ -87,6 +87,7 @@ internal class AppGraph(
     val musicFolders = OpusFolders(context, database, appScope)
     val library = OpusLocalLibrary(database, appScope, catalog, musicFolders)
     val playlists = OpusPlaylists(database, appScope, catalog)
+    val collectionSelection = com.mochyy.mochymusic.db.CollectionSelection(database, sync)
     val favorites = OpusFavorites(database, appScope, catalog, connection, sync)
     val online = OpusOnline(context, database, appScope, catalog, playlists, favorites)
     val collectionProvider = "opus"

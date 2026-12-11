@@ -21,6 +21,7 @@ import app.podium.feature.library.PlaylistRepository
 import app.podium.feature.library.SourceAction
 import app.podium.player.api.FavoritesRepository
 import com.mochyy.mochymusic.db.MusicDatabase
+import com.mochyy.mochymusic.db.insertSelectedTracks
 import com.mochyy.mochymusic.db.entities.Album
 import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.Playlist
@@ -197,6 +198,16 @@ internal class OpusPlaylists(
                 insert(entry)
                 addTracks(entry.id, songs, emptySet(), 0)
             }
+        }
+        return entry.id
+    }
+
+    override suspend fun createSelection(name: String, songs: List<TrackId>, coverKey: String?): String {
+        require(songs.isNotEmpty())
+        val entry = PlaylistEntity(name = name, isLocal = true, thumbnailUrl = coverUri(coverKey))
+        database.withTransaction {
+            insert(entry)
+            insertSelectedTracks(entry.id, songs.map { it.opusId })
         }
         return entry.id
     }

@@ -332,7 +332,7 @@ fun AddToPlaylistDialog(
 }
 
 @Composable
-private fun AddToPlaylistContent(
+internal fun AddToPlaylistContent(
     playlists: State<List<Playlist>>,
     onPick: (Playlist) -> Unit,
 ) {

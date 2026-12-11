@@ -31,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -340,7 +342,7 @@ fun ArtistScreen(repository: LibraryRepository, artistId: ArtistId, onOpenAlbum:
 
 /** The existing favorites order within each source, with collection controls above the tracks. */
 @Composable
-fun FavoritesScreen(
+internal fun FavoritesScreen(
     songs: List<Track>,
     playable: List<Track>,
     loading: Boolean,
@@ -350,36 +352,56 @@ fun FavoritesScreen(
     onUnlike: (Track) -> Unit,
     showSourceOptions: (Track) -> Boolean,
     unavailableLabel: (Track) -> String,
+    playlists: PlaylistRepository,
+    selectionOperations: com.mochyy.mochymusic.db.CollectionSelection,
+    onRemoveSelection: suspend (List<Track>) -> Int,
+    onCreateWithSelection: (List<app.podium.core.model.TrackId>) -> Unit,
+    selectionAccount: String,
 ) {
     val title = uiText("Favorites")
+    var selecting by remember(selectionAccount) { mutableStateOf(false) }
     val focus = rememberFocusListState("favorites")
     val menu = songMenu(onPlayNext, onAddToQueue, trackActions = { track ->
         listOf(MenuAction("Remove from favorites") { onUnlike(track) })
     })
+    val selectedTrackMenu = songMenu(onPlayNext, onAddToQueue)
     val indexes = remember(playable) { playable.mapIndexed { index, track -> track.id to index }.toMap() }
     val lead = if (playable.isEmpty()) 0 else 2
+    if (selecting) {
+        VintageCollectionSelection(
+            collectionTitle = title, playlistId = null, entries = songs,
+            keyOf = { it.id }, songOf = { it },
+            playlists = playlists, operations = selectionOperations,
+            onRemove = onRemoveSelection,
+            onIndividual = { if (!showSourceOptions(it)) selectedTrackMenu(it) },
+            onCreate = onCreateWithSelection,
+            onClose = { selecting = false },
+        )
+        return
+    }
     val activate: (Int) -> Unit = { index ->
         when {
             lead > 0 && index == 0 -> controls.playOrPause(playable, title)
             lead > 0 && index == 1 -> controls.toggleShuffle()
-            else -> songs.getOrNull(index - lead)?.id?.let(indexes::get)?.let { controls.selectTrack(playable, it, title) }
+            index == lead -> selecting = true
+            else -> songs.getOrNull(index - lead - 1)?.id?.let(indexes::get)?.let { controls.selectTrack(playable, it, title) }
         }
     }
     val longPress: (Int) -> Unit = { index ->
-        songs.getOrNull(index - lead)?.let { if (!showSourceOptions(it)) menu(it) }
+        songs.getOrNull(index - lead - 1)?.let { if (!showSourceOptions(it)) menu(it) }
     }
     ListInputEffect(focus, onActivate = activate, onLongPress = longPress)
     when {
         loading && songs.isEmpty() -> LoadingScreen()
         songs.isEmpty() -> EmptyState(PodiumSymbol.Favorite, "No favorites yet", "On Now Playing, choose the heart or More to add a song.")
         else -> FocusList(
-            items = (0 until songs.size + lead).toList(),
+            items = (0 until songs.size + lead + 1).toList(),
             state = focus,
-            key = { index -> if (index < lead) "control:$index" else songs[index - lead].id.value },
+            key = { index -> if (index <= lead) "control:$index" else songs[index - lead - 1].id.value },
             contentPadding = LocalScreenInsets.current.listPadding(),
             onActivate = activate,
             onLongPress = longPress,
-            preview = { index -> MenuPreview.Artwork(listOfNotNull(songs.getOrNull(index - lead)?.artwork?.uri)) },
+            preview = { index -> MenuPreview.Artwork(listOfNotNull(songs.getOrNull(index - lead - 1)?.artwork?.uri)) },
             modifier = Modifier.fillMaxSize(),
         ) { index, _, focused ->
             when {
@@ -387,7 +409,11 @@ fun FavoritesScreen(
                     showChevron = false, leading = if (controls.playing) PodiumSymbol.Pause else PodiumSymbol.Play)
                 lead > 0 && index == 1 -> MenuRow("Shuffle", focused, showChevron = false, leading = PodiumSymbol.Shuffle,
                     value = uiText(if (controls.shuffled) "On" else "Off"))
-                else -> songs[index - lead].let { track ->
+                index == lead -> MenuRow(
+                    androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.pc_mode_select),
+                    focused, localizeLabel = false,
+                )
+                else -> songs[index - lead - 1].let { track ->
                     TrackRow(track.title, track.artistDisplay, focused, track.artwork?.uri, trailing = formatDuration(track.durationMs),
                         note = if (track.id in indexes) null else unavailableLabel(track))
                 }

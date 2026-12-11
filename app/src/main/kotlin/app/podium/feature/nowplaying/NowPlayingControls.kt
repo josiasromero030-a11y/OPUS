@@ -220,7 +220,7 @@ private val NostalgicVisualiserHeight = 40.dp
  * Glass draw the wave (D-101); the instrument its flat rule.
  */
 @Composable
-internal fun NowPlayingProgress(p: NowPlayingParts, seekHeight: Dp = 32.dp) {
+internal fun NowPlayingProgress(p: NowPlayingParts, seekHeight: Dp = 32.dp, timesAbove: Boolean = false) {
     val copyLanguage = LocalAppLanguage.current
     val colors = PodiumTheme.colors
     val motion = PodiumTheme.motion
@@ -258,8 +258,9 @@ internal fun NowPlayingProgress(p: NowPlayingParts, seekHeight: Dp = 32.dp) {
                     }
                 }
                 val seekable = p.snapshot.controls.seek && duration > 0 && !live
+                if (timesAbove) NowPlayingTimes(p)
                 SeekRule(p, position, seekable, duration, seekHeight)
-                NowPlayingTimes(p)
+                if (!timesAbove) NowPlayingTimes(p)
             }
         }
     }

@@ -190,7 +190,7 @@ internal fun IdCardBack(
     val verifiedLabel = stringResource(R.string.recap_stamp_verified)
     val invalidLabel = stringResource(R.string.recap_stamp_invalid)
 
-    val surface = if (opusCredential) opusColor(Color(0xFF17181A), Color(0xFFF3F3F4)) else Color(0xFF303030)
+    val surface = if (opusCredential) com.mochyy.mochymusic.ui.screens.setup.onboarding.opusCredentialSurface() else Color(0xFF303030)
     val ink = if (opusCredential) opusColor(Color(0xFFD9D9D9), Color(0xFF303038)) else Color(0xFFD9D9D9)
     BoxWithConstraints(
         modifier = modifier

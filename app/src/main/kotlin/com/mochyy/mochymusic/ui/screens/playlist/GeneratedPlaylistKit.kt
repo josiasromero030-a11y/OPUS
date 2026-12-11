@@ -111,6 +111,7 @@ fun GeneratedPlaylistPage(
         modifier = modifier,
         onMoreClick = onMoreClick,
         showCover = false,
+        fadeArtworkToSurface = coverUrl != null,
         roundCapsule = true,
         headerHeight = playlistCompactHeaderHeight(),
         contentPadding = contentPadding,

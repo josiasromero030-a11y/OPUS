@@ -235,7 +235,7 @@ fun ArtistItemsScreen(
     PlaylistDetailScaffold(
         sharedElementKey = null,
         coverUrl = coverUrl,
-        fadeArtworkToSurface = kind == ItemsKind.Songs,
+        fadeArtworkToSurface = true,
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },

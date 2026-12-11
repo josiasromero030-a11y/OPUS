@@ -129,7 +129,7 @@ internal fun ProfileIdCard(
         opusCredential -> OpusSecondaryForeground
         else -> Color(0xFFB5B5B5)
     }
-    val surface = if (opusCredential) opusColor(Color(0xFF17181A), Color(0xFFF3F3F4)) else Color(0xFF2F2F2F)
+    val surface = if (opusCredential) opusCredentialSurface() else Color(0xFF2F2F2F)
     val outline = opusColor(Color(0xFF68686D), Color(0xFF72747B))
 
     BoxWithConstraints(
@@ -138,7 +138,11 @@ internal fun ProfileIdCard(
             .aspectRatio(if (opusCredential) OpusCredentialAspect else IdCardAspect)
             .then(if (anchors != null) Modifier.onPlaced { anchors.root = it } else Modifier)
             .clip(shape)
-            .then(if (silver) Modifier.silverSurface(sheen) else Modifier.background(surface))
+            .then(
+                if (opusCredential) Modifier.background(surface).credentialSheen(sheen)
+                else if (silver) Modifier.silverSurface(sheen)
+                else Modifier.background(surface),
+            )
             .then(if (opusCredential) Modifier.border(1.dp, outline, shape) else Modifier)
             .drawWithContent {
                 drawContent()
@@ -197,7 +201,7 @@ internal fun ProfileIdCard(
                     Spacer(Modifier.width(unit * 10f))
                     Spacer(Modifier.width(unit * 8f))
                     Column(modifier = Modifier.weight(1f)) {
-                        if (showIdCardOf) {
+                        if (showIdCardOf || opusCredential) {
                             Text(
                                 stringResource(R.string.onb_card_id_of),
                                 color = mutedText,
@@ -252,6 +256,22 @@ internal fun ProfileIdCard(
             }
         }
     }
+}
+
+@Composable
+internal fun opusCredentialSurface(): Color = opusColor(Color(0xFF17181A), Color(0xFFF3F3F4))
+
+private fun Modifier.credentialSheen(sheen: () -> Float): Modifier = drawWithContent {
+    val highlight = (sheen() - 0.5f).coerceIn(-0.5f, 0.5f)
+    if (highlight != 0f) {
+        val band = Brush.horizontalGradient(
+            listOf(Color.Transparent, Color.White.copy(alpha = kotlin.math.abs(highlight) * 0.13f), Color.Transparent),
+            startX = size.width * (highlight - 0.5f),
+            endX = size.width * (highlight + 1.5f),
+        )
+        drawRect(band)
+    }
+    drawContent()
 }
 
 @Composable

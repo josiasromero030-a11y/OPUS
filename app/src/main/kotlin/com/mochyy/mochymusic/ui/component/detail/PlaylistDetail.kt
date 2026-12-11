@@ -400,7 +400,7 @@ fun PlaylistDetailScaffold(
     val pageSurface = MaterialTheme.colorScheme.background
     // Liked collections already supply their own palette and drawing rules.
     val fieldUrl = coverUrl.takeUnless { coverPalette != null }
-    val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).side else null
+    val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).top else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
     val artworkBase = animateColorAsState(
         targetValue = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface,
@@ -444,7 +444,8 @@ fun PlaylistDetailScaffold(
         }
     }
     val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
-    DarkArtworkSystemBars(fieldUrl != null && (!fadeArtworkToSurface || darkTheme || darkStatusSurface))
+    val hasArtworkBackground = fieldUrl != null || coverPalette != null
+    DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     val interpolateForeground = interpolateLikedForeground || fadeArtworkToSurface
     val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
         derivedStateOf {
@@ -588,6 +589,9 @@ fun PlaylistDetailScaffold(
                 coverUrl = coverUrl,
                 cover = cover,
                 background = background,
+                artworkBehindBar = hasArtworkBackground,
+                artworkFade = { fade.value },
+                pageSurface = pageSurface,
                 onBackClick = onBackClick,
                 onBackLongClick = onBackLongClick,
                 onMoreClick = onMoreClick,
@@ -782,6 +786,9 @@ internal fun PlaylistTopBar(
     title: String? = null,
     shareText: String? = null,
     albumActions: Boolean = false,
+    artworkBehindBar: Boolean = false,
+    artworkFade: () -> Float = { 0f },
+    pageSurface: Color = Color.Unspecified,
 ) {
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val safeInsets = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
@@ -802,8 +809,10 @@ internal fun PlaylistTopBar(
             ProgressiveGlassBackground(
                 state = glassState,
                 maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
-                tint = background.value.copy(alpha = 0.4f),
-                foundationColor = background.value,
+                tint = if (artworkBehindBar) pageSurface.copy(alpha = 0.4f * artworkFade())
+                    else background.value.copy(alpha = 0.4f),
+                // The captured collection already contains the artwork field and its scroll fade.
+                foundationColor = if (artworkBehindBar) null else background.value,
                 direction = BlurDirection.BottomToTop,
                 steps = 3,
                 modifier = Modifier

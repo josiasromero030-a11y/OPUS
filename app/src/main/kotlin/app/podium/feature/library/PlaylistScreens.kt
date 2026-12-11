@@ -111,6 +111,7 @@ private sealed interface PlaylistRow {
     data object Header : PlaylistRow { override val key = "header" }
     data object Play : PlaylistRow { override val key = "play" }
     data object Shuffle : PlaylistRow { override val key = "shuffle" }
+    data object Select : PlaylistRow { override val key = "select" }
     data object AddSongs : PlaylistRow { override val key = PlaylistKeys.ADD_SONGS }
     data object Rename : PlaylistRow { override val key = PlaylistKeys.RENAME }
     data object Delete : PlaylistRow { override val key = "delete" }
@@ -131,7 +132,7 @@ object PlaylistKeys {
  * back), Remove from playlist, Play next, Add to Up Next and Add to playlist.
  */
 @Composable
-fun PlaylistScreen(
+internal fun PlaylistScreen(
     repository: PlaylistRepository,
     playlistId: String,
     name: String,
@@ -142,6 +143,8 @@ fun PlaylistScreen(
     onAddSongs: () -> Unit,
     onRename: (currentName: String) -> Unit,
     onDeleted: () -> Unit,
+    selectionOperations: com.mochyy.mochymusic.db.CollectionSelection,
+    onCreateWithSelection: (List<TrackId>) -> Unit,
     controls: CollectionControls? = null,
 ) {
     val loaded = rememberLoaded(repository, playlistId) { repository.playlist(playlistId) }
@@ -159,6 +162,7 @@ fun PlaylistScreen(
     // Wheel move mode, as in Up Next: the song lifts, turning carries it, Center sets it down.
     var moving by remember { mutableStateOf<Long?>(null) }
     var moveTo by remember { mutableIntStateOf(0) }
+    var selecting by remember(playlistId) { mutableStateOf(false) }
     val entries = moving?.let { placed.moved(it, moveTo) } ?: placed
     val tracks = entries.map { it.track }
     val playable = tracks.filter { it.availability !is Availability.Unavailable }
@@ -171,6 +175,7 @@ fun PlaylistScreen(
             add(PlaylistRow.Shuffle)
         }
         if (editable) {
+            if (entries.isNotEmpty()) add(PlaylistRow.Select)
             add(PlaylistRow.AddSongs)
             add(PlaylistRow.Rename)
             add(PlaylistRow.Delete)
@@ -191,6 +196,7 @@ fun PlaylistScreen(
         when (val row = rows.getOrNull(i)) {
             PlaylistRow.Play -> controls?.playOrPause?.invoke(playable, title) ?: onPlay(playable, 0, title)
             PlaylistRow.Shuffle -> controls?.toggleShuffle?.invoke() ?: onShuffle(playable, title)
+            PlaylistRow.Select -> selecting = true
             PlaylistRow.AddSongs -> onAddSongs()
             PlaylistRow.Rename -> onRename(title)
             PlaylistRow.Delete -> overlay.show(
@@ -224,11 +230,12 @@ fun PlaylistScreen(
                                 MenuAction("Move", enabled = entries.size > 1) {
                                     // Picked up (D-105).
                                     haptics.dragStart()
+                                    selecting = false
                                     moving = row.entry.entryId
                                     moveTo = row.index
                                 },
                             )
-                            add(
+                            if (!selecting) add(
                                 MenuAction("Remove from playlist") {
                                     placed = latest.filterNot { it.entryId == row.entry.entryId }
                                     repository.remove(playlistId, row.entry.entryId)
@@ -242,6 +249,21 @@ fun PlaylistScreen(
                  localizeTitle = false),
             )
         }
+    }
+    if (selecting && editable) {
+        VintageCollectionSelection(
+            collectionTitle = title, playlistId = playlistId, entries = stored,
+            keyOf = { it.entryId }, songOf = { it.track },
+            playlists = repository, operations = selectionOperations,
+            onRemove = { chosen -> selectionOperations.removeFromPlaylist(playlistId, chosen.mapTo(HashSet()) { it.entryId }) },
+            onIndividual = { entry ->
+                val position = rows.indexOfFirst { it is PlaylistRow.Song && it.entry.entryId == entry.entryId }
+                longPress(position)
+            },
+            onCreate = onCreateWithSelection,
+            onClose = { selecting = false },
+        )
+        return
     }
     ListInputEffect(focus, onActivate = activate, onLongPress = longPress)
 
@@ -317,6 +339,10 @@ fun PlaylistScreen(
             }
             PlaylistRow.Shuffle -> MenuRow("Shuffle", focused, leading = PodiumSymbol.Shuffle, showChevron = false,
                 value = controls?.let { if (it.shuffled) "On" else "Off" })
+            PlaylistRow.Select -> MenuRow(
+                androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.pc_mode_select),
+                focused, localizeLabel = false,
+            )
             PlaylistRow.AddSongs -> MenuRow("Add songs", focused)
             PlaylistRow.Rename -> MenuRow("Rename", focused)
             PlaylistRow.Delete -> MenuRow("Delete playlist", focused, showChevron = false)
@@ -403,6 +429,7 @@ fun NamePlaylistScreen(
     /** A new playlist [id] named [name]; [withSongs] when songs were waiting for it. */
     onCreated: (id: String, name: String, withSongs: Boolean) -> Unit,
     songsToCreate: List<TrackId>? = null,
+    createSelection: Boolean = false,
 ) {
     val playlists by repository.playlists.collectAsStateWithLifecycle()
     val currentCover = playlists?.firstOrNull { it.id == playlistId }?.coverKey
@@ -427,7 +454,8 @@ fun NamePlaylistScreen(
                 failed = false
                 try {
                     val songs = songsToCreate ?: if (modern) pending.map(::TrackId) else PendingPlaylistSongs.songs
-                    val id = repository.create(name, songs, coverKey)
+                    val id = if (createSelection) repository.createSelection(name, songs, coverKey)
+                        else repository.create(name, songs, coverKey)
                     if (!modern && songsToCreate == null) PendingPlaylistSongs.songs = emptyList()
                     haptics.confirm()
                     onCreated(id, name, songs.isNotEmpty())

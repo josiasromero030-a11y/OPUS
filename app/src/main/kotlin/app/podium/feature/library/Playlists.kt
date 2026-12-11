@@ -45,6 +45,8 @@ interface PlaylistRepository {
     /** A new playlist named [name] holding [songs]; returns its id. */
     suspend fun create(name: String, songs: List<TrackId> = emptyList(), coverKey: String? = null): String
 
+    suspend fun createSelection(name: String, songs: List<TrackId>, coverKey: String?): String
+
     fun rename(id: String, name: String, coverKey: String? = null)
 
     fun delete(id: String)

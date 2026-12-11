@@ -150,6 +150,7 @@ import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.menu.LocalPlaylistMenu
 import com.mochyy.mochymusic.ui.menu.SelectionSongMenu
+import com.mochyy.mochymusic.ui.menu.showCollectionSelectionMenu
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
@@ -266,6 +267,12 @@ fun LocalPlaylistScreen(
     val downloadState = rememberSongsDownloadState(remember(songs) { songs.map { it.song.id } })
 
     val editable: Boolean = playlist?.playlist?.isEditable == true
+    val owned = editable && playlist?.playlist?.browseId == null
+    val modernActive = com.mochyy.mochymusic.LocalModernPresentationActive.current
+    LaunchedEffect(modernActive, viewModel.playlistId) {
+        if (!modernActive && owned) onExitSelectionMode()
+    }
+
     // unlocking from the menu turns the rows into drag handles; the bar's tick locks them again
     val isEditingOrder = sortType == PlaylistSongSortType.CUSTOM && !locked && !isSearching && editable && !inSelectMode && !isMixItMode
 
@@ -607,15 +614,20 @@ fun LocalPlaylistScreen(
                     if (selectAll) selection.addAll(songs.map { it.map.id })
                 },
                 onMore = {
-                    val byMapId = songs.associateBy { it.map.id }
-                    val selectedSongs = selection.mapNotNull { byMapId[it]?.song }
-                    val selectedMaps = selection.mapNotNull { byMapId[it]?.map }
-                    menuState.show {
+                    val picked = songs.filter { it.map.id in selection }
+                    if (picked.isNotEmpty() && owned) menuState.showCollectionSelectionMenu(
+                        songs = picked.map { it.song },
+                        navController = navController,
+                        playlistId = viewModel.playlistId,
+                        entries = picked.mapTo(HashSet()) { it.map.id.toLong() },
+                        onClear = onExitSelectionMode,
+                    )
+                    else if (picked.isNotEmpty()) menuState.show {
                         SelectionSongMenu(
-                            songSelection = selectedSongs,
-                            songPosition = selectedMaps,
+                            songSelection = picked.map { it.song },
+                            songPosition = picked.map { it.map },
                             onDismiss = menuState::dismiss,
-                            clearAction = onExitSelectionMode
+                            clearAction = onExitSelectionMode,
                         )
                     }
                 },
@@ -848,6 +860,10 @@ fun LocalPlaylistScreen(
                         onLongClick = {
                             if (!inSelectMode && !isMixItMode) {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (owned && isSearching) {
+                                    isSearching = false
+                                    query = TextFieldValue()
+                                }
                                 inSelectMode = true
                                 onCheckedChange(true)
                             }

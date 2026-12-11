@@ -147,11 +147,13 @@ fun StickerEditor(
     surface: ShellSurface? = null,
     freezeGeometry: Boolean = false,
     accessibilityDescription: String? = null,
+    onGestureApplied: (() -> Unit)? = null,
 ) {
     val copyLanguage = LocalAppLanguage.current
     val placements by store.placements.collectAsStateWithLifecycle()
     val images = rememberStickerImages(store, placements.mapTo(HashSet()) { it.stickerId })
     val latestImages by rememberUpdatedState(images)
+    val gestureApplied by rememberUpdatedState(onGestureApplied)
     val minTouch = with(LocalDensity.current) { 48.dp.toPx() }
     val reduced = PodiumTheme.motion.reduced
     val scope = rememberCoroutineScope()
@@ -221,7 +223,14 @@ fun StickerEditor(
                             if (finished && saved != null && image != null && initial != null) {
                                 val requested = moved.copy(z = saved.z)
                                 val valid = if (fit == null) requested else fit.drop(requested, image.height.toFloat() / image.width)
-                                if (valid != null) store.update(valid)
+                                if (valid != null) {
+                                    store.update(valid)
+                                    if (kotlin.math.abs(valid.x - initial.x) > .012f ||
+                                        kotlin.math.abs(valid.y - initial.y) > .012f ||
+                                        kotlin.math.abs(valid.scale - initial.scale) > .015f ||
+                                        kotlin.math.abs(valid.rotation - initial.rotation) > 3f
+                                    ) gestureApplied?.invoke()
+                                }
                                 val destination = valid ?: initial
                                 if (!reduced && destination != requested && fit != null) {
                                     settle = scope.launch {

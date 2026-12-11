@@ -117,11 +117,12 @@ class PodiumSpaceState(private val scope: CoroutineScope) {
      * [startedOut]: the gesture began with the object in its space (a spread), so it stays out unless
      * it was brought most of the way back.
      */
-    fun release(velocity: Float = 0f, startedOut: Boolean = false) {
-        if (phase != SpacePhase.ENTERING) return
+    fun release(velocity: Float = 0f, startedOut: Boolean = false): Boolean {
+        if (phase != SpacePhase.ENTERING) return false
         val heading = depth.value + velocity * PROJECTION_SECONDS
         val stayOut = heading > if (startedOut) RETURN_THRESHOLD else ENTER_THRESHOLD
         if (stayOut) enter(velocity) else leave(velocity)
+        return stayOut && !startedOut
     }
 
     fun enter(velocity: Float = 0f) {
@@ -209,17 +210,19 @@ fun PodiumSpace(
     panel: @Composable BoxScope.() -> Unit = {},
     faceModifier: Modifier = Modifier,
     pinchEnabled: Boolean = true,
+    onEnteredByPinch: (() -> Unit)? = null,
     podium: @Composable BoxScope.() -> Unit,
 ) {
     val copyLanguage = LocalAppLanguage.current
     val density = LocalDensity.current
     val pinchThreshold = with(density) { PINCH_DISTANCE.toPx() }
+    val enteredByPinch by androidx.compose.runtime.rememberUpdatedState(onEnteredByPinch)
     val reduced = PodiumTheme.motion.reduced
     SideEffect { state.reduced = reduced }
     BoxWithConstraints(
         modifier
             .fillMaxSize()
-            .then(if (pinchEnabled) Modifier.pointerInput(state) { pinchGestures(state, pinchThreshold) } else Modifier),
+            .then(if (pinchEnabled) Modifier.pointerInput(state, pinchThreshold) { pinchGestures(state, pinchThreshold) { enteredByPinch?.invoke() } } else Modifier),
     ) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
@@ -373,7 +376,11 @@ internal data class Pose(val scale: Float, val offsetX: Float, val offsetY: Floa
  * and it is measured from that moment, so the object never jumps to catch up with fingers that had
  * already moved.
  */
-private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.pinchGestures(state: PodiumSpaceState, threshold: Float) {
+private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.pinchGestures(
+    state: PodiumSpaceState,
+    threshold: Float,
+    onEntered: () -> Unit,
+) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         var start = 0f
@@ -420,7 +427,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.pinchGes
             }
         }
         state.fingers = 0
-        if (claimed) state.release(velocity.calculateVelocity(), startedOut)
+        if (claimed && state.release(velocity.calculateVelocity(), startedOut)) onEntered()
     }
 }
 

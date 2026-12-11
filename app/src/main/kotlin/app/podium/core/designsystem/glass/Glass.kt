@@ -157,6 +157,37 @@ fun Modifier.glass(material: GlassMaterial, shape: Shape, pressed: Boolean = fal
     )
 }
 
+/** Player options use the actual display behind them, with neutral glass for contrast. */
+@Composable
+internal fun Modifier.playbackMenuGlass(shape: Shape, tier: GlassTier): Modifier {
+    val backdrop = LocalGlassBackdrop.current
+    val dark = LocalPodiumColors.current.isDark
+    val tint = if (dark) Color(0xFF18191C) else Color(0xFFF2F3F5)
+    val edge = if (dark) Color.White.copy(alpha = .35f) else Color.Black.copy(alpha = .2f)
+    if (backdrop == null || tier == GlassTier.Solid) {
+        return shadow(14.dp, shape)
+            .background(tint.copy(alpha = .97f), shape)
+            .border(1.dp, edge, shape)
+    }
+    val outline = if (shape is ContinuousShape) shape.forGlass() else shape
+    val density = LocalDensity.current
+    val radius = with(density) { 22.dp.toPx() }
+    val refraction = with(density) { 10.dp.toPx() }
+    return drawBackdrop(
+        backdrop = backdrop,
+        shape = { outline },
+        effects = {
+            blur(radius)
+            if (tier == GlassTier.Full && (outline is CornerBasedShape || outline is RoundedRectangularShape)) {
+                lens(refraction, refraction)
+            }
+        },
+        highlight = { Highlight(width = 1.dp, style = HighlightStyle.Default(color = edge)) },
+        shadow = { Shadow(radius = 20.dp, offset = DpOffset(0.dp, 6.dp), color = Color.Black.copy(alpha = .24f)) },
+        onDrawSurface = { drawRect(tint.copy(alpha = if (dark) .53f else .64f)) },
+    )
+}
+
 /** Specular edge for an already blurred inline surface, without capturing its own layer. */
 fun Modifier.glassEdge(shape: Shape, light: Boolean = false): Modifier = border(0.9.dp, Brush.verticalGradient(
     0f to Color.White.copy(alpha = if (light) .94f else .64f),
